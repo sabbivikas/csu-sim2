@@ -190,3 +190,33 @@ godot --path . --resolution 1280x720 -- --tour=housing --tour-script=res://tools
    building with more than 200 occupied units shows the rest as free. That is enough for tonight; for thousands of
    players, raise the limit or load by `building + type`.
 6. **Minimap (lead):** a "home" marker at `housing.home().door` when `has_lease()`.
+
+## 4 Dec 2026: units and lobbies matched to photos
+
+Source: `research/interiors-photos-2026-12-04.md` (IDs below are its rows). Built in `tools/interiors/housing_buildings.gd`
+(a per-building `LOOK` table). Unit sizes and plans are unchanged except Euclid Commons, whose plan comes from EC-1.
+The collision fixes from f5a0717 are kept (corridor end closures and slot walls after the unit loop, the floor-2
+collision lid, the lobby desk flush with the west wall). The lobby's open glass street doors now swing out to
+the street: their glass leaves collide, and swung in they made a corner by the street wall where the fuzz test
+wedged a player (The Edge lobby).
+
+- **Euclid Commons (EC-1..EC-3):** the 4-bedroom unit follows the Matterport plan: a hall between two bedroom bays,
+  an open living/dining bay, a bath at each end (tub and toilet room plus a double vanity), the kitchen run with
+  cherry cabinets, black appliances and plywood chairs at the dining table. Oak-look floor, carpet in bedrooms,
+  charcoal six-panel doors. Corridor: beige upper wall, grey-taupe wainscot, wood rail, lay-in ceiling with troffers.
+- **The Edge (ED-1):** espresso flat cabinets, light quartz top, L-shaped bar with three stools, exposed duct,
+  floor-to-ceiling windows, plank floor, grey carpet in bedrooms.
+- **The Langston (LA-1):** espresso shaker cabinets, stainless appliances, dark plank floor, light carpet, white doors.
+- **The Lumen (LU-1):** dark plank floor, light quartz island, tiled splash, hood. Lobby: glass street wall, black
+  floor bands, black glass columns, a red bench, cove lights.
+- **Tower Press (TP-1):** concrete floor, brick outer walls, white shaker cabinets, black top, arched navy-framed
+  windows, brick corridor.
+- **Euclid Grand (EG-1, EG-2):** plank floor, charcoal cabinets, quartz island, open shelves. Lobby: walnut desk and
+  wall panel at the back, an orange sofa and blue armchairs (the desk position is from the 2019-20 rendering).
+- **University Studios (US-1):** grey walls, plank floor, white shaker kitchen on a peninsula, black fridge, white
+  baseboards, wall heaters, strip windows, sliding closet. Built from the 1BD photos; a true studio was not found.
+- **Fenn Tower (FT-2, FT-3):** cream walls, beige vinyl plank, raised maple beds with drawers. From renderings only.
+
+Still approximate (the zone text says so): every lobby desk and mailroom except the Lumen and Euclid Grand lobbies;
+Fenn Tower rooms (renderings, no photo) and its entrance face; the University Studios studio layout; which street
+door each building uses. No logos, flags or murals were copied (EC-3's flag is left out).
