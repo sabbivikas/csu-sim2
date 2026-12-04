@@ -385,7 +385,7 @@ func _lobby(b: Dictionary, look: Dictionary) -> void:
 	K.exit_sign(at(0.0, 0.0, 0.36, 0, 1), {"y": 2.62})
 	# West: the stair door. East: Residence Life 198 (Euclid Commons) or a plain wall. Back: elevator and staff door.
 	K.wall(P(-4.1, 0.3), P(-4.1, LOBBY_D + 0.1), 0.0, yc, look.wall, [[0.45, 1.75, 0.0, 2.2]], true)
-	K.door(at(-4.1, 0.0, 1.4, 1, 0), {"w": 1.3, "h": 2.2, "open": 100.0, "swing_in": true, "leaf": WOOD, "vision": false})
+	K.door(at(-4.1, 0.0, 1.4, 1, 0), {"w": 1.3, "h": 2.2, "open": 100.0, "swing_in": true, "hinge": "right" if SD > 0.0 else "left", "leaf": WOOD, "vision": false})
 	K.box(at(-4.1, 0.0, 1.4, 1, 0), Vector3(-0.4, 2.3, 0.0), Vector3(0.4, 2.5, 0.012), look.accent)
 	_label(at(-4.1, 0.0, 1.4, 1, 0), Vector3(0, 2.4, 0.014), "STAIRS", 0.06)
 	if b.id == "ec":
@@ -487,12 +487,17 @@ func _stair(b: Dictionary, look: Dictionary) -> void:
 		K.flooring(rect(ST.u0, ST.u1, ST.far, ST.v1), yh, "plain", 0xe4e0d6)
 		B(ST.u0, ST.u1, yh - 0.25, yh, ST.far, ST.v1, 0xf1efe8)
 		var rise := H / 20.0
+		# The steps are what you see; the ramps under them are what you walk on. Steps baked solid
+		# (tools/bake_collision.gd) would leave 16 cm risers the player can't climb, so they stay out of the bake.
+		var was: bool = K.k.collide
+		K.k.collide = false
 		for i in 10:
 			var a: float = ST.door + i * run / 10.0
 			var col := 0xdedad0 if i % 2 else 0xd2cdc2
 			B(ST.mid + 0.05, ST.u1, y0 + i * rise - 0.15, y0 + (i + 1) * rise, a, a + run / 10.0, col)
 			var bb: float = ST.far - (i + 1) * run / 10.0
 			B(ST.u0, ST.mid - 0.05, yh + i * rise - 0.15, yh + (i + 1) * rise, bb, bb + run / 10.0, col)
+		K.k.collide = was
 		_ramp(ST.mid + 0.05, ST.u1, ST.door, y0, ST.far, yh)
 		_ramp(ST.u0, ST.mid - 0.05, ST.far, yh, ST.door, y0 + H)
 		K.wall(P(ST.mid, ST.door + 0.3), P(ST.mid, ST.far), y0, y0 + H, 0xe9e2d2, [], true)
@@ -511,7 +516,7 @@ func _upper(b: Dictionary, look: Dictionary, cu0: float, cu1: float) -> void:
 	K.ceiling(rect(-4.1, 4.1, 0.25, LOBBY_D), yc, "plain", 0xf1efe8)
 	K.wall(P(-4.2, 0.35), P(4.2, 0.35), y0, yc, look.wall, [], true)
 	K.wall(P(-4.1, 0.3), P(-4.1, LOBBY_D), y0, yc, look.wall, [[0.45, 1.75, 0.0 + y0, 2.2 + y0]], true)
-	K.door(at(-4.1, y0, 1.4, 1, 0), {"w": 1.3, "h": 2.2, "open": 100.0, "swing_in": true, "leaf": WOOD, "vision": false})
+	K.door(at(-4.1, y0, 1.4, 1, 0), {"w": 1.3, "h": 2.2, "open": 100.0, "swing_in": true, "hinge": "right" if SD > 0.0 else "left", "leaf": WOOD, "vision": false})
 	K.wall(P(4.1, 0.3), P(4.1, LOBBY_D), y0, yc, look.wall, [], true)
 	K.notice_board(at(4.1, y0, 3.5, -1, 0), {"w": 1.0, "h": 0.7, "y": 1.15, "papers": 4, "seed": 7})
 	K.exit_sign(at(-4.1, y0, 1.4, 1, 0), {"y": 2.62})

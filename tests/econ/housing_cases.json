@@ -337,7 +337,7 @@
   }
  },
  {
-  "name": "sign: the Lumen alone costs the whole rent",
+  "name": "sign: the Lumen alone costs one bed (rent by the bed: $2,770 / 4)",
   "world": {
    "players": {
     "p1": {
@@ -364,12 +364,14 @@
   },
   "now": 1796446800,
   "expect": {
-   "ok": false,
-   "error": "not enough money: $3,462.50 needed (deposit $692.50 + first month $2,770.00)"
+   "ok": true,
+   "money": {
+    "p1": 61500
+   }
   }
  },
  {
-  "name": "sign: per-unit rent split with the roommate already there",
+  "name": "sign: per-unit rent by the bed, whoever is already there",
   "world": {
    "players": {
     "p1": {
@@ -435,7 +437,7 @@
   "expect": {
    "ok": true,
    "money": {
-    "p1": 83750
+    "p1": 122500
    },
    "paths": {
     "players.p1.lease": "lofts:2br:502",
@@ -1743,7 +1745,7 @@
   }
  },
  {
-  "name": "group: sign together splits a per-unit rent",
+  "name": "group: signing together, each pays one bed of a per-unit rent",
   "world": {
    "players": {
     "p1": {
@@ -1817,9 +1819,9 @@
   "expect": {
    "ok": true,
    "money": {
-    "p1": 68750,
-    "p2": 68750,
-    "p3": 68750
+    "p1": 87500,
+    "p2": 87500,
+    "p3": 87500
    }
   }
  },
@@ -2232,7 +2234,7 @@
   }
  },
  {
-  "name": "tick: off-campus late fee is 5% of the share (Cleveland: larger of $25 or 5%)",
+  "name": "tick: off-campus late fee is the larger of $25 or 5% of the bed's rent (Cleveland)",
   "world": {
    "players": {
     "p1": {
@@ -2284,8 +2286,8 @@
   "expect": {
    "ok": true,
    "paths": {
-    "players.p1.housing.late_fee": 3875,
-    "players.p1.housing.owed": 81375
+    "players.p1.housing.late_fee": 2500,
+    "players.p1.housing.owed": 80000
    }
   }
  },
@@ -2645,7 +2647,7 @@
   }
  },
  {
-  "name": "tick: rent split in three, the first one in pays the odd cent",
+  "name": "tick: three in a 4-bed unit, the first one in pays one bed",
   "world": {
    "players": {
     "p1": {
@@ -2698,12 +2700,12 @@
   "expect": {
    "ok": true,
    "paths": {
-    "players.p1.housing.owed": 92334
+    "players.p1.housing.owed": 69250
    }
   }
  },
  {
-  "name": "tick: rent split in three, the last one in pays the even share",
+  "name": "tick: three in a 4-bed unit, the last one in pays one bed",
   "world": {
    "players": {
     "p1": {
@@ -2756,12 +2758,12 @@
   "expect": {
    "ok": true,
    "paths": {
-    "players.p1.housing.owed": 92333
+    "players.p1.housing.owed": 69250
    }
   }
  },
  {
-  "name": "tick: a roommate moved out, the share goes up",
+  "name": "tick: a roommate moved out, the share stays one bed (the landlord carries the empty bed)",
   "world": {
    "players": {
     "p1": {
@@ -2813,7 +2815,7 @@
   "expect": {
    "ok": true,
    "paths": {
-    "players.p1.housing.owed": 138500
+    "players.p1.housing.owed": 69250
    }
   }
  },

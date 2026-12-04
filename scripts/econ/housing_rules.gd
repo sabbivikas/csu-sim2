@@ -119,7 +119,9 @@ static func share_of(t: Dictionary, occ: Array, pid: String) -> int:
 	var rent := int(t.rent_cents)
 	if str(t.get("pricing", "bed")) != "unit":
 		return rent
-	var n := maxi(1, occ.size())
+	# By the bed (owner, 4 Dec 2026): everyone pays the unit's rent / its beds, however many have moved in; the
+	# landlord carries empty beds. The first (rent mod beds) beds in move-in order pay the odd cent.
+	var n := maxi(1, int(t.get("beds", 1)))
 	var i := occ.find(pid)
 	return floori(float(rent) / n) + (1 if i >= 0 and i < rent % n else 0)
 

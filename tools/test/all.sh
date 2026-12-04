@@ -26,6 +26,7 @@ gd school_exam tools/test/school_exam_test.gd
 gd school_flow tools/test/school_flow_test.gd
 gd housing_flow tools/test/housing_flow.gd
 gd jobs_flow scripts/jobs/test_flow.gd
+gd economy_semester tools/test/economy_semester_test.gd
 gd people tools/people/test_people.gd
 gd player tools/player/test_player.gd
 gd anim tools/anim/test_anim.gd

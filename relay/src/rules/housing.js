@@ -76,7 +76,8 @@ function occupants(world, uid) { const u = world.units[uid]; return u && Array.i
 export function shareOf(t, occ, pid) {
   const rent = Math.trunc(Number(t.rent_cents));
   if (t.pricing !== 'unit') return rent;
-  const n = Math.max(1, occ.length);
+  // By the bed (owner, 4 Dec 2026): rent / beds, however many have moved in; the landlord carries empty beds.
+  const n = Math.max(1, Math.trunc(Number(t.beds) || 1));
   const i = occ.indexOf(pid);
   return Math.floor(rent / n) + (i >= 0 && i < rent % n ? 1 : 0);
 }
