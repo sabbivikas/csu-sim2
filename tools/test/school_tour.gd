@@ -132,7 +132,7 @@ func _run() -> void:
 	school._known = false            # keep this test timetable (no sync from the record)
 	Clock._offset_s = College.to_unix(int(c.semester), int(c.week), 2, 12.40) - Time.get_unix_time_from_system()
 	main.interiors.set_inside(true)
-	_place(Vector3(64.0, 13.1, -79.0), PI / 2.0)
+	await _place_on(Vector3(64.0, 13.1, -79.0), PI / 2.0)
 	school.model.outbox.clear()
 	await _wait(1.5)
 	_note("in BH 405 (room_here=%s) at college %s" % [school.room_here, College.label(Clock.unix())], school.room_here == "BH 405")
@@ -153,6 +153,21 @@ func _place(p: Vector3, yaw: float) -> void:
 	player.global_position = p
 	player.velocity = Vector3.ZERO
 	player.yaw = yaw
+
+
+## Teleport and hold the player there until the floor under p has loaded (else the player drops through and the
+## safety net puts them back, 4 Dec 2026).
+func _place_on(p: Vector3, yaw: float) -> void:
+	player.frozen = true
+	_place(p, yaw)
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < 20000:
+		await get_tree().physics_frame
+		player.global_position = p
+		var q := PhysicsRayQueryParameters3D.create(p + Vector3(0, 0.5, 0), p - Vector3(0, 1.5, 0), 1 | 4)
+		if not player.get_world_3d().direct_space_state.intersect_ray(q).is_empty():
+			break
+	player.frozen = false
 
 
 func _wait(s: float) -> void:

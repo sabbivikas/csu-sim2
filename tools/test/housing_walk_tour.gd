@@ -122,8 +122,8 @@ func _walk(pts: Array, speed := 2.0) -> void:
 			if d.length() < 0.08:        # on the line: unit doors leave 15 cm a side of the player's capsule
 				break
 			var bump := player.get_last_slide_collision()
-			if bump and str(bump.get_collider().name).begins_with("Person") and d.length() < 0.9:
-				break                    # someone is standing on the spot: next to it is there
+			if bump and str(bump.get_collider().name).begins_with("Person") and d.length() < 0.9 and q == pts[-1]:
+				break                    # someone is standing on the end spot: next to it is there
 			if bump and str(bump.get_collider().name).begins_with("Person") and Time.get_ticks_msec() - t0 > 1500 and asides < 4:
 				asides += 1
 				# A passer-by in the way: step aside for a moment and go on (a person would).

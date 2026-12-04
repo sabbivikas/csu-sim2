@@ -153,3 +153,27 @@ The owner's "Casa" is most likely **CASSA Kitchen & Catering, formerly at 1900 E
 2. **Housing agent**: Pizza Hut (2211 Chester) and YumVillage (2215 Chester) rooms sit inside the Langston's OSM outline (building 5406168), each 7.2 × 10 m, running 10 m into the building from the storefronts at world (57.9, -171.2) and (65.8, -173.4) (exact rooms: the chunks in_R_pizzahut and in_R_yum). Please keep the Langston lobby or units clear of that strip, or tell the lead to drop those two interiors.
 3. **School agent** (optional): if `player.school` gets a `gpa` or `semesters_done` field, the jobs rules already read them first.
 4. **`MORNING_REPORT.md` / `DESIGN.md`** (lead): copy the overnight decisions above. Add a content row: "Restaurant interiors (9): no reference, generic, `tools/interiors/restaurants.gd`".
+
+## 4 Dec 2026: restaurant interiors matched to photos
+
+Source: `research/interiors-photos-2026-12-04.md` section 10 (Google Maps place photos, dates as listed there).
+Built in `tools/interiors/restaurants.gd` (a per-place `STYLE` table, kit boxes and flat colours only). Names on
+menu boards are plain text; no logos. Item 4 above is now out of date: 8 of the 9 rooms follow photos.
+
+- **Subway (Nov 2026):** long sandwich line along the side, lime accent wall, tiled back wall.
+- **Bombay Chaat (Nov 2026):** black ceiling, bare-bulb pendants, gold columns, tan walls, a communal high table.
+- **YumVillage (Jun 2025):** navy walls, open kitchen, subway-tile back wall, exposed duct, TVs over the counter.
+- **Pizza Hut (Apr 2025):** carry-out lobby only (no tables), red walls, grey tile, black-top counter, ovens behind.
+- **Sittoo's (Mar 2024):** faux-marble walls, full glass front, navy two-tops, oak cross-back chairs.
+- **Café Ah-Roma (Nov 2025, vestibule Mar 2022):** vaulted ceiling, vestibule with white glass double doors and the
+  name in black letters, grey-green counter, cream tile backsplash, espresso machines.
+- **Rascal House (Mar 2026):** mustard back wall, light wood-look counter, dessert case, black ceiling, track lights.
+- **Yours Truly (Jan 2017, old):** exposed brick, terrazzo floor, oxblood booths, chrome stools at high tops.
+- **Dunkin':** no interior photo; kept plain and marked approximate.
+
+Rascal House: the research photos show it **open in Mar 2026**. `data/jobs.json` and these docs never said it was
+closed. The "closed" note is only in `research/jobs-2026-12-04.md` (S30, MapQuest); that file was outside this
+change and is left as is.
+
+Still approximate: Dunkin' (all of it), Sittoo's counter, the seating at Ah-Roma and Rascal House, Yours Truly
+(2017 photos).

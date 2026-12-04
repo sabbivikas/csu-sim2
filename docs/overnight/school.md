@@ -246,3 +246,18 @@ definition were all inferred.
    - The real-calendar SGA dates.
 6. **`MORNING_REPORT.md`** (lead): the test numbers above. Shots are in `shots/school/`; that folder has a
    `.gdignore`, so the windowed tour does not import its jpgs.
+
+## 4 Dec 2026: Wolstein Center matched to photos
+
+Source: `research/interiors-photos-2026-12-04.md` section 11 (WC-1 May 2023 commencement photo, WC-2 Stadium
+Journey photos, WC-3, WC-4). Built in `tools/interiors/wolstein.gd`.
+
+- Seats dark slate green (~#1f4a3e) in two separated tiers, with a walkway and a white fascia between them.
+- A green curtain closes the west end (WC-2); the west upper tier has no seats behind it.
+- Maple court with green lanes and white lines on a green apron.
+- The centre-hung scoreboard is gone; boards sit high in the NE and SE corners and in front of the curtain.
+- Black roof trusses with two catwalks; the light rigs hang below them.
+- The stage, the graduates' seats and the graduation meta are unchanged (the stage stays at the east end).
+
+Still approximate: the stage end by compass (WC-1 shows a green backdrop, not confirmed to be the east end), the
+floor covering on commencement day, and the 2026 set-up (no 2026 photo found). Board text is plain words only.
