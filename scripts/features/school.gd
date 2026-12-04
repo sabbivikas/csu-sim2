@@ -23,6 +23,7 @@ extends Node
 ##   school-save=off             never save
 
 const Model := preload("res://scripts/school/model.gd")
+const C := preload("res://scripts/ui/common.gd")
 const UI := preload("res://scripts/school/ui.gd")
 const DESKTOP_SAVE := "user://csu.school.v2.json"
 const STEP := 0.25               # the model runs four times a second
@@ -140,10 +141,8 @@ func _load_state() -> void:
 		raw = FileAccess.get_file_as_string(String(args["school-state"]))
 	elif args.has("school-pick"):
 		return
-	elif OS.has_feature("web"):
-		raw = str(JavaScriptBridge.eval("(function(){try{return localStorage.getItem('csu.school.v2')||''}catch(e){return ''}})()", true))
-	elif FileAccess.file_exists(DESKTOP_SAVE):
-		raw = FileAccess.get_file_as_string(DESKTOP_SAVE)
+	else:
+		raw = C.load_text(Model.KEY, DESKTOP_SAVE)
 	if raw != "" and model.from_json(raw):
 		print("school: progress loaded (%s, %s, attended %d)" % [model.st.type, model.st.subject, model.st.attended])
 		if model.has_timetable():
@@ -154,13 +153,7 @@ func _save() -> void:
 	model.dirty = false
 	if not _save_on:
 		return
-	var s := model.to_json()
-	if OS.has_feature("web"):
-		JavaScriptBridge.eval("try{localStorage.setItem('csu.school.v2', %s)}catch(e){}" % JSON.stringify(s), true)
-	else:
-		var f := FileAccess.open(DESKTOP_SAVE, FileAccess.WRITE)
-		if f:
-			f.store_string(s)
+	C.save_text(Model.KEY, model.to_json(), DESKTOP_SAVE)
 
 
 # ---- Clock ----

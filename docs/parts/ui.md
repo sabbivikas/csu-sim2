@@ -125,8 +125,8 @@ files; the sound being own work).
 
 ## Open problems
 
-- Ambient sound not listened to by a person; web export not run, so web audio, localStorage and the title on the
-  web are untested (desktop paths are tested).
+- Ambient sound not listened to by a person; web audio and the title on the web are untested
+  (desktop paths are tested). `localStorage` saves are tested in headless Chromium by `tools/test/web_saves/run.sh`.
 - Bird chirps are not panned left/right (the old game panned them; AudioStreamPlayer has no pan).
 - During the title flyover the streamer still loads round the player at the spawn, so on phones (400 m radius)
   the far legs (Wolstein, Mather) show less detail; following the flyover would unload the spawn chunks.

@@ -517,8 +517,10 @@ func _at(c: Dictionary, ctx: Dictionary) -> bool:
 
 # ---- Saving: the old game's csu.school.v2 format ----
 
+## Full precision: class times are hours as floats (9:10 is 9.166666666666666), and the three.js game matches a
+## timetable item to its section with ===, so the default 15 digits would break that match after a save here.
 func to_json() -> String:
-	return JSON.stringify(st)
+	return JSON.stringify(st, "", false, true)
 
 
 ## Load a saved state (the old game's or ours). Returns false if it was not usable.

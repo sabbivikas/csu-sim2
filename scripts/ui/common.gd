@@ -67,30 +67,37 @@ static func label(text: String, size: float, color := INK) -> Label:
 
 # --- saving ------------------------------------------------------------------------------------------------------
 
-## Reads a JSON value saved under key (localStorage on the web, user://<key>.json on desktop); {} if none or bad.
-static func load_json(key: String) -> Variant:
-	var text := ""
+## The text saved under key: localStorage[key] on the web (shared with the three.js game on csusimulator.com),
+## else the file desktop_path (default user://<key>.json). "" if nothing is saved or storage is blocked.
+## Every save in the game reads through here; tools/test/web_saves checks it in a real browser.
+static func load_text(key: String, desktop_path := "") -> String:
 	if OS.has_feature("web"):
 		var v = JavaScriptBridge.eval("(function(){try{return localStorage.getItem(%s)||''}catch(e){return ''}})()" % JSON.stringify(key), true)
-		text = str(v) if v != null else ""
-	else:
-		var path := "user://%s.json" % key
-		if FileAccess.file_exists(path):
-			text = FileAccess.get_file_as_string(path)
+		return v if v is String else ""
+	var path := desktop_path if desktop_path != "" else "user://%s.json" % key
+	return FileAccess.get_file_as_string(path) if FileAccess.file_exists(path) else ""
+
+
+static func save_text(key: String, text: String, desktop_path := "") -> void:
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval("try{localStorage.setItem(%s,%s)}catch(e){}" % [JSON.stringify(key), JSON.stringify(text)], true)
+		return
+	var f := FileAccess.open(desktop_path if desktop_path != "" else "user://%s.json" % key, FileAccess.WRITE)
+	if f:
+		f.store_string(text)
+
+
+## Reads a JSON value saved under key (localStorage on the web, user://<key>.json on desktop); {} if none or bad.
+static func load_json(key: String) -> Variant:
+	var text := load_text(key)
 	if text == "":
 		return {}
-	var out = JSON.parse_string(text)
-	return out if out != null else {}
+	var j := JSON.new()                  # not JSON.parse_string: a damaged save should not log an engine error
+	return j.data if j.parse(text) == OK and j.data != null else {}
 
 
 static func save_json(key: String, value: Variant) -> void:
-	var text := JSON.stringify(value)
-	if OS.has_feature("web"):
-		JavaScriptBridge.eval("try{localStorage.setItem(%s,%s)}catch(e){}" % [JSON.stringify(key), JSON.stringify(text)], true)
-	else:
-		var f := FileAccess.open("user://%s.json" % key, FileAccess.WRITE)
-		if f:
-			f.store_string(text)
+	save_text(key, JSON.stringify(value))
 
 
 # --- holding the player still (title, settings, full map) --------------------------------------------------------

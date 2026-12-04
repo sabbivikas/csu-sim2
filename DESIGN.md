@@ -379,7 +379,7 @@ test_hours 48/48, test_people 0 failures, test_player 44/44.
 
 **Open:** Euclid Avenue TV cam faces a wall; seated poses raise an arm; Film & Media Arts and Magnet Building have
 no hours; web build tries `ws://127.0.0.1:8138` from localhost; `in_BH` is 301k triangles (still 60 fps); TV
-YouTube overlay, old saves and sound untested in a browser; touch on a real phone; HealthLine riders; 14 rooms;
+YouTube overlay and sound untested in a browser; touch on a real phone; HealthLine riders; 14 rooms;
 library floor-2 Innerlink doorway shut; tyre lines uncalled; East Garage shell height; old `shots/school` images may
 show instructor names.
 
@@ -514,8 +514,8 @@ the "Parallel build" section); each agent's own notes are in `docs/parts/<name>.
 | Bike | done | `03_campus/05, 06` |
 | Extras: double jump, glider, rope swing, wall run, ledge grab, charge jump | done on desktop | `03_campus/07–09`; `test_player.gd` |
 | Touch controls and portrait layout | done in the iOS Simulator's Safari (the live beta loads, Play, joystick walks); not on a real phone. the class panel stops short of the date and weather line in portrait | `16b_ui_phone`; `shots/iphone_safari/4_panel_fixed_now_2200.png` |
-| Character editor (all old options plus height, face, facial hair, lanyard) | done on desktop; the web save is written but not run in a browser | `02_editor` |
-| Old saved looks load (`csu.look`) | in progress: same format; reading the real old save needs the build served from csusimulator.com | – |
+| Character editor (all old options plus height, face, facial hair, lanyard) | done; the web save (`localStorage`) runs in headless Chromium | `02_editor`; `tools/test/web_saves/run.sh` |
+| Old saved looks load (`csu.look`) | done in a browser test: looks saved by the three.js game (full and early, fewer-field saves) load from `localStorage`, damaged ones fall back, and what this build writes back reads the same in the three.js game. The live site shares the saves because /play is on the same origin (`tools/publish_play.sh`); not yet seen with a player's real save on csusimulator.com | `tools/test/web_saves/run.sh` (headless Chromium, 4 Dec 2026: 84 checks, 0 failed) |
 
 ### School
 
@@ -527,7 +527,7 @@ the "Parallel build" section); each agent's own notes are in `docs/parts/<name>.
 | Homework: one per class attended, done in the library | done | `08_class_sga/06` |
 | Grades (60% attendance, 40% homework) and GPA | done | `08_class_sga/05`; `school_test.gd` |
 | SGA senate; senator at 2.5 GPA | done. **Changed:** Mondays 7 pm (CSU's Fall 2026 page, viewed 3 Dec 2026), CSU's room on its dates, the SC Ballroom otherwise; the old game used Tuesday 6:30 pm | `08_class_sga/08`: attended inside the Ballroom |
-| Old progress loads (`csu.school.v2`) | in progress: same format, loads in the unit test; the browser path needs the csusimulator.com address | `school_test.gd` |
+| Old progress loads (`csu.school.v2`) | done in a browser test, as for looks; also `csu.settings`, `csu.run`, `csu.home`. **Fixed 4 Dec 2026:** saving rounded class times to 15 digits (9:10 am became 9.16666666666667), so the three.js game could no longer match a timetable item to its section; now saved at full precision | `school_test.gd`; `tools/test/web_saves/run.sh` |
 
 ### Multiplayer
 

@@ -22,9 +22,11 @@ extends Node
 ## (start there; tests).
 
 const Look := preload("res://scripts/people/look.gd")
+const C := preload("res://scripts/ui/common.gd")
 const Person := preload("res://scripts/people/person.gd")
 const ID := "in_LOFTS_1900"
 const HOME_KEY := "csu.home"
+const HOME_FILE := "user://csu.home"
 const NEAR := 70.0
 
 var main: Node
@@ -117,7 +119,7 @@ func setup(m: Node) -> void:
 		_home_at = "sofa"
 	_build_ui()
 	_load_channels()
-	_visited = _load_visited()
+	_visited = load_visited()
 	main.streamer.chunk_loaded.connect(_on_chunk)
 	if main.streamer.loaded.has(ID):
 		_on_chunk(ID)
@@ -923,18 +925,9 @@ func _world_yaw(h: float) -> float:
 
 # --- saving the first visit --------------------------------------------------------------------------------------------
 
-func _load_visited() -> bool:
-	if OS.has_feature("web"):
-		var v = JavaScriptBridge.eval("(function(){try{return localStorage.getItem('%s')}catch(e){return null}})()" % HOME_KEY, true)
-		return v != null and str(v) != "" and str(v) != "null"
-	return FileAccess.file_exists("user://csu.home")
+static func load_visited() -> bool:
+	return C.load_text(HOME_KEY, HOME_FILE) != ""
 
 
 func _save_visited() -> void:
-	if OS.has_feature("web"):
-		_js("try{localStorage.setItem('%s','1')}catch(e){}" % HOME_KEY)
-	else:
-		var f := FileAccess.open("user://csu.home", FileAccess.WRITE)
-		if f:
-			f.store_string("1")
-			f.close()
+	C.save_text(HOME_KEY, "1", HOME_FILE)
