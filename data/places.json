@@ -470,6 +470,18 @@
    ],
    "a": "Chester Ave at E 18th St",
    "src": "Google Maps listing, checked 2026-12-02: Krenzler Field, soccer field, in Cleveland State University; Wikipedia and csuvikings.com: 1,680 seats, FieldTurf, removable air-supported winter dome; dome size (about 94,000 sq ft, 60 ft) from a Saint Ignatius HS facilities page only"
+  },
+  {
+   "n": "Fenn Tower",
+   "sub": "CSU residence hall",
+   "k": "residence_hall",
+   "c": "#006747",
+   "at": [
+    257.3,
+    41.7
+   ],
+   "a": "2401 Euclid Ave",
+   "src": "csuohio.edu building addresses (1983 E 24th St / 2401 Euclid Ave); Wikipedia Fenn Tower; viewed 2026-12-04"
   }
  ]
 }

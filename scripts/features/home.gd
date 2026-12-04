@@ -374,6 +374,8 @@ func _prompt_for(p: Vector3, l: Vector3, k: int, inside: bool) -> void:
 	if _prompt_kind == "":
 		for d in meta.get("locked", []):
 			if int(d.k) == k and Vector2(p.x - d.p.x, p.z - d.p.z).length() < 1.0:
+				if _leased_lofts_door(k):           # overnight: a Lofts unit the player rents (housing.gd opens it)
+					continue
 				_prompt_kind = "locked"
 				text = "E · Locked"
 				break
@@ -931,3 +933,11 @@ static func load_visited() -> bool:
 
 func _save_visited() -> void:
 	C.save_text(HOME_KEY, "1", HOME_FILE)
+
+
+## Overnight build (housing): the Lofts unit on this floor the player holds a lease for (never 301: not rentable).
+func _leased_lofts_door(k: int) -> bool:
+	if not (main.features.has("housing") and main.features.has("economy")):
+		return false
+	var me: Dictionary = main.features.economy.me() if main.features.economy.has_method("me") else {}
+	return str(me.get("lease", "")) == "lofts:2br:%d" % ((k + 1) * 100 + 2)
