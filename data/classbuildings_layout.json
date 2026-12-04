@@ -1,0 +1,2412 @@
+{
+	"buildings": {
+		"BU": {
+			"door": [
+				-325.153900146484,
+				21.0104122161865
+			],
+			"floors": [
+				0,
+				1,
+				2,
+				3
+			],
+			"hours": "business",
+			"main": [
+				[
+					-327.89,
+					22.17
+				],
+				[
+					-389.14,
+					48.11
+				]
+			],
+			"missing": [],
+			"name": "Monte Ahuja Hall (Business)",
+			"rooms": [
+				{
+					"centre": [
+						-359.5,
+						29.0
+					],
+					"floor": 0,
+					"kind": "class",
+					"num": "BU 4A",
+					"seats": 42
+				},
+				{
+					"centre": [
+						-368.2,
+						32.7
+					],
+					"floor": 0,
+					"kind": "class",
+					"num": "BU 17A",
+					"seats": 45
+				},
+				{
+					"centre": [
+						-377.0,
+						36.4
+					],
+					"floor": 0,
+					"kind": "class",
+					"num": "BU 17B",
+					"seats": 45
+				},
+				{
+					"centre": [
+						-359.5,
+						29.0
+					],
+					"floor": 1,
+					"kind": "class",
+					"num": "BU 101",
+					"seats": 41
+				},
+				{
+					"centre": [
+						-368.7,
+						32.9
+					],
+					"floor": 1,
+					"kind": "class",
+					"num": "BU 102",
+					"seats": 50
+				},
+				{
+					"centre": [
+						-377.9,
+						36.8
+					],
+					"floor": 1,
+					"kind": "class",
+					"num": "BU 106",
+					"seats": 45
+				},
+				{
+					"centre": [
+						-386.7,
+						40.5
+					],
+					"floor": 1,
+					"kind": "class",
+					"num": "BU 107",
+					"seats": 40
+				},
+				{
+					"centre": [
+						-331.8,
+						30.3
+					],
+					"floor": 1,
+					"kind": "class",
+					"num": "BU 108",
+					"seats": 42
+				},
+				{
+					"centre": [
+						-340.5,
+						34.0
+					],
+					"floor": 1,
+					"kind": "class",
+					"num": "BU 109",
+					"seats": 40
+				},
+				{
+					"centre": [
+						-349.3,
+						37.7
+					],
+					"floor": 1,
+					"kind": "class",
+					"num": "BU 112",
+					"seats": 40
+				},
+				{
+					"centre": [
+						-357.6,
+						41.3
+					],
+					"floor": 1,
+					"kind": "class",
+					"num": "BU 113",
+					"seats": 35
+				},
+				{
+					"centre": [
+						-365.4,
+						44.6
+					],
+					"floor": 1,
+					"kind": "class",
+					"num": "BU 116",
+					"seats": 30
+				},
+				{
+					"centre": [
+						-345.7,
+						23.2
+					],
+					"floor": 1,
+					"kind": "class",
+					"num": "BU 117",
+					"seats": 21
+				},
+				{
+					"centre": [
+						-373.3,
+						50.1
+					],
+					"floor": 1,
+					"kind": "lecture",
+					"num": "BU 118",
+					"seats": 90
+				},
+				{
+					"centre": [
+						-380.6,
+						38.0
+					],
+					"floor": 2,
+					"kind": "class",
+					"num": "BU 201",
+					"seats": 50
+				},
+				{
+					"centre": [
+						-332.2,
+						30.5
+					],
+					"floor": 2,
+					"kind": "class",
+					"num": "BU 202",
+					"seats": 50
+				},
+				{
+					"centre": [
+						-341.9,
+						34.6
+					],
+					"floor": 2,
+					"kind": "class",
+					"num": "BU 206",
+					"seats": 50
+				},
+				{
+					"centre": [
+						-375.1,
+						48.7
+					],
+					"floor": 2,
+					"kind": "class",
+					"num": "BU 207",
+					"seats": 40
+				},
+				{
+					"centre": [
+						-350.7,
+						38.3
+					],
+					"floor": 2,
+					"kind": "class",
+					"num": "BU 208",
+					"seats": 35
+				},
+				{
+					"centre": [
+						-359.7,
+						50.1
+					],
+					"floor": 2,
+					"kind": "class",
+					"num": "BU 209",
+					"seats": 50
+				},
+				{
+					"centre": [
+						-345.7,
+						23.2
+					],
+					"floor": 2,
+					"kind": "class",
+					"num": "BU 224",
+					"seats": 20
+				},
+				{
+					"centre": [
+						-382.9,
+						52.0
+					],
+					"floor": 2,
+					"kind": "class",
+					"num": "BU 225",
+					"seats": 25
+				},
+				{
+					"centre": [
+						-359.5,
+						29.0
+					],
+					"floor": 3,
+					"kind": "class",
+					"num": "BU 302",
+					"seats": 40
+				},
+				{
+					"centre": [
+						-367.8,
+						32.6
+					],
+					"floor": 3,
+					"kind": "class",
+					"num": "BU 305",
+					"seats": 30
+				},
+				{
+					"centre": [
+						-376.1,
+						36.1
+					],
+					"floor": 3,
+					"kind": "class",
+					"num": "BU 306",
+					"seats": 40
+				}
+			],
+			"stairs": [
+				0,
+				3
+			],
+			"y": [
+				-4.2,
+				0.0,
+				4.6,
+				8.8
+			]
+		},
+		"CH": {
+			"door": [
+				7.47793340682983,
+				209.178298950195
+			],
+			"floors": [
+				1,
+				2,
+				3
+			],
+			"hours": "college_of_health",
+			"main": [
+				[
+					7.15,
+					206.74
+				],
+				[
+					-2.34,
+					136.8
+				]
+			],
+			"missing": [],
+			"name": "Center for Innovation in Medical Professions (College of Health)",
+			"rooms": [
+				{
+					"centre": [
+						7.1,
+						165.7
+					],
+					"floor": 1,
+					"kind": "class",
+					"num": "CH 104",
+					"seats": 40
+				},
+				{
+					"centre": [
+						5.5,
+						153.8
+					],
+					"floor": 1,
+					"kind": "class",
+					"num": "CH 109",
+					"seats": 38
+				},
+				{
+					"centre": [
+						-1.3,
+						185.3
+					],
+					"floor": 1,
+					"kind": "class",
+					"num": "CH 114",
+					"seats": 80
+				},
+				{
+					"centre": [
+						7.1,
+						165.7
+					],
+					"floor": 2,
+					"kind": "class",
+					"num": "CH 209",
+					"seats": 40
+				},
+				{
+					"centre": [
+						5.7,
+						155.3
+					],
+					"floor": 2,
+					"kind": "class",
+					"num": "CH 225",
+					"seats": 21
+				},
+				{
+					"centre": [
+						4.3,
+						144.9
+					],
+					"floor": 2,
+					"kind": "class",
+					"num": "CH 239",
+					"seats": 35
+				},
+				{
+					"centre": [
+						7.4,
+						167.9
+					],
+					"floor": 3,
+					"kind": "class",
+					"num": "CH 310",
+					"seats": 12
+				},
+				{
+					"centre": [
+						6.1,
+						158.4
+					],
+					"floor": 3,
+					"kind": "lab",
+					"num": "CH 311",
+					"seats": 25
+				}
+			],
+			"stairs": [
+				1,
+				3
+			],
+			"y": [
+				0.0,
+				4.0,
+				8.0
+			]
+		},
+		"CM": {
+			"door": [
+				262.881011962891,
+				-356.441497802734
+			],
+			"floors": [
+				1
+			],
+			"hours": "magnet_building",
+			"main": [
+				[
+					263.22,
+					-354.04
+				],
+				[
+					271.42,
+					-296.15
+				]
+			],
+			"missing": [],
+			"name": "Magnet Building (Ceramics and Manufacturing)",
+			"rooms": [
+				{
+					"centre": [
+						258.2,
+						-350.0
+					],
+					"floor": 1,
+					"kind": "class",
+					"num": "CM 104",
+					"seats": 11
+				},
+				{
+					"centre": [
+						259.2,
+						-343.5
+					],
+					"floor": 1,
+					"kind": "class",
+					"num": "CM 114",
+					"seats": 18
+				}
+			],
+			"stairs": [
+				1,
+				1
+			],
+			"y": [
+				0.0
+			]
+		},
+		"FH": {
+			"door": [
+				191.779998779297,
+				-121.699569702148
+			],
+			"floors": [
+				0,
+				1,
+				2,
+				3
+			],
+			"hours": "fenn_hall",
+			"main": [
+				[
+					191.78,
+					-28.18
+				],
+				[
+					191.78,
+					-119.04
+				]
+			],
+			"missing": [],
+			"name": "Fenn Hall",
+			"rooms": [
+				{
+					"centre": [
+						197.8,
+						-36.1
+					],
+					"floor": 0,
+					"kind": "lab",
+					"num": "FH 19",
+					"seats": 36
+				},
+				{
+					"centre": [
+						197.8,
+						-47.8
+					],
+					"floor": 0,
+					"kind": "lab",
+					"num": "FH 30",
+					"seats": 20
+				},
+				{
+					"centre": [
+						197.8,
+						-56.9
+					],
+					"floor": 0,
+					"kind": "lab",
+					"num": "FH 33",
+					"seats": 16
+				},
+				{
+					"centre": [
+						197.8,
+						-64.9
+					],
+					"floor": 0,
+					"kind": "lab",
+					"num": "FH 35",
+					"seats": 12
+				},
+				{
+					"centre": [
+						197.8,
+						-72.9
+					],
+					"floor": 0,
+					"kind": "lab",
+					"num": "FH 37",
+					"seats": 15
+				},
+				{
+					"centre": [
+						197.8,
+						-34.4
+					],
+					"floor": 1,
+					"kind": "class",
+					"num": "FH 102",
+					"seats": 50
+				},
+				{
+					"centre": [
+						197.8,
+						-44.5
+					],
+					"floor": 1,
+					"kind": "class",
+					"num": "FH 127",
+					"seats": 38
+				},
+				{
+					"centre": [
+						197.8,
+						-34.0
+					],
+					"floor": 2,
+					"kind": "class",
+					"num": "FH 202",
+					"seats": 40
+				},
+				{
+					"centre": [
+						197.8,
+						-43.0
+					],
+					"floor": 2,
+					"kind": "class",
+					"num": "FH 206",
+					"seats": 28
+				},
+				{
+					"centre": [
+						197.8,
+						-51.0
+					],
+					"floor": 2,
+					"kind": "class",
+					"num": "FH 208",
+					"seats": 24
+				},
+				{
+					"centre": [
+						197.8,
+						-58.5
+					],
+					"floor": 2,
+					"kind": "class",
+					"num": "FH 255",
+					"seats": 20
+				},
+				{
+					"centre": [
+						197.8,
+						-67.3
+					],
+					"floor": 2,
+					"kind": "lab",
+					"num": "FH 266",
+					"seats": 21
+				},
+				{
+					"centre": [
+						185.8,
+						-58.0
+					],
+					"floor": 2,
+					"kind": "class",
+					"num": "FH 267",
+					"seats": 36
+				},
+				{
+					"centre": [
+						197.8,
+						-34.4
+					],
+					"floor": 3,
+					"kind": "class",
+					"num": "FH 306",
+					"seats": 48
+				},
+				{
+					"centre": [
+						197.8,
+						-44.0
+					],
+					"floor": 3,
+					"kind": "class",
+					"num": "FH 328",
+					"seats": 28
+				},
+				{
+					"centre": [
+						197.8,
+						-52.0
+					],
+					"floor": 3,
+					"kind": "class",
+					"num": "FH 348",
+					"seats": 20
+				}
+			],
+			"stairs": [
+				0,
+				3
+			],
+			"y": [
+				-4.2,
+				0.0,
+				4.6,
+				8.8
+			]
+		},
+		"FM": {
+			"door": [
+				-554.250732421875,
+				163.032638549805
+			],
+			"floors": [
+				1,
+				6
+			],
+			"hours": "film_media_arts",
+			"main": [
+				[
+					-574.89,
+					27.1
+				],
+				[
+					-554.63,
+					160.52
+				]
+			],
+			"missing": [],
+			"name": "Idea Center (Film & Media Arts)",
+			"rooms": [
+				{
+					"centre": [
+						-569.9,
+						96.8
+					],
+					"floor": 6,
+					"kind": "class",
+					"num": "FM 603",
+					"seats": 67
+				},
+				{
+					"centre": [
+						-567.8,
+						110.1
+					],
+					"floor": 6,
+					"kind": "class",
+					"num": "FM 606",
+					"seats": 20
+				},
+				{
+					"centre": [
+						-566.5,
+						119.0
+					],
+					"floor": 6,
+					"kind": "class",
+					"num": "FM 614",
+					"seats": 20
+				},
+				{
+					"centre": [
+						-564.9,
+						129.4
+					],
+					"floor": 6,
+					"kind": "class",
+					"num": "FM 620",
+					"seats": 40
+				},
+				{
+					"centre": [
+						-563.1,
+						141.3
+					],
+					"floor": 6,
+					"kind": "class",
+					"num": "FM 636",
+					"seats": 40
+				},
+				{
+					"centre": [
+						-561.5,
+						151.7
+					],
+					"floor": 6,
+					"kind": "class",
+					"num": "FM 637",
+					"seats": 20
+				},
+				{
+					"centre": [
+						-568.8,
+						30.9
+					],
+					"floor": 6,
+					"kind": "class",
+					"num": "FM 660",
+					"seats": 23
+				},
+				{
+					"centre": [
+						-567.4,
+						39.8
+					],
+					"floor": 6,
+					"kind": "class",
+					"num": "FM 670",
+					"seats": 22
+				},
+				{
+					"centre": [
+						-566.1,
+						48.7
+					],
+					"floor": 6,
+					"kind": "class",
+					"num": "FM 672",
+					"seats": 23
+				},
+				{
+					"centre": [
+						-564.7,
+						57.6
+					],
+					"floor": 6,
+					"kind": "class",
+					"num": "FM 678",
+					"seats": 20
+				}
+			],
+			"stairs": [
+				1,
+				6
+			],
+			"y": [
+				0.0,
+				4.0,
+				8.0,
+				12.0,
+				16.0,
+				20.0
+			]
+		},
+		"HS": {
+			"door": [
+				352.845581054688,
+				-52.5289535522461
+			],
+			"floors": [
+				0,
+				1
+			],
+			"hours": "health_sciences",
+			"main": [
+				[
+					306.53,
+					-45.82
+				],
+				[
+					350.47,
+					-52.18
+				]
+			],
+			"missing": [],
+			"name": "Health Sciences Building",
+			"outline": [
+				[
+					304.52,
+					-54.11
+				],
+				[
+					350.04,
+					-60.71
+				],
+				[
+					352.48,
+					-43.89
+				],
+				[
+					306.96,
+					-37.29
+				]
+			],
+			"outline_note": "approximate: position and size read off the CSU campus map (Aug 2026); no OSM outline; replaces unnamed OSM way 353120089 (8.5 x 7.6 m), which lies inside it",
+			"rooms": [
+				{
+					"centre": [
+						315.8,
+						-42.6
+					],
+					"floor": 0,
+					"kind": "lab",
+					"num": "HS 11",
+					"seats": 25
+				},
+				{
+					"centre": [
+						327.8,
+						-44.3
+					],
+					"floor": 0,
+					"kind": "class",
+					"num": "HS 12",
+					"seats": 15
+				},
+				{
+					"centre": [
+						311.9,
+						-42.0
+					],
+					"floor": 1,
+					"kind": "class",
+					"num": "HS 114",
+					"seats": 25
+				}
+			],
+			"shell": {
+				"h": 4.5,
+				"replaces": [
+					353120089
+				]
+			},
+			"stairs": [
+				0,
+				1
+			],
+			"y": [
+				-4.0,
+				0.0
+			]
+		},
+		"JH": {
+			"door": [
+				364.711975097656,
+				3.96972060203552
+			],
+			"floors": [
+				1,
+				2,
+				3
+			],
+			"hours": "julka",
+			"main": [
+				[
+					362.25,
+					3.31
+				],
+				[
+					276.43,
+					-19.57
+				]
+			],
+			"missing": [],
+			"name": "Julka Hall",
+			"rooms": [
+				{
+					"centre": [
+						314.2,
+						-15.2
+					],
+					"floor": 1,
+					"kind": "class",
+					"num": "JH 112",
+					"seats": 35
+				},
+				{
+					"centre": [
+						353.4,
+						6.7
+					],
+					"floor": 1,
+					"kind": "class",
+					"num": "JH 114",
+					"seats": 20
+				},
+				{
+					"centre": [
+						344.0,
+						4.1
+					],
+					"floor": 1,
+					"kind": "class",
+					"num": "JH 116",
+					"seats": 25
+				},
+				{
+					"centre": [
+						333.1,
+						1.2
+					],
+					"floor": 1,
+					"kind": "class",
+					"num": "JH 191",
+					"seats": 35
+				},
+				{
+					"centre": [
+						322.3,
+						-1.7
+					],
+					"floor": 1,
+					"kind": "class",
+					"num": "JH 192",
+					"seats": 30
+				},
+				{
+					"centre": [
+						348.4,
+						5.3
+					],
+					"floor": 2,
+					"kind": "class",
+					"num": "JH 235",
+					"seats": 80
+				},
+				{
+					"centre": [
+						315.0,
+						-15.0
+					],
+					"floor": 2,
+					"kind": "class",
+					"num": "JH 292",
+					"seats": 30
+				},
+				{
+					"centre": [
+						315.0,
+						-15.0
+					],
+					"floor": 3,
+					"kind": "class",
+					"num": "JH 338",
+					"seats": 30
+				},
+				{
+					"centre": [
+						352.0,
+						6.3
+					],
+					"floor": 3,
+					"kind": "class",
+					"num": "JH 340",
+					"seats": 35
+				},
+				{
+					"centre": [
+						341.8,
+						3.6
+					],
+					"floor": 3,
+					"kind": "class",
+					"num": "JH 391",
+					"seats": 20
+				},
+				{
+					"centre": [
+						331.7,
+						0.9
+					],
+					"floor": 3,
+					"kind": "class",
+					"num": "JH 395",
+					"seats": 35
+				}
+			],
+			"stairs": [
+				1,
+				3
+			],
+			"y": [
+				0.0,
+				4.0,
+				8.0
+			]
+		},
+		"LAW": {
+			"door": [
+				-304.04248046875,
+				34.4900016784668
+			],
+			"floors": [
+				1,
+				2
+			],
+			"hours": "law_building",
+			"main": [
+				[
+					-266.11,
+					34.49
+				],
+				[
+					-301.41,
+					34.49
+				]
+			],
+			"missing": [],
+			"name": "Law Building",
+			"rooms": [
+				{
+					"centre": [
+						-271.4,
+						42.5
+					],
+					"floor": 2,
+					"kind": "lecture",
+					"num": "LB 202",
+					"seats": 94
+				},
+				{
+					"centre": [
+						-282.3,
+						40.5
+					],
+					"floor": 2,
+					"kind": "class",
+					"num": "LB 240",
+					"seats": 60
+				},
+				{
+					"centre": [
+						-292.2,
+						15.6
+					],
+					"floor": 2,
+					"kind": "lecture",
+					"num": "LB 241",
+					"seats": 150
+				},
+				{
+					"centre": [
+						-282.7,
+						23.3
+					],
+					"floor": 2,
+					"kind": "class",
+					"num": "LB 242",
+					"seats": 50
+				},
+				{
+					"centre": [
+						-227.5,
+						40.5
+					],
+					"floor": 2,
+					"kind": "class",
+					"num": "LB 243",
+					"seats": 50
+				}
+			],
+			"stairs": [
+				1,
+				2
+			],
+			"y": [
+				0.0,
+				4.6
+			]
+		},
+		"MU": {
+			"door": [
+				-81.0922698974609,
+				9.58209991455078
+			],
+			"floors": [
+				1,
+				2,
+				3
+			],
+			"hours": "music_communication",
+			"main": [
+				[
+					-182.09,
+					29.28
+				],
+				[
+					-83.53,
+					10.06
+				]
+			],
+			"missing": [],
+			"name": "Music and Communication",
+			"rooms": [
+				{
+					"centre": [
+						-176.3,
+						34.3
+					],
+					"floor": 2,
+					"kind": "class",
+					"num": "MU 204",
+					"seats": 40
+				},
+				{
+					"centre": [
+						-166.9,
+						32.4
+					],
+					"floor": 2,
+					"kind": "class",
+					"num": "MU 206",
+					"seats": 40
+				},
+				{
+					"centre": [
+						-158.5,
+						30.8
+					],
+					"floor": 2,
+					"kind": "class",
+					"num": "MU 222",
+					"seats": 24
+				},
+				{
+					"centre": [
+						-177.2,
+						34.4
+					],
+					"floor": 3,
+					"kind": "class",
+					"num": "MU 309",
+					"seats": 25
+				},
+				{
+					"centre": [
+						-169.8,
+						33.0
+					],
+					"floor": 3,
+					"kind": "class",
+					"num": "MU 311",
+					"seats": 25
+				},
+				{
+					"centre": [
+						-162.0,
+						31.5
+					],
+					"floor": 3,
+					"kind": "class",
+					"num": "MU 313",
+					"seats": 35
+				},
+				{
+					"centre": [
+						-154.1,
+						29.9
+					],
+					"floor": 3,
+					"kind": "class",
+					"num": "MU 354",
+					"seats": 25
+				},
+				{
+					"centre": [
+						-144.6,
+						28.1
+					],
+					"floor": 3,
+					"kind": "lab",
+					"num": "MU 356",
+					"seats": 30
+				},
+				{
+					"centre": [
+						-132.0,
+						25.6
+					],
+					"floor": 3,
+					"kind": "lab",
+					"num": "MU 358",
+					"seats": 40
+				},
+				{
+					"centre": [
+						-172.5,
+						21.3
+					],
+					"floor": 3,
+					"kind": "lab",
+					"num": "MU 360",
+					"seats": 35
+				}
+			],
+			"stairs": [
+				1,
+				3
+			],
+			"y": [
+				0.0,
+				4.6,
+				8.8
+			]
+		},
+		"PE": {
+			"door": [
+				229.996490478516,
+				-75.3336181640625
+			],
+			"floors": [
+				0,
+				1,
+				2
+			],
+			"hours": "physical_education",
+			"main": [
+				[
+					232.42,
+					-75.63
+				],
+				[
+					291.98,
+					-82.9
+				]
+			],
+			"missing": [],
+			"name": "Physical Education Building",
+			"outline": [
+				[
+					345.8,
+					-111.4
+				],
+				[
+					348.4,
+					-111.9
+				],
+				[
+					350.8,
+					-111.0
+				],
+				[
+					351.9,
+					-109.5
+				],
+				[
+					355.4,
+					-83.3
+				],
+				[
+					353.7,
+					-80.1
+				],
+				[
+					350.4,
+					-79.5
+				],
+				[
+					351.6,
+					-71.3
+				],
+				[
+					350.8,
+					-68.9
+				],
+				[
+					348.7,
+					-67.2
+				],
+				[
+					319.6,
+					-62.8
+				],
+				[
+					316.3,
+					-64.0
+				],
+				[
+					314.9,
+					-66.6
+				],
+				[
+					311.2,
+					-66.1
+				],
+				[
+					310.6,
+					-62.7
+				],
+				[
+					308.8,
+					-61.3
+				],
+				[
+					294.0,
+					-59.4
+				],
+				[
+					292.7,
+					-68.4
+				],
+				[
+					269.8,
+					-65.3
+				],
+				[
+					271.1,
+					-57.9
+				],
+				[
+					267.8,
+					-57.5
+				],
+				[
+					267.4,
+					-59.4
+				],
+				[
+					264.5,
+					-59.1
+				],
+				[
+					262.1,
+					-61.0
+				],
+				[
+					261.3,
+					-64.3
+				],
+				[
+					257.7,
+					-63.9
+				],
+				[
+					255.9,
+					-73.9
+				],
+				[
+					234.5,
+					-71.3
+				],
+				[
+					232.6,
+					-72.4
+				],
+				[
+					231.8,
+					-74.1
+				],
+				[
+					228.45,
+					-98.62
+				],
+				[
+					345.65,
+					-112.91
+				]
+			],
+			"rooms": [
+				{
+					"centre": [
+						260.7,
+						-73.5
+					],
+					"floor": 0,
+					"kind": "class",
+					"num": "PE 16",
+					"seats": 25
+				},
+				{
+					"centre": [
+						270.3,
+						-74.7
+					],
+					"floor": 0,
+					"kind": "lab",
+					"num": "PE 17",
+					"seats": 25
+				},
+				{
+					"centre": [
+						280.1,
+						-75.9
+					],
+					"floor": 0,
+					"kind": "class",
+					"num": "PE 59",
+					"seats": 25
+				},
+				{
+					"centre": [
+						287.0,
+						-76.8
+					],
+					"floor": 0,
+					"kind": "class",
+					"num": "PE 71",
+					"seats": 18
+				},
+				{
+					"centre": [
+						260.7,
+						-73.5
+					],
+					"floor": 2,
+					"kind": "class",
+					"num": "PE 201",
+					"seats": 21
+				},
+				{
+					"centre": [
+						268.5,
+						-74.5
+					],
+					"floor": 2,
+					"kind": "lab",
+					"num": "PE 211",
+					"seats": 15
+				}
+			],
+			"stairs": [
+				0,
+				2
+			],
+			"y": [
+				-4.0,
+				0.0,
+				4.0
+			]
+		},
+		"RT": {
+			"door": "the library's street door (floor 1 is the library's)",
+			"floors": [
+				1,
+				9,
+				13,
+				14,
+				15
+			],
+			"hours": "rhodes_tower",
+			"main": [
+				[
+					-24.22,
+					-94.18
+				],
+				[
+					-19.29,
+					-60.24
+				]
+			],
+			"missing": [],
+			"name": "Rhodes Tower",
+			"rooms": [
+				{
+					"centre": [
+						-28.9,
+						-88.2
+					],
+					"floor": 9,
+					"kind": "class",
+					"num": "RT 945",
+					"seats": 50
+				},
+				{
+					"centre": [
+						-29.1,
+						-89.6
+					],
+					"floor": 13,
+					"kind": "class",
+					"num": "RT 1301",
+					"seats": 25
+				},
+				{
+					"centre": [
+						-29.1,
+						-89.6
+					],
+					"floor": 14,
+					"kind": "class",
+					"num": "RT 1416",
+					"seats": 25
+				},
+				{
+					"centre": [
+						-29.0,
+						-89.1
+					],
+					"floor": 15,
+					"kind": "class",
+					"num": "RT 1501",
+					"seats": 31
+				}
+			],
+			"stairs": [
+				1,
+				15
+			],
+			"y": [
+				0.0,
+				4.6,
+				8.6,
+				12.6,
+				17.68,
+				22.76,
+				27.84,
+				32.92,
+				38.0,
+				41.55,
+				45.1,
+				48.65,
+				52.2,
+				55.75,
+				59.3
+			]
+		},
+		"SR": {
+			"door": [
+				205.835494995117,
+				8.10552978515625
+			],
+			"floors": [
+				1,
+				2,
+				3,
+				4
+			],
+			"hours": "science_research",
+			"main": [
+				[
+					96.0,
+					-32.17
+				],
+				[
+					202.68,
+					6.95
+				]
+			],
+			"missing": [],
+			"name": "Science and Research Center / Science Building",
+			"rooms": [
+				{
+					"centre": [
+						105.0,
+						-22.5
+					],
+					"floor": 1,
+					"kind": "lab",
+					"num": "SI 117",
+					"seats": 48
+				},
+				{
+					"centre": [
+						115.4,
+						-18.7
+					],
+					"floor": 1,
+					"kind": "class",
+					"num": "SI 147",
+					"seats": 15
+				},
+				{
+					"centre": [
+						127.4,
+						-14.3
+					],
+					"floor": 1,
+					"kind": "lab",
+					"num": "SI 148",
+					"seats": 60
+				},
+				{
+					"centre": [
+						141.8,
+						-9.0
+					],
+					"floor": 1,
+					"kind": "lab",
+					"num": "SI 149",
+					"seats": 25
+				},
+				{
+					"centre": [
+						153.1,
+						-4.8
+					],
+					"floor": 1,
+					"kind": "lab",
+					"num": "SI 150",
+					"seats": 25
+				},
+				{
+					"centre": [
+						171.3,
+						4.0
+					],
+					"floor": 1,
+					"kind": "lecture",
+					"num": "SR 151",
+					"seats": 130
+				},
+				{
+					"centre": [
+						182.7,
+						8.1
+					],
+					"floor": 1,
+					"kind": "lecture",
+					"num": "SR 152",
+					"seats": 100
+				},
+				{
+					"centre": [
+						102.5,
+						-23.4
+					],
+					"floor": 2,
+					"kind": "lab",
+					"num": "SI 224",
+					"seats": 23
+				},
+				{
+					"centre": [
+						111.9,
+						-20.0
+					],
+					"floor": 2,
+					"kind": "lab",
+					"num": "SI 226",
+					"seats": 24
+				},
+				{
+					"centre": [
+						121.3,
+						-16.5
+					],
+					"floor": 2,
+					"kind": "lab",
+					"num": "SI 240",
+					"seats": 23
+				},
+				{
+					"centre": [
+						130.6,
+						-13.1
+					],
+					"floor": 2,
+					"kind": "lab",
+					"num": "SI 242",
+					"seats": 23
+				},
+				{
+					"centre": [
+						140.0,
+						-9.6
+					],
+					"floor": 2,
+					"kind": "lab",
+					"num": "SI 243",
+					"seats": 23
+				},
+				{
+					"centre": [
+						149.4,
+						-6.2
+					],
+					"floor": 2,
+					"kind": "lab",
+					"num": "SI 249",
+					"seats": 23
+				},
+				{
+					"centre": [
+						160.4,
+						-2.2
+					],
+					"floor": 2,
+					"kind": "class",
+					"num": "SR 255",
+					"seats": 20
+				},
+				{
+					"centre": [
+						101.6,
+						-23.7
+					],
+					"floor": 3,
+					"kind": "lab",
+					"num": "SI 302",
+					"seats": 16
+				},
+				{
+					"centre": [
+						110.0,
+						-20.6
+					],
+					"floor": 3,
+					"kind": "lab",
+					"num": "SI 320",
+					"seats": 23
+				},
+				{
+					"centre": [
+						119.4,
+						-17.2
+					],
+					"floor": 3,
+					"kind": "lab",
+					"num": "SI 326",
+					"seats": 23
+				},
+				{
+					"centre": [
+						128.8,
+						-13.8
+					],
+					"floor": 3,
+					"kind": "lab",
+					"num": "SI 340",
+					"seats": 24
+				},
+				{
+					"centre": [
+						138.2,
+						-10.3
+					],
+					"floor": 3,
+					"kind": "lab",
+					"num": "SI 341",
+					"seats": 24
+				},
+				{
+					"centre": [
+						147.5,
+						-6.9
+					],
+					"floor": 3,
+					"kind": "lab",
+					"num": "SI 345",
+					"seats": 24
+				},
+				{
+					"centre": [
+						159.9,
+						-2.3
+					],
+					"floor": 3,
+					"kind": "class",
+					"num": "SR 398",
+					"seats": 30
+				},
+				{
+					"centre": [
+						101.6,
+						-23.7
+					],
+					"floor": 4,
+					"kind": "lab",
+					"num": "SI 419",
+					"seats": 16
+				},
+				{
+					"centre": [
+						109.1,
+						-21.0
+					],
+					"floor": 4,
+					"kind": "lab",
+					"num": "SI 420",
+					"seats": 14
+				},
+				{
+					"centre": [
+						117.5,
+						-17.9
+					],
+					"floor": 4,
+					"kind": "lab",
+					"num": "SI 446",
+					"seats": 20
+				},
+				{
+					"centre": [
+						126.9,
+						-14.5
+					],
+					"floor": 4,
+					"kind": "lab",
+					"num": "SI 447",
+					"seats": 24
+				},
+				{
+					"centre": [
+						136.3,
+						-11.0
+					],
+					"floor": 4,
+					"kind": "lab",
+					"num": "SI 450",
+					"seats": 24
+				}
+			],
+			"stairs": [
+				1,
+				4
+			],
+			"y": [
+				0.0,
+				4.6,
+				8.8,
+				13.0
+			]
+		},
+		"TA": {
+			"door": [
+				-665.822204589844,
+				70.0164566040039
+			],
+			"floors": [
+				1,
+				2,
+				5
+			],
+			"hours": "theater_arts",
+			"main": [
+				[
+					-587.78,
+					55.89
+				],
+				[
+					-663.41,
+					69.58
+				]
+			],
+			"missing": [],
+			"name": "Middough Building (Theater Arts)",
+			"rooms": [
+				{
+					"centre": [
+						-593.3,
+						51.3
+					],
+					"floor": 2,
+					"kind": "class",
+					"num": "TA 211",
+					"seats": 20
+				},
+				{
+					"centre": [
+						-602.2,
+						52.9
+					],
+					"floor": 2,
+					"kind": "class",
+					"num": "TA 215",
+					"seats": 20
+				},
+				{
+					"centre": [
+						-611.1,
+						54.5
+					],
+					"floor": 2,
+					"kind": "class",
+					"num": "TA 217",
+					"seats": 20
+				},
+				{
+					"centre": [
+						-619.9,
+						56.1
+					],
+					"floor": 2,
+					"kind": "class",
+					"num": "TA 218",
+					"seats": 20
+				},
+				{
+					"centre": [
+						-627.4,
+						57.5
+					],
+					"floor": 2,
+					"kind": "class",
+					"num": "TA 219",
+					"seats": 8
+				},
+				{
+					"centre": [
+						-635.2,
+						58.9
+					],
+					"floor": 2,
+					"kind": "class",
+					"num": "TA 220",
+					"seats": 18
+				},
+				{
+					"centre": [
+						-644.0,
+						60.5
+					],
+					"floor": 2,
+					"kind": "class",
+					"num": "TA 235",
+					"seats": 20
+				},
+				{
+					"centre": [
+						-654.3,
+						62.4
+					],
+					"floor": 2,
+					"kind": "class",
+					"num": "TA 236",
+					"seats": 40
+				},
+				{
+					"centre": [
+						-592.9,
+						62.4
+					],
+					"floor": 2,
+					"kind": "class",
+					"num": "TA 252",
+					"seats": 40
+				},
+				{
+					"centre": [
+						-602.4,
+						64.1
+					],
+					"floor": 2,
+					"kind": "class",
+					"num": "TA 254",
+					"seats": 16
+				},
+				{
+					"centre": [
+						-593.3,
+						51.3
+					],
+					"floor": 5,
+					"kind": "class",
+					"num": "TA 503",
+					"seats": 20
+				},
+				{
+					"centre": [
+						-601.5,
+						52.8
+					],
+					"floor": 5,
+					"kind": "class",
+					"num": "TA 515",
+					"seats": 16
+				},
+				{
+					"centre": [
+						-608.8,
+						54.1
+					],
+					"floor": 5,
+					"kind": "class",
+					"num": "TA 519",
+					"seats": 16
+				},
+				{
+					"centre": [
+						-616.2,
+						55.4
+					],
+					"floor": 5,
+					"kind": "class",
+					"num": "TA 521",
+					"seats": 16
+				},
+				{
+					"centre": [
+						-623.6,
+						56.8
+					],
+					"floor": 5,
+					"kind": "class",
+					"num": "TA 523",
+					"seats": 16
+				},
+				{
+					"centre": [
+						-631.7,
+						58.3
+					],
+					"floor": 5,
+					"kind": "class",
+					"num": "TA 533",
+					"seats": 18
+				},
+				{
+					"centre": [
+						-639.8,
+						59.7
+					],
+					"floor": 5,
+					"kind": "class",
+					"num": "TA 536",
+					"seats": 12
+				}
+			],
+			"stairs": [
+				1,
+				5
+			],
+			"y": [
+				0.0,
+				4.0,
+				8.0,
+				12.0,
+				16.0
+			]
+		},
+		"UR": {
+			"door": [
+				-362.051391601562,
+				125.403434753418
+			],
+			"floors": [
+				0,
+				1,
+				2,
+				3
+			],
+			"hours": "urban",
+			"main": [
+				[
+					-369.63,
+					65.39
+				],
+				[
+					-362.42,
+					122.49
+				]
+			],
+			"missing": [],
+			"name": "Glickman-Miller Hall (Urban)",
+			"rooms": [
+				{
+					"centre": [
+						-374.5,
+						74.4
+					],
+					"floor": 0,
+					"kind": "class",
+					"num": "UR 25",
+					"seats": 40
+				},
+				{
+					"centre": [
+						-373.5,
+						82.8
+					],
+					"floor": 0,
+					"kind": "class",
+					"num": "UR 27",
+					"seats": 25
+				},
+				{
+					"centre": [
+						-372.5,
+						90.7
+					],
+					"floor": 0,
+					"kind": "class",
+					"num": "UR 40",
+					"seats": 28
+				},
+				{
+					"centre": [
+						-374.5,
+						74.4
+					],
+					"floor": 1,
+					"kind": "class",
+					"num": "UR 106",
+					"seats": 40
+				},
+				{
+					"centre": [
+						-373.4,
+						83.3
+					],
+					"floor": 1,
+					"kind": "class",
+					"num": "UR 107",
+					"seats": 34
+				},
+				{
+					"centre": [
+						-372.4,
+						91.3
+					],
+					"floor": 1,
+					"kind": "class",
+					"num": "UR 108",
+					"seats": 25
+				},
+				{
+					"centre": [
+						-371.2,
+						100.6
+					],
+					"floor": 1,
+					"kind": "class",
+					"num": "UR 112",
+					"seats": 60
+				},
+				{
+					"centre": [
+						-374.5,
+						74.4
+					],
+					"floor": 2,
+					"kind": "class",
+					"num": "UR 241",
+					"seats": 40
+				},
+				{
+					"centre": [
+						-373.4,
+						83.3
+					],
+					"floor": 2,
+					"kind": "class",
+					"num": "UR 243",
+					"seats": 30
+				},
+				{
+					"centre": [
+						-372.4,
+						91.3
+					],
+					"floor": 2,
+					"kind": "class",
+					"num": "UR 247",
+					"seats": 20
+				},
+				{
+					"centre": [
+						-371.1,
+						101.5
+					],
+					"floor": 2,
+					"kind": "class",
+					"num": "UR 254",
+					"seats": 80
+				},
+				{
+					"centre": [
+						-374.7,
+						72.9
+					],
+					"floor": 3,
+					"kind": "class",
+					"num": "UR 326",
+					"seats": 12
+				}
+			],
+			"stairs": [
+				0,
+				3
+			],
+			"y": [
+				-4.2,
+				0.0,
+				4.6,
+				8.8
+			]
+		},
+		"WH": {
+			"door": [
+				102.047630310059,
+				-114.749877929688
+			],
+			"floors": [
+				1,
+				2,
+				3,
+				4
+			],
+			"hours": "washkewicz",
+			"main": [
+				[
+					104.55,
+					-115.07
+				],
+				[
+					200.37,
+					-127.2
+				]
+			],
+			"missing": [],
+			"name": "Washkewicz Hall",
+			"rooms": [
+				{
+					"centre": [
+						154.2,
+						-115.8
+					],
+					"floor": 1,
+					"kind": "lab",
+					"num": "WH 105",
+					"seats": 36
+				},
+				{
+					"centre": [
+						110.7,
+						-121.4
+					],
+					"floor": 1,
+					"kind": "class",
+					"num": "WH 118",
+					"seats": 48
+				},
+				{
+					"centre": [
+						123.2,
+						-123.0
+					],
+					"floor": 1,
+					"kind": "lab",
+					"num": "WH 120",
+					"seats": 25
+				},
+				{
+					"centre": [
+						111.0,
+						-121.4
+					],
+					"floor": 2,
+					"kind": "class",
+					"num": "WH 203",
+					"seats": 50
+				},
+				{
+					"centre": [
+						153.8,
+						-115.8
+					],
+					"floor": 2,
+					"kind": "class",
+					"num": "WH 205",
+					"seats": 45
+				},
+				{
+					"centre": [
+						123.2,
+						-123.0
+					],
+					"floor": 2,
+					"kind": "lab",
+					"num": "WH 218",
+					"seats": 25
+				},
+				{
+					"centre": [
+						134.1,
+						-124.4
+					],
+					"floor": 2,
+					"kind": "lab",
+					"num": "WH 220",
+					"seats": 25
+				},
+				{
+					"centre": [
+						147.4,
+						-126.0
+					],
+					"floor": 2,
+					"kind": "class",
+					"num": "WH 221",
+					"seats": 58
+				},
+				{
+					"centre": [
+						162.0,
+						-127.9
+					],
+					"floor": 2,
+					"kind": "class",
+					"num": "WH 222",
+					"seats": 50
+				},
+				{
+					"centre": [
+						174.4,
+						-129.5
+					],
+					"floor": 2,
+					"kind": "class",
+					"num": "WH 223",
+					"seats": 35
+				},
+				{
+					"centre": [
+						186.1,
+						-130.9
+					],
+					"floor": 2,
+					"kind": "class",
+					"num": "WH 224",
+					"seats": 48
+				},
+				{
+					"centre": [
+						153.5,
+						-115.7
+					],
+					"floor": 3,
+					"kind": "class",
+					"num": "WH 318",
+					"seats": 40
+				},
+				{
+					"centre": [
+						107.1,
+						-120.9
+					],
+					"floor": 3,
+					"kind": "class",
+					"num": "WH 321",
+					"seats": 6
+				},
+				{
+					"centre": [
+						114.9,
+						-121.9
+					],
+					"floor": 3,
+					"kind": "class",
+					"num": "WH 323",
+					"seats": 24
+				},
+				{
+					"centre": [
+						152.0,
+						-115.5
+					],
+					"floor": 4,
+					"kind": "class",
+					"num": "WH 401",
+					"seats": 24
+				},
+				{
+					"centre": [
+						112.9,
+						-121.7
+					],
+					"floor": 4,
+					"kind": "class",
+					"num": "WH 405",
+					"seats": 65
+				}
+			],
+			"stairs": [
+				1,
+				4
+			],
+			"y": [
+				0.0,
+				4.0,
+				8.0,
+				12.0
+			]
+		}
+	},
+	"note": "What tools/interiors/class_buildings.gd placed: every position here is no reference (a rule)."
+}

@@ -1,0 +1,1481 @@
+{
+ "note": "Berkman Hall floors 1-4, from tools/berkman_layout.py. Rooms, numbers, floors and seats: see seats_src. Positions of everything here: no reference (a rule; no floor plan of these floors was found).",
+ "timetable_source": "CSU CampusNet public Class Search, collected 2026-12-02",
+ "floors": {
+  "1": {
+   "y": 0.0,
+   "ceil": 3.0
+  },
+  "2": {
+   "y": 4.6,
+   "ceil": 3.0
+  },
+  "3": {
+   "y": 8.8,
+   "ceil": 3.0
+  },
+  "4": {
+   "y": 13.0,
+   "ceil": 3.0
+  }
+ },
+ "corridors": {
+  "1": [
+   [
+    68.4,
+    -108.0,
+    72.0,
+    38.0,
+    "main"
+   ],
+   [
+    34.0,
+    -99.6,
+    68.4,
+    -96.0,
+    "north"
+   ],
+   [
+    37.0,
+    -96.0,
+    40.0,
+    -92.0,
+    "to the lobby"
+   ],
+   [
+    63.0,
+    -84.6,
+    68.4,
+    -82.6,
+    "to the auditorium"
+   ],
+   [
+    66.9,
+    38.0,
+    73.5,
+    45.0,
+    "south lounge"
+   ]
+  ],
+  "2": [
+   [
+    68.4,
+    -108.0,
+    72.0,
+    38.0,
+    "main"
+   ],
+   [
+    51.99,
+    1.5399999999999998,
+    70.2,
+    5.14,
+    "Innerlink from the Student Center"
+   ],
+   [
+    70.2,
+    -33.8,
+    88.36,
+    -30.2,
+    "Innerlink to Science and Research"
+   ],
+   [
+    63.0,
+    -71.7,
+    68.4,
+    -69.7,
+    "to the auditorium"
+   ],
+   [
+    66.9,
+    38.0,
+    73.5,
+    45.0,
+    "south lounge"
+   ]
+  ],
+  "3": [
+   [
+    68.4,
+    -108.0,
+    72.0,
+    38.0,
+    "main"
+   ],
+   [
+    63.0,
+    -62.7,
+    68.4,
+    -60.7,
+    "to the auditorium"
+   ],
+   [
+    47.5,
+    -109.0,
+    68.4,
+    -106.0,
+    "north link"
+   ],
+   [
+    66.9,
+    38.0,
+    73.5,
+    45.0,
+    "south lounge"
+   ]
+  ],
+  "4": [
+   [
+    68.4,
+    -108.0,
+    72.0,
+    38.0,
+    "main"
+   ],
+   [
+    47.5,
+    -106.0,
+    50.5,
+    -30.0,
+    "west"
+   ],
+   [
+    47.5,
+    -33.0,
+    68.4,
+    -30.0,
+    "west, south link"
+   ],
+   [
+    47.5,
+    -109.0,
+    68.4,
+    -106.0,
+    "west, north link"
+   ],
+   [
+    66.9,
+    38.0,
+    73.5,
+    45.0,
+    "south lounge"
+   ]
+  ]
+ },
+ "rooms": [
+  {
+   "num": "103",
+   "floor": 1,
+   "seats": 25,
+   "seats_src": "the largest section cap CSU's Fall 2026 timetable puts in it (a cap, not a chair count)",
+   "note": "",
+   "sections": 4,
+   "rect": [
+    34.0,
+    -107.85,
+    40.15,
+    -99.85
+   ],
+   "kind": "room",
+   "side": "n",
+   "corridor": "north",
+   "rows": 3,
+   "per_row": 9
+  },
+  {
+   "num": "104",
+   "floor": 1,
+   "seats": 25,
+   "seats_src": "the largest section cap CSU's Fall 2026 timetable puts in it (a cap, not a chair count)",
+   "note": "",
+   "sections": 6,
+   "rect": [
+    40.5,
+    -107.85,
+    46.65,
+    -99.85
+   ],
+   "kind": "room",
+   "side": "n",
+   "corridor": "north",
+   "rows": 3,
+   "per_row": 9
+  },
+  {
+   "num": "134",
+   "floor": 1,
+   "seats": 73,
+   "seats_src": "CSU room capacity table (2020): 73 fixed seats",
+   "note": "CSU's sources disagree: the Fall 2026 timetable has a section of up to 125 in it.",
+   "sections": 6,
+   "rect": [
+    47.0,
+    -107.85,
+    58.85,
+    -99.85
+   ],
+   "kind": "room",
+   "side": "n",
+   "corridor": "north",
+   "rows": 9,
+   "per_row": 9
+  },
+  {
+   "num": "136",
+   "floor": 1,
+   "seats": 15,
+   "seats_src": "the largest section cap CSU's Fall 2026 timetable puts in it (a cap, not a chair count)",
+   "note": "",
+   "sections": 2,
+   "rect": [
+    59.5,
+    -107.85,
+    65.5,
+    -99.85
+   ],
+   "kind": "room",
+   "side": "n",
+   "corridor": "north",
+   "rows": 2,
+   "per_row": 9
+  },
+  {
+   "num": "201",
+   "floor": 2,
+   "seats": 228,
+   "seats_src": "CSU room capacity table (2020): 228 fixed seats",
+   "note": "The Fall 2026 timetable caps its largest section at 200.",
+   "sections": 10,
+   "rect": [
+    55.0,
+    5.5,
+    68.0,
+    20.5
+   ],
+   "kind": "hall",
+   "door": null
+  },
+  {
+   "num": "202",
+   "floor": 2,
+   "seats": 228,
+   "seats_src": "CSU room capacity table (2020): 228 fixed seats",
+   "note": "The Fall 2026 timetable caps its largest section at 200.",
+   "sections": 2,
+   "rect": [
+    72.4,
+    -49.5,
+    84.9,
+    -34.5
+   ],
+   "kind": "hall",
+   "door": null
+  },
+  {
+   "num": "213",
+   "floor": 2,
+   "seats": 28,
+   "seats_src": "the largest section cap CSU's Fall 2026 timetable puts in it (a cap, not a chair count)",
+   "note": "",
+   "sections": 4,
+   "rect": [
+    60.15,
+    -108.0,
+    68.15,
+    -100.9
+   ],
+   "kind": "room",
+   "side": "w",
+   "corridor": "main",
+   "rows": 4,
+   "per_row": 9
+  },
+  {
+   "num": "224",
+   "floor": 2,
+   "seats": 27,
+   "seats_src": "the largest section cap CSU's Fall 2026 timetable puts in it (a cap, not a chair count)",
+   "note": "",
+   "sections": 9,
+   "rect": [
+    60.15,
+    -59.5,
+    68.15,
+    -53.35
+   ],
+   "kind": "room",
+   "side": "w",
+   "corridor": "main",
+   "rows": 3,
+   "per_row": 9
+  },
+  {
+   "num": "301",
+   "floor": 3,
+   "seats": 40,
+   "seats_src": "the largest section cap CSU's Fall 2026 timetable puts in it (a cap, not a chair count)",
+   "note": "",
+   "sections": 13,
+   "rect": [
+    60.15,
+    -105.5,
+    68.15,
+    -97.45
+   ],
+   "kind": "room",
+   "side": "w",
+   "corridor": "main",
+   "rows": 5,
+   "per_row": 9
+  },
+  {
+   "num": "302",
+   "floor": 3,
+   "seats": 48,
+   "seats_src": "the largest section cap CSU's Fall 2026 timetable puts in it (a cap, not a chair count)",
+   "note": "",
+   "sections": 12,
+   "rect": [
+    60.15,
+    -59.5,
+    68.15,
+    -50.5
+   ],
+   "kind": "room",
+   "side": "w",
+   "corridor": "main",
+   "rows": 6,
+   "per_row": 9
+  },
+  {
+   "num": "303",
+   "floor": 3,
+   "seats": 45,
+   "seats_src": "the largest section cap CSU's Fall 2026 timetable puts in it (a cap, not a chair count)",
+   "note": "",
+   "sections": 8,
+   "rect": [
+    60.15,
+    -50.0,
+    68.15,
+    -41.95
+   ],
+   "kind": "room",
+   "side": "w",
+   "corridor": "main",
+   "rows": 5,
+   "per_row": 9
+  },
+  {
+   "num": "304",
+   "floor": 3,
+   "seats": 35,
+   "seats_src": "the largest section cap CSU's Fall 2026 timetable puts in it (a cap, not a chair count)",
+   "note": "",
+   "sections": 16,
+   "rect": [
+    60.15,
+    -41.5,
+    68.15,
+    -34.4
+   ],
+   "kind": "room",
+   "side": "w",
+   "corridor": "main",
+   "rows": 4,
+   "per_row": 9
+  },
+  {
+   "num": "305",
+   "floor": 3,
+   "seats": 40,
+   "seats_src": "the largest section cap CSU's Fall 2026 timetable puts in it (a cap, not a chair count)",
+   "note": "",
+   "sections": 7,
+   "rect": [
+    60.15,
+    -34.0,
+    68.15,
+    -25.95
+   ],
+   "kind": "room",
+   "side": "w",
+   "corridor": "main",
+   "rows": 5,
+   "per_row": 9
+  },
+  {
+   "num": "306A",
+   "floor": 3,
+   "seats": 35,
+   "seats_src": "the largest section cap CSU's Fall 2026 timetable puts in it (a cap, not a chair count)",
+   "note": "",
+   "sections": 15,
+   "rect": [
+    60.15,
+    -25.5,
+    68.15,
+    -18.4
+   ],
+   "kind": "room",
+   "side": "w",
+   "corridor": "main",
+   "rows": 4,
+   "per_row": 9
+  },
+  {
+   "num": "306B",
+   "floor": 3,
+   "seats": 35,
+   "seats_src": "the largest section cap CSU's Fall 2026 timetable puts in it (a cap, not a chair count)",
+   "note": "",
+   "sections": 9,
+   "rect": [
+    60.15,
+    -18.0,
+    68.15,
+    -10.9
+   ],
+   "kind": "room",
+   "side": "w",
+   "corridor": "main",
+   "rows": 4,
+   "per_row": 9
+  },
+  {
+   "num": "307A",
+   "floor": 3,
+   "seats": 45,
+   "seats_src": "the largest section cap CSU's Fall 2026 timetable puts in it (a cap, not a chair count)",
+   "note": "",
+   "sections": 11,
+   "rect": [
+    60.15,
+    -10.5,
+    68.15,
+    -2.45
+   ],
+   "kind": "room",
+   "side": "w",
+   "corridor": "main",
+   "rows": 5,
+   "per_row": 9
+  },
+  {
+   "num": "308",
+   "floor": 3,
+   "seats": 40,
+   "seats_src": "the largest section cap CSU's Fall 2026 timetable puts in it (a cap, not a chair count)",
+   "note": "",
+   "sections": 15,
+   "rect": [
+    53.4,
+    -2.0,
+    68.15,
+    6.05
+   ],
+   "kind": "room",
+   "side": "w",
+   "corridor": "main",
+   "rows": 5,
+   "per_row": 9,
+   "outer": "w"
+  },
+  {
+   "num": "312",
+   "floor": 3,
+   "seats": 37,
+   "seats_src": "the largest section cap CSU's Fall 2026 timetable puts in it (a cap, not a chair count)",
+   "note": "",
+   "sections": 8,
+   "rect": [
+    54.65,
+    6.5,
+    68.15,
+    14.55
+   ],
+   "kind": "room",
+   "side": "w",
+   "corridor": "main",
+   "rows": 5,
+   "per_row": 9,
+   "outer": "w"
+  },
+  {
+   "num": "313",
+   "floor": 3,
+   "seats": 35,
+   "seats_src": "the largest section cap CSU's Fall 2026 timetable puts in it (a cap, not a chair count)",
+   "note": "",
+   "sections": 8,
+   "rect": [
+    55.65,
+    15.0,
+    68.15,
+    22.1
+   ],
+   "kind": "room",
+   "side": "w",
+   "corridor": "main",
+   "rows": 4,
+   "per_row": 9,
+   "outer": "w"
+  },
+  {
+   "num": "316",
+   "floor": 3,
+   "seats": 35,
+   "seats_src": "the largest section cap CSU's Fall 2026 timetable puts in it (a cap, not a chair count)",
+   "note": "",
+   "sections": 8,
+   "rect": [
+    56.4,
+    22.5,
+    68.15,
+    29.6
+   ],
+   "kind": "room",
+   "side": "w",
+   "corridor": "main",
+   "rows": 4,
+   "per_row": 9,
+   "outer": "w"
+  },
+  {
+   "num": "317",
+   "floor": 3,
+   "seats": 45,
+   "seats_src": "the largest section cap CSU's Fall 2026 timetable puts in it (a cap, not a chair count)",
+   "note": "",
+   "sections": 8,
+   "rect": [
+    72.25,
+    -80.5,
+    80.5,
+    -72.45
+   ],
+   "kind": "room",
+   "side": "e",
+   "corridor": "main",
+   "rows": 5,
+   "per_row": 9,
+   "outer": "e"
+  },
+  {
+   "num": "318",
+   "floor": 3,
+   "seats": 26,
+   "seats_src": "the largest section cap CSU's Fall 2026 timetable puts in it (a cap, not a chair count)",
+   "note": "",
+   "sections": 12,
+   "rect": [
+    57.4,
+    30.0,
+    68.15,
+    36.15
+   ],
+   "kind": "room",
+   "side": "w",
+   "corridor": "main",
+   "rows": 3,
+   "per_row": 9,
+   "outer": "w"
+  },
+  {
+   "num": "319",
+   "floor": 3,
+   "seats": 25,
+   "seats_src": "the largest section cap CSU's Fall 2026 timetable puts in it (a cap, not a chair count)",
+   "note": "",
+   "sections": 15,
+   "rect": [
+    72.25,
+    -72.0,
+    81.5,
+    -65.85
+   ],
+   "kind": "room",
+   "side": "e",
+   "corridor": "main",
+   "rows": 3,
+   "per_row": 9,
+   "outer": "e"
+  },
+  {
+   "num": "323",
+   "floor": 3,
+   "seats": 50,
+   "seats_src": "the largest section cap CSU's Fall 2026 timetable puts in it (a cap, not a chair count)",
+   "note": "",
+   "sections": 14,
+   "rect": [
+    72.25,
+    -65.5,
+    82.5,
+    -56.5
+   ],
+   "kind": "room",
+   "side": "e",
+   "corridor": "main",
+   "rows": 6,
+   "per_row": 9,
+   "outer": "e"
+  },
+  {
+   "num": "325",
+   "floor": 3,
+   "seats": 50,
+   "seats_src": "the largest section cap CSU's Fall 2026 timetable puts in it (a cap, not a chair count)",
+   "note": "",
+   "sections": 11,
+   "rect": [
+    72.25,
+    -56.0,
+    83.75,
+    -47.0
+   ],
+   "kind": "room",
+   "side": "e",
+   "corridor": "main",
+   "rows": 6,
+   "per_row": 9,
+   "outer": "e"
+  },
+  {
+   "num": "326",
+   "floor": 3,
+   "seats": 35,
+   "seats_src": "the largest section cap CSU's Fall 2026 timetable puts in it (a cap, not a chair count)",
+   "note": "",
+   "sections": 2,
+   "rect": [
+    72.25,
+    -46.5,
+    85.25,
+    -39.4
+   ],
+   "kind": "room",
+   "side": "e",
+   "corridor": "main",
+   "rows": 4,
+   "per_row": 9,
+   "outer": "e"
+  },
+  {
+   "num": "327",
+   "floor": 3,
+   "seats": 42,
+   "seats_src": "the largest section cap CSU's Fall 2026 timetable puts in it (a cap, not a chair count)",
+   "note": "",
+   "sections": 9,
+   "rect": [
+    72.25,
+    -39.0,
+    86.25,
+    -30.95
+   ],
+   "kind": "room",
+   "side": "e",
+   "corridor": "main",
+   "rows": 5,
+   "per_row": 9,
+   "outer": "e"
+  },
+  {
+   "num": "328",
+   "floor": 3,
+   "seats": 48,
+   "seats_src": "the largest section cap CSU's Fall 2026 timetable puts in it (a cap, not a chair count)",
+   "note": "",
+   "sections": 7,
+   "rect": [
+    72.25,
+    -30.5,
+    87.25,
+    -21.5
+   ],
+   "kind": "room",
+   "side": "e",
+   "corridor": "main",
+   "rows": 6,
+   "per_row": 9,
+   "outer": "e"
+  },
+  {
+   "num": "330",
+   "floor": 3,
+   "seats": 32,
+   "seats_src": "the largest section cap CSU's Fall 2026 timetable puts in it (a cap, not a chair count)",
+   "note": "",
+   "sections": 13,
+   "rect": [
+    72.25,
+    -21.0,
+    80.25,
+    -13.9
+   ],
+   "kind": "room",
+   "side": "e",
+   "corridor": "main",
+   "rows": 4,
+   "per_row": 9
+  },
+  {
+   "num": "332",
+   "floor": 3,
+   "seats": 40,
+   "seats_src": "the largest section cap CSU's Fall 2026 timetable puts in it (a cap, not a chair count)",
+   "note": "",
+   "sections": 11,
+   "rect": [
+    72.25,
+    -13.5,
+    80.25,
+    -5.45
+   ],
+   "kind": "room",
+   "side": "e",
+   "corridor": "main",
+   "rows": 5,
+   "per_row": 9
+  },
+  {
+   "num": "352",
+   "floor": 3,
+   "seats": 20,
+   "seats_src": "the largest section cap CSU's Fall 2026 timetable puts in it (a cap, not a chair count)",
+   "note": "",
+   "sections": 2,
+   "rect": [
+    72.25,
+    -5.0,
+    80.25,
+    1.15
+   ],
+   "kind": "room",
+   "side": "e",
+   "corridor": "main",
+   "rows": 3,
+   "per_row": 9
+  },
+  {
+   "num": "353",
+   "floor": 3,
+   "seats": 15,
+   "seats_src": "the largest section cap CSU's Fall 2026 timetable puts in it (a cap, not a chair count)",
+   "note": "",
+   "sections": 1,
+   "rect": [
+    72.25,
+    1.5,
+    80.25,
+    7.5
+   ],
+   "kind": "room",
+   "side": "e",
+   "corridor": "main",
+   "rows": 2,
+   "per_row": 9
+  },
+  {
+   "num": "401",
+   "floor": 4,
+   "seats": 65,
+   "seats_src": "the largest section cap CSU's Fall 2026 timetable puts in it (a cap, not a chair count)",
+   "note": "",
+   "sections": 9,
+   "rect": [
+    60.15,
+    -105.5,
+    68.15,
+    -94.6
+   ],
+   "kind": "room",
+   "side": "w",
+   "corridor": "main",
+   "rows": 8,
+   "per_row": 9
+  },
+  {
+   "num": "402",
+   "floor": 4,
+   "seats": 30,
+   "seats_src": "the largest section cap CSU's Fall 2026 timetable puts in it (a cap, not a chair count)",
+   "note": "",
+   "sections": 7,
+   "rect": [
+    60.15,
+    -94.0,
+    68.15,
+    -86.9
+   ],
+   "kind": "room",
+   "side": "w",
+   "corridor": "main",
+   "rows": 4,
+   "per_row": 9
+  },
+  {
+   "num": "405",
+   "floor": 4,
+   "seats": 80,
+   "seats_src": "the largest section cap CSU's Fall 2026 timetable puts in it (a cap, not a chair count)",
+   "note": "",
+   "sections": 7,
+   "rect": [
+    60.15,
+    -86.5,
+    68.15,
+    -74.65
+   ],
+   "kind": "room",
+   "side": "w",
+   "corridor": "main",
+   "rows": 9,
+   "per_row": 9
+  },
+  {
+   "num": "406",
+   "floor": 4,
+   "seats": 40,
+   "seats_src": "the largest section cap CSU's Fall 2026 timetable puts in it (a cap, not a chair count)",
+   "note": "",
+   "sections": 11,
+   "rect": [
+    60.15,
+    -74.0,
+    68.15,
+    -65.95
+   ],
+   "kind": "room",
+   "side": "w",
+   "corridor": "main",
+   "rows": 5,
+   "per_row": 9
+  },
+  {
+   "num": "407",
+   "floor": 4,
+   "seats": 35,
+   "seats_src": "the largest section cap CSU's Fall 2026 timetable puts in it (a cap, not a chair count)",
+   "note": "",
+   "sections": 11,
+   "rect": [
+    60.15,
+    -65.5,
+    68.15,
+    -58.4
+   ],
+   "kind": "room",
+   "side": "w",
+   "corridor": "main",
+   "rows": 4,
+   "per_row": 9
+  },
+  {
+   "num": "409",
+   "floor": 4,
+   "seats": 90,
+   "seats_src": "the largest section cap CSU's Fall 2026 timetable puts in it (a cap, not a chair count)",
+   "note": "",
+   "sections": 2,
+   "rect": [
+    60.15,
+    -58.0,
+    68.15,
+    -45.2
+   ],
+   "kind": "room",
+   "side": "w",
+   "corridor": "main",
+   "rows": 10,
+   "per_row": 9
+  },
+  {
+   "num": "417",
+   "floor": 4,
+   "seats": 30,
+   "seats_src": "the largest section cap CSU's Fall 2026 timetable puts in it (a cap, not a chair count)",
+   "note": "",
+   "sections": 2,
+   "rect": [
+    60.15,
+    -44.5,
+    68.15,
+    -37.4
+   ],
+   "kind": "room",
+   "side": "w",
+   "corridor": "main",
+   "rows": 4,
+   "per_row": 9
+  },
+  {
+   "num": "418",
+   "floor": 4,
+   "seats": 54,
+   "seats_src": "the largest section cap CSU's Fall 2026 timetable puts in it (a cap, not a chair count)",
+   "note": "",
+   "sections": 7,
+   "rect": [
+    60.15,
+    -29.5,
+    68.15,
+    -20.5
+   ],
+   "kind": "room",
+   "side": "w",
+   "corridor": "main",
+   "rows": 6,
+   "per_row": 9
+  },
+  {
+   "num": "419",
+   "floor": 4,
+   "seats": 15,
+   "seats_src": "the largest section cap CSU's Fall 2026 timetable puts in it (a cap, not a chair count)",
+   "note": "",
+   "sections": 3,
+   "rect": [
+    60.15,
+    -20.0,
+    68.15,
+    -14.0
+   ],
+   "kind": "room",
+   "side": "w",
+   "corridor": "main",
+   "rows": 2,
+   "per_row": 9
+  },
+  {
+   "num": "420",
+   "floor": 4,
+   "seats": 60,
+   "seats_src": "the largest section cap CSU's Fall 2026 timetable puts in it (a cap, not a chair count)",
+   "note": "",
+   "sections": 10,
+   "rect": [
+    60.15,
+    -13.5,
+    68.15,
+    -3.55
+   ],
+   "kind": "room",
+   "side": "w",
+   "corridor": "main",
+   "rows": 7,
+   "per_row": 9
+  },
+  {
+   "num": "421",
+   "floor": 4,
+   "seats": 26,
+   "seats_src": "the largest section cap CSU's Fall 2026 timetable puts in it (a cap, not a chair count)",
+   "note": "",
+   "sections": 4,
+   "rect": [
+    53.15,
+    -3.0,
+    68.15,
+    3.15
+   ],
+   "kind": "room",
+   "side": "w",
+   "corridor": "main",
+   "rows": 3,
+   "per_row": 9,
+   "outer": "w"
+  },
+  {
+   "num": "422",
+   "floor": 4,
+   "seats": 30,
+   "seats_src": "the largest section cap CSU's Fall 2026 timetable puts in it (a cap, not a chair count)",
+   "note": "",
+   "sections": 8,
+   "rect": [
+    53.9,
+    3.5,
+    68.15,
+    10.6
+   ],
+   "kind": "room",
+   "side": "w",
+   "corridor": "main",
+   "rows": 4,
+   "per_row": 9,
+   "outer": "w"
+  },
+  {
+   "num": "423",
+   "floor": 4,
+   "seats": 60,
+   "seats_src": "the largest section cap CSU's Fall 2026 timetable puts in it (a cap, not a chair count)",
+   "note": "",
+   "sections": 7,
+   "rect": [
+    55.4,
+    11.0,
+    68.15,
+    20.95
+   ],
+   "kind": "room",
+   "side": "w",
+   "corridor": "main",
+   "rows": 7,
+   "per_row": 9,
+   "outer": "w"
+  },
+  {
+   "num": "424",
+   "floor": 4,
+   "seats": 36,
+   "seats_src": "the largest section cap CSU's Fall 2026 timetable puts in it (a cap, not a chair count)",
+   "note": "",
+   "sections": 11,
+   "rect": [
+    56.4,
+    21.5,
+    68.15,
+    28.6
+   ],
+   "kind": "room",
+   "side": "w",
+   "corridor": "main",
+   "rows": 4,
+   "per_row": 9,
+   "outer": "w"
+  },
+  {
+   "num": "427",
+   "floor": 4,
+   "seats": 30,
+   "seats_src": "the largest section cap CSU's Fall 2026 timetable puts in it (a cap, not a chair count)",
+   "note": "",
+   "sections": 6,
+   "rect": [
+    57.4,
+    29.0,
+    68.15,
+    36.1
+   ],
+   "kind": "room",
+   "side": "w",
+   "corridor": "main",
+   "rows": 4,
+   "per_row": 9,
+   "outer": "w"
+  },
+  {
+   "num": "429",
+   "floor": 4,
+   "seats": 40,
+   "seats_src": "the largest section cap CSU's Fall 2026 timetable puts in it (a cap, not a chair count)",
+   "note": "",
+   "sections": 8,
+   "rect": [
+    72.25,
+    -80.5,
+    80.5,
+    -72.45
+   ],
+   "kind": "room",
+   "side": "e",
+   "corridor": "main",
+   "rows": 5,
+   "per_row": 9,
+   "outer": "e"
+  },
+  {
+   "num": "430",
+   "floor": 4,
+   "seats": 60,
+   "seats_src": "the largest section cap CSU's Fall 2026 timetable puts in it (a cap, not a chair count)",
+   "note": "",
+   "sections": 11,
+   "rect": [
+    72.25,
+    -72.0,
+    81.5,
+    -62.05
+   ],
+   "kind": "room",
+   "side": "e",
+   "corridor": "main",
+   "rows": 7,
+   "per_row": 9,
+   "outer": "e"
+  },
+  {
+   "num": "431",
+   "floor": 4,
+   "seats": 45,
+   "seats_src": "the largest section cap CSU's Fall 2026 timetable puts in it (a cap, not a chair count)",
+   "note": "",
+   "sections": 7,
+   "rect": [
+    72.25,
+    -61.5,
+    83.0,
+    -53.45
+   ],
+   "kind": "room",
+   "side": "e",
+   "corridor": "main",
+   "rows": 5,
+   "per_row": 9,
+   "outer": "e"
+  },
+  {
+   "num": "433",
+   "floor": 4,
+   "seats": 50,
+   "seats_src": "the largest section cap CSU's Fall 2026 timetable puts in it (a cap, not a chair count)",
+   "note": "",
+   "sections": 6,
+   "rect": [
+    72.25,
+    -53.0,
+    84.25,
+    -44.0
+   ],
+   "kind": "room",
+   "side": "e",
+   "corridor": "main",
+   "rows": 6,
+   "per_row": 9,
+   "outer": "e"
+  },
+  {
+   "num": "435",
+   "floor": 4,
+   "seats": 31,
+   "seats_src": "the largest section cap CSU's Fall 2026 timetable puts in it (a cap, not a chair count)",
+   "note": "",
+   "sections": 3,
+   "rect": [
+    72.25,
+    -43.5,
+    85.75,
+    -36.4
+   ],
+   "kind": "room",
+   "side": "e",
+   "corridor": "main",
+   "rows": 4,
+   "per_row": 9,
+   "outer": "e"
+  },
+  {
+   "num": "436",
+   "floor": 4,
+   "seats": 90,
+   "seats_src": "the largest section cap CSU's Fall 2026 timetable puts in it (a cap, not a chair count)",
+   "note": "",
+   "sections": 3,
+   "rect": [
+    72.25,
+    -36.0,
+    86.75,
+    -23.2
+   ],
+   "kind": "room",
+   "side": "e",
+   "corridor": "main",
+   "rows": 10,
+   "per_row": 9,
+   "outer": "e"
+  },
+  {
+   "num": "437",
+   "floor": 4,
+   "seats": 75,
+   "seats_src": "the largest section cap CSU's Fall 2026 timetable puts in it (a cap, not a chair count)",
+   "note": "",
+   "sections": 5,
+   "rect": [
+    72.25,
+    -22.5,
+    80.25,
+    -10.65
+   ],
+   "kind": "room",
+   "side": "e",
+   "corridor": "main",
+   "rows": 9,
+   "per_row": 9
+  },
+  {
+   "num": "438",
+   "floor": 4,
+   "seats": 80,
+   "seats_src": "the largest section cap CSU's Fall 2026 timetable puts in it (a cap, not a chair count)",
+   "note": "",
+   "sections": 8,
+   "rect": [
+    72.25,
+    -10.0,
+    80.25,
+    1.85
+   ],
+   "kind": "room",
+   "side": "e",
+   "corridor": "main",
+   "rows": 9,
+   "per_row": 9
+  },
+  {
+   "num": "440",
+   "floor": 4,
+   "seats": 40,
+   "seats_src": "the largest section cap CSU's Fall 2026 timetable puts in it (a cap, not a chair count)",
+   "note": "",
+   "sections": 11,
+   "rect": [
+    72.25,
+    2.5,
+    80.25,
+    10.55
+   ],
+   "kind": "room",
+   "side": "e",
+   "corridor": "main",
+   "rows": 5,
+   "per_row": 9
+  },
+  {
+   "num": "441",
+   "floor": 4,
+   "seats": 30,
+   "seats_src": "the largest section cap CSU's Fall 2026 timetable puts in it (a cap, not a chair count)",
+   "note": "",
+   "sections": 10,
+   "rect": [
+    72.25,
+    11.0,
+    80.25,
+    18.1
+   ],
+   "kind": "room",
+   "side": "e",
+   "corridor": "main",
+   "rows": 4,
+   "per_row": 9
+  },
+  {
+   "num": "443",
+   "floor": 4,
+   "seats": 48,
+   "seats_src": "the largest section cap CSU's Fall 2026 timetable puts in it (a cap, not a chair count)",
+   "note": "",
+   "sections": 3,
+   "rect": [
+    39.25,
+    -106.0,
+    47.25,
+    -97.0
+   ],
+   "kind": "room",
+   "side": "w",
+   "corridor": "west",
+   "rows": 6,
+   "per_row": 9
+  },
+  {
+   "num": "444",
+   "floor": 4,
+   "seats": 40,
+   "seats_src": "the largest section cap CSU's Fall 2026 timetable puts in it (a cap, not a chair count)",
+   "note": "",
+   "sections": 11,
+   "rect": [
+    32.75,
+    -96.5,
+    47.25,
+    -88.45
+   ],
+   "kind": "room",
+   "side": "w",
+   "corridor": "west",
+   "rows": 5,
+   "per_row": 9,
+   "outer": "w"
+  },
+  {
+   "num": "445",
+   "floor": 4,
+   "seats": 35,
+   "seats_src": "the largest section cap CSU's Fall 2026 timetable puts in it (a cap, not a chair count)",
+   "note": "",
+   "sections": 4,
+   "rect": [
+    33.75,
+    -88.0,
+    47.25,
+    -80.9
+   ],
+   "kind": "room",
+   "side": "w",
+   "corridor": "west",
+   "rows": 4,
+   "per_row": 9,
+   "outer": "w"
+  }
+ ],
+ "stairs": [
+  {
+   "id": "N",
+   "rect": [
+    72.2,
+    -104.6,
+    75.0,
+    -98.44
+   ],
+   "run": 3.3600000000000003,
+   "land": 1.5,
+   "mid": 1.3
+  },
+  {
+   "id": "S",
+   "rect": [
+    72.2,
+    27.6,
+    75.0,
+    33.760000000000005
+   ],
+   "run": 3.3600000000000003,
+   "land": 1.5,
+   "mid": 1.3
+  }
+ ],
+ "lifts": [
+  {
+   "id": "N",
+   "rect": [
+    72.2,
+    -97.2,
+    74.6,
+    -94.8
+   ],
+   "door_side": "w"
+  },
+  {
+   "id": "S",
+   "rect": [
+    72.2,
+    24.6,
+    74.6,
+    27.0
+   ],
+   "door_side": "w"
+  }
+ ],
+ "auditorium": [
+  45.0,
+  -95.4,
+  63.0,
+  -60.05
+ ],
+ "lobby": [
+  33.2,
+  -92.0,
+  45.0,
+  -79.0
+ ],
+ "footprint": [
+  [
+   58.4,
+   47.5
+  ],
+  [
+   98.3,
+   42.2
+  ],
+  [
+   75.9,
+   -115.5
+  ],
+  [
+   73.9,
+   -115.3
+  ],
+  [
+   72.8,
+   -123.3
+  ],
+  [
+   70.3,
+   -123.1
+  ],
+  [
+   70.0,
+   -126.1
+  ],
+  [
+   61.4,
+   -126.0
+  ],
+  [
+   60.6,
+   -128.5
+  ],
+  [
+   55.1,
+   -128.1
+  ],
+  [
+   54.9,
+   -130.3
+  ],
+  [
+   50.4,
+   -129.6
+  ],
+  [
+   49.8,
+   -133.4
+  ],
+  [
+   40.7,
+   -131.5
+  ],
+  [
+   40.8,
+   -129.7
+  ],
+  [
+   37.5,
+   -129.1
+  ],
+  [
+   37.6,
+   -126.8
+  ],
+  [
+   34.2,
+   -126.1
+  ],
+  [
+   35.2,
+   -118.4
+  ],
+  [
+   27.6,
+   -117.1
+  ],
+  [
+   37.6,
+   -54.1
+  ],
+  [
+   39.7,
+   -27.2
+  ],
+  [
+   48.8,
+   -25.4
+  ]
+ ],
+ "missing": []
+}

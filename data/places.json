@@ -1,0 +1,475 @@
+{
+ "note": "Places near campus. Kinds: restaurant, cafe, bakery, bar, fast_food, pizza, hotel, theatre, apartments, residence_hall, sports, lease (an empty storefront). Each src says what confirmed it. See research/places.md.",
+ "places": [
+  {
+   "n": "Chick-fil-A",
+   "sub": "Student Center food court",
+   "k": "fast_food",
+   "c": "#c8102e",
+   "at": [
+    -12.6,
+    35.3
+   ],
+   "a": "2121 Euclid Ave",
+   "src": "chick-fil-a.com location page (Manus Food Court), 2026"
+  },
+  {
+   "n": "Viking Public House",
+   "sub": "CSU",
+   "k": "restaurant",
+   "c": "#006747",
+   "at": [
+    198.0,
+    125.0
+   ],
+   "a": "2300 Euclid Ave",
+   "src": "CSU State of the University 2023 ('opened the Viking Public House on the ground floor of the Administration Center'); CSU building addresses (Administration Center, 2300 Euclid Ave); CSU dining site; viewed 2026-12-03. Building: OSM 510784003 (Parker Hannifin Administration Center). Its sign goes on the wall facing Euclid (the address-street rule)"
+  },
+  {
+   "n": "Bombay Chaat",
+   "sub": "Indian street food",
+   "k": "restaurant",
+   "c": "#e07a1f",
+   "at": [
+    -53.1,
+    122.1
+   ],
+   "a": "2044 Euclid Ave",
+   "src": "Google Maps listing, checked 2026-12-02: Indian restaurant, open, 2044 Euclid Ave; Tripadvisor 2026 listing"
+  },
+  {
+   "n": "Café Ah-Roma",
+   "sub": "coffee · sandwiches",
+   "k": "cafe",
+   "c": "#5b3a29",
+   "at": [
+    115.1,
+    95.5
+   ],
+   "a": "2230 Euclid Ave",
+   "src": "Google Maps listing, checked 2026-12-02: Cafe, open, 2230 Euclid Ave; cafeah-roma listings (patio per user brief, not independently confirmed)",
+   "patio": true
+  },
+  {
+   "n": "Subway",
+   "sub": "",
+   "k": "fast_food",
+   "c": "#008c15",
+   "at": [
+    132.6,
+    91.9
+   ],
+   "a": "2242 Euclid Ave",
+   "src": "Google Maps listing, checked 2026-12-02: Sandwich shop, open, 2242 Euclid Ave; subway.com"
+  },
+  {
+   "n": "Rascal House Pizza",
+   "sub": "",
+   "k": "pizza",
+   "c": "#b5121b",
+   "at": [
+    -229.2,
+    145.2
+   ],
+   "a": "1836 Euclid Ave",
+   "src": "Google Maps listing, checked 2026-12-02: Pizza restaurant, open, 1836 Euclid Ave, reviews and owner replies from the past week"
+  },
+  {
+   "n": "Dunkin'",
+   "sub": "",
+   "k": "cafe",
+   "c": "#ff671f",
+   "at": [
+    -312.1,
+    159.3
+   ],
+   "a": "1750 Euclid Ave",
+   "src": "Dunkin' careers posting at 1750 Euclid; mapdoor hours"
+  },
+  {
+   "n": "Pizza Hut",
+   "sub": "",
+   "k": "pizza",
+   "c": "#c8102e",
+   "at": [
+    57.9,
+    -171.2
+   ],
+   "a": "2211 Chester Ave",
+   "src": "locations.pizzahut.com Cleveland list",
+   "awning": "#8f9090",
+   "awning_src": "Google photo via Restaurantji (s7.localdatacdn.com .../184211/original/U0XgaP8XBV.jpg), viewed 2026-12-03: the Langston's silver-grey louvred metal canopy, not fabric"
+  },
+  {
+   "n": "YumVillage",
+   "sub": "Afro-Caribbean",
+   "k": "restaurant",
+   "c": "#d99a1e",
+   "at": [
+    65.8,
+    -173.4
+   ],
+   "a": "2215 Chester Ave",
+   "src": "Cleveland Scene: open in the Langston building; BBB listing",
+   "awning": "#a1a09e",
+   "awning_src": "Google photo via Restaurantji (cdn10.localdatacdn.com .../6505826/original/OcM0OuWpjT.jpeg), viewed 2026-12-03: the same Langston metal canopy"
+  },
+  {
+   "n": "Hofbräuhaus Cleveland",
+   "sub": "German beer hall",
+   "k": "restaurant",
+   "c": "#1f4e9c",
+   "at": [
+    -500.3,
+    -39.6
+   ],
+   "a": "1550 Chester Ave",
+   "src": "Playhouse Square dining guide; Tripadvisor 2026"
+  },
+  {
+   "n": "Moe's Tavern & Brewing",
+   "sub": "",
+   "k": "bar",
+   "c": "#3a2a1c",
+   "at": [
+    -457.8,
+    -157.0
+   ],
+   "a": "1740 E 17th St",
+   "src": "OpenTable listing",
+   "awning": "#6b3e46",
+   "awning_src": "Google photo via Restaurantji (s9.localdatacdn.com .../3745778/original/CGef9n2HpN.jpg), viewed 2026-12-03: dark red fabric awning; dusk photo, real colour likely brighter"
+  },
+  {
+   "n": "Corbo's Bakery",
+   "sub": "",
+   "k": "bakery",
+   "c": "#9c2b2b",
+   "at": [
+    -445.9,
+    141.1
+   ],
+   "a": "1603 Euclid Ave",
+   "src": "Playhouse Square dining guide"
+  },
+  {
+   "n": "Bin 216",
+   "sub": "",
+   "k": "bar",
+   "c": "#4a1c2c",
+   "at": [
+    -472.7,
+    142.3
+   ],
+   "a": "Euclid Ave",
+   "src": "Tripadvisor 2026 listing"
+  },
+  {
+   "n": "Sushi En",
+   "sub": "",
+   "k": "restaurant",
+   "c": "#1c1d21",
+   "at": [
+    -481.1,
+    140.0
+   ],
+   "a": "1507 Euclid Ave",
+   "src": "Playhouse Square dining guide"
+  },
+  {
+   "n": "Republic Food and Drink",
+   "sub": "",
+   "k": "restaurant",
+   "c": "#27406b",
+   "at": [
+    -498.1,
+    142.4
+   ],
+   "a": "1425 Euclid Ave",
+   "src": "Encyclopedia of Cleveland History (replaced Otto Moser's, 2019); Google Maps listing, checked 2026-12-02: New American restaurant, 1425 Euclid Ave",
+   "awning": "#413e3c",
+   "awning_src": "Tripadvisor photo via Restaurantji (s1.localdatacdn.com .../5227515/original/KJweSn1SpI.jpg), viewed 2026-12-03: three black/charcoal awnings (their lettering left out)"
+  },
+  {
+   "n": "Gochujang",
+   "sub": "Korean street food",
+   "k": "restaurant",
+   "c": "#b3261e",
+   "at": [
+    -550.9,
+    241.1
+   ],
+   "a": "1350 Euclid Ave",
+   "wall": "nearest",
+   "src": "Playhouse Square dining guide; iExit"
+  },
+  {
+   "n": "Brel's",
+   "sub": "at Crowne Plaza",
+   "k": "bar",
+   "c": "#27406b",
+   "at": [
+    -682.1,
+    220.0
+   ],
+   "a": "1260 Euclid Ave",
+   "src": "Playhouse Square dining guide (formerly Ghost Light)"
+  },
+  {
+   "n": "Yours Truly",
+   "sub": "",
+   "k": "restaurant",
+   "c": "#c9302c",
+   "at": [
+    -718.4,
+    224.6
+   ],
+   "a": "1228 Euclid Ave",
+   "src": "Playhouse Square dining guide"
+  },
+  {
+   "n": "Connor Palace",
+   "sub": "Playhouse Square",
+   "k": "theatre",
+   "c": "#7a1f24",
+   "at": [
+    -433.9,
+    110.6
+   ],
+   "a": "1615 Euclid Ave",
+   "src": "Cleveland Scene venue listing"
+  },
+  {
+   "n": "KeyBank State Theatre",
+   "sub": "Playhouse Square",
+   "k": "theatre",
+   "c": "#7a1f24",
+   "at": [
+    -468.9,
+    113.6
+   ],
+   "a": "1519 Euclid Ave",
+   "src": "Playhouse Square venue info"
+  },
+  {
+   "n": "Mimi Ohio Theatre",
+   "sub": "Playhouse Square",
+   "k": "theatre",
+   "c": "#7a1f24",
+   "at": [
+    -497.9,
+    101.0
+   ],
+   "a": "1511 Euclid Ave",
+   "src": "Cleveland Arts Events venue page"
+  },
+  {
+   "n": "Allen Theatre",
+   "sub": "Playhouse Square",
+   "k": "theatre",
+   "c": "#7a1f24",
+   "at": [
+    -525.8,
+    112.1
+   ],
+   "a": "Euclid Ave, Playhouse Square",
+   "src": "Cleveland Scene event listing"
+  },
+  {
+   "n": "Comfort Inn",
+   "sub": "Downtown",
+   "k": "hotel",
+   "c": "#1f4e9c",
+   "at": [
+    -263.9,
+    175.5
+   ],
+   "a": "1800 Euclid Ave",
+   "src": "Tripadvisor nearby listing"
+  },
+  {
+   "n": "The Langston",
+   "sub": "apartments",
+   "k": "apartments",
+   "c": "#2f3b45",
+   "at": [
+    48.4,
+    -214.1
+   ],
+   "a": "2303 Chester Ave",
+   "src": "Greystar listing; CSU Residence Life (Fall 2026)"
+  },
+  {
+   "n": "The Edge",
+   "sub": "apartments",
+   "k": "apartments",
+   "c": "#2f3b45",
+   "at": [
+    -332.8,
+    186.2
+   ],
+   "a": "1750 Euclid Ave",
+   "src": "CSU Residence Life (Fall 2026); Greystar"
+  },
+  {
+   "n": "Euclid Commons",
+   "sub": "CSU residence hall",
+   "k": "residence_hall",
+   "c": "#006747",
+   "at": [
+    273.5,
+    120.0
+   ],
+   "a": "2450 Euclid Ave",
+   "src": "csuohio.edu Euclid Commons page"
+  },
+  {
+   "n": "The Lumen",
+   "sub": "apartments",
+   "k": "apartments",
+   "c": "#2f3b45",
+   "at": [
+    -435.3,
+    201.2
+   ],
+   "a": "1600 Euclid Ave",
+   "src": "Cleveland Arts Events parking note (Lumen garage)"
+  },
+  {
+   "n": "Tower Press",
+   "sub": "apartments",
+   "k": "apartments",
+   "c": "#2f3b45",
+   "at": [
+    -325.5,
+    -464.6
+   ],
+   "a": "1900 Superior Ave",
+   "src": "CSU off-campus listings"
+  },
+  {
+   "n": "Euclid Grand",
+   "sub": "apartments",
+   "k": "apartments",
+   "c": "#2f3b45",
+   "at": [
+    -851.5,
+    190.0
+   ],
+   "a": "Euclid Ave",
+   "src": "CWRU off-campus housing listing"
+  },
+  {
+   "n": "For Lease",
+   "sub": "",
+   "k": "lease",
+   "c": "#8f918d",
+   "at": [
+    -173.7,
+    137.8
+   ],
+   "a": "1900 Euclid Ave",
+   "was": "Bon Appétit Downtown",
+   "src": "Google Maps listing, checked 2026-12-02: Bon Appétit Downtown marked permanently closed. LoopNet / PropertyShark listing '1900 Euclid Ave Lofts 2nd Generation Restaurant Space', 2,127 sq ft, updated 2026-02-24; Tenantbase lists a second 2,680 sq ft unit"
+  },
+  {
+   "n": "For Lease",
+   "sub": "",
+   "k": "lease",
+   "c": "#8f918d",
+   "at": [
+    -182.6,
+    139.5
+   ],
+   "a": "1900 Euclid Ave",
+   "was": "Cassa",
+   "src": "Google Maps listing, checked 2026-12-02: Cassa Kitchen & Catering now listed at 21619 Center Ridge Rd, Rocky River (temporarily closed), no longer at 1900 Euclid. LoopNet / PropertyShark listing '1900 Euclid Ave Lofts 2nd Generation Restaurant Space', 2,127 sq ft, updated 2026-02-24; Tenantbase lists a second 2,680 sq ft unit"
+  },
+  {
+   "n": "1900 Euclid Lofts",
+   "sub": "",
+   "k": "apartments",
+   "c": "#2f3b45",
+   "at": [
+    -186.5,
+    145.3
+   ],
+   "a": "1900 Euclid Ave",
+   "src": "Google Maps listing, checked 2026-12-02: '1900 The Loft, LLC', apartment building, 1900 Euclid Ave; listings call it '1900 Euclid Ave Lofts' / 'The Lofts', about 80 apartments, built 1921; 8 levels in OpenStreetMap"
+  },
+  {
+   "n": "University Studios",
+   "sub": "",
+   "k": "apartments",
+   "c": "#2f3b45",
+   "at": [
+    571.3,
+    -37.6
+   ],
+   "a": "2901 Euclid Ave",
+   "src": "Google Maps listing, checked 2026-12-02: University Studios, apartment complex, 2901 Euclid Ave, open; OpenStreetMap node"
+  },
+  {
+   "n": "Sittoo's Lebanese Grill",
+   "sub": "",
+   "k": "restaurant",
+   "c": "#7a3b1e",
+   "at": [
+    -415.6,
+    134.8
+   ],
+   "a": "1625 Euclid Ave",
+   "src": "Google Maps listing, checked 2026-12-02: Sittoo's Lebanese Grill Playhouse Square, Lebanese restaurant, 1625 Euclid Ave, open; position from the OpenStreetMap node. Sign colour is a neutral choice, not the brand's",
+   "awning": "#ab3e4c",
+   "awning_src": "Google photo via Restaurantji (s7.localdatacdn.com .../5153299/original/gakRZmjP2m.jpg), viewed 2026-12-03: red/burgundy awning (lettering left out); a second, undated photo shows a maroon one"
+  },
+  {
+   "n": "Christian Science Reading Room",
+   "sub": "",
+   "k": "shop",
+   "c": "#2f3b45",
+   "at": [
+    -72.0,
+    122.6
+   ],
+   "a": "2030 Euclid Ave",
+   "src": "Google Maps listing, checked 2026-12-02: Christian Science Reading Room, religious book store, 2030 Euclid Ave, open; position from the OpenStreetMap node. Sign colour is a neutral choice"
+  },
+  {
+   "n": "AHF Pharmacy",
+   "sub": "",
+   "k": "pharmacy",
+   "c": "#2f3b45",
+   "at": [
+    545.7,
+    -16.1
+   ],
+   "a": "2829 Euclid Ave",
+   "src": "Google Maps listing, checked 2026-12-02: AHF Pharmacy - Cleveland, pharmacy, 2829 Euclid Ave, open; position from the OpenStreetMap node. Sign colour is a neutral choice"
+  },
+  {
+   "n": "Angel Dental Care",
+   "sub": "",
+   "k": "dentist",
+   "c": "#2f3b45",
+   "at": [
+    607.3,
+    23.4
+   ],
+   "a": "2904 Euclid Ave",
+   "src": "Google Maps listing, checked 2026-12-02: Angel Dental Care, dentist, 2904 Euclid Ave, open; position from the OpenStreetMap node. Sign colour is a neutral choice"
+  },
+  {
+   "n": "Krenzler Field",
+   "sub": "",
+   "k": "sports",
+   "c": "#006747",
+   "at": [
+    -288.9,
+    -213.4
+   ],
+   "a": "Chester Ave at E 18th St",
+   "src": "Google Maps listing, checked 2026-12-02: Krenzler Field, soccer field, in Cleveland State University; Wikipedia and csuvikings.com: 1,680 seats, FieldTurf, removable air-supported winter dome; dome size (about 94,000 sq ft, 60 ft) from a Saint Ignatius HS facilities page only"
+  }
+ ]
+}

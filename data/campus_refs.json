@@ -1,0 +1,92 @@
+{
+ "387414102": {
+  "label": "approximate",
+  "src": "https://claycorp.com/project/the-edge-at-cleveland-state-university",
+  "shows": "Euclid front and one end, 11 storeys: red-orange brick, punched single and paired windows, 2-storey pale precast base with shopfronts, dark 3rd storey, grey metal corner tower",
+  "not_shown": "rear and far side, exact window counts, roof; paired windows and corner tower not modelled"
+ },
+ "5406168": {
+  "label": "approximate",
+  "src": "https://www.csoinc.net/projects/the-langston/",
+  "shows": "4-5 storey Chester blocks: red brick ground storey and some brick blocks, cream/tan/light-blue siding blocks, white-framed windows, balconies; gabled 3-4 storey rows inside the site",
+  "not_shown": "which of the 9 parts are gabled rows vs flat-roofed blocks, inner walls, heights; all parts modelled flat-roofed with one siding recipe"
+ },
+ "353120409": {
+  "label": "approximate",
+  "src": "https://wmf-inc.com/?p=1029",
+  "shows": "4 storeys, red brick ground storey, upper walls in blue-grey/cream/tan/white siding blocks, white-framed windows, archway through the Euclid front with the name over it",
+  "not_shown": "Prospect-side walls, colour sequence round the whole outline; archway not cut"
+ },
+ "443870878": {
+  "label": "approximate",
+  "src": "https://www.architectmagazine.com/?p=198934",
+  "shows": "4 storeys of silver ribbed metal panels, glazed recessed ground storey, staggered dark-framed window groups, pale floor bands",
+  "not_shown": "all walls in full, exact window groupings; glazed corners and wood accent not modelled"
+ },
+ "53639569": {
+  "label": "approximate",
+  "src": "https://www.osborn-eng.com/OsbornEng/Project/parking-structures/south-parking-garage",
+  "shows": "brick corner piers and top band, silver vertical screens on the decks, green glazed bay, glazed ground storey, solar canopy on white frames above the roof",
+  "not_shown": "rear walls, canopy supports; canopy modelled 2.6 m above the mapped height; stair tower and sign not modelled"
+ },
+ "120933098": {
+  "label": "approximate",
+  "src": "https://barberhoffman.com/project/cleveland-state-university-east-parking-garage/",
+  "shows": "open decks with pale concrete spandrel bands, red brick end blocks, glass stair tower with white cap",
+  "not_shown": "far walls, which wall faces Chester; stair tower position estimated; sign left out"
+ },
+ "353119165": {
+  "label": "approximate",
+  "src": "https://www.thebluebook.com/iProView/1017929/sterling-professional-group/general-contractors/construction-projects/cleveland-state-s-campus-safety-building-189291/",
+  "shows": "tan brick building with few small windows, blue-painted wall section, 2-storey glazed entrance volume",
+  "not_shown": "other walls, which wall has the entrance, height; lettering left out"
+ },
+ "510784003": {
+  "label": "approximate",
+  "src": "https://issuu.com/csuperspective/docs/fallwinter2007/29",
+  "shows": "3 storeys red brick, pale stone base, string courses and cornice, white-framed punched windows, glazed corner bay (CSU Perspective Fall/Winter 2007 p.27, photo C)",
+  "not_shown": "other walls; small photo so window count estimated; bay position estimated"
+ },
+ "353119811": {
+  "label": "approximate",
+  "src": "https://clevelandhistorical.org/items/show/529",
+  "shows": "archive photos c.1959-62: pale block of about 4 storeys on E 24th with rows of framed windows and a rooftop penthouse; stone-clad entrance under a flat canopy",
+  "not_shown": "the building today: the only photos are 1959-62 archive photos (searched again 2026-12-03: its east face is on the pedestrian part of E 24th with no street-level coverage, and Washkewicz Hall joins its north side); colours; other walls"
+ },
+ "104247593": {
+  "label": "no reference",
+  "src": "",
+  "shows": "no exterior photo found (searched again 2026-12-03); Cuyahoga County parcel 102-33-011: 1930, 3 storeys, brick, concrete frame; height now from the storey count",
+  "not_shown": "everything visual; plain type recipe"
+ },
+ "104247603": {
+  "label": "no reference",
+  "src": "",
+  "shows": "no photo found (searched again 2026-12-03, see research/campus-photos-2026-12-03.md); Cuyahoga County parcel 102-33-012: 1925, 5 storeys, brick; height now from the storey count",
+  "not_shown": "everything visual; plain type recipe"
+ },
+ "451583936": {
+  "label": "no reference",
+  "src": "",
+  "shows": "no photo found (searched again 2026-12-03); Cuyahoga County parcel 102-33-003: 1945, 1 storey, brick and block; height now from the storey count (was a 13.5 m guess)",
+  "not_shown": "everything visual; plain type recipe"
+ },
+ "137993275": {
+  "label": "approximate",
+  "src": "https://www.mapillary.com/app/?pKey=896961175747046 (E 21st St, 2025-03-12, ground level); Waze venue photos (user uploads)",
+  "shows": "heavy cast-in-place beige-grey concrete decks; deep overhanging upper deck on square columns on E 21st; 3 levels (OFCC RFQ 202301514)",
+  "not_shown": "full street elevations, openings per level, roof; the overhang is modelled along the whole E 21st face"
+ },
+ "116620435": {
+  "label": "approximate",
+  "src": "https://www.mapillary.com/app/?pKey=523158732019890 (E 17th St, 2016-12-01); Mapillary E 18th St at 41.50284,-81.67924 (2024-07-19)",
+  "shows": "E 17th face: tan brick end piers, silver horizontal louvre screen across the decks, maroon steel top beam, pale precast spandrels, deep flat canopy over the vehicle entrance; E 18th side: maroon top rail, pale grey stair tower; 4 levels (CSU)",
+  "not_shown": "Chester and south ends; how far the louvre screen runs (modelled across the whole E 17th face); stair tower position along E 18th estimated; level heights"
+ },
+ "363490981": {
+  "label": "approximate",
+  "src": "Waze venue 182387103.1824067638.749548 photos (user uploads showing the garage's own sign)",
+  "shows": "pale precast deck spandrels, red brick ground storey, tan/buff brick corner tower with punched windows and a vertical glazed strip, white louvred sunshades over doors; 4 levels, 291 spaces (CSU)",
+  "not_shown": "which street it faces (Prospect taken, unconfirmed); which corner the tower is on (guessed); far walls; roof; sign lettering left out"
+ }
+}

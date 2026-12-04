@@ -1,0 +1,1370 @@
+{
+	"about": "Opening hours for the game (step 3a). Every value comes from a CSU or operator page viewed on 3 Dec 2026; quotes, conflicts and what was not found are in research/hours-2026-12-03.md. Read by scripts/features/hours.gd. Format: week maps day ranges (mon, mon-fri, sat-sun, daily) to a day spec: 'HH:MM-HH:MM' ranges joined by ',' (24:00 = midnight; an end before the start runs past midnight), or 'closed', 'card' (card access only), '24h', 'unknown' (not posted). outside = the state between the ranges (default closed). periods (first match wins, dates inclusive, Cleveland local) and days (one date) override week. exists false = no longer there; never shown open.",
+	"checked": "2026-12-03",
+	"tz": "America/New_York",
+	"sources": {
+		"S1": {
+			"title": "CSU Access Control, Current Open Building Hours (no date on the page)",
+			"url": "https://www.csuohio.edu/access-security/current-open-building-hours",
+			"viewed": "2026-12-03"
+		},
+		"S2": {
+			"title": "Michael Schwartz Library, Library Hours & Events Calendar for Fall 2026",
+			"url": "https://library.csuohio.edu/information/hours.html",
+			"viewed": "2026-12-03"
+		},
+		"S3": {
+			"title": "Viking Food Co. locations (Aramark)",
+			"url": "https://vikingfoodco.mydininghub.com/en/locations",
+			"viewed": "2026-12-03"
+		},
+		"S4": {
+			"title": "CSU Student Center",
+			"url": "https://www.csuohio.edu/student-center",
+			"viewed": "2026-12-03"
+		},
+		"S5": {
+			"title": "CSU Welcome Vikes, dining options (older list)",
+			"url": "https://www.csuohio.edu/welcome-vikes/dining-options",
+			"viewed": "2026-12-03"
+		},
+		"S6": {
+			"title": "Hospitality Services, Thanksgiving holiday (2025 dates)",
+			"url": "https://www.csuohio.edu/hospitality/thanksgiving-holiday",
+			"viewed": "2026-12-03"
+		},
+		"S7": {
+			"title": "Viking Outfitters store hours",
+			"url": "https://www.bkstr.com/csuohiostore/store-hours",
+			"viewed": "2026-12-03"
+		},
+		"S8": {
+			"title": "CSU Welcome Vikes, Viking Outfitters",
+			"url": "https://csu2.0.csuohio.edu/welcome-vikes/viking-outfitters",
+			"viewed": "2026-12-03"
+		},
+		"S9": {
+			"title": "Parking, Central Garage",
+			"url": "https://csuohio.edu/parking/central-garage",
+			"viewed": "2026-12-03"
+		},
+		"S10": {
+			"title": "Parking, Prospect Garage",
+			"url": "https://www.csuohio.edu/parking/prospect-parking-garage",
+			"viewed": "2026-12-03"
+		},
+		"S11": {
+			"title": "Parking, East Garage",
+			"url": "https://www.csuohio.edu/parking/east-garage",
+			"viewed": "2026-12-03"
+		},
+		"S12": {
+			"title": "Parking, South Garage",
+			"url": "https://csu2.0.csuohio.edu/parking/south-garage-sg",
+			"viewed": "2026-12-03"
+		},
+		"S13": {
+			"title": "Parking, facilities and clearances",
+			"url": "https://csuohio.edu/parking/facilities",
+			"viewed": "2026-12-03"
+		},
+		"S14": {
+			"title": "Parking, West Garage (HTTP 403; search-engine snippet only)",
+			"url": "https://www.csuohio.edu/parking/west-garage",
+			"viewed": "snippet 2026-12-03"
+		},
+		"S15": {
+			"title": "Registrar, academic calendar and Fall Semester 2026",
+			"url": "https://www.csuohio.edu/registrar/fall-semester-2026",
+			"viewed": "2026-12-03"
+		},
+		"S16": {
+			"title": "Campus Recreation hours",
+			"url": "https://csurec.com/hours/",
+			"viewed": "2026-12-03"
+		},
+		"S17": {
+			"title": "Law Library hours",
+			"url": "https://www.law.csuohio.edu/lawlibrary/about/hours",
+			"viewed": "2026-12-03"
+		},
+		"S18": {
+			"title": "SGA home and Senate Meeting Dates",
+			"url": "https://csuohio.edu/sga/senate-meeting-dates",
+			"viewed": "2026-12-03"
+		},
+		"S19": {
+			"title": "The Cleveland Stater, CSU opens new dining locations (22 Nov 2023)",
+			"url": "https://clevelandstater.com/news/community/csu-opens-new-dining-locations-and-campus",
+			"viewed": "2026-12-03"
+		},
+		"S20": {
+			"title": "School of Film & Media Arts, FAQ (no date on the page)",
+			"url": "https://artsandsciences.csuohio.edu/film/fma-faq",
+			"viewed": "2026-12-03"
+		},
+		"S21": {
+			"title": "Art & Design, Sculpture and Ceramics Studios (no hours on the page)",
+			"url": "https://artsandsciences.csuohio.edu/art/sculpture-and-ceramics-studios",
+			"viewed": "2026-12-03"
+		},
+		"R1": {
+			"title": "CSU news, Innerlink Now Open 6 a.m. - Midnight, Seven Days a Week! (4 Nov 2022, via Wayback)",
+			"url": "https://www.csuohio.edu/news/innerlink-now-open-6-am-midnight-seven-days-week",
+			"viewed": "2026-12-03"
+		}
+	},
+	"calendar": {
+		"src": "S15",
+		"term": {
+			"name": "Fall 2026",
+			"from": "2026-08-22",
+			"first_class": "2026-08-24",
+			"last_class": "2026-12-04",
+			"exams_from": "2026-12-07",
+			"exams_to": "2026-12-12",
+			"commencement": "2026-12-12",
+			"grades_due": "2026-12-15"
+		},
+		"holidays": [
+			{
+				"date": "2026-09-07",
+				"name": "Labor Day (University Holiday)",
+				"src": "S15"
+			},
+			{
+				"date": "2026-10-13",
+				"name": "Indigenous Peoples' Day (no classes, offices open)",
+				"src": "S15",
+				"conflict": "S16 closes the Rec Center on Mon 12 Oct instead"
+			},
+			{
+				"date": "2026-11-11",
+				"name": "Veterans Day Observed (University Holiday)",
+				"src": "S15"
+			},
+			{
+				"date": "2026-11-26",
+				"name": "Thanksgiving Recess (no classes Thursday to Sunday)",
+				"src": "S15"
+			},
+			{
+				"date": "2026-11-27",
+				"name": "Thanksgiving Recess",
+				"src": "S15"
+			}
+		],
+		"breaks": [
+			{
+				"name": "Thanksgiving Recess",
+				"from": "2026-11-26",
+				"to": "2026-11-29",
+				"src": "S15"
+			},
+			{
+				"name": "Exam week",
+				"from": "2026-12-07",
+				"to": "2026-12-12",
+				"src": "S15",
+				"conflict": "S2: finals December 7-11"
+			},
+			{
+				"name": "Winter break (dining and Rec Center pages)",
+				"from": "2026-12-14",
+				"to": "2027-01-10",
+				"src": "S3, S16",
+				"note": "no 2026-27 university closure notice found"
+			}
+		],
+		"building_holiday_rule": "unknown: S1 says its schedules do not reflect holidays or breaks; buildings keep their weekly hours on those days in the game"
+	},
+	"places": {
+		"student_center": {
+			"name": "Student Center",
+			"kind": "building",
+			"building": "SC",
+			"status": "verified",
+			"src": [
+				"S1",
+				"S4"
+			],
+			"quote": "Mon-Fri: 6:00am - 10:00pm / Sat-Sun: 7:30am-10:00pm",
+			"week": {
+				"mon-fri": "06:00-22:00",
+				"sat-sun": "07:30-22:00"
+			},
+			"notes": "Owner's figure confirmed by S1 and S4. Info Desk (S4): Mon-Thu 7am-10pm, Fri 7am-8pm, Sat-Sun 8am-4pm. Holiday hours not posted."
+		},
+		"student_center_info_desk": {
+			"name": "Student Center Info Desk",
+			"kind": "desk",
+			"building": "SC",
+			"status": "verified",
+			"src": [
+				"S4"
+			],
+			"quote": "Monday-Thursday: 7am - 10pm / Friday: 7am - 8pm / Saturday-Sunday: 8am - 4pm",
+			"week": {
+				"mon-thu": "07:00-22:00",
+				"fri": "07:00-20:00",
+				"sat-sun": "08:00-16:00"
+			}
+		},
+		"innerlink": {
+			"name": "Innerlink",
+			"kind": "link",
+			"status": "verified",
+			"src": [
+				"S1",
+				"R1"
+			],
+			"quote": "The Innerlink has daily extended open hours beginning at 6am until midnight.",
+			"week": {
+				"daily": "06:00-24:00"
+			},
+			"access": "Viking Card at three access points (West Garage level 2 into Business; Student Center Euclid Ave entrance; East Garage level 3 into the Rec Center)",
+			"notes": "S1: locked overnight and on Holiday/Emergency building closures, then only Police and Facilities. Holiday closure dates are not published."
+		},
+		"berkman": {
+			"name": "Berkman Hall",
+			"kind": "building",
+			"building": "BH",
+			"status": "verified",
+			"src": [
+				"S1"
+			],
+			"quote": "Mon-Fri: 7:00am-10:00pm / Sat: 8:30am-5:30pm / Sun: 10:00am-4:00pm",
+			"week": {
+				"mon-fri": "07:00-22:00",
+				"sat": "08:30-17:30",
+				"sun": "10:00-16:00"
+			}
+		},
+		"rhodes_tower": {
+			"name": "Rhodes Tower",
+			"kind": "building",
+			"building": "RT",
+			"status": "verified",
+			"src": [
+				"S1"
+			],
+			"quote": "Mon – Thurs: 7:30am-9pm / Fri: 7:30am-8:00pm / Sat: 9:00am-6:00pm / Sun: 12:00pm-5:00pm",
+			"week": {
+				"mon-thu": "07:30-21:00",
+				"fri": "07:30-20:00",
+				"sat": "09:00-18:00",
+				"sun": "12:00-17:00"
+			}
+		},
+		"library": {
+			"name": "Michael Schwartz Library",
+			"kind": "building",
+			"building": "RT",
+			"status": "verified",
+			"src": [
+				"S2"
+			],
+			"quote": "Monday–Thursday: 8:00 a.m.–8:00 p.m. / Friday: 8:00 a.m.–5:00 p.m. / Saturday: Closed / Sunday: 1:00 p.m.–8:00 p.m.",
+			"week": {
+				"mon-thu": "08:00-20:00",
+				"fri": "08:00-17:00",
+				"sat": "closed",
+				"sun": "13:00-20:00"
+			},
+			"card_after": "17:00",
+			"periods": [
+				{
+					"name": "Intersession",
+					"from": "2026-12-14",
+					"to": "2026-12-23",
+					"week": {
+						"mon-fri": "08:00-17:00",
+						"sat-sun": "closed"
+					},
+					"src": "S2"
+				},
+				{
+					"name": "Winter closure (implied: not in the open list)",
+					"from": "2026-12-24",
+					"to": "2027-01-03",
+					"week": {
+						"daily": "closed"
+					},
+					"src": "S2",
+					"status": "approximate"
+				},
+				{
+					"name": "Intersession",
+					"from": "2027-01-04",
+					"to": "2027-01-08",
+					"week": {
+						"mon-fri": "08:00-17:00",
+						"sat-sun": "unknown"
+					},
+					"src": "S2"
+				},
+				{
+					"name": "Not posted yet",
+					"from": "2027-01-09",
+					"to": "2099-12-31",
+					"week": {
+						"daily": "unknown"
+					}
+				}
+			],
+			"days": {
+				"2026-09-07": "closed",
+				"2026-11-11": "closed",
+				"2026-11-25": "08:00-17:00",
+				"2026-11-26": "closed",
+				"2026-11-27": "closed",
+				"2026-11-28": "closed",
+				"2026-12-04": "08:00-22:00",
+				"2026-12-05": "13:00-17:00",
+				"2026-12-06": "13:00-22:00",
+				"2026-12-07": "08:00-22:00",
+				"2026-12-08": "08:00-22:00",
+				"2026-12-09": "08:00-22:00",
+				"2026-12-10": "08:00-22:00",
+				"2026-12-12": "closed",
+				"2026-12-13": "closed"
+			},
+			"notes": "Viking Card needed after 5 pm and on weekends (S2). Holidays: S2 says closed on University holidays."
+		},
+		"law_building": {
+			"name": "Law Building",
+			"kind": "building",
+			"building": "LB",
+			"status": "verified",
+			"src": [
+				"S1"
+			],
+			"quote": "*Euclid Ave Doors are Card Access Only 24/7* / Mon-Thur: 7:30am-10:00pm / Fri: 7:30am-6:00pm / Sat: 9:00am-5:00pm / Sun:11:00am-7:00pm",
+			"week": {
+				"mon-thu": "07:30-22:00",
+				"fri": "07:30-18:00",
+				"sat": "09:00-17:00",
+				"sun": "11:00-19:00"
+			},
+			"notes": "The Euclid Ave doors are card access only at all times."
+		},
+		"law_library": {
+			"name": "Law Library",
+			"kind": "building",
+			"building": "LB",
+			"status": "verified",
+			"src": [
+				"S17"
+			],
+			"quote": "Monday-Thursday, 7:30am-11:00pm / Friday, 7:30am-8:00pm / Saturday, 9:00am-8:00pm / Sunday, 11:00am-11:00pm",
+			"week": {
+				"daily": "unknown"
+			},
+			"periods": [
+				{
+					"name": "Fall reading and exam period (starts Dec 2; end not stated)",
+					"from": "2026-12-02",
+					"to": "2026-12-14",
+					"week": {
+						"mon-thu": "07:30-23:00",
+						"fri": "07:30-20:00",
+						"sat": "09:00-20:00",
+						"sun": "11:00-23:00"
+					},
+					"src": "S17"
+				}
+			],
+			"days": {
+				"2026-11-26": "closed",
+				"2026-11-27": "closed"
+			},
+			"notes": "CSU ID required during all hours. Building hours outside the exam period not posted; the period's end is assumed at the research desk's Dec 14."
+		},
+		"business": {
+			"name": "Business Building (Monte Ahuja Hall)",
+			"kind": "building",
+			"building": "BU",
+			"status": "verified",
+			"src": [
+				"S1"
+			],
+			"quote": "CARD ACCESS ONLY",
+			"week": {
+				"daily": "card"
+			}
+		},
+		"music_communication": {
+			"name": "Music & Communications",
+			"kind": "building",
+			"building": "MU",
+			"status": "verified",
+			"src": [
+				"S1"
+			],
+			"quote": "CARD ACCESS ONLY",
+			"week": {
+				"daily": "card"
+			}
+		},
+		"urban": {
+			"name": "Urban Affairs Building",
+			"kind": "building",
+			"building": "UR",
+			"status": "verified",
+			"src": [
+				"S1"
+			],
+			"quote": "CARD ACCESS ONLY",
+			"week": {
+				"daily": "card"
+			}
+		},
+		"union": {
+			"name": "Union Building",
+			"kind": "building",
+			"building": "UN",
+			"status": "verified",
+			"src": [
+				"S1"
+			],
+			"quote": "CARD ACCESS ONLY",
+			"week": {
+				"daily": "card"
+			}
+		},
+		"science_research": {
+			"name": "Science & Research",
+			"kind": "building",
+			"building": "SR",
+			"status": "verified",
+			"src": [
+				"S1"
+			],
+			"quote": "Mon– Fri: 7:30am-10:30pm / Sat & Sun: Card Access Only",
+			"week": {
+				"mon-fri": "07:30-22:30",
+				"sat-sun": "card"
+			}
+		},
+		"science": {
+			"name": "Science Building",
+			"kind": "building",
+			"building": "SI",
+			"status": "verified",
+			"src": [
+				"S1"
+			],
+			"quote": "Mon– Fri: 7:30am-10:30pm / Sat & Sun: Card Access Only",
+			"week": {
+				"mon-fri": "07:30-22:30",
+				"sat-sun": "card"
+			}
+		},
+		"fenn_hall": {
+			"name": "Fenn Hall",
+			"kind": "building",
+			"building": "FH",
+			"status": "verified",
+			"src": [
+				"S1"
+			],
+			"quote": "Mon-Fri: 7:30am-9:30pm / Sat: 10:00am-4:00pm / Sun: Card Access Only",
+			"week": {
+				"mon-fri": "07:30-21:30",
+				"sat": "10:00-16:00",
+				"sun": "card"
+			}
+		},
+		"fenn_tower": {
+			"name": "Fenn Tower",
+			"kind": "building",
+			"building": "FT",
+			"status": "verified",
+			"src": [
+				"S1"
+			],
+			"quote": "Mon–Fri- 7:30am-6:00pm / Sat & Sun: Card Access Only",
+			"week": {
+				"mon-fri": "07:30-18:00",
+				"sat-sun": "card"
+			}
+		},
+		"rec_center": {
+			"name": "Recreation Center",
+			"kind": "building",
+			"building": "RC",
+			"status": "verified",
+			"src": [
+				"S16"
+			],
+			"quote": "Aug. 24, 2026 – Dec 13, 2026 / Mon–Thurs: 5:45am – 10:00pm / Fri: 5:45am-9:00pm / Sat–Sun: 9:30am – 4:30pm",
+			"week": {
+				"mon-thu": "05:45-22:00",
+				"fri": "05:45-21:00",
+				"sat-sun": "09:30-16:30"
+			},
+			"periods": [
+				{
+					"name": "Winter break",
+					"from": "2026-12-14",
+					"to": "2027-01-10",
+					"week": {
+						"mon-fri": "05:45-20:00",
+						"sat-sun": "09:30-15:30"
+					},
+					"src": "S16"
+				},
+				{
+					"name": "Not posted yet",
+					"from": "2027-01-11",
+					"to": "2099-12-31",
+					"week": {
+						"daily": "unknown"
+					}
+				}
+			],
+			"days": {
+				"2026-09-07": "closed",
+				"2026-10-12": "closed",
+				"2026-11-11": "closed",
+				"2026-11-25": "05:45-18:00",
+				"2026-11-26": "closed",
+				"2026-11-27": "closed",
+				"2026-12-24": "closed",
+				"2026-12-25": "closed",
+				"2026-12-26": "closed",
+				"2026-12-31": "closed",
+				"2027-01-01": "closed"
+			},
+			"conflicts": [
+				{
+					"src": "S1",
+					"quote": "Mon–Thurs: 05:20am-10:00pm / Fri: 05:20am- 9pm / Sat & Sun: 9:10am-5pm",
+					"why_not_used": "S1 has no date; S16 is dated for Fall 2026"
+				}
+			],
+			"notes": "Pool (S16): Mon-Thu 5:45am-8pm, Fri 5:45am-7pm, Sat-Sun 9:30am-3:30pm."
+		},
+		"physical_education": {
+			"name": "Physical Education",
+			"kind": "building",
+			"building": "PE",
+			"status": "verified",
+			"src": [
+				"S1"
+			],
+			"quote": "Mon- Thurs: 6:30am-8:30pm / Fri-Sat: 6:30am-9:00pm / Sun: 6:55am-7:00pm",
+			"week": {
+				"mon-thu": "06:30-20:30",
+				"fri-sat": "06:30-21:00",
+				"sun": "06:55-19:00"
+			}
+		},
+		"washkewicz": {
+			"name": "Washkewicz Hall",
+			"kind": "building",
+			"building": "WH",
+			"status": "verified",
+			"src": [
+				"S1"
+			],
+			"quote": "Mon-Fri: 7:30am -9:30pm / Sat: 8:30am- 4:30pm / Sun: Card Access Only",
+			"week": {
+				"mon-fri": "07:30-21:30",
+				"sat": "08:30-16:30",
+				"sun": "card"
+			}
+		},
+		"julka": {
+			"name": "Julka Hall",
+			"kind": "building",
+			"building": "JH",
+			"status": "verified",
+			"src": [
+				"S1"
+			],
+			"quote": "Mon-Thurs: 7:30am-9:00pm / Fri: 7:30am-6:00pm / Sat: 8:00am-2:00pm / Sun: Card Access Only",
+			"week": {
+				"mon-thu": "07:30-21:00",
+				"fri": "07:30-18:00",
+				"sat": "08:00-14:00",
+				"sun": "card"
+			}
+		},
+		"health_sciences": {
+			"name": "Health Sciences",
+			"kind": "building",
+			"building": "HS",
+			"status": "verified",
+			"src": [
+				"S1"
+			],
+			"quote": "Mon-Fri- 7:30am-8:00pm / Sat & Sun: Card Access Only",
+			"week": {
+				"mon-fri": "07:30-20:00",
+				"sat-sun": "card"
+			}
+		},
+		"parker_hannifin": {
+			"name": "Parker Hannifin Hall",
+			"kind": "building",
+			"building": "PH",
+			"status": "verified",
+			"src": [
+				"S1"
+			],
+			"quote": "Mon–Fri: 8:00am-5:00pm / Sat & Sun: Card Access Only",
+			"week": {
+				"mon-fri": "08:00-17:00",
+				"sat-sun": "card"
+			}
+		},
+		"rhodes_west": {
+			"name": "Rhodes West",
+			"kind": "building",
+			"building": "RW",
+			"status": "verified",
+			"src": [
+				"S1"
+			],
+			"quote": "Mon-Fri 7:30am-8:00pm, Sat & Sun card access only (paraphrased by the reader)",
+			"week": {
+				"mon-fri": "07:30-20:00",
+				"sat-sun": "card"
+			}
+		},
+		"administration_center": {
+			"name": "Administration Center (west courtyard door)",
+			"kind": "building",
+			"building": "AC",
+			"status": "verified",
+			"src": [
+				"S1"
+			],
+			"quote": "Mon-Fri 7:30am-5:00pm, weekends closed (paraphrased)",
+			"week": {
+				"mon-fri": "07:30-17:00",
+				"sat-sun": "closed"
+			}
+		},
+		"plant_services": {
+			"name": "Plant Services",
+			"kind": "building",
+			"building": "PS",
+			"status": "verified",
+			"src": [
+				"S1"
+			],
+			"quote": "Mon-Fri 7:45am-4:00pm, weekends card access only (paraphrased)",
+			"week": {
+				"mon-fri": "07:45-16:00",
+				"sat-sun": "card"
+			}
+		},
+		"euclid_commons": {
+			"name": "Euclid Commons",
+			"kind": "building",
+			"building": "EC",
+			"status": "verified",
+			"src": [
+				"S1"
+			],
+			"quote": "Mon-Fri 7:30am-6:00pm, weekends card access only (paraphrased)",
+			"week": {
+				"mon-fri": "07:30-18:00",
+				"sat-sun": "card"
+			}
+		},
+		"wolstein": {
+			"name": "Wolstein Center",
+			"kind": "building",
+			"building": "WO",
+			"status": "verified",
+			"src": [
+				"S1"
+			],
+			"quote": "CARD ACCESS ONLY",
+			"week": {
+				"daily": "card"
+			}
+		},
+		"mather_mansion": {
+			"name": "Mather Mansion",
+			"kind": "building",
+			"building": "MM",
+			"status": "verified",
+			"src": [
+				"S1"
+			],
+			"quote": "CARD ACCESS ONLY",
+			"week": {
+				"daily": "card"
+			}
+		},
+		"theater_arts": {
+			"name": "Theater Arts (formerly Middough)",
+			"kind": "building",
+			"building": "TA",
+			"status": "verified",
+			"src": [
+				"S1"
+			],
+			"quote": "CARD ACCESS ONLY",
+			"week": {
+				"daily": "card"
+			}
+		},
+		"college_of_health": {
+			"name": "College of Health",
+			"kind": "building",
+			"building": "CH",
+			"status": "verified",
+			"src": [
+				"S1"
+			],
+			"quote": "Card access only (paraphrased)",
+			"week": {
+				"daily": "card"
+			}
+		},
+		"cole_center": {
+			"name": "Cole Center",
+			"kind": "building",
+			"building": "CE",
+			"status": "verified",
+			"src": [
+				"S1"
+			],
+			"quote": "Card access only (paraphrased)",
+			"week": {
+				"daily": "card"
+			}
+		},
+		"film_media_arts": {
+			"name": "School of Film & Media Arts at the Idea Center",
+			"kind": "building",
+			"building": "FM",
+			"where": "Idea Center, 1375 Euclid Ave, 6th floor, Suite 600 (S20)",
+			"status": "verified",
+			"src": [
+				"S20",
+				"S1"
+			],
+			"quote": "The Euclid Ave. doors regularly open at 8 A.M. Monday through Friday. ... The Euclid doors regularly lock at 6 P.M. ... FMA students will not be granted access to the school without their school I.D.",
+			"week": {
+				"mon-fri": "08:00-18:00",
+				"sat-sun": "card"
+			},
+			"outside": "card",
+			"conflicts": [
+				{
+					"src": "S1",
+					"quote": "School of Film & Media Arts @ The Idea Center | CARD ACCESS ONLY",
+					"why_not_used": "S20 is the school's own page and gives the Euclid door hours; S1's row is kept as the rule outside them (student ID at the Dodge Court elevator, S20)"
+				}
+			],
+			"notes": "Outside 8 am-6 pm on weekdays: card (student ID scanned at the Dodge Court elevator, S20). Guests use the Euclid entrance and sign in with security (S20). Editing labs (S20): Mon-Thu to 8 pm, Fri to 5 pm, usually closed weekends. Neither page has a date."
+		},
+		"magnet_building": {
+			"name": "Magnet Building (Ceramics, CM)",
+			"kind": "building",
+			"building": "CM",
+			"status": "verified",
+			"src": [
+				"S1"
+			],
+			"quote": "Ceramics - CM (MAGNET Building) | CARD ACCESS ONLY",
+			"week": {
+				"daily": "card"
+			},
+			"notes": "S21 (the Art & Design studios page) gives the studio address, 1825 E 25th St, but no hours. No open or studio hours found elsewhere (web search 2026-12-03)."
+		},
+		"viking_marketplace": {
+			"name": "Viking Marketplace",
+			"kind": "dining",
+			"building": "SC",
+			"where": "Student Center, second floor (S3a)",
+			"status": "approximate",
+			"src": [
+				"S3"
+			],
+			"quote": "This Week's Hours: Monday - Thursday All Day 7:30AM-8:00PM / Friday All Day 7:30AM-8:00PM / Saturday All Day 8:00AM-7:00PM / Sunday All Day 8:00AM-8:00PM",
+			"week": {
+				"mon-fri": "07:30-20:00",
+				"sat": "08:00-19:00",
+				"sun": "08:00-20:00"
+			},
+			"meals": {
+				"mon-thu": {
+					"breakfast": "07:30-11:00",
+					"lunch": "11:00-16:00",
+					"dinner": "16:00-20:00"
+				},
+				"fri": {
+					"breakfast": "07:30-11:00",
+					"lunch": "11:00-16:00",
+					"dinner": "16:00-19:00"
+				},
+				"sat": {
+					"brunch": "08:00-16:00",
+					"dinner": "16:00-19:00"
+				},
+				"sun": {
+					"brunch": "08:00-16:00",
+					"dinner": "16:00-20:00"
+				}
+			},
+			"periods": [
+				{
+					"name": "Winter Break - 26",
+					"from": "2026-12-14",
+					"to": "2027-01-03",
+					"week": {
+						"daily": "closed"
+					},
+					"src": "S3"
+				},
+				{
+					"name": "Not posted yet",
+					"from": "2027-01-04",
+					"to": "2099-12-31",
+					"week": {
+						"daily": "unknown"
+					}
+				}
+			],
+			"notes": "Approximate: the operator shows only this week's hours (30 Nov-6 Dec 2026); they are used for the whole fall term. Friday dinner ends 7 pm but the all-day line says 8 pm (as posted). Choolaah Indian BBQ is inside it."
+		},
+		"hissho_sushi": {
+			"name": "Hissho Sushi",
+			"kind": "dining",
+			"building": "BH",
+			"where": "pickup location in Berkman Hall (its description); listed address 2121 Euclid",
+			"status": "approximate",
+			"src": [
+				"S3"
+			],
+			"quote": "Monday - Thursday 11:00AM-6:00PM / Friday 11:00AM-4:00PM / Saturday - Sunday Closed",
+			"week": {
+				"mon-thu": "11:00-18:00",
+				"fri": "11:00-16:00",
+				"sat-sun": "closed"
+			},
+			"periods": [
+				{
+					"name": "Winter Break - 26",
+					"from": "2026-12-14",
+					"to": "2027-01-10",
+					"week": {
+						"daily": "closed"
+					},
+					"src": "S3"
+				},
+				{
+					"name": "Not posted yet",
+					"from": "2027-01-11",
+					"to": "2099-12-31",
+					"week": {
+						"daily": "unknown"
+					}
+				}
+			],
+			"notes": "Grubhub mobile orders only."
+		},
+		"viking_express": {
+			"name": "Viking Express",
+			"kind": "dining",
+			"building": "SC",
+			"where": "Student Center, second floor (S3)",
+			"status": "approximate",
+			"src": [
+				"S3"
+			],
+			"quote": "Monday - Thursday 8:00AM-6:00PM / Friday 8:00AM-4:00PM / Saturday - Sunday Closed",
+			"week": {
+				"mon-thu": "08:00-18:00",
+				"fri": "08:00-16:00",
+				"sat-sun": "closed"
+			},
+			"periods": [
+				{
+					"name": "Winter Break - 26",
+					"from": "2026-12-14",
+					"to": "2027-01-10",
+					"week": {
+						"daily": "closed"
+					},
+					"src": "S3"
+				},
+				{
+					"name": "Not posted yet",
+					"from": "2027-01-11",
+					"to": "2099-12-31",
+					"week": {
+						"daily": "unknown"
+					}
+				}
+			]
+		},
+		"the_link": {
+			"name": "The Link",
+			"kind": "dining",
+			"where": "in the Innerlink (which part not said)",
+			"status": "approximate",
+			"src": [
+				"S3"
+			],
+			"quote": "Monday - Thursday 7:30AM-3:30PM / Friday 7:30AM-12:30PM / Saturday - Sunday Closed",
+			"week": {
+				"mon-thu": "07:30-15:30",
+				"fri": "07:30-12:30",
+				"sat-sun": "closed"
+			},
+			"periods": [
+				{
+					"name": "Winter Break - 26",
+					"from": "2026-12-14",
+					"to": "2027-01-10",
+					"week": {
+						"daily": "closed"
+					},
+					"src": "S3"
+				},
+				{
+					"name": "Not posted yet",
+					"from": "2027-01-11",
+					"to": "2099-12-31",
+					"week": {
+						"daily": "unknown"
+					}
+				}
+			]
+		},
+		"starbucks": {
+			"name": "Starbucks",
+			"kind": "dining",
+			"building": "SC",
+			"where": "Student Center (S4); floor not found",
+			"status": "approximate",
+			"src": [
+				"S3",
+				"S4"
+			],
+			"quote": "Monday - Thursday 7:30AM-6:00PM / Friday 7:30AM-4:00PM / Saturday Closed / Sunday 9:00AM-2:00PM",
+			"week": {
+				"mon-thu": "07:30-18:00",
+				"fri": "07:30-16:00",
+				"sat": "closed",
+				"sun": "09:00-14:00"
+			},
+			"periods": [
+				{
+					"name": "Winter Break - 26",
+					"from": "2026-12-14",
+					"to": "2026-12-20",
+					"week": {
+						"mon-fri": "07:30-13:30",
+						"sat-sun": "closed"
+					},
+					"src": "S3"
+				},
+				{
+					"name": "Not posted yet",
+					"from": "2026-12-21",
+					"to": "2099-12-31",
+					"week": {
+						"daily": "unknown"
+					}
+				}
+			]
+		},
+		"chick_fil_a": {
+			"name": "Chick-fil-A",
+			"kind": "dining",
+			"building": "SC",
+			"where": "Student Center (S4); floor not found",
+			"status": "approximate",
+			"src": [
+				"S3",
+				"S4"
+			],
+			"quote": "Monday 10:30AM-10:00PM / Tuesday - Friday 10:30AM-8:00PM / Saturday 10:30AM-4:00PM / Sunday Closed",
+			"week": {
+				"mon": "10:30-22:00",
+				"tue-fri": "10:30-20:00",
+				"sat": "10:30-16:00",
+				"sun": "closed"
+			},
+			"periods": [
+				{
+					"name": "Winter Break - 26",
+					"from": "2026-12-14",
+					"to": "2026-12-20",
+					"week": {
+						"mon-thu": "10:30-18:00",
+						"fri": "10:30-16:00",
+						"sat-sun": "closed"
+					},
+					"src": "S3"
+				},
+				{
+					"name": "Not posted yet",
+					"from": "2026-12-21",
+					"to": "2099-12-31",
+					"week": {
+						"daily": "unknown"
+					}
+				}
+			]
+		},
+		"fit_bites": {
+			"name": "Fit Bites (vending)",
+			"kind": "dining",
+			"where": "not said (address 2121 Euclid); its hours equal the Rec Center's, so probably there: not confirmed",
+			"status": "approximate",
+			"src": [
+				"S3"
+			],
+			"quote": "Monday - Thursday 5:45AM-10:00PM / Friday 5:45AM-9:00PM / Saturday - Sunday 9:30AM-4:30PM",
+			"week": {
+				"mon-thu": "05:45-22:00",
+				"fri": "05:45-21:00",
+				"sat-sun": "09:30-16:30"
+			}
+		},
+		"vike_bites": {
+			"name": "Vike Bites (vending)",
+			"kind": "dining",
+			"where": "not said (address 2121 Euclid)",
+			"status": "approximate",
+			"src": [
+				"S3"
+			],
+			"quote": "Monday - Friday 7:30AM-9:30PM / Saturday 8:30AM-4:30PM / Sunday Closed",
+			"week": {
+				"mon-fri": "07:30-21:30",
+				"sat": "08:30-16:30",
+				"sun": "closed"
+			}
+		},
+		"biz_bites": {
+			"name": "Biz Bites (vending)",
+			"kind": "dining",
+			"building": "BU",
+			"where": "Monte Ahuja College of Business (S3)",
+			"status": "approximate",
+			"src": [
+				"S3"
+			],
+			"quote": "Monday - Friday 8:00AM-8:00PM / Saturday - Sunday Closed",
+			"week": {
+				"mon-fri": "08:00-20:00",
+				"sat-sun": "closed"
+			}
+		},
+		"market_on_euclid": {
+			"name": "Market on Euclid",
+			"kind": "dining",
+			"where": "2402 Euclid Ave",
+			"status": "approximate",
+			"src": [
+				"S3"
+			],
+			"quote": "Monday - Sunday 8:00AM-11:00PM",
+			"week": {
+				"daily": "08:00-23:00"
+			},
+			"notes": "Active VikingCard ID needed to enter."
+		},
+		"viking_public_house": {
+			"name": "Viking Public House",
+			"kind": "dining",
+			"building": "AC",
+			"where": "2300 Euclid Ave",
+			"status": "approximate",
+			"src": [
+				"S3"
+			],
+			"quote": "Monday Closed / Tuesday - Saturday 11:00AM-11:00PM / Sunday Closed",
+			"week": {
+				"mon": "closed",
+				"tue-sat": "11:00-21:00",
+				"sun": "closed"
+			},
+			"periods": [
+				{
+					"name": "Winter Break - 26",
+					"from": "2026-12-14",
+					"to": "2026-12-20",
+					"week": {
+						"mon": "closed",
+						"tue-sat": "11:00-21:00",
+						"sun": "closed"
+					},
+					"src": "S3"
+				},
+				{
+					"name": "Not posted yet",
+					"from": "2026-12-21",
+					"to": "2099-12-31",
+					"week": {
+						"daily": "unknown"
+					}
+				}
+			],
+			"notes": "Dine-in 11 am-9 pm (its description); Grubhub pick-up only 9-11 pm. The hours panel says 11 am-11 pm. The game uses dine-in hours for walking in."
+		},
+		"chilis": {
+			"name": "Chili's",
+			"kind": "dining",
+			"building": "SC",
+			"exists": false,
+			"src": [
+				"S5",
+				"S3",
+				"S19"
+			],
+			"week": {
+				"daily": "closed"
+			},
+			"notes": "S5 lists it on SC floor 1; not on the operator's list (S3); S19: the former Chili's space was closed."
+		},
+		"viking_grounds": {
+			"name": "Viking Grounds",
+			"kind": "dining",
+			"building": "SC",
+			"exists": false,
+			"src": [
+				"S5",
+				"S3"
+			],
+			"week": {
+				"daily": "closed"
+			},
+			"notes": "S5 only; not on S3."
+		},
+		"outtakes": {
+			"name": "Outtakes",
+			"kind": "dining",
+			"building": "SC",
+			"exists": false,
+			"src": [
+				"S5",
+				"S3"
+			],
+			"week": {
+				"daily": "closed"
+			},
+			"notes": "S5 only; not on S3."
+		},
+		"fenn_shoppe": {
+			"name": "Fenn Shoppe",
+			"kind": "dining",
+			"building": "FT",
+			"exists": false,
+			"src": [
+				"S5",
+				"S3"
+			],
+			"week": {
+				"daily": "closed"
+			},
+			"notes": "S5 only; not on S3."
+		},
+		"papa_johns": {
+			"name": "Papa John's",
+			"kind": "dining",
+			"building": "BH",
+			"exists": false,
+			"src": [
+				"S5",
+				"S19"
+			],
+			"week": {
+				"daily": "closed"
+			},
+			"notes": "S19: closed spring 2023."
+		},
+		"barrio": {
+			"name": "Barrio",
+			"kind": "dining",
+			"exists": false,
+			"src": [
+				"S19",
+				"S3"
+			],
+			"week": {
+				"daily": "closed"
+			},
+			"notes": "Opened 5 Sep 2023 (S19); not on S3 now."
+		},
+		"bookstore": {
+			"name": "Viking Outfitters (campus store)",
+			"kind": "store",
+			"building": "SC",
+			"where": "inside the Student Center (S8); floor not found",
+			"status": "verified",
+			"src": [
+				"S7",
+				"S8"
+			],
+			"quote": "Monday-Friday 9am-5pm / Saturday 10am-3pm / Sunday Closed",
+			"week": {
+				"mon-fri": "09:00-17:00",
+				"sat": "10:00-15:00",
+				"sun": "closed"
+			},
+			"notes": "No holiday hours posted."
+		},
+		"garage_prospect": {
+			"name": "Prospect Garage",
+			"kind": "garage",
+			"building": "PG",
+			"status": "verified",
+			"src": [
+				"S10"
+			],
+			"quote": "The garage operates seven days a week from 5:00 a.m. to 11:59 p.m.",
+			"week": {
+				"daily": "05:00-23:59"
+			},
+			"clearance": "7.2 ft"
+		},
+		"garage_west": {
+			"name": "West Garage",
+			"kind": "garage",
+			"building": "WG",
+			"status": "approximate",
+			"src": [
+				"S14"
+			],
+			"quote": "Operating Hours: 5:00am - 11:59pm, sevens days a week. (search snippet; the page returns 403)",
+			"week": {
+				"daily": "05:00-23:59"
+			},
+			"clearance": "7 ft"
+		},
+		"garage_central": {
+			"name": "Central Garage",
+			"kind": "garage",
+			"building": "CG",
+			"status": "verified",
+			"src": [
+				"S9"
+			],
+			"quote": "Day restarts at 12am (No overnight parking)",
+			"week": {
+				"daily": "unknown"
+			},
+			"clearance": "7 ft",
+			"notes": "No operating hours on the page."
+		},
+		"garage_east": {
+			"name": "East Garage",
+			"kind": "garage",
+			"building": "EG",
+			"status": "verified",
+			"src": [
+				"S11"
+			],
+			"quote": "Limited visitor parking ... from 3:00pm to 11:59pm Monday through Friday / Visitor parking is available 5:00am until 11:59pm on Saturdays and Sundays",
+			"week": {
+				"mon-fri": "15:00-23:59",
+				"sat-sun": "05:00-23:59"
+			},
+			"outside": "card",
+			"clearance": "8.2 ft",
+			"notes": "These are visitor hours; permit holders' hours are not given (shown as card access)."
+		},
+		"garage_south": {
+			"name": "South Garage",
+			"kind": "garage",
+			"building": "SG",
+			"status": "verified",
+			"src": [
+				"S12"
+			],
+			"quote": "open to public parking 24/7",
+			"week": {
+				"daily": "24h"
+			},
+			"clearance": "8.5 ft (6.2 ft roof)"
+		},
+		"sga_senate": {
+			"name": "SGA senate meeting",
+			"kind": "event",
+			"status": "verified",
+			"src": [
+				"S18"
+			],
+			"quote": "Our biweekly meetings are open to the entire student body; all are welcome!",
+			"week": {
+				"daily": "closed"
+			},
+			"days": {
+				"2026-09-14": "19:00-20:00",
+				"2026-09-28": "19:00-20:00",
+				"2026-10-12": "19:00-20:00",
+				"2026-10-26": "19:00-20:00",
+				"2026-11-09": "19:00-20:00",
+				"2026-11-23": "19:00-20:00",
+				"2026-11-30": "19:00-20:00"
+			},
+			"meetings": [
+				{
+					"date": "2026-09-14",
+					"time": "19:00",
+					"room": "SC Atrium"
+				},
+				{
+					"date": "2026-09-28",
+					"time": "19:00",
+					"room": "WH 405"
+				},
+				{
+					"date": "2026-10-12",
+					"time": "19:00",
+					"room": "SC Ballroom"
+				},
+				{
+					"date": "2026-10-26",
+					"time": "19:00",
+					"room": "BH 201"
+				},
+				{
+					"date": "2026-11-09",
+					"time": "19:00",
+					"room": "SC Ballroom"
+				},
+				{
+					"date": "2026-11-23",
+					"time": "19:00",
+					"room": "UR 112"
+				},
+				{
+					"date": "2026-11-30",
+					"time": "19:00",
+					"room": "SC Atrium"
+				}
+			],
+			"notes": "Monday 7 pm, biweekly, rooms change. End time not published: one hour is a game choice (the old game's meeting length). No Spring 2027 dates yet."
+		}
+	},
+	"student_card": {
+		"about": "Doors a student's Viking Card opens outside walk-in hours (state 'card'), with the CSU page that says so. A place not listed gets no card access for the player (owner, 3 Dec 2026: 'The player has no after-hours card access unless a CSU source says students do for that door; record the source.'). Card-access-only buildings with no such page (Business, Music and Communication, Urban Affairs, College of Health, Theater Arts, Ceramics, Film and Media Arts, Union, Wolstein, Cole Center, Mather Mansion) stay locked to the player.",
+		"innerlink": {
+			"src": "S1",
+			"viewed": "2026-12-03",
+			"doors": "the three Innerlink access points: West Garage level 2 into the Business Building, the Student Center's Euclid Ave. entrance, East Garage level 3 into the Rec Center",
+			"quote": "All students, faculty, and staff may enter through ... with their CSU Viking Cards.",
+			"hours": "6 am to midnight; locked overnight (S1: 'not accessible to individuals apart from Police and Facilities')"
+		},
+		"library": {
+			"src": "S2",
+			"viewed": "2026-12-03",
+			"doors": "the Michael Schwartz Library's entrances",
+			"quote": "Remember to bring your Viking Card for access to the library after 5 p.m. and on weekends.",
+			"hours": "within the library's posted hours"
+		}
+	}
+}

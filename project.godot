@@ -1,0 +1,235 @@
+; Engine configuration file.
+; Cleveland State University Simulator (Godot rebuild). Unofficial; no logos.
+
+config_version=5
+
+[application]
+
+config/name="CSU Simulator"
+config/description="Unofficial Cleveland State University campus simulator. Created by Vikas Sabbi. Map data OpenStreetMap; weather Open-Meteo."
+run/main_scene="res://scenes/main.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+boot_splash/show_image=false
+boot_splash/bg_color=Color(0.12, 0.13, 0.15, 1)
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/vsync/vsync_mode=1
+
+[physics]
+
+3d/physics_engine="Jolt Physics"
+
+[rendering]
+
+limits/global_shader_variables/buffer_size=16384
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
+anti_aliasing/quality/msaa_3d=1
+
+[shader_globals]
+
+look_far_switch={
+"type": "float",
+"value": 650.0
+}
+
+look_far_switch_lm={
+"type": "float",
+"value": 950.0
+}
+
+look_phone={
+"type": "float",
+"value": 0.0
+}
+
+look_labels={
+"type": "float",
+"value": 0.0
+}
+
+look_time={
+"type": "float",
+"value": 0.0
+}
+
+look_wind={
+"type": "vec4",
+"value": Vector4(0.83, 0.56, 0.6, 0)
+}
+
+look_leaf={
+"type": "float",
+"value": 0.0
+}
+
+look_dome={
+"type": "float",
+"value": 1.0
+}
+
+look_portal_a={
+"type": "vec4",
+"value": Vector4(0, 0, 1, 0)
+}
+
+look_portal_b={
+"type": "vec4",
+"value": Vector4(0, 0, 1, 0)
+}
+
+look_portal_c={
+"type": "vec4",
+"value": Vector4(0, 0, 1, 0)
+}
+
+look_portal_ya={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+
+look_portal_yb={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+
+look_portal_yc={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+
+look_focus={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+
+look_light_dir={
+"type": "vec3",
+"value": Vector3(0, 1, 0)
+}
+
+look_sun_dir={
+"type": "vec3",
+"value": Vector3(0, 1, 0)
+}
+
+look_sun_tint={
+"type": "vec3",
+"value": Vector3(1, 1, 1)
+}
+
+look_shade_mul={
+"type": "vec3",
+"value": Vector3(0.5, 0.5, 0.6)
+}
+
+look_bounce={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+
+look_horizon={
+"type": "vec3",
+"value": Vector3(0.8, 0.85, 0.9)
+}
+
+look_horizon_sun={
+"type": "vec3",
+"value": Vector3(0.9, 0.9, 0.9)
+}
+
+look_sky_mid={
+"type": "vec3",
+"value": Vector3(0.5, 0.7, 0.9)
+}
+
+look_sky_top={
+"type": "vec3",
+"value": Vector3(0.2, 0.45, 0.8)
+}
+
+look_sun_color={
+"type": "vec3",
+"value": Vector3(1, 1, 1)
+}
+
+look_fog={
+"type": "vec4",
+"value": Vector4(0.0002, 7e-05, 0.0285714, 0.9)
+}
+
+look_fog_desat={
+"type": "float",
+"value": 0.18
+}
+
+look_cloud_off={
+"type": "vec2",
+"value": Vector2(0, 0)
+}
+
+look_cloud_cover={
+"type": "float",
+"value": 0.38
+}
+
+look_overcast={
+"type": "float",
+"value": 0.0
+}
+
+look_snow={
+"type": "float",
+"value": 0.0
+}
+
+look_wet={
+"type": "float",
+"value": 0.0
+}
+
+look_split={
+"type": "float",
+"value": 0.0
+}
+
+look_lattice={
+"type": "sampler2D",
+"value": ""
+}
+
+look_noise={
+"type": "sampler2D",
+"value": ""
+}
+
+night={
+"type": "float",
+"value": 0.0
+}
+
+look_puddle={
+"type": "float",
+"value": 0.0
+}
+
+look_rain={
+"type": "float",
+"value": 0.0
+}
+
+look_flash={
+"type": "float",
+"value": 0.0
+}
+
+look_feet={
+"type": "vec4",
+"value": Vector4(0, -1000, 0, 0)
+}

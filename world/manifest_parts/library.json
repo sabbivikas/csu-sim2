@@ -1,0 +1,14 @@
+{
+	"about": "Michael Schwartz Library floors 1 to 4 (tools/interiors/library.gd)",
+	"chunks": [
+		{
+			"cx": -27.32,
+			"cz": -76.11,
+			"id": "in_LB_MSL",
+			"kind": "interior",
+			"path": "res://world/chunks/in_LB_MSL.scn",
+			"r": 95.7,
+			"top": 16.6
+		}
+	]
+}

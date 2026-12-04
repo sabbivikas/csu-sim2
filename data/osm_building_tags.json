@@ -1,0 +1,27 @@
+{
+ "218110514": {
+  "building:colour": "black",
+  "roof:colour": "beige",
+  "roof:shape": "flat"
+ },
+ "218110515": {
+  "roof:shape": "dome"
+ },
+ "25312465": {
+  "building:colour": "beige",
+  "material": "brick",
+  "roof:colour": "white",
+  "roof:height": "4.5",
+  "roof:shape": "dome"
+ },
+ "367492726": {
+  "roof:shape": "hipped"
+ },
+ "367495124": {
+  "roof:shape": "hipped"
+ },
+ "53639570": {
+  "building:colour": "beige",
+  "roof:colour": "gray"
+ }
+}

@@ -1,0 +1,98 @@
+{
+ "note": "Official live streams the apartment TV may show, each as the broadcaster's own embedded YouTube player. Nothing is copied, recorded or re-hosted. Live video ids change now and then: when a channel shows 'unavailable', open the channel's /live page, check it is live and embeddable, and update 'video' and 'checked'. Entries with 'list' play a YouTube playlist: 'UU' + the channel id (without its 'UC') is that channel's own uploads, newest first, so it needs no updating.",
+ "streams": [
+  {
+   "name": "Telugu songs: Aditya Music",
+   "by": "Aditya Music on YouTube",
+   "channel": "UCNApqoVYJbYSrni4YsbXzyQ",
+   "list": "UUNApqoVYJbYSrni4YsbXzyQ",
+   "checked": "2026-12-02: the channel's uploads; plays in the game's embed"
+  },
+  {
+   "name": "Telugu songs: T-Series Telugu",
+   "by": "T-Series Telugu on YouTube",
+   "channel": "UCnJjcn5FrgrOEp5_N45ZLEQ",
+   "list": "UUnJjcn5FrgrOEp5_N45ZLEQ",
+   "checked": "2026-12-02: the channel's uploads; embed loads, but the newest item was a scheduled live event that had not started"
+  },
+  {
+   "name": "Telugu songs: Mango Music",
+   "by": "Mango Music on YouTube",
+   "channel": "UCWqyzn3cDkRDh3kRGWrIQwA",
+   "list": "UUWqyzn3cDkRDh3kRGWrIQwA",
+   "checked": "2026-12-02: the channel's uploads; plays in the game's embed"
+  },
+  {
+   "name": "Telugu movies: Telugu Filmnagar (latest)",
+   "by": "Telugu Filmnagar on YouTube",
+   "list": "PLB6vDYB4M-c38zZG6VKrMLFufH7SLjrXz",
+   "playlist": "2026 & 2025 Latest Telugu Full Movies",
+   "checked": "2026-12-02: the channel's own playlist; played in the game's embed, first film: Eeshwarudu, 2 h 03 min"
+  },
+  {
+   "name": "Telugu movies: Telugu Filmnagar (blockbusters)",
+   "by": "Telugu Filmnagar on YouTube",
+   "list": "PLH6QRpObqR7o",
+   "playlist": "Telugu Blockbuster Movies | Telugu Super Hit Movies",
+   "checked": "2026-12-02: the channel's own playlist; played in the game's embed, first film: Sketch, 2 h 13 min"
+  },
+  {
+   "name": "Telugu movies: Telugu Filmnagar (old hits)",
+   "by": "Telugu Filmnagar on YouTube",
+   "list": "PLB6vDYB4M-c1NhHccBMMTQeUS20unXRtu",
+   "playlist": "Telugu Old Hit Movies | Old Telugu Full Movies",
+   "checked": "2026-12-02: the channel's own playlist; played in the game's embed, first film: Gundamma Katha, 2 h 47 min"
+  },
+  {
+   "name": "Telugu movies: Sri Balaji Movies",
+   "by": "SriBalajiMovies on YouTube",
+   "list": "PLoBDkJXxnuE66Hi8GBRCF9KNBWNo_TlDW",
+   "playlist": "Telugu Full HD Movies",
+   "checked": "2026-12-02: the channel's own playlist; played in the game's embed, first film: Iddarammayilatho, 2 h 21 min"
+  },
+  {
+   "name": "Telugu movies: Sri Balaji Movies (popular)",
+   "by": "SriBalajiMovies on YouTube",
+   "list": "PLoBDkJXxnuE6zZ9drIFQ3lJ26w_qEFP_v",
+   "playlist": "Popular Telugu Full Movies",
+   "checked": "2026-12-02: the channel's own playlist; played in the game's embed, first film: Nuvvostanante Nenoddantana, 2 h 41 min"
+  },
+  {
+   "name": "Telugu movies: BhavaniHD Movies",
+   "by": "BhavaniHD Movies on YouTube",
+   "list": "PLFBDLoOnasZtH81XFFT_rUha6RqZ0BO-R",
+   "playlist": "Bhavani HD Exclusive Telugu Movies",
+   "checked": "2026-12-02: the channel's own playlist; played in the game's embed, first film: a 1 h 35 min film uploaded by NiharikaMovies"
+  },
+  {
+   "name": "Telugu movies: Indian Video Guru",
+   "by": "Indian Video Guru on YouTube",
+   "list": "PLXBHKlMRm_yyW45_tHaZ5V3azn0aaMnBx",
+   "playlist": "2024 Latest Telugu Full Movies",
+   "checked": "2026-12-02: the channel's own playlist; played in the game's embed, first film: Raja The Great, 2 h 30 min"
+  },
+  {
+   "name": "Telugu movies: Mango Indian Films (NTR classics)",
+   "by": "Mango Indian Films on YouTube",
+   "list": "PLYwPlaIfAbWxVN8oBF6lmMPJMmbn4Fo-U",
+   "playlist": "Sr NTR Old Telugu Full Movies",
+   "checked": "2026-12-02: the channel's own playlist; played in the game's embed, first film: Bala Nagamma, 3 h 06 min"
+  },
+  {
+   "name": "NASA live",
+   "by": "NASA on YouTube",
+   "channel": "UCLA_DiR1FfKNvjuUpBHmylQ",
+   "video": "ROboUHfPUrU",
+   "title": "Live High-Definition Views from the International Space Station (Official NASA Stream)",
+   "checked": "2026-12-02: live, playable in embed"
+  },
+  {
+   "name": "News 5 Cleveland live",
+   "by": "News 5 Cleveland (WEWS) on YouTube",
+   "channel": "UCAAmkc2sRESFoEtiKRTaTRA",
+   "video": "-H0NGPS-1rw",
+   "title": "News 5 Cleveland",
+   "checked": "2026-12-02: live, playable in embed"
+  }
+ ]
+}

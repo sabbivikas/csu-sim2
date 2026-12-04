@@ -1,0 +1,14 @@
+{
+	"about": "Student Center interior (tools/interiors/student_center.gd, docs/parts/studentcenter.md)",
+	"chunks": [
+		{
+			"cx": -13.6175136566162,
+			"cz": 34.4174308776855,
+			"id": "in_SC_hall",
+			"kind": "interior",
+			"path": "res://world/chunks/in_SC_hall.scn",
+			"r": 88.3378219604492,
+			"top": 15.0
+		}
+	]
+}

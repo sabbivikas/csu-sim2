@@ -1,0 +1,110 @@
+{
+ "367476616": {
+  "style": "limestone",
+  "tone": "#b4ad9d",
+  "storefront": true,
+  "src": "https://commons.wikimedia.org/wiki/File:KeithB.jpg",
+  "label": "approximate",
+  "shows": "limestone wall material and colour (photo); height 82.9 m and 21-22 storeys (CTBUH Skyscraper Center building 47884; Wikipedia), applied to a 20 m-deep tower band along Euclid",
+  "not_shown": "window layout (generic grid); unseen walls; the tower's depth back from Euclid (guessed); the Palace Theatre behind keeps OSM's 4 levels"
+ },
+ "367476614": {
+  "style": "limestone",
+  "tone": "#dbd5ca",
+  "storefront": true,
+  "src": "https://commons.wikimedia.org/wiki/File:Playhouse_Square.jpg",
+  "label": "approximate"
+ },
+ "367476611": {
+  "style": "limestone",
+  "tone": "#b9b2a2",
+  "storefront": true,
+  "src": "https://commons.wikimedia.org/wiki/File:Playhouse_Square.jpg",
+  "label": "approximate"
+ },
+ "367492726": {
+  "style": "curtain",
+  "tone": "#28394a",
+  "storefront": false,
+  "src": "https://commons.wikimedia.org/wiki/File:US_Bank_Centre_at_Playhouse_Square.jpg",
+  "label": "approximate"
+ },
+ "99941977": {
+  "style": "precast",
+  "tone": "#a1907e",
+  "storefront": false,
+  "src": "https://commons.wikimedia.org/wiki/File:Wyndham_Cleveland_Hotel_(8331558106).jpg",
+  "label": "approximate"
+ },
+ "367453846": {
+  "style": "limestone",
+  "tone": "#cdcecf",
+  "storefront": true,
+  "src": "https://commons.wikimedia.org/wiki/File:Halle_Bldg.jpg",
+  "label": "approximate"
+ },
+ "107488929": {
+  "style": "curtain",
+  "tone": "#2b77ba",
+  "storefront": false,
+  "src": "https://commons.wikimedia.org/wiki/File:The_Lumen.jpg",
+  "label": "approximate"
+ },
+ "412182480": {
+  "style": "concrete",
+  "tone": "#6b6b68",
+  "storefront": true,
+  "src": "https://pics.tui.com/pics/pics1600x1200/tui/6/682e7e63addf3dc315b95d593007c8f7_ocpprod.jpg",
+  "label": "approximate"
+ },
+ "245394594": {
+  "style": "redBrick",
+  "tone": "#a5684f",
+  "storefront": false,
+  "src": "https://commons.wikimedia.org/wiki/File:Looking_NW-_Tower_Press_Building.jpg",
+  "label": "approximate"
+ },
+ "333533682": {
+  "style": "limestone",
+  "tone": "#bab6b3",
+  "storefront": true,
+  "src": "https://clevelandhistorical.org/files/show/11122",
+  "label": "approximate"
+ },
+ "172175274": {
+  "style": "tanBrick",
+  "tone": "#ae9f78",
+  "storefront": true,
+  "src": "https://www.forrent.com/oh/cleveland/university-studios/2bjntzb",
+  "label": "approximate"
+ },
+ "524665766": {
+  "style": "redBrick",
+  "tone": "#845443",
+  "storefront": true,
+  "src": "https://www.cleveland.com/entertainment/2022/02/campus-district-penthouse-asks-292k-house-of-the-week.html",
+  "label": "approximate"
+ },
+ "189749454": {
+  "style": "redBrick",
+  "tone": "#45302b",
+  "storefront": true,
+  "src": "https://www.cleveland.com/galleries/SJ77UP62YRE47MNUXISAHBSUD4/",
+  "label": "approximate"
+ },
+ "368526769": {
+  "style": "panel",
+  "tone": "#d9d7d6",
+  "storefront": false,
+  "src": "https://growthcapitalcorp.com/wp-content/uploads/2018/10/Hofbrauhaus-exterior.jpg",
+  "label": "approximate"
+ },
+ "510784005": {
+  "style": "redBrick",
+  "tone": "#af774e",
+  "storefront": true,
+  "src": "https://commons.wikimedia.org/wiki/File:Euclid_Avenue,_Cleveland,_OH_(28812274927).jpg",
+  "label": "approximate",
+  "not_shown": "window layout (generic grid); unseen walls; height from OSM or guessed; suspected: the OSM footprint merges two buildings (left as OSM has it, owner 3 Dec 2026)"
+ }
+}

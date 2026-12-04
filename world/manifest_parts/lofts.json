@@ -1,0 +1,14 @@
+{
+	"about": "1900 Euclid Lofts interior (tools/interiors/lofts.gd, docs/parts/home.md)",
+	"chunks": [
+		{
+			"cx": -187.774459838867,
+			"cz": 136.504455566406,
+			"id": "in_LOFTS_1900",
+			"kind": "interior",
+			"path": "res://world/chunks/in_LOFTS_1900.scn",
+			"r": 74.0146980285645,
+			"top": 30.3
+		}
+	]
+}

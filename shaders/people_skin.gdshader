@@ -1,0 +1,28 @@
+// People drawn one by one (scripts/people/person.gd): a skinned mesh (Skeleton3D) whose COLOR holds each vertex's
+// linear colour (scripts/people/body_mesh.gd palette). Outdoors it is lit like everything else (the look's two
+// tones, shaders/look.gdshaderinc); indoors (indoor = true) like the rooms around it (shaders/interior.gdshader:
+// ceiling light, no sun), with a little shaping so faces still read.
+// No snow settles on people (old look.js noSnow).
+shader_type spatial;
+
+#include "res://shaders/look.gdshaderinc"
+
+uniform bool indoor = false;
+
+void vertex() { LOOK_VERTEX }
+
+void fragment() {
+	vec3 n = look_world_normal(NORMAL, INV_VIEW_MATRIX);
+	if (indoor) {
+		float light = 0.80 + 0.14 * n.y + 0.06 * dot(n, normalize(CAMERA_POSITION_WORLD - look_wp));
+		ALBEDO = vec3(0.0); SPECULAR = 0.0; ROUGHNESS = 1.0;
+		EMISSION = clamp(look_enc(COLOR.rgb * light * 1.15), 0.0, 1.0);
+	} else {
+		LookOut o = look_surface(COLOR.rgb, n, look_wp, CAMERA_POSITION_WORLD, vec3(0.0), 0.0);
+		LOOK_FRAGMENT(o)
+	}
+}
+
+void light() {
+	if (!indoor) LOOK_LIGHT
+}

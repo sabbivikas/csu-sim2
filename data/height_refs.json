@@ -1,0 +1,10 @@
+{
+ "_note": "Heights for buildings whose OSM data has none (world.json hs 'guess'), from a sourced storey count. The storey count is sourced; metres per storey are a guess, so the height is approximate. Read by tools/build_world.gd and tools/blender/kit.py. Sources: research/campus-photos-2026-12-03.md (viewed 2026-12-03).",
+ "104247603": {"h": 21.5, "storeys": 5, "per": 4.3, "src": "Cuyahoga County parcel 102-33-012: 1925, 5 storeys, brick"},
+ "451583936": {"h": 4.5, "storeys": 1, "per": 4.5, "src": "Cuyahoga County parcel 102-33-003: 1945, 1 storey, brick and block"},
+ "104247593": {"h": 12.9, "storeys": 3, "per": 4.3, "src": "Cuyahoga County parcel 102-33-011: 1930, 3 storeys, brick, concrete frame"},
+ "137993275": {"h": 10.7, "storeys": 3, "per": 3.2, "src": "OFCC RFQ 202301514: 3 levels (1979)"},
+ "363490981": {"h": 14.0, "storeys": 4, "per": 3.2, "src": "CSU parking: 4 levels, 291 spaces"},
+ "116620435": {"h": 14.0, "storeys": 4, "per": 3.2, "src": "CSU parking: 4 levels"},
+ "120933098": {"h": 9.0, "storeys": 4, "per": 3.0, "src": "East Garage roof deck: CSU parking (csuohio.edu/parking/east-garage, viewed 2026-12-03): four levels; photos (barberhoffman.com, viewed 2026-12-03): ground + 2 decks + roof deck, brick end blocks and stair towers above; 3.0 m a level is approximate (matches tools/interiors/garages.gd levels 0/3/6/9). research/library-garages-2026-12-03.md G2, G5, G8"}
+}

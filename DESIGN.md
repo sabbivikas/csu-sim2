@@ -1,0 +1,570 @@
+# CSU Simulator — Godot rebuild
+
+An unofficial simulator of Cleveland State University's campus, rebuilt in Godot 4.7.2 (GDScript only)
+from the three.js game at ~/projects/csu-sim (read-only source material). No real people's names or likenesses.
+
+**Lettering rule (owner, 3 Dec 2026; replaces "no CSU logos, seals or wordmarks"):** names and letters are shown
+exactly as they physically appear on real buildings, in plain lettering (modelled shapes or a plain typeface), each
+from a photo recorded in research/ with its date. Never official logo artwork, seals, crests, brand marks or anything
+that suggests the game is official. First case: the green "CSU" letters on the Rhodes Tower crown, as in the
+three.js game (`tools/blender/rhodes_tower.py`; Commons photo of 11 Jun 2014, viewed 3 Dec 2026; no newer photo
+found yet, so their presence today is not confirmed). Second case: the freestanding green "CSU" letter sculpture on
+the McCombs Family Plaza north of the Student Center (installed late 2025; `tools/outdoor/csu_letters.gd`, plain
+modelled letters, photos of Oct 2025 and Oct 2026 in `research/csu-letters-sculpture-2026-12-03.md`; its exact spot
+on the plaza is approximate). Other buildings' lettering: not started.
+
+Credits (in game, bottom-left): Created by Vikas Sabbi · Map data © OpenStreetMap contributors · Weather: Open-Meteo.
+
+## Status labels
+
+Every item below is one of:
+
+- **verified**: checked against a named source (photo, floor plan, official page, OSM, the schedule).
+- **approximate**: shape or layout guessed from partial evidence; it says what the evidence was.
+- **no reference**: no photo or source found; built plain (generic windows, a wall material, night lighting only:
+  no invented signs, names, entrances or awnings) and never presented as real.
+- **placed by rule**: generic street detail (trees without an OSM node, lamps, benches, bins, curbs, lane lines)
+  that the old game placed by a rule, not from a survey. It stays, labelled so.
+
+For a building (owner's rule, 3 Dec 2026), **verified** means every street-facing side matches photos that were
+viewed; sides no photo shows are listed in its notes. Under that rule no building qualifies yet: each referenced
+building still has a street-facing side no viewed photo shows. Count on 3 Dec 2026: verified 0, approximate 57,
+no reference 1,450.
+
+Buildings use the first three (`research/reference-index.md`, `data/building_labels.json`). Run with `?labels`
+(web) or `--labels` (desktop) to tint every building by its label: green verified, amber approximate, red no
+reference (`shots/parity/labels_overview.png`).
+
+Sources are listed in `research/` (one file per building or topic).
+
+## Engine and budgets
+
+| Item | Value | Status |
+| --- | --- | --- |
+| Engine | Godot 4.7.2.stable.official (latest stable installed; `godot --version`) | verified |
+| Renderer | Compatibility (WebGL 2 on the web, OpenGL 4.1 on desktop) | verified |
+| Physics | Jolt | verified |
+| Web export | single-threaded (`variant/thread_support=false`), so no COOP/COEP headers are needed | verified (Chrome 156, iOS 26.5 Safari in Simulator, Safari 26.6 desktop) |
+| Export templates | Godot_v4.7.2-stable_export_templates.tpz from the official GitHub release, SHA-512 checked against SHA512-SUMS.txt | verified |
+| Boot splash | Godot logo turned off (`boot_splash/show_image=false`): no brand logos | verified |
+| Budgets | first download < 25 MB, playable < 10 s, 60 fps mid-range laptop, 30 fps phone | measured at steps 1 and 3 |
+| Godot MCP tools | none available in this environment; the `godot` CLI is used (headless runs, `--bench` screenshots) | verified |
+
+## Coordinates
+
+One conversion, `Geo.to_world()` in `scripts/geo.gd`; nothing else converts units.
+
+- Source: old `data/world.json`, decimetres, +x east, +z south, origin lat 41.5025, lon -81.6752.
+- Projection (old `tools/build_world.py`): x = (lon − lon0) · 111320 · cos(lat0), z = −(lat − lat0) · 110574, metres.
+- Godot: metres, +x east, +y up, +z south (north is −z).
+- `tests/test_geo.gd` checks: constants equal world.json `origin` and `k`; north/east signs; round trips at the
+  bbox corners (< 0.1 mm); and 20 raw OSM node lat/lons (old `data/osm.json`) against their world.json
+  decimetre points (worst 0.062 m, inside the 1 dm rounding). **verified**
+
+Run: `godot --headless --path . --script res://tests/test_geo.gd`
+
+## Content
+
+| Thing | Status | Notes / source |
+| --- | --- | --- |
+| Building footprints (1,507) | verified | OSM building outlines via old world.json; positions checked by `tests/test_geo.gd` |
+| Building heights | approximate (1,344), verified from OSM (163) | 9 from OSM `height`, 154 from `building:levels`; 1,344 have neither tag and use the height the old game guessed (world.json `hs: guess`) |
+| Building colours and window pattern | approximate (46 + 8 landmark buildings with a photo or OSM tag), no reference (1,453) | photo-matched style and tone for referenced buildings (`data/building_refs.json`, `data/campus_refs.json`); OSM `building:colour`, `roof:colour`, `roof:shape`, `material` where tagged (6 buildings, `data/osm_building_tags.json`); otherwise a seeded generic family, the same on every visit |
+| Named landmark exteriors: Fenn Tower, Rhodes Tower + Schwartz Library podium, Student Center, Berkman Hall, Wolstein Center | approximate | old project's Blender scripts (`tools/blender/`), rebuilt; photo notes in `research/landmarks-inherited.md`, sources not re-viewed in this rebuild yet. Lettering removed: "CSU" on Rhodes, university and building names on the Student Center (street number "2121" kept) |
+| Other campus buildings (23) and class buildings (4) | approximate | old `campus_batch.py` / `class_buildings.py` massing; same inherited notes |
+| Streets, footpaths, parking, lawns, pitches, water | verified (layout), approximate (widths) | OSM ways/areas; road widths by highway class |
+| Trees | verified (positions), approximate (shape) | OSM `natural=tree` nodes: only 158 in the whole area, so the campus looks barer than it is; generic bare (Nov–Apr) or leafy (late Apr–early Nov, approximate dates) tree |
+| Lake Erie shoreline | verified | OSM coastline (old setting.json) |
+| Downtown skyline | as each building's label | the far-city chunk: every building's walls and roof again, always loaded, drawn past the streamed tiles (no shadows) |
+| Street detail: lamps, benches, bins, curbs, lane lines, signals, unmapped trees | placed by rule | ported from the old game's rules (`tools/outdoor/`); rule-placed trees are kept 3.5 m clear of the Innerlink bridges (5 dropped) |
+| Places (38: shops, restaurants, bars, theatres, apartments) | verified (name, address, building), plain front | a plain door and the name as plain text on each; an awning only where a viewed photo shows one (Moe's, Republic, Sittoo's; Pizza Hut and YumVillage under the Langston's metal canopy), `data/places.json` `awning_src`. Viking Public House: 2300 Euclid, the Administration Center (OSM 510784003), sources in `data/places.json` |
+| Keith Building | approximate | 82.9 m, 21–22 storeys (CTBUH, Wikipedia); the tower is a 20 m band along Euclid, the rest of the footprint (the Palace Theatre) keeps the OSM height. The band depth is guessed (`tools/build_world.gd` `TALL_PARTS`) |
+| Storey counts without photos (Plant Services, Wallingford, Ceramics) and garages | approximate height | `data/height_refs.json`: storey counts from county and CSU records; metres per storey guessed |
+| West, Central and Prospect garages | approximate | built from the photos found on 3 Dec 2026 (`data/campus_refs.json` lists what each photo shows and does not); sides not shown are plain |
+| Fenn Hall | approximate | the only photos found date from about 1959–62; no current photo |
+| 510784005 | as OSM has it | probably two buildings merged in OSM; left as mapped and noted |
+| 1900 Euclid Lofts brick | both kept | dark brown (photo, default) or the old red (`CSU_LOFTS=old` at bake time); pair in `shots/parity/lofts_1900_shops_pair.jpg`; the owner picks |
+| Sun position, day/night | verified (formula) | low-precision almanac formula, Cleveland DST; `tests/test_clock.gd` (hand-derived expectations, not NOAA tables) |
+| Sky, fog, light levels | approximate | look choices, tuned by eye (see step 2 notes) |
+| Innerlink and Berkman Hall | see step 3 below | each element carries its own label |
+| Everything else in the task list | not yet ported | steps 4–9 |
+
+## Measurements
+
+### Step 1 — empty scene (sky, sun, 2.2 km ground, two markers, HUD)
+
+Served by `tools/serve_web.py` (precompressed brotli/gzip, logs bytes sent; `?report` makes the page send its
+timings back to the server). All web numbers are on localhost, so network time is not included.
+
+| Measure | Result |
+| --- | --- |
+| Download, brotli (Chrome; HTTPS hosts) | 7.08 MB: wasm 6.90, js 0.06, pck 0.11, html 0.002 (+ 0.04 MB icons/worklets uncompressed) |
+| Download, gzip (Safari over plain http) | 10.27 MB: wasm 10.05, js 0.07, pck 0.15 |
+| Uncompressed | wasm 39.5 MB, js 0.28 MB, pck 0.48 MB (world.json is most of the pck) |
+| First frame after navigation, Chrome | 0.50 s |
+| First frame, iOS 26.5 Safari (Simulator, iPhone size 402×874 pt) | 1.44–1.59 s warm; the very first visit took minutes while the simulator booted (not timed) |
+| First frame, desktop Safari 26.6 | 7.92 s first visit (wasm compile), 2.18 s next visit |
+| Frame time, Chrome (M1, pane visible) | 16.67 ms avg, 17.4 ms p95, 17.7 ms max (vsync-capped 60 fps); render CPU 0.4 ms |
+| Frame time, iOS Safari (Simulator) | 17.6 ms avg, 18.1 ms p95 (60 fps); render CPU 3 ms. A simulator, not a phone |
+| Frame time, desktop Safari | 18.4–19.9 ms avg, 20–27 ms p95 (41–56 fps); window may have been in the background, not checked by eye |
+| Desktop native (M1, Compatibility, vsync off) | 2.22 ms avg, 2.38 ms p95; first frame 5.5 s cold, 2.3 s warm |
+
+Screenshots: `shots/step1.png` (desktop), `shots/step1_web_chrome.jpg`, `shots/step1_web_ios_safari.png`,
+`shots/step1_web_ios_safari_noshadow.png`.
+
+**Known issue (open): directional shadows on WebKit.** In iOS Safari (Simulator) the ground inside the shadow
+distance renders fully shadowed; with `?noshadow` it renders correctly, and Chrome is correct. Switching the
+directional shadow atlas to 32-bit did not help (reverted). Not yet checked on a real iPhone or by eye in desktop
+Safari. Options: baked lightmaps for static shadows (planned anyway) plus blob or no dynamic shadows on WebKit; or
+find the engine-side cause.
+
+**Verdict at step 1:** download (7.1 MB brotli, 10.3 MB gzip) meets the 25 MB budget with ~15 MB to spare for
+streamed content. Playable < 10 s is met everywhere measured, but desktop Safari's first visit (7.9 s on localhost
++ ~3.3 s to fetch 10.3 MB gzip at 25 Mbit/s) would miss it unless the host serves brotli over HTTPS (+2.3 s → ~10.2 s,
+still borderline). 60 fps is met on the M1 laptop in Chrome. 30 fps on a phone is not verified: only the Simulator
+was measured.
+
+### Step 2 — outdoor campus
+
+What is built: OSM footprints, streets, walks, areas and trees baked by `tools/build_world.gd` into 195 tiles of
+200 m plus 8 landmark chunks (`world/manifest.json`); the chunks stream in around the player (700 m desktop,
+400 m phone; landmarks +300/+200 m). On the web each chunk is its own `.pck` (`tools/pack_chunks.gd`), fetched
+with HTTPRequest and mounted, so none of it is in the first download. Real Cleveland time drives the sun, sky
+and lit windows at night (`?time=` / `--time=` override). The HUD shows the OSM name of the building you are
+next to.
+
+| Measure | Result |
+| --- | --- |
+| First download, brotli | 7.02 MB (wasm 6.90, js 0.06, pck 0.06, html 0.002); gzip 10.19 MB |
+| All streamed chunks | 203 files, 2.62 MB brotli (2.88 MB raw) |
+| Streamed at the spawn | Chrome: 66 chunks, 1.75 MB on the wire; iPhone size: 32 chunks, about 1.6 MB raw |
+| Playable after navigation, Chrome (localhost, clean profile) | 3.5–3.8 s; 13.9 s in one run while the simulator was running the game at the same time (machine load 15) |
+| Frame time, Chrome (M1) | 16.7 ms avg, 16.7 ms p95 (vsync 60 fps), shadows on, 161 draw calls, ~40–47k primitives |
+| Playable, iOS 26.5 Safari (Simulator, 402×874 pt) | 3.6–4.1 s warm; 8.0 s on the visit after a re-export; 12.7 s on the very first visit (about 8 s of wasm compile) |
+| Frame time, iOS Safari (Simulator) | 25–32 ms avg (30–42 fps), shadows off, 58 draw calls. A simulator on a busy Mac, not a phone |
+| Desktop native (M1, vsync off) | 4.2–5.5 ms avg at the spawn; 5–7 ms over the whole campus from 230 m up (~240 draw calls, ~76k primitives); playable 4.4–6 s after engine start |
+
+Screenshots: `shots/step2_spawn.png`, `step2_overview.png` (Dec 2, 2 pm), `step2_rhodes.png`, `step2_euclid.png`,
+`step2_night.png` (7:30 pm), `step2_summer.png` (Jul 15, 5 pm), `step2_web_ios_safari.png`. Desktop shots are
+made with `tools/shot.sh` (it kills a hung Godot after 60 s).
+
+Findings and fixes:
+
+- **Ground plane covering the streets.** A two-triangle 30 km ground plane sometimes drew over roads, walks and
+  lawns (depth precision across one huge triangle). Fixed: the plane is subdivided into 500 m cells and sits
+  0.4 m below the street layers; the street layers are opaque (`shaders/ground.gdshader`) and kept apart by
+  pulling each layer slightly towards the camera along the view ray; camera near plane 0.25 m.
+- **Lighting with shadows (Compatibility renderer).** A shadowed sun is blended in sRGB space (Godot docs,
+  "3D lights and shadows"), so its energy differs with shadows on (0.35) and off (1.3), and with shadows on the
+  sky share of the ambient light is 0.3 (0.6 without) so flat ground is not blue. The sun is softened as it
+  climbs (×1.0 at the December noon altitude, ×0.5 at the June one) so pale paving does not clip to white.
+  Daytime fog density 0.0002. All tuned by eye: approximate.
+- **WebKit shadows** (step 1 issue) still open: shadows are off in Safari/iOS, so the phone view has no shadows.
+- **Phone layout.** In portrait the camera widens to 90° vertical and pulls back to 5.5 m, and the HUD text is
+  scaled 2.6× (the canvas is stretched from a 1280×720 base).
+
+**Verdict at step 2:** first download 7.0 MB plus about 1.7 MB streamed to become playable: inside 25 MB.
+Playable < 10 s is met in Chrome (3.5–3.8 s) and warm iOS Safari (3.6–4.1 s), but a first visit in Safari-family
+browsers is about 8 s of wasm compile plus the download, so it can miss 10 s on a slow connection (same finding as
+step 1). 60 fps is met in Chrome on the M1. 30 fps on a phone is still unverified: the Simulator's 30–42 fps on a
+loaded Mac says little about a real iPhone.
+
+### Step 2, parity with the old game (2 Dec 2026)
+
+The rest of the old game's outdoor detail is ported as `tools/outdoor/` modules (lamps, streets, furniture, transit,
+flora, skybridges, places, Playhouse Square, Krenzler). Eighteen views (16 day, one night, one snow) are compared
+side by side in `shots/parity/<view>_pair.jpg`; `shots/parity/NOTES.md` has, per pair, what matches, what is worse
+and what is better, and where each of the 20 "worse" items stands (13 fixed, 4 by design, 3 open and minor:
+shadows ~30% longer than the old game's, one tan ground strip, one edge-on window sliver).
+
+Reference index (`research/reference-index.md`): 1,507 buildings: verified 0, approximate 54, no reference 1,453.
+No building is fully verified, because every photo leaves some faces unseen.
+
+Switches: `?labels` / `--labels` (label tint, above), `?phone` / `--phone` (force the phone path), `?time=`.
+
+| Measure | Result |
+| --- | --- |
+| First download, brotli | 7.59 MB (wasm 6.90, js 0.06, pck 0.62, html 0.002); gzip 10.78 MB |
+| All streamed chunks | 215 files, 4.98 MB brotli (5.38 MB raw); 67 chunks, 4.10 MB at the spawn |
+| Cold first visit, Chrome, clean profile, localhost | first frame 1.4–3.0 s, playable 4.4–6.3 s |
+| Cold first visit, Chrome, throttled to 20 Mbit/s | first frame 5.5 s, playable 8.8 s |
+| Frame time, Chrome (M1) | 16.7 ms avg and p95 (vsync 60) at the spawn |
+| Desktop native (M1, vsync off), 1280×720, 5 s per view | 11.8–15.5 ms avg, p95 12.1–16.2 ms; 314–832 draw calls; 1.6–3.6 M primitives (shadow cascades included) |
+| Phone | not measured: no free simulator, and a simulator would not show phone performance anyway. Flora has a reduced phone path (`look_phone`) |
+
+### Step 3, the Innerlink and Berkman Hall (3 Dec 2026)
+
+Sources: `research/step3-innerlink-berkman-2026-12-03.md` (R = route sources, B = Berkman sheets, P = photos).
+Route data: `tools/innerlink_route.py` → `data/innerlink_route.json`. Bake: `tools/build_interiors.gd` → one
+streamed chunk per building, `world/chunks/in_<key>.scn` (kind `interior`, loaded within 250 m, hidden until the
+player goes in). Bridges' look: `tools/outdoor/skybridges.gd`. Runtime: `scripts/world/interiors.gd`.
+
+How it played in step 3 (replaced in step 3b, below: no teleport doors): walk to a door, press E to go in or out. Inside, the player and camera collide
+only with interior geometry (collision layer value 4), and the HUD shows, word for word, what the space around
+the player is built from. While inside, the building shells open a doorway where each bridge meets them (a discard
+in `shaders/look.gdshaderinc`, `LOOK_PORTAL`), because the modelled shells need not stand on the OSM outline
+(Berkman's west wall is 3 m further out). Debug: `--inside` with `--cam` shows the interiors from a fixed camera;
+`--enter=BH` goes in through that chunk's first door.
+
+| Element | Label | Evidence |
+| --- | --- | --- |
+| Buildings on the route and their order: West Garage, Urban, Business, Law, Music and Communication, Student Center, Berkman, Science and Research, Fenn Hall, Recreation Center, East Garage | verified | R1 (CSU news 2022: 11 buildings + 2 garages = 13), R4 (2026 campus map), R5 (2014 master plan) |
+| Hours 6 am to midnight; three access points (West Garage level 2, Student Center Euclid entrance, East Garage level 3) | verified | R1, R2. Out of hours the access points admit CSU ID holders (R1), so those doors always open and say so. **Superseded 3 Dec 2026:** CSU's access page viewed in the parallel build says the Innerlink is locked overnight to everyone but Police and Facilities; the doors now lock |
+| Which links are sky bridges (7), short joins (2) and joined buildings (1), and the street each bridge crosses | verified | R4, R7 (Student Center level-2 plan labels the bridge to Berkman) |
+| Each bridge's position | approximate | closest facing walls of the two OSM outlines; Law to Music from OSM way 774730581 |
+| Bridge width 3.6 m, clear height 3 m, walking level 4.6 m | approximate | P1 photo (four people abreast); no section drawing found. East Garage really joins at its level 3 and R5 marks a floor change at Business/Law: neither modelled |
+| Glass bridges' look: glazing, white mullions and transom, white Warren truss, dark floor, strip light, small green signs | verified for one bridge, approximate on each | P1 (CSU photo; which bridge it shows is not stated) |
+| Music bridge: concrete sides with a glazed band | approximate | structural concrete in a contractor's text (R8), no photo; the band is a guess |
+| West Garage and Urban joins | no reference (form) | R4 draws the blocks touching; built as plain connectors |
+| Bridge supports | not built | no reference |
+| Corridor path inside each building | approximate | R5 (unscaled) |
+| Corridor walls, floors, ceilings, lights | no reference | built plain |
+| Green signs with the two-letter building code | approximate | R9 sign manual (codes on Innerlink signs, University Green PMS 342); where each hangs: no reference |
+| Berkman auditorium: 502 seats as drawn (rows A–M, no I; N–V), blocks 5 + 11…15 + 5, aisles, exits on floors 1, 2 and 3, stage stairs at both ends | verified | B1 seating chart (its title says 503 = 290 + 213; the drawn seats count 289 + 213) |
+| Auditorium finishes: folded cherry wood wall panels, maple stage with a curved apron, dark front seats, brown/mauve rear seats, wood-capped cross-aisle walls | verified | P3 (five CSU photos) |
+| Auditorium size, rake, seat pitch, stage width (35 ft used; the sheet's 35/85 is unreadable) | approximate | B1 dimensions where legible |
+| Where the auditorium sits in Berkman | no reference | |
+| Lobby by the auditorium: beige walls, wood double doors, round banded column, curving soffit and carpet band, "← AUDITORIUM" sign | verified (look) | P2, one photo c. 2014; where it is and the street door: no reference |
+| BH 201 and 202: 228 seats each | verified | CSU room list |
+| Their position, tiers, desks, checker acoustic wall | approximate | position from unlabelled blocks on the 2014 plan; look from photos taken before the 2015–21 renovations, the rooms today unknown |
+| Berkman street door hours (Mon–Fri 7 am–10 pm, Sat 8:30 am–5:30 pm, Sun 10 am–4 pm) | verified | CSU access page |
+| Floors 1 and 3 of the corridors, stairs and elevators between the street and the Innerlink | built in step 3b (Berkman); other buildings from step 4 | see "Step 3b" |
+
+Screenshots (desktop, 2 pm): `shots/step3/` — `bridge_outside`, `bridge_inside`, `bridge_end_bh` (the doorway into
+Berkman), `corridor_bh`, `aud_rear`, `aud_stage`, `lobby`, `hall_202`, `enter_BH`/`enter_SC`/`enter_WG` (gone in
+through each door, HUD on).
+
+| Measure | Result |
+| --- | --- |
+| First download, brotli | 7.59 MB (unchanged); gzip 10.79 MB |
+| All streamed chunks | 226 files, 5.03 MB brotli; the 11 interior chunks are 93 KB (Berkman 47 KB) |
+| Cold first visit, Chrome, localhost | first frame 2.2–3.1 s, playable 9.4 s (one run stalled and never became playable within 25 s) |
+| Cold first visit, Chrome, 20 Mbit/s | first frame 7.1 s, playable 13.5 s |
+| Frame time, Chrome (M1) at the spawn | 37 ms avg, 47 ms p95 |
+| Desktop native, 5 s per view | spawn 25 ms; inside the auditorium 37 ms (3.7 M primitives, 1,048 draws); inside a bridge 34 ms |
+| Doorway discard, A/B at the spawn, same load | +1.5 to +2.3 ms per frame (about 4 %) |
+| Phone | not measured |
+
+**These timings are not valid as absolutes.** The machine was shared with other sessions compiling Swift and
+running an iOS simulator: load average 21 at the start of the measurements and 111 at the end (8 cores). The
+same build measured 11.8–15.5 ms per view and 4.4–6.3 s to playable in step 2 under light load. What can be said:
+the download is unchanged and far under 25 MB; the interiors add 93 KB of chunks; the doorway discard costs about
+4 % of a frame; inside a room the whole outdoor city still draws.
+
+### Step 3b, Berkman Hall floors 1 to 4, and the performance fix (3 Dec 2026)
+
+The owner did not accept step 3: performance failed the budgets, and Berkman was entered by teleport doors.
+Sources and labels: `research/step3b-berkman-floors-2026-12-03.md`.
+
+**Berkman Hall, floors 1 to 4.**
+- **Layout.** Rule: `tools/berkman_layout.py` → `data/berkman_layout.json`. Plan drawing: `shots/step3b/plan_view.png`.
+- **Bake.** `_bh_floors` in `tools/build_interiors.gd`.
+- **Rooms.** All 60 rooms with Fall 2026 sections (the old `courses.json`) are built:
+  - floor 1: 4 rooms; floor 2: 4 rooms; floor 3: 24 rooms; floor 4: 28 rooms;
+  - each on the floor its number gives, with a number plate by its door;
+  - each has exactly its seat count in tablet-arm chairs (MultiMesh, one per floor);
+  - each faces a whiteboard and a table.
+- **Seat counts.**
+  - They match the old `innerlink.json` room for room, except BH 134.
+  - BH 134: 73 per CSU's 2020 table and room sheet, against a 125-cap section in the timetable. Built with 73; the room says so.
+  - BH 201/202: 228 each (CSU table).
+- **Corridors.** A main corridor on the Innerlink line runs the length of every floor. Floor 3 adds a north link; floor 4 adds a west corridor.
+- **Cores.** Two cores, north and south, each with:
+  - a switchback stair, floors 1–4: 13 risers a flight, walked on a ramp under drawn steps;
+  - an elevator, floors 1–4: `scripts/world/elevator.gd`, a car you stand in and ride; it is called with E at a landing, and floors are picked with 1–4 or the on-screen buttons; landing doors fold aside.
+- **Street door.** Walked through, no teleport:
+  - its "near" band inside the shell switches collision to the interiors;
+  - its "far" band on the pavement switches back;
+  - outside Berkman's posted hours the door stays shut, and a prompt gives the hours.
+- **Removed.** The three Innerlink access doors (teleports) are removed. They return, walked in, with the Student Center (step 4) and the garages (step 6). Until then the Innerlink is reached through Berkman.
+- **Labels.**
+  - Room numbers and floors: verified.
+  - Seats: verified where CSU lists the room, otherwise the timetable cap (approximate).
+  - Everything about positions, corridors, stairs and elevators: no reference. No plan of these floors was found.
+  - The HUD shows each space's label.
+
+Tour (all steps really walked, `tools/test/tour.gd`, run with `--tour=bh`): in from the street, floor 1 corridor, the
+north stair to floor 2 (4.60 m), the elevator to floor 3 (8.80 m), the floor 3 corridor, the elevator to floor 4
+(13.00 m), into BH 405. 13 checks, 0 failed (`shots/step3b/tour_log.txt`). Screenshots in `shots/step3b/`:
+`01_lobby_walked_in`, `02_stair_flight_up`, `03_stair_flight_2`, `04_elevator_riding` (car at 6.6 m),
+`05_elevator_arrived_floor3`, `06_floor3_corridor`, `07_floor4_classroom_405`, `08_floor4_classroom_405_wide`.
+
+**What had changed since step 2, and what was done.**
+
+| Suspect named by the owner | Finding | Done |
+| --- | --- | --- |
+| Always-loaded far city | No cost at the spawn: draw calls and primitives identical with it skipped (`--skip=far`) | kept |
+| 3.7 M primitives in the auditorium | The whole outdoor city drew behind the walls. The real cost at the spawn was grass: 26.8 M triangles loaded, 1.4 M drawn, because every lawn tile drew its full 18 × 18 patch grid; and near trees, 1.2 M | Outdoor world hidden (chunks, ground, sun shadows) in any space with no view out; grass drawn only on lawn blocks near the camera; trees culled to their distance band per tile |
+| Doorway discard | About 4 % of a frame | Now on only near a street door or while you can see out of a bridge |
+| Shadow cascades | Shadows double the draw calls (684 vs 316 in Chrome). Two cascades at 200 m cut them to 478 | kept at four cascades: with the fixes Chrome holds 60 fps at the spawn with them |
+| Seats | Already instanced (MultiMesh), one per floor | – |
+| Step 3 measurements | Taken while another session's iOS simulator held the machine at load average 21–111 | Re-measured below at load 6–10 |
+
+**Before (step 3) and after (step 3b).** M1, Chrome with Metal, 1280 × 720. "After" was measured at load average
+6–10 (quiet machine), 3 runs each unless noted.
+
+| Measure | Step 3 | Step 3b |
+| --- | --- | --- |
+| Chrome, frame at the spawn | 37 ms avg, 47 ms p95 | 16.7 ms avg and p95: 60 fps, every frame (vsync) |
+| Chrome, inside (floor 3 corridor, auditorium, BH 405) | – | 16.7 ms: 60 fps |
+| Desktop, frame at the spawn | 25 ms | 8.5 ms avg, 9.1 ms p95 (117 fps, vsync off) |
+| Desktop, inside the auditorium | 37 ms, 3.7 M primitives, 1,048 draws | 2.9 ms, 165 k primitives, 61 draws |
+| Desktop, floor 3 corridor / BH 405 | – | 3.0 ms / 2.7 ms (91 / 43 draws) |
+| Primitives and draws at the spawn (with shadows) | 3.25 M, 783–810 | 814 k, 657 |
+| Cold visit, Chrome, localhost | playable 9.4 s, one run stalled | playable 4.1–4.5 s |
+| Cold visit, Chrome, 20 Mbit/s | first frame 7.1 s, playable 13.5 s | first frame 4.1–4.8 s, playable 6.4–8.3 s |
+| First download, brotli | 7.59 MB | 7.61 MB (wasm 6.90, pck 0.65, js 0.06) |
+| Berkman interior chunk | 47 KB | 165 KB (fetched after play starts) |
+| Phone | not measured | not measured |
+
+Under load (load average 60–140, the iOS simulator running), Chrome at the spawn was 31–35 ms. Inside it stayed at
+60 fps, and the desktop at the spawn was 11.6–17.6 ms. The budgets hold on a quiet laptop, not on a saturated one.
+
+**The stalled run: cause found.**
+- **What happens.** The first time the world's materials are drawn, the browser compiles their shaders, and the page stops while it does.
+  - Measured with an uncapped clock: Godot's `delta` is capped near 150 ms and hid the stop.
+  - The stop is one frame of 0.85–1.25 s on a quiet machine, 2.6–4.3 s under load, and 8 s at load average 143.
+- **Why loading stalls.** While the page is stopped, Godot reads no downloads and starts no fetches.
+- **What it is not.**
+  - Loading and instancing all 40 first chunks takes about 0.1 s of CPU (per-chunk log, `load_log` in the stats).
+  - The network is fine: in the stalled run all 10 first chunks arrived within 0.8 s of being asked for, and the next fetch started 8 s later.
+  - It is not "the first load after an export": a fresh export loaded normally twice.
+- **When it hits.** It needs a busy machine; the owner's stalled run and mine both came with the iOS simulator running.
+- **Mitigations, kept.**
+  - All spawn chunks are requested before that frame (10 at once).
+  - Each response is taken in one piece.
+  - Interiors wait until play starts.
+  - A hung request times out after 30 s and is asked for again.
+- **Tried and dropped.** Compiling every shader behind the loading screen: it compiled variants the world never draws, and playable got later (7.2–7.4 s against 4.2–4.4 s).
+
+**Test and bench switches:**
+- `--tour=bh`: the walk above, with screenshots;
+- `--inside-at=x,y,z,yaw`: start indoors (also `?inside-at=` on the web);
+- `--prof`: per-system ms in the console and `window.csuProf`;
+- `--census`: which nodes cost the most primitives;
+- `--skip=far,interior`: chunk kinds not loaded;
+- `--hide=PREFIX`: geometry hidden by name;
+- `--shadow=SPLITS,DIST,...`: shadow variants;
+- `--enter`: removed.
+
+
+### Parallel build: steps 3a–11 built at once, then integrated (3 Dec 2026)
+
+Fifteen agents built the remaining checklist rows in parallel, each as a feature module (`scripts/features/*.gd`)
+or a manifest part (`world/manifest_parts/*.json`) with its notes in `docs/parts/`. I then merged their integration
+requests, rebaked, exported, and ran the whole game with every module loaded. Owner requests of 3 Dec 2026 done in
+this step: reference captions hidden unless `?labels`; the capsule replaced by the player's character; interiors
+dressed (doors, windows, finishes, notice boards, clocks, bins, fountains, signage, carpet and tile) from CSU
+photos where found (`research/interior-style-2026-12-03.md`), house style labelled approximate elsewhere.
+The step 3 feedback was answered in step 3b (accepted); nothing further was changed for it here.
+
+**Integration fixes (agent work that did not hold once combined):**
+
+| Agent claim | What happened | Fix |
+| --- | --- | --- |
+| Export needs no change | `build_world.gd` empties `world/chunks`, deleting every agent's interior chunk | `tools/export_web.sh` runs all interior bakes after it |
+| `hours_light` instance uniform per object | ~330 "Too many instances" errors per run; Godot's buffer is capped at 4096 by the hardware, so raising `buffer_size` does nothing | `hours.gd` gives each building one material copy; plain uniform in both interior shaders |
+| Baked doorways make `sc_join` and the class-building runtime cut do nothing | They still cut 72 (SC) and 40–200 (class buildings) triangles | Runtime cutters kept |
+| Dining hall done | A hall you walked into stayed empty in front of you (seats fill only out of view) | First fill after a room comes in range fills visible seats too |
+| `--inside-at` needs no change | Starting inside the Student Center fell to floor 1 | Start waits for every interior holding the start point |
+| Library module done | "Previously freed instance" script errors (18 in the traffic tour) | Untyped chunk references; 0 errors |
+| School done | Showed real instructor names (owner rule) | Names no longer loaded; data file keeps them |
+| School tour passes | Senate check broke once the Ballroom became a built room | Tour stands inside the Ballroom |
+
+**Whole-game tour:** `tools/test/game_tour.sh` and `tools/test/game_tour_mp.sh`, output `shots/game_tour_final/`
+(21 stops, every check ok, 0 script errors after the library fix). Headless: test_protocol 22/22, school_test 43/43,
+test_hours 48/48, test_people 0 failures, test_player 44/44.
+
+**Budgets:** in the checklist's Budgets table (`tools/perf/web_bench.mjs`, Chrome over CDP at 20 Mbit/s).
+
+**Open:** Euclid Avenue TV cam faces a wall; seated poses raise an arm; Film & Media Arts and Magnet Building have
+no hours; web build tries `ws://127.0.0.1:8138` from localhost; `in_BH` is 301k triangles (still 60 fps); TV
+YouTube overlay, old saves and sound untested in a browser; touch on a real phone; HealthLine riders; 14 rooms;
+library floor-2 Innerlink doorway shut; tyre lines uncalled; East Garage shell height; old `shots/school` images may
+show instructor names.
+
+## Plan: step list with the owner's additions (2 Dec 2026)
+
+The Godot build replaces csusimulator.com only when every row of the parity checklist below is **done**.
+Anything about CSU "as it is now" must come from a source viewed in the session that builds it, with the date;
+where CSU's pages disagree or nothing is found, the row says so and nothing is guessed.
+
+| Step | What | Additions (owner, 2 Dec 2026) |
+| --- | --- | --- |
+| 1 | Setup, coordinates, empty web export | – |
+| 2 | Outdoor campus | – |
+| 3 | Innerlink and Berkman Hall (built 3 Dec 2026; see "Step 3" above) | Innerlink hours 6 am–midnight: confirmed from CSU news, 4 Nov 2022 (R1, viewed 3 Dec 2026 via a Wayback snapshot, since the live page refuses scripts); Berkman street-door hours from CSU's access page. Both go into `data/hours.json` in 3a |
+| 3a | **Hours research (new, before step 4)** | One file, `data/hours.json`: every building, library, Rec Center, each dining location, bookstore, garages, Innerlink; weekday, weekend and break hours; each entry with the CSU page URL and the date checked. Known from the owner: Student Center Mon–Fri 6 am–10 pm, Sat–Sun 7:30 am–10 pm; Innerlink 6 am–midnight. Conflicts between CSU pages are listed, not resolved by guessing |
+| 4 | Student Center | Dining: Viking Marketplace and the retail food spots open at their real hours (from 3a; which spots exist and where is to be confirmed from CSU's dining pages). Closing rule for every building from here on: doors lock, lights dim, people leave |
+| 5 | Library | Closing rule; hours from 3a |
+| 6 | Class buildings and garages | Closing rule; garage hours from 3a |
+| 7 | People, navigation, animation | Varied faces, skin tones, hair and head coverings, all genders, no stereotypes. Character editor with at least the old editor's options (list in the checklist); old saved looks (`csu.look`) still load. Dining crowd: queueing, carrying trays, sitting and eating, busier at meal times, empty when closed |
+| 8 | Classes, grades, SGA | Real Fall 2026 timetable from the old `data/courses.json`; attendance, homework, grades, GPA, SGA meeting; a teacher at the front of every class in session. Built 3 Dec 2026: the SGA senate meets Mondays 7 pm (CSU's Fall 2026 page, viewed 3 Dec 2026) in CSU's listed room on its dates, the SC Ballroom otherwise; instructor names are not shown (no real names) |
+| 9 | Apartment 301, traffic, buses, weather | 301 in full: interior, seven roommates (all South Indian men), sofa, TV. TV: see "TV in a web export" below; the YouTube-overlay workaround there was approved by the owner on 2 Dec 2026 |
+| 10 | **Multiplayer (new)** | Other players with their looks, name tags, chat. Same messages as the old `tools/relay.mjs`, so one relay serves both games. WebSocket (`WebSocketPeer`; browsers have no other socket). Planned for 50 players on campus at once |
+| 3a–11 | **Built in parallel, 3 Dec 2026** | See "Parallel build" below and the checklist. The Innerlink is locked overnight (CSU access page, viewed 3 Dec 2026); its three access points are walk-in doors with card hours |
+| 11 | **Remaining parity and switch-over (new)** | Everything still not **done** in the checklist (title screen, settings, Viking Run, bike, Extras, minimap, sound, saves), then the owner decides on replacing the site. No deploy without asking |
+
+At the end of every step this checklist is updated and shown to the owner.
+
+### TV in a web export (checked 2 Dec 2026, Godot 4.7 docs)
+
+- Godot's own player (`VideoStreamPlayer`) plays only Ogg Theora files, decoded on the CPU; "Streaming a video
+  from a URL is not supported", and on Web "video playback *will* perform poorly"
+  (docs.godotengine.org/en/stable/tutorials/animation/playing_videos.html and
+  .../classes/class_videostreamplayer.html, viewed 2 Dec 2026). The docs do not say outright that Theora plays
+  in a web export; that is unconfirmed until tried.
+- So **live channels are not possible natively.** The old game does not decode video either: it lays the
+  broadcaster's own YouTube player over the page, lined up with the TV (old `src/lofts.js`, `data/tv.json`).
+- **Workaround (approved by the owner, 2 Dec 2026: "Yes, use overlay"; not built yet):** the same thing in the web build. GDScript asks the
+  page, through `JavaScriptBridge`, to place a YouTube iframe over the canvas rectangle where the TV screen is
+  drawn, and removes it when the player stands up. The campus cams and the weather channel are drawn by Godot
+  itself (SubViewport cameras), as in the old game.
+- Limits of the workaround: web build only (the desktop build would show the cams and weather channels and a
+  "live channels are on the web version" card); the iframe sits on top of the canvas, so nothing in the game can
+  pass in front of it; stream ids in `tv.json` still need updating by hand when a broadcaster starts a new stream.
+
+## Parity checklist: three.js game → Godot (updated 3 Dec 2026, evening: fix round, beta at csusimulator.com/play)
+
+Status is one of **done**, **in progress**, **not started**. "Done" means built **and** tested in the combined build
+(every feature module loaded together), not only in the agent's own run; the "Tested in the combined build" column
+says how. Rows marked *(new)* are owner additions the three.js game does not have. Tour names are the folders of
+`shots/game_tour_beta/` (the full tour re-run after the fix round, every stop passed; run by `tools/test/game_tour.sh`, `tools/test/game_tour_mp.sh` and the stop commands in
+the "Parallel build" section); each agent's own notes are in `docs/parts/<name>.md`.
+
+### World outdoors
+
+| Feature (old file) | Godot | Tested in the combined build |
+| --- | --- | --- |
+| Building footprints, heights, facades, roofs (world.js, roofs.js) | done (walkable roofs: not started) | step 2 |
+| 31 named campus buildings modelled in Blender (landmarks.js) | done (inherited models; photo sources not re-viewed) | step 2 |
+| Streets, curbs, lane lines, crossings, traffic-light poles, signal cycle with traffic (streets.js) | done | `15_traffic`: a red-light queue of 3 cars at signal 46 |
+| Trees, grass, wind (flora.js) | in progress: wind done; grass parting round the feet patched into `flora_grass.gdshader` at integration, compiles, not checked by eye | `14_weather` (wind) |
+| Street furniture, signs, wayfinding posts (furniture.js) | done | step 2 |
+| 38 real places with fronts by kind (places.js) | done (the plain door panel at 1900 Euclid Lofts removed: its interior has real doors) | step 2; `11_apartment301/00_street_door` |
+| Playhouse Square, Krenzler Field and winter dome (playhouse.js, krenzler.js) | done | step 2 |
+| Downtown skyline and Lake Erie (setting.js) | done | step 2 |
+| Sky, sun by real Cleveland time, fog, stars, lit windows, lamps (look.js) | done (stars hidden under heavy cloud or overcast, as in the three.js game) | step 2; `14_weather`; `shots/star_fix/` (clear 11 pm: stars; live overcast 9 pm: none) |
+| "CSU" lettering on Rhodes Tower's crown (landmarks.js) | done (owner's lettering rule; photo of 2014, no newer one found) | `00_now_rhodes` (live time and weather) |
+| Freestanding "CSU" letter sculpture *(new)* | done (spot approximate, see `research/csu-letters-sculpture-2026-12-03.md`; solid) | `shots/csu_letters/` |
+| Clouds and their ground shadows (look.js) | done | `14_weather/02_cloud_shadows_aerial` |
+| Four fixed times of day to switch to | done (T key, `?time=morning\|afternoon\|golden\|night\|now`) | `14_weather`: presets 0–4 checked |
+| Live weather from Open-Meteo: cloud, wind, fog, rain, snow (weather.js, precip.js) | done (desktop and web) | every run logs `weather: live …`; the web build in Chrome logged `weather: live Overcast, 54°F` |
+| Snow cover, footprints and tyre lines, puddles (tracks.js) | in progress: snow, footprints and puddles done; tyre lines wait for the bike and traffic code to call `stamp()` | `14_weather/06, 08` |
+| Thunderstorms with lightning and thunder (storm.js) | in progress: bolt and flash done; thunder is generated but nobody has listened to it | `14_weather/09, 10` |
+| Cars, buses, HealthLine stops, traffic by hour and weekday (traffic.js, transit.js) | done: cars, city buses, HealthLine at RTA's timetable, riders boarding and leaving at the stops | `15_traffic`: rush hour, a HealthLine bus at East 14th Street with doors open; `15b_riders` |
+| Garage traffic and parking fullness (garageTraffic.js) | done (fullness is a rule, labelled) | `15_traffic/04_garage_entrance`: a car into a garage mouth |
+
+### Indoors
+
+| Feature | Godot | Tested in the combined build |
+| --- | --- | --- |
+| Innerlink: 13 buildings, 7 sky bridges, 2 joins, 1 joined pair, three access doors | done: route, bridges, corridors; Berkman; Student Center Euclid access door (walk-in); West Garage level 2 and East Garage level 3 access doors (walk-in, card hours); Innerlink buildings' ground floors, stairs and elevators up to 4.6 m; the library's floor 2 Innerlink doorway is open and walked | `04_innerlink_bh` (13 checks), `05_sc_walk` (corridor join both ways), `10_garage`, `18_garage_east`, `19_access_night` |
+| Five class buildings off the Innerlink (CH, TA, FM, CM, JH) | done (layouts placed by rule, labelled no reference) | `17_class_CH/TA/FM/CM/JH`: street door walked, corridor, a classroom, stair and elevator; 39 checks, 0 failed |
+| Real rooms with real seat counts, corridors, room signs | done: 232 of 232 timetable rooms built, each with its number plate and its seat count in chairs (Rhodes Tower, Physical Education and Health Sciences added; layouts by rule, labelled) | `17_rooms_count` (232/232), `17_rooms_PE/HS/RT`, `04`, `08_class_sga`, `09_class_crowd` |
+| Elevators with cabs and sliding doors (interiors.js) | done: Berkman, Student Center, library, both garages, the Lofts (8 floors), every multi-storey class building; buttons show each car's own stops and names | `04`, `05`, `07`, `10`, `11`, `17_*` rode them |
+| Furniture kit, solid furniture, Berkman auditorium (interiors.js) | done (`tools/interiors/kit.gd`) | used by every interior above |
+| Interiors look real: doors on rooms, windows on outside walls, wall finishes, notice boards, clocks, bins, fountains, signage, carpet and tile *(owner, 3 Dec 2026)* | done in Berkman, the Innerlink corridors, Student Center, library, garages, Lofts and class buildings. Style from CSU photos where found (`research/interior-style-2026-12-03.md`); house style, labelled approximate, where none were found (corridors, fountains, notice boards, bins, library) | shots in `04`, `05`, `07`, `11`, `17_*` |
+| Student Center atrium (baked) with loose things to push (physics.js) | done | `05_sc_walk/atrium_pushed` (chair moved 0.38 m) |
+| Student Center floors 2 and 3: dining hall, SGA, retail, lounge (campusRooms.js) | done (SGA's room today: no source; placed where SC-P2/P4 put it, labelled) | `05_sc_walk` (31 checks) |
+| Library floors 1–3, floor 4 closed for construction | done (floor 4 closed July–Dec 2026, CSU page viewed 3 Dec 2026); floors filled with stacks, study tables and carrels | `07_library` (23 checks) |
+| Garages with posted clearances, joined to corridors and elevators | done for West and East Garages (stalls placed by rule; East Garage has 212 against CSU's 600, noted; East Garage height 9.0 m from `height_refs.json`) | `10_garage` (13 checks), `18_garage_east` (8 checks) |
+| 1900 Euclid Lofts: lobby, elevator to 8 floors, stairs, floor-3 corridor (lofts.js) | done | `11_apartment301` (19 checks) |
+| Apartment 301: hall with kitchen, two bedrooms, two bathrooms, fireplace, player's bed, real window views | done | `11_apartment301/08–15` |
+| Seven roommates (South Indian men): TV, kitchen, rest, wander, sleep 11:30 pm–7 am | done | `11_apartment301/21`, `20_apartment_night`: 5 of 7 asleep at 11:54 pm, 7 at 1:30 am, up at 7:30 am |
+| Sofa: sit and stand | done | `11_apartment301` |
+| TV: three campus cams, weather channel, live embeds from tv.json, sound toggle | done: cams (the Euclid Avenue cam now looks down the avenue), weather channel, desktop card; the web YouTube overlay plays muted with the sound toggle in Chrome; channel arrows drawn as shapes | `11_apartment301/16–20`, `11_apartment301/web_tv_live_chrome.jpg` |
+
+### Hours *(new)*
+
+| Feature | Godot | Tested in the combined build |
+| --- | --- | --- |
+| `data/hours.json` with source URL and date for every place | done (55 places; Film & Media Arts and the Magnet Building have no posted hours and count as open, with a warning) | `tests/test_hours.gd`: 59 checks, 0 failed |
+| Weekend and break hours | done (CSU's building page does not cover holidays; buildings keep weekly hours then, as the data says) | `tests/test_hours.gd` |
+| Innerlink open 6 am–midnight; access points | done. **Changed:** CSU's access page (viewed 3 Dec 2026) says the Innerlink is locked overnight to everyone but Police and Facilities; step 3's note (ID holders get in) is replaced | `19_access_night`: the West Garage access door is locked at 1 am and cannot be walked through |
+| Doors lock, lights dim, people leave at closing | done: doors, lights (one material per building) and people leaving at closing | Berkman lights 1.00 at 2 pm, 0.28 at 11:30 pm (`--hours-debug`); `05_sc_walk` counters shut at 3 am; `21_dining_closing` (the hall empties at closing) |
+
+### Dining *(new)*
+
+| Feature | Godot | Tested in the combined build |
+| --- | --- | --- |
+| Viking Marketplace and retail food spots open at real hours | done (one week of posted hours used for the term, labelled approximate) | `05_sc_walk/dining_counter_open, dining_counter_closed` |
+| Students queue, carry trays, sit and eat | done (fixed at integration: a hall you walked into stayed empty in front of you) | `06_sc_lunch`: 77 seated in the Marketplace, queues of 6, 4 carrying trays; web build in Chrome, `shots/budgets/web_bench_lunch.jpg` |
+| Busier at meal times, empty when closed | done (the meal curve is a rule) | `06_sc_lunch` vs `21_dining_closed`: 0 seated and no queue at 9 pm |
+
+### People
+
+| Feature | Godot | Tested in the combined build |
+| --- | --- | --- |
+| Shared rig, looks from body, height, skin, face, hair, headwear, clothing (people.js, character.js) | done | `tools/people/test_people.gd` (0 failures); every tour shot |
+| Varied faces, skin tones, hair, head coverings, all genders, no stereotypes; winter clothes in winter | done (hijab and turban shapes from written descriptions only) | `02_editor`; crowds in `06`, `09`, `12` (winter dress on in December) |
+| Outdoor crowd by the clock: walking, groups at doors, sitting; fuller at class change (crowd.js) | done | `12_crossing`; Chrome crowd bench at 12:25 (198 walkers) |
+| Walkers wait for the light at crossings (34, not 28: every signal crossing on the crowd's footpaths) | done | `12_crossing` |
+| Indoor walkers, seated students | done | `09_class_crowd`: BH 405, CHM 151, 72 seated |
+| Teacher at the front of every class in session | done | `09_class_crowd`: teacher present |
+| Natural day: arrive in the last 10 minutes, leave in a wave, corridors fill at class change, lounges between classes, fewer at night and weekends, no straight lines; a few seated students raise a hand briefly; green on at most 1 in 6, coats in winter *(owner, 3 Dec 2026)* | done (curves are rules, labelled; measured 10% green, 83% coats outdoors in December) | `22_room_arrive`, `23_corridor_change`, `23b_corridor_class`, `24_lounge_between` |
+
+### Player
+
+| Feature | Godot | Tested in the combined build |
+| --- | --- | --- |
+| The player is a person, not a capsule *(owner, 3 Dec 2026)* | done (the editor's look) | every tour shot |
+| Walk, run, jump, collision (main.js) | done | `tools/player/test_player.gd`: 44 checks, 0 failed; `03_campus` |
+| Camera: third person, shoulder swap, first person, indoor limits | done | `03_campus/02–04` |
+| Bike | done | `03_campus/05, 06` |
+| Extras: double jump, glider, rope swing, wall run, ledge grab, charge jump | done on desktop | `03_campus/07–09`; `test_player.gd` |
+| Touch controls and portrait layout | done in the iOS Simulator's Safari (the live beta loads, Play, joystick walks); not on a real phone. the class panel stops short of the date and weather line in portrait | `16b_ui_phone`; `shots/iphone_safari/4_panel_fixed_now_2200.png` |
+| Character editor (all old options plus height, face, facial hair, lanyard) | done on desktop; the web save is written but not run in a browser | `02_editor` |
+| Old saved looks load (`csu.look`) | in progress: same format; reading the real old save needs the build served from csusimulator.com | – |
+
+### School
+
+| Feature | Godot | Tested in the combined build |
+| --- | --- | --- |
+| Fall 2026 timetable: 895 courses, 1,491 meetings, rooms | done. **Changed:** instructor names are no longer shown (owner rule: no real people's names); `data/courses.json` keeps them | `tools/test/school_test.gd`: 43 checks, 0 failed |
+| Choosing classes, today's schedule, next class | done | `08_class_sga/01–03` |
+| Attendance (12 s in the room; on time, late, missed) | done | `08_class_sga`: CHM 151 in BH 405 attended on time |
+| Homework: one per class attended, done in the library | done | `08_class_sga/06` |
+| Grades (60% attendance, 40% homework) and GPA | done | `08_class_sga/05`; `school_test.gd` |
+| SGA senate; senator at 2.5 GPA | done. **Changed:** Mondays 7 pm (CSU's Fall 2026 page, viewed 3 Dec 2026), CSU's room on its dates, the SC Ballroom otherwise; the old game used Tuesday 6:30 pm | `08_class_sga/08`: attended inside the Ballroom |
+| Old progress loads (`csu.school.v2`) | in progress: same format, loads in the unit test; the browser path needs the csusimulator.com address | `school_test.gd` |
+
+### Multiplayer
+
+| Feature | Godot | Tested in the combined build |
+| --- | --- | --- |
+| Other players at their positions with their looks (net.js) | done | `13_multiplayer`: desktop player A and web player B (Chrome) on the old relay's local copy saw each other |
+| Name tags | done | `13_multiplayer` (both views) |
+| Chat and chat bubbles | done | desktop player A and web player B in Chrome chatted both ways |
+| Same relay messages: `hello`, `look`, `s`, `chat` up; `welcome`, `count`, `join`, `leave`, `look`, `snap`, `chat` down | done | `tools/net/test_protocol.gd`: 22 passed |
+| 50 players at once *(new target)* | in progress: agent's bench +89 draw calls desktop; not re-run here, no phone | – |
+| Relay address from `?server=`, single-player when none | done. The beta launched without a hosted relay, so csusimulator.com/play is single-player for now | `13_multiplayer` (web `?server=`); every other run played alone |
+
+### Activities, UI and sound
+
+| Feature | Godot | Tested in the combined build |
+| --- | --- | --- |
+| Viking Run: five landmarks, timer, best times (`csu.run`) (run.js) | done | `16_ui/09–11`: a full run, best time saved |
+| Title screen with flyover, Play, Customize | done | `01_title`, `16_ui/01, 02` |
+| HUD: place banner, minimap, full map (hud.js) | done | `16_ui/03, 08` |
+| Settings: key rebinding, quality, FPS, minimap, trees, sound, online, Extras (`csu.settings`) | done | `16_ui/04–07` (rebind checked in the InputMap) |
+| Quality presets and automatic scaling | done | `16_ui/07` (Low) |
+| Reference captions hidden unless `?labels` *(owner, 3 Dec 2026)* | done | tour shots show no captions |
+| Ambient sound: traffic, wind, birds, footsteps, murmur (ambient.js) | in progress: runs and reacts (checked in `16_ui`); nobody has listened to it | `16_ui` |
+| Credits line | done | every shot |
+
+### Budgets (combined web build, 3 Dec 2026)
+
+| Budget | Result |
+| --- | --- |
+| First download under 25 MB | **8.21 MB** brotli (wasm 6.90, pck 1.24) |
+| Playable under 10 s | **9.0–9.4 s** cold at 20 Mbit/s from csusimulator.com/play (5 runs, fresh Chrome profile, version 20261203205519); 5.8 s unthrottled. The page fetches the 12 chunks the spawn waits for while the engine starts and hands them over whole (`tools/publish_play.sh`, `tools/web_preload.gd`); before, 12.0–15.4 s |
+| 60 fps on a laptop (Chrome, M1, 1280×720) | **60 fps** on the live beta outdoors, indoors (Berkman floor 3), in the class-change crowd and at lunch in the dining hall; worst frame 18.8 ms |
+| 30 fps on a phone | **not measured** (the iOS Simulator plays it but its frame rate says nothing about a phone) |
+| Native outdoor frame under 16.7 ms | 14.3 ms looking north at 2 pm; **16.8 ms looking south** (just over), after one shadow mesh per chunk |
+
+### Not carried over, on purpose
+
+
+Clubs and elections (left out on the owner's request in the old game too). Logo artwork, seals and brand marks
+on buildings (plain lettering as physically on the building is allowed, see the lettering rule at the top).

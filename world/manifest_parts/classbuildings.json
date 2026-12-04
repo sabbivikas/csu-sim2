@@ -1,0 +1,140 @@
+{
+	"chunks": [
+		{
+			"cx": -372.242095947266,
+			"cz": 101.410537719727,
+			"id": "in_CB_UR",
+			"kind": "interior",
+			"path": "res://world/chunks/in_CB_UR.scn",
+			"r": 82.9771194458008,
+			"top": 11.8
+		},
+		{
+			"cx": -360.566680908203,
+			"cz": 36.5499992370605,
+			"id": "in_CB_BU",
+			"kind": "interior",
+			"path": "res://world/chunks/in_CB_BU.scn",
+			"r": 87.4936218261719,
+			"top": 11.8
+		},
+		{
+			"cx": -267.825012207031,
+			"cz": 32.8555564880371,
+			"id": "in_CB_LAW",
+			"kind": "interior",
+			"path": "res://world/chunks/in_CB_LAW.scn",
+			"r": 124.466606140137,
+			"top": 7.6
+		},
+		{
+			"cx": -134.381820678711,
+			"cz": 26.4318180084229,
+			"id": "in_CB_MU",
+			"kind": "interior",
+			"path": "res://world/chunks/in_CB_MU.scn",
+			"r": 98.8363418579102,
+			"top": 11.8
+		},
+		{
+			"cx": 178.193740844727,
+			"cz": -13.875,
+			"id": "in_CB_SR",
+			"kind": "interior",
+			"path": "res://world/chunks/in_CB_SR.scn",
+			"r": 127.14900970459,
+			"top": 16.0
+		},
+		{
+			"cx": 182.981826782227,
+			"cz": -78.2909088134766,
+			"id": "in_CB_FH",
+			"kind": "interior",
+			"path": "res://world/chunks/in_CB_FH.scn",
+			"r": 99.0442008972168,
+			"top": 11.8
+		},
+		{
+			"cx": 164.631576538086,
+			"cz": -126.705268859863,
+			"id": "in_CB_WH",
+			"kind": "interior",
+			"path": "res://world/chunks/in_CB_WH.scn",
+			"r": 105.339881896973,
+			"top": 15.0
+		},
+		{
+			"cx": 16.1749992370605,
+			"cz": 165.425003051758,
+			"id": "in_CB_CH",
+			"kind": "interior",
+			"path": "res://world/chunks/in_CB_CH.scn",
+			"r": 94.7486152648926,
+			"top": 11.0
+		},
+		{
+			"cx": -633.02001953125,
+			"cz": 64.0800018310547,
+			"id": "in_CB_TA",
+			"kind": "interior",
+			"path": "res://world/chunks/in_CB_TA.scn",
+			"r": 102.65559387207,
+			"top": 19.0
+		},
+		{
+			"cx": -565.133361816406,
+			"cz": 91.3666610717773,
+			"id": "in_CB_FM",
+			"kind": "interior",
+			"path": "res://world/chunks/in_CB_FM.scn",
+			"r": 113.30216217041,
+			"top": 23.0
+		},
+		{
+			"cx": 267.325012207031,
+			"cz": -325.075012207031,
+			"id": "in_CB_CM",
+			"kind": "interior",
+			"path": "res://world/chunks/in_CB_CM.scn",
+			"r": 77.3384704589844,
+			"top": 3.0
+		},
+		{
+			"cx": 322.720855712891,
+			"cz": 0.0166678428649902,
+			"id": "in_CB_JH",
+			"kind": "interior",
+			"path": "res://world/chunks/in_CB_JH.scn",
+			"r": 96.6687049865723,
+			"top": 11.0
+		},
+		{
+			"cx": 300.818695068359,
+			"cz": -74.9071960449219,
+			"id": "in_CB_PE",
+			"kind": "interior",
+			"path": "res://world/chunks/in_CB_PE.scn",
+			"r": 116.150543212891,
+			"top": 7.0
+		},
+		{
+			"cx": 328.5,
+			"cz": -49.0,
+			"id": "in_CB_HS",
+			"kind": "interior",
+			"path": "res://world/chunks/in_CB_HS.scn",
+			"r": 64.5204105377197,
+			"top": 3.0
+		},
+		{
+			"cx": -27.0,
+			"cz": -76.4499969482422,
+			"id": "in_CB_RT",
+			"kind": "interior",
+			"path": "res://world/chunks/in_CB_RT.scn",
+			"r": 65.491813659668,
+			"top": 62.3
+		}
+	],
+	"note": "Class buildings (tools/interiors/class_buildings.gd). Interior chunks in_CB_<KEY>, kind interior."
+}

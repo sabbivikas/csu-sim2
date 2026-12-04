@@ -1,0 +1,21 @@
+{
+ "_note": "Camera x,y,z then target x,y,z in local metres (+x east, +z south), the same in both games. 55-degree vertical FOV. Auto-picked by pick_views.py, then hand-tuned; rhodes_library and student_center_euclid are the old game's own dbg.SPOTS.",
+ "rhodes_library": [-75, 1.7, -5, -27, 45, -76],
+ "student_center_euclid": [-62, 1.7, 110, -15, 8, 35],
+ "berkman": [97.5, 1.7, 65.0, 53.5, 8.8, -98.9],
+ "fenn_tower": [313.8, 1.7, 56.2, 257.4, 30, 12.9],
+ "julka": [416.3, 1.7, 25.1, 322.7, 5.5, 0.0],
+ "washkewicz_fenn_hall": [61.0, 1.7, -154.5, 164.6, 7.2, -126.7],
+ "science_research": [178.2, 1.7, 111.5, 178.2, 7.2, -13.9],
+ "law": [-122.8, 1.7, 71.7, -267.8, 5.5, 32.9],
+ "music_communication": [-50.2, 1.7, 91.0, -134.4, 7.2, 26.4],
+ "monte_ahuja": [-303.0, 1.7, 94.2, -360.6, 7.2, 36.5],
+ "urban_levin": [-293.0, 1.7, 111.8, -372.2, 5.5, 101.4],
+ "rec_center": [209.1, 1.7, -217.8, 289.0, 7.2, -113.6],
+ "wolstein": [44.6, 1.7, 423.5, -117.9, 8.6, 356.2],
+ "college_of_health": [88.1, 1.7, 220.6, 16.2, 5.5, 165.4],
+ "lofts_1900_shops": [-160, 1.7, 112, -185, 9, 148],
+ "playhouse_square": [-478, 1.7, 160, -552, 11, 176],
+ "night_euclid": [-150, 1.7, 92, 100, 6, 80],
+ "snow_lawn": [-20, 1.6, -8, -22, 3, -40]
+}

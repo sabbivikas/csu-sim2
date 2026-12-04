@@ -1,0 +1,539 @@
+{
+ "note": "CSU Innerlink for the step 3 build (tools/innerlink_route.py). See the docstring there and research/step3-innerlink-berkman-2026-12-03.md. Coordinates: world metres, +x east, +z south.",
+ "y": 4.6,
+ "width": 3.6,
+ "hours": {
+  "open": "06:00",
+  "close": "24:00",
+  "label": "verified (R1, R2)"
+ },
+ "access": [
+  {
+   "at": "WG",
+   "into": "BU",
+   "text": "West Garage level 2 into the Business Building",
+   "label": "verified (R1)"
+  },
+  {
+   "at": "SC",
+   "into": "SC",
+   "text": "Student Center, Euclid Avenue entrance",
+   "label": "verified (R1)"
+  },
+  {
+   "at": "EG",
+   "into": "RC",
+   "text": "East Garage level 3 into the Recreation Center",
+   "label": "verified (R1)"
+  }
+ ],
+ "buildings": {
+  "WG": {
+   "id": 116620435,
+   "name": "West Garage",
+   "r1_name": "West Garage",
+   "label": "verified (on the route, R1)",
+   "corridor_label": "approximate path (R5, unscaled); finishes no reference (built plain)"
+  },
+  "UR": {
+   "id": 353118744,
+   "name": "Glickman-Miller Hall (Urban)",
+   "r1_name": "Urban Affairs",
+   "label": "verified (on the route, R1)",
+   "corridor_label": "approximate path (R5, unscaled); finishes no reference (built plain)"
+  },
+  "BU": {
+   "id": 353118869,
+   "name": "Monte Ahuja Hall (Business)",
+   "r1_name": "Business",
+   "label": "verified (on the route, R1)",
+   "corridor_label": "approximate path (R5, unscaled); finishes no reference (built plain)"
+  },
+  "LAW": {
+   "id": 353119328,
+   "name": "Law Library and Wolstein Hall (Law)",
+   "r1_name": "the Law Library, Law Building",
+   "label": "verified (on the route, R1)",
+   "corridor_label": "approximate path (R5, unscaled); finishes no reference (built plain)"
+  },
+  "MU": {
+   "id": 353119166,
+   "name": "Music and Communication",
+   "r1_name": "Music and Communications",
+   "label": "verified (on the route, R1)",
+   "corridor_label": "approximate path (R5, unscaled); finishes no reference (built plain)"
+  },
+  "SC": {
+   "id": 353119400,
+   "name": "Student Center",
+   "r1_name": "Student Center",
+   "label": "verified (on the route, R1)",
+   "corridor_label": "approximate path (R5, unscaled); finishes no reference (built plain)"
+  },
+  "BH": {
+   "id": 353119401,
+   "name": "Berkman Hall",
+   "r1_name": "Berkman Hall",
+   "label": "verified (on the route, R1)",
+   "corridor_label": "approximate path (R5, unscaled); finishes no reference (built plain)"
+  },
+  "SR": {
+   "id": 353119810,
+   "name": "Science and Research Center / Science Building",
+   "r1_name": "Basic Science, Science Research",
+   "label": "verified (on the route, R1)",
+   "corridor_label": "approximate path (R5, unscaled); finishes no reference (built plain)"
+  },
+  "FH": {
+   "id": 353119811,
+   "name": "Fenn Hall",
+   "r1_name": "Fenn Hall",
+   "label": "verified (on the route, R1)",
+   "corridor_label": "approximate path (R5, unscaled); finishes no reference (built plain)"
+  },
+  "RC": {
+   "id": 353120090,
+   "name": "Recreation Center",
+   "r1_name": "the Rec Center",
+   "label": "verified (on the route, R1)",
+   "corridor_label": "approximate path (R5, unscaled); finishes no reference (built plain)"
+  },
+  "EG": {
+   "id": 120933098,
+   "name": "East Garage",
+   "r1_name": "East Garage",
+   "label": "verified (on the route, R1)",
+   "corridor_label": "approximate path (R5, unscaled); finishes no reference (built plain)"
+  }
+ },
+ "links": [
+  {
+   "a": "WG",
+   "b": "BU",
+   "kind": "link",
+   "p": [
+    -382.7,
+    18.34
+   ],
+   "q": [
+    -380.88,
+    27.72
+   ],
+   "length": 9.6,
+   "label": "approximate (R4/R5 schematic; position, size and look guessed)",
+   "note": "West Garage level 2 into Business (R1); R4 draws the blocks touching, no bridge; form unknown"
+  },
+  {
+   "a": "UR",
+   "b": "BU",
+   "kind": "link",
+   "p": [
+    -369.74,
+    64.51
+   ],
+   "q": [
+    -370.47,
+    58.55
+   ],
+   "length": 6.0,
+   "label": "approximate (R4/R5 schematic; position, size and look guessed)",
+   "note": "Urban and Business drawn as one joined mass (R4); form unknown"
+  },
+  {
+   "a": "BU",
+   "b": "LAW",
+   "kind": "glass",
+   "p": [
+    -326.62,
+    22.21
+   ],
+   "q": [
+    -304.38,
+    19.36
+   ],
+   "length": 22.4,
+   "label": "approximate (R4/R5 schematic; position, size and look guessed)",
+   "note": "sky bridge over East 18th St to the Law Library (R4 bar with a street edge; R5 \"Floor Change\" here)"
+  },
+  {
+   "a": "LAW",
+   "b": "MU",
+   "kind": "glass",
+   "p": [
+    -220.22,
+    34.09
+   ],
+   "q": [
+    -182.97,
+    29.31
+   ],
+   "length": 37.6,
+   "label": "approximate (position from OSM; width, height and look guessed)",
+   "note": "enclosed link at mid-block (R4); position from OSM way 774730581"
+  },
+  {
+   "a": "MU",
+   "b": "SC",
+   "kind": "concrete",
+   "p": [
+    -82.63,
+    10.1
+   ],
+   "q": [
+    -50.7,
+    7.3
+   ],
+   "length": 32.1,
+   "label": "approximate (R4/R5 schematic; position, size and look guessed)",
+   "note": "the \"Music Bridge\" over East 21st St (R4); structural concrete over a main street (R8 text, no photo)"
+  },
+  {
+   "a": "SC",
+   "b": "BH",
+   "kind": "glass",
+   "p": [
+    19.48,
+    7.7
+   ],
+   "q": [
+    52.59,
+    3.34
+   ],
+   "length": 33.4,
+   "label": "approximate (R4/R5 schematic; position, size and look guessed)",
+   "note": "sky bridge from the Student Center's north-east side to Berkman (R4, R7 \"CAMPUS INNERLINK BRIDGE\")"
+  },
+  {
+   "a": "BH",
+   "b": "SR",
+   "kind": "glass",
+   "p": [
+    87.76,
+    -32.0
+   ],
+   "q": [
+    94.46,
+    -32.0
+   ],
+   "length": 6.7,
+   "label": "approximate (R5 schematic; position, size and look guessed)",
+   "note": "short link from Berkman's east wall to Science and Research (R4; R5 marks a narrow corridor here)"
+  },
+  {
+   "a": "SR",
+   "b": "FH",
+   "kind": "direct",
+   "p": [
+    191.78,
+    -27.13
+   ],
+   "q": [
+    191.78,
+    -27.13
+   ],
+   "length": 0.0,
+   "label": "approximate (joined buildings per R4; doorway position guessed)",
+   "note": "joined buildings (R4); the route turns north up Fenn Hall (R5)"
+  },
+  {
+   "a": "FH",
+   "b": "RC",
+   "kind": "glass",
+   "p": [
+    205.7,
+    -116.55
+   ],
+   "q": [
+    222.6,
+    -118.6
+   ],
+   "length": 17.0,
+   "label": "approximate (R4/R5 schematic; position, size and look guessed)",
+   "note": "bridge across the gap north of Fenn Hall (R4)"
+  },
+  {
+   "a": "RC",
+   "b": "EG",
+   "kind": "glass",
+   "p": [
+    352.84,
+    -102.45
+   ],
+   "q": [
+    365.45,
+    -104.51
+   ],
+   "length": 12.8,
+   "label": "approximate (R4/R5 schematic; position, size and look guessed)",
+   "note": "bridge into the East Garage, which it reaches at the garage's level 3 (R1, R4)"
+  }
+ ],
+ "corridors": {
+  "WG": [
+   [
+    [
+     -382.7,
+     18.34
+    ],
+    [
+     -383.08,
+     16.37
+    ]
+   ]
+  ],
+  "UR": [
+   [
+    [
+     -369.74,
+     64.51
+    ],
+    [
+     -369.49,
+     66.49
+    ]
+   ]
+  ],
+  "BU": [
+   [
+    [
+     -380.88,
+     27.72
+    ],
+    [
+     -380.5,
+     29.69
+    ],
+    [
+     -357.31,
+     34.63
+    ]
+   ],
+   [
+    [
+     -370.47,
+     58.55
+    ],
+    [
+     -370.71,
+     56.56
+    ],
+    [
+     -357.31,
+     34.63
+    ]
+   ],
+   [
+    [
+     -326.62,
+     22.21
+    ],
+    [
+     -328.6,
+     22.47
+    ],
+    [
+     -357.31,
+     34.63
+    ]
+   ]
+  ],
+  "LAW": [
+   [
+    [
+     -304.38,
+     19.36
+    ],
+    [
+     -302.4,
+     19.1
+    ],
+    [
+     -275.08,
+     34.49
+    ]
+   ],
+   [
+    [
+     -220.22,
+     34.09
+    ],
+    [
+     -222.2,
+     34.34
+    ],
+    [
+     -222.2,
+     34.49
+    ],
+    [
+     -275.08,
+     34.49
+    ]
+   ]
+  ],
+  "MU": [
+   [
+    [
+     -182.97,
+     29.31
+    ],
+    [
+     -180.98,
+     29.06
+    ],
+    [
+     -84.62,
+     10.27
+    ],
+    [
+     -82.63,
+     10.1
+    ]
+   ]
+  ],
+  "SC": [
+   [
+    [
+     -50.7,
+     7.3
+    ],
+    [
+     -48.71,
+     7.13
+    ],
+    [
+     17.5,
+     7.97
+    ],
+    [
+     19.48,
+     7.7
+    ]
+   ]
+  ],
+  "BH": [
+   [
+    [
+     52.59,
+     3.34
+    ],
+    [
+     54.57,
+     3.08
+    ],
+    [
+     85.76,
+     -32.0
+    ],
+    [
+     87.76,
+     -32.0
+    ]
+   ]
+  ],
+  "SR": [
+   [
+    [
+     94.46,
+     -32.0
+    ],
+    [
+     96.46,
+     -32.0
+    ],
+    [
+     158.04,
+     -9.42
+    ]
+   ],
+   [
+    [
+     191.78,
+     -27.13
+    ],
+    [
+     191.78,
+     -27.13
+    ],
+    [
+     158.04,
+     -9.42
+    ]
+   ]
+  ],
+  "FH": [
+   [
+    [
+     191.78,
+     -27.13
+    ],
+    [
+     191.78,
+     -27.13
+    ],
+    [
+     191.78,
+     -74.46
+    ],
+    [
+     194.78,
+     -74.46
+    ]
+   ],
+   [
+    [
+     205.7,
+     -116.55
+    ],
+    [
+     203.71,
+     -116.31
+    ],
+    [
+     194.78,
+     -74.46
+    ]
+   ]
+  ],
+  "RC": [
+   [
+    [
+     222.6,
+     -118.6
+    ],
+    [
+     224.59,
+     -118.84
+    ],
+    [
+     350.87,
+     -102.12
+    ],
+    [
+     352.84,
+     -102.45
+    ]
+   ]
+  ],
+  "EG": [
+   [
+    [
+     365.45,
+     -104.51
+    ],
+    [
+     367.43,
+     -104.83
+    ]
+   ]
+  ]
+ },
+ "bridge_look": {
+  "label": "verified for one unidentified Innerlink bridge (P1 photo), approximate on each named bridge",
+  "glazing": "floor to ceiling, white mullions, transom at about 0.5 m",
+  "truss": "#ceced6",
+  "floor": "#2e3136",
+  "ceiling": "#d2d2cc",
+  "sign": "#2f8f4e"
+ }
+}

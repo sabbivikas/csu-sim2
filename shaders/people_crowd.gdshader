@@ -1,0 +1,106 @@
+// Massed people (scripts/people/crowd_mm.gd): one MultiMesh per body shape, skinned here in the vertex shader
+// from a small texture of baked bone matrices (scripts/people/anim.gd poses, 16 animations x 32 frames), so a
+// crowd costs one draw call per shape and no CPU skinning. Colours come from per-instance palette indices.
+//
+// Mesh (scripts/people/body_mesh.gd crowd_mesh): UV = (bone a, bone b), UV2 = (weight a, slot + 32 * prop id).
+// INSTANCE_CUSTOM (small integers, exact even as half floats):
+//   r = animation row * 32 + frame (0..31)
+//   g = skin * 128 + hair * 8 + pants          b = top * 128 + shoes * 16 + hat * 2
+//   a = prop id (0 none; body_mesh.gd PROPS) + 8 * eye colour + 64 * top pattern (0 plain, 1 stripes, 2 check,
+//       3 quilted bands); the pattern is drawn per pixel from the rest-pose position, so it moves with the cloth
+// Lighting as shaders/people_skin.gdshader (indoor = rooms' light, else the outdoor look).
+shader_type spatial;
+
+#include "res://shaders/look.gdshaderinc"
+
+uniform sampler2D bones : filter_nearest, repeat_disable;     // width 11 * 3 texels (rows of 3x4), height anims*32
+uniform bool indoor = false;
+uniform vec3 skin_pal[12];
+uniform vec3 hair_pal[10];
+uniform vec3 top_pal[16];
+uniform vec3 pants_pal[8];
+uniform vec3 shoe_pal[8];
+uniform vec3 hat_pal[8];
+uniform vec3 eye_pal[6];
+uniform vec3 fixed_pal[16];      // slots that do not depend on the look (dark, white, bag, badge, sole, tray, food)
+
+varying vec3 v_col;
+varying vec3 v_rest;       // rest-pose position (pattern coordinates)
+varying float v_pat;       // top pattern on top-coloured vertices, else 0
+
+mat4 bone_m(int b, int row) {
+	vec4 r0 = texelFetch(bones, ivec2(b * 3, row), 0);
+	vec4 r1 = texelFetch(bones, ivec2(b * 3 + 1, row), 0);
+	vec4 r2 = texelFetch(bones, ivec2(b * 3 + 2, row), 0);
+	return transpose(mat4(r0, r1, r2, vec4(0.0, 0.0, 0.0, 1.0)));
+}
+
+void vertex() {
+	vec4 cu = INSTANCE_CUSTOM;
+	vec3 vertex_rest = VERTEX;
+	int row = int(cu.r + 0.5);
+	int slot_prop = int(UV2.y + 0.5);
+	int prop = slot_prop / 32;
+	int slot = slot_prop - prop * 32;
+	int a = int(cu.a + 0.5);
+	int want = a - (a / 8) * 8;      // prop: the low 3 bits
+	if (prop != 0 && prop != want) {
+		VERTEX = vec3(0.0); NORMAL = vec3(0.0, 1.0, 0.0);      // a prop this person is not holding: collapsed
+	} else {
+		mat4 ma = bone_m(int(UV.x + 0.5), row);
+		mat4 mb = bone_m(int(UV.y + 0.5), row);
+		float wa = UV2.x;
+		vec4 p = vec4(VERTEX, 1.0);
+		VERTEX = (ma * p * wa + mb * p * (1.0 - wa)).xyz;
+		NORMAL = normalize(mat3(ma) * NORMAL * wa + mat3(mb) * NORMAL * (1.0 - wa));
+	}
+	v_rest = vertex_rest;
+	int pat = a / 64;
+	int eye = (a - pat * 64) / 8;
+	v_pat = (slot == 2) ? float(pat) : 0.0;
+	int g = int(cu.g + 0.5), b = int(cu.b + 0.5);
+	int skin = g / 128, hair = (g / 8) - (g / 128) * 16, pants = g - (g / 8) * 8;
+	int top = b / 128, shoes = (b / 16) - (b / 128) * 8, hat = (b / 2) - (b / 16) * 8;
+	vec3 c = fixed_pal[slot];
+	vec3 s = skin_pal[skin];
+	if (slot == 0) c = s;
+	else if (slot == 1) c = hair_pal[hair];
+	else if (slot == 2) c = top_pal[top];
+	else if (slot == 3) c = top_pal[top] * 0.5;          // trim: 0.71 in display space is about 0.5 linear
+	else if (slot == 4) c = pants_pal[pants];
+	else if (slot == 5) c = shoe_pal[shoes];
+	else if (slot == 6) c = hat_pal[hat];
+	else if (slot == 10) c = s * vec3(0.6, 0.25, 0.29);   // lips: skin times (0.79, 0.53, 0.57) display -> linear
+	else if (slot == 12) c = eye_pal[eye];
+	v_col = c;
+	LOOK_VERTEX
+}
+
+vec3 pattern(vec3 c) {
+	if (v_pat < 0.5) return c;
+	if (v_pat < 1.5) return c * (fract(v_rest.y * 16.0) < 0.5 ? 0.62 : 1.0);                       // stripes
+	if (v_pat < 2.5) {                                                                           // check
+		float a = step(0.5, fract(v_rest.y * 11.0));
+		float b = step(0.5, fract((v_rest.x + v_rest.z) * 11.0));
+		return c * (1.0 - 0.22 * a - 0.22 * b) + vec3(0.02) * a * b;
+	}
+	float q = abs(fract(v_rest.y * 9.0) - 0.5);                                                  // quilted bands
+	return c * (0.7 + 0.3 * smoothstep(0.0, 0.18, q));
+}
+
+void fragment() {
+	vec3 col = pattern(v_col);
+	vec3 n = look_world_normal(NORMAL, INV_VIEW_MATRIX);
+	if (indoor) {
+		float light = 0.80 + 0.14 * n.y + 0.06 * dot(n, normalize(CAMERA_POSITION_WORLD - look_wp));
+		ALBEDO = vec3(0.0); SPECULAR = 0.0; ROUGHNESS = 1.0;
+		EMISSION = clamp(look_enc(col * light * 1.15), 0.0, 1.0);
+	} else {
+		LookOut o = look_surface(col, n, look_wp, CAMERA_POSITION_WORLD, vec3(0.0), 0.0);
+		LOOK_FRAGMENT(o)
+	}
+}
+
+void light() {
+	if (!indoor) LOOK_LIGHT
+}

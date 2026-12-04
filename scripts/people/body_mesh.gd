@@ -1,0 +1,598 @@
+extends RefCounted
+## Builds a person's low-poly skinned mesh from a look, procedurally, after the old game's Blender script
+## (three.js tools/blender/campus_people.py): bodies are stacks of rings and small ovals, each weighted to one or
+## two of the eleven bones in anim.gd. Shapes and sizes are the old ones (metres), turned to face -Z; segment counts
+## are lower so a whole person is about 1.2k-3k triangles (lod 0) or 0.4k-0.9k (lod 1).
+##
+## Each vertex carries a colour slot (SLOT_*), filled from the look's colours: baked into COLOR for a Person
+## (person_mesh), or looked up per instance in the crowd shader (crowd_mesh). Props held in the right hand are
+## built at their gesture's pose and carried back to the rest pose, so they sit in the hand when that pose plays.
+
+const Look := preload("res://scripts/people/look.gd")
+const Anim := preload("res://scripts/people/anim.gd")
+
+enum { SLOT_SKIN, SLOT_HAIR, SLOT_TOP, SLOT_TRIM, SLOT_PANTS, SLOT_SHOES, SLOT_HAT, SLOT_DARK, SLOT_WHITE,
+	SLOT_BAG, SLOT_LIP, SLOT_BADGE, SLOT_IRIS, SLOT_SOLE, SLOT_TRAY, SLOT_FOOD }
+const N_SLOTS := 16
+## Crowd props: drawn only on instances whose prop id matches (crowd_mm.gd).
+const PROPS := ["", "tray", "phone", "book", "cup", "pencil", "laptop", "fork"]     # at most 8 (3 bits)
+
+static var _cache := {}       # shape key|lod -> raw arrays
+
+
+## Raw geometry for a look: {pos, nrm, ba, bb, wa, slot, prop, idx}. Cached by shape (colours do not matter).
+static func raw(look: Dictionary, lod: int, with_props := false) -> Dictionary:
+	var key := Look.shape_key(look) + "|%d|%s" % [lod, with_props]
+	if _cache.has(key):
+		return _cache[key]
+	var b := Builder.new()
+	b.lod = lod
+	_body(b, look)
+	if with_props:
+		for i in range(1, PROPS.size()):
+			_prop(b, PROPS[i], i)
+	var r := b.result()
+	if _cache.size() > 256:
+		_cache.clear()
+	_cache[key] = r
+	return r
+
+
+## Linear colours for each slot of a look.
+static func palette(look: Dictionary) -> PackedColorArray:
+	var p := PackedColorArray()
+	p.resize(N_SLOTS)
+	var skin := Look.rgb(look.skin)
+	var top := Look.rgb(look.topColor)
+	p[SLOT_SKIN] = skin
+	p[SLOT_HAIR] = Look.rgb(look.hairColor)
+	p[SLOT_TOP] = top
+	p[SLOT_TRIM] = top * 0.71
+	p[SLOT_PANTS] = Look.rgb(look.pants)
+	p[SLOT_SHOES] = Look.rgb(look.shoeColor)
+	p[SLOT_HAT] = Look.rgb(look.hatColor)
+	p[SLOT_DARK] = Color("#292421")
+	p[SLOT_WHITE] = Color("#e1dbce")
+	p[SLOT_BAG] = Color("#3a4855")
+	p[SLOT_LIP] = Color(skin.r * 0.79, skin.g * 0.53, skin.b * 0.57)
+	p[SLOT_BADGE] = Color("#c3c9a5")
+	p[SLOT_IRIS] = Look.rgb(Look.EYES[int(look.get("eyes", 0))])
+	p[SLOT_SOLE] = Color("#f0ede6")
+	p[SLOT_TRAY] = Color("#6c9c96")
+	p[SLOT_FOOD] = Color("#cb955a")
+	for i in N_SLOTS:
+		p[i] = p[i].srgb_to_linear()
+	return p
+
+
+## A skinned ArrayMesh with the look's colours in COLOR (linear), bones and weights for Skeleton3D.
+static func person_mesh(look: Dictionary, lod := 0) -> ArrayMesh:
+	return _skinned(raw(look, lod), palette(look))
+
+
+## A held prop ("tray", "phone", "book", "cup", "pencil", "fork") as a skinned mesh on the same skeleton.
+static func prop_mesh(kind: String) -> ArrayMesh:
+	var b := Builder.new()
+	_prop(b, kind, 0)
+	var pal := palette(Look.defaults())
+	return _skinned(b.result(), pal)
+
+
+static func _skinned(r: Dictionary, pal: PackedColorArray) -> ArrayMesh:
+	var n: int = r.pos.size()
+	var col := PackedColorArray()
+	col.resize(n)
+	var bones := PackedInt32Array()
+	bones.resize(n * 4)
+	var w := PackedFloat32Array()
+	w.resize(n * 4)
+	for i in n:
+		col[i] = pal[r.slot[i]]
+		bones[i * 4] = r.ba[i]
+		bones[i * 4 + 1] = r.bb[i]
+		w[i * 4] = r.wa[i]
+		w[i * 4 + 1] = 1.0 - r.wa[i]
+	var a := []
+	a.resize(Mesh.ARRAY_MAX)
+	a[Mesh.ARRAY_VERTEX] = r.pos
+	a[Mesh.ARRAY_NORMAL] = r.nrm
+	a[Mesh.ARRAY_COLOR] = col
+	a[Mesh.ARRAY_BONES] = bones
+	a[Mesh.ARRAY_WEIGHTS] = w
+	a[Mesh.ARRAY_INDEX] = r.idx
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+	return m
+
+
+## For the crowd shader: UV = (bone a, bone b), UV2 = (weight a, slot + 32 * prop id). No skin, no colours.
+static func crowd_mesh(look: Dictionary, lod := 0) -> ArrayMesh:
+	var r := raw(look, lod, lod == 0)
+	var n: int = r.pos.size()
+	var uv := PackedVector2Array()
+	uv.resize(n)
+	var uv2 := PackedVector2Array()
+	uv2.resize(n)
+	for i in n:
+		uv[i] = Vector2(r.ba[i], r.bb[i])
+		uv2[i] = Vector2(r.wa[i], r.slot[i] + 32 * r.prop[i])
+	var a := []
+	a.resize(Mesh.ARRAY_MAX)
+	a[Mesh.ARRAY_VERTEX] = r.pos
+	a[Mesh.ARRAY_NORMAL] = r.nrm
+	a[Mesh.ARRAY_TEX_UV] = uv
+	a[Mesh.ARRAY_TEX_UV2] = uv2
+	a[Mesh.ARRAY_INDEX] = r.idx
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+	m.custom_aabb = AABB(Vector3(-0.8, -0.2, -0.8), Vector3(1.6, 2.4, 1.6))    # bones move the verts in the shader
+	return m
+
+
+static func triangles(look: Dictionary, lod := 0) -> int:
+	return raw(look, lod).idx.size() / 3
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# The parts. Numbers are the old script's (three.js space: +z forward, old "L" = -x). Builder.flip() turns them
+# to face -Z, so the old "L" side becomes this rig's R side.
+
+static func _body(b: Builder, l: Dictionary) -> void:
+	_top(b, l)
+	_bottom(b, l)
+	_shoes(b, l)
+	_face(b, l)
+	_hair(b, l)
+	if l.hat != "none":
+		_hat(b, l)
+	if l.facialHair != "none":
+		_facial_hair(b, l)
+	if l.glasses != "none":
+		_glasses(b, l)
+	if l.bag == "backpack":
+		_backpack(b, l)
+	if l.lanyard == "yes":
+		_lanyard(b)
+	if l.get("scarf", "no") == "yes":
+		_scarf(b)
+
+
+static func _robe(b: Builder, bone: int, slot: int, spec: Array, n := 12) -> void:
+	var rows := []
+	for r in spec:
+		rows.append([0.0, r[0], 0.0, r[1], r[2]])
+	b.rings(bone, slot, rows, n)
+
+
+static func _sides() -> Array:
+	return [[Anim.ARM_R, Anim.ELBOW_R, Anim.LEG_R, Anim.KNEE_R, -1.0], [Anim.ARM_L, Anim.ELBOW_L, Anim.LEG_L, Anim.KNEE_L, 1.0]]
+
+
+## Tops: hoodie, tee, jacket, sweater (ribbed hem, cuffs and crew neck), shirt (collar, button placket, rolled
+## cuffs), and the coats: coat (a parka to the hip), puffer (bulkier, quilted bands drawn by the crowd shader),
+## long coat (to the knee: the lower part hangs round each thigh, so it follows the legs when walking or sitting).
+static func _top(b: Builder, l: Dictionary) -> void:
+	var style: String = l.top
+	var coat: bool = style in Look.COATS
+	var j := 1.1 if coat else 1.0
+	if style == "puffer":
+		j = 1.2
+	var narrow := 0.94 if l.body == "f" else 1.0
+	var hem := 0.94
+	if coat:
+		hem = 0.79 if style != "puffer" else 0.84
+	_robe(b, Anim.TORSO, SLOT_TOP, [[hem, 0.165 * j, 0.109 * (1.08 if style == "puffer" else 1.0)], [1.06, 0.159 * j * narrow, 0.107],
+		[1.27, 0.176 * j * narrow, 0.119], [1.42, 0.204 * j * narrow, 0.121], [1.48, 0.158, 0.098], [1.50, 0.071, 0.063]])
+	for s in _sides():
+		var armx: float = 0.209 * s[4]
+		var sb: int = s[0]
+		var eb: int = s[1]
+		b.rings(sb, SLOT_TOP, [[armx, 1.15 if style != "tee" else 1.29, 0.0, 0.056 * j, 0.057 * j], [armx, 1.36, 0.0, 0.064 * j, 0.07 * j],
+			[armx * 0.96, 1.44, 0.0, 0.065, 0.07], [armx * 0.9, 1.475, 0.0, 0.038, 0.043]], 8)
+		b.rings(eb, SLOT_SKIN if style == "tee" else SLOT_TOP, [[armx, 0.91, 0.004, 0.038, 0.038], [armx, 1.08, 0.0, 0.052, 0.053],
+			[armx, 1.165, 0.0, 0.055, 0.055], [armx, 1.22 if style != "tee" else 1.325, 0.0, 0.052, 0.053, {sb: 1.0}]], 7)
+		b.oval(eb, SLOT_TRIM if coat else SLOT_SKIN, armx, 0.877, 0.009, 0.041, 0.065, 0.035, 6)
+		if style in ["sweater", "puffer"]:          # ribbed cuff
+			b.rings(eb, SLOT_TRIM, [[armx, 0.905, 0.003, 0.043 * j, 0.044 * j], [armx, 0.945, 0.002, 0.045 * j, 0.046 * j]], 7)
+		if style == "shirt":                          # rolled sleeve
+			b.rings(eb, SLOT_TOP, [[armx, 1.0, 0.002, 0.052, 0.053], [armx, 1.04, 0.001, 0.054, 0.055]], 7)
+		if style == "longcoat":                       # the skirt of the coat round each thigh
+			var lb: int = s[2]
+			var lx: float = 0.094 * s[4]
+			b.rings(lb, SLOT_TOP, [[lx * 1.15, 0.52, 0.0, 0.1, 0.105], [lx * 1.1, 0.66, 0.0, 0.103, 0.108],
+				[lx, 0.84, 0.0, 0.104, 0.11, {lb: 0.7, Anim.PELVIS: 0.3}]], 8)
+			b.rings(lb, SLOT_TRIM, [[lx * 1.15, 0.515, 0.0, 0.101, 0.106], [lx * 1.15, 0.53, 0.0, 0.102, 0.107]], 8)
+	if style == "hoodie":
+		b.oval(Anim.TORSO, SLOT_TRIM, 0.0, 1.442, -0.073, 0.133, 0.089, 0.095)
+		b.oval(Anim.TORSO, SLOT_TRIM, 0.0, 1.08, 0.105, 0.09, 0.05, 0.012, 6)       # front pocket
+	if style in ["jacket", "coat", "puffer", "longcoat"]:      # zip / front edge
+		b.rings(Anim.TORSO, SLOT_TRIM, [[0.0, 1.0 if style == "jacket" else hem + 0.01, 0.108 * j * (1.08 if style == "puffer" else 1.0), 0.008, 0.006],
+			[0.0, 1.31, 0.12 * j, 0.009, 0.008], [0.0, 1.46, 0.09, 0.03, 0.012]], 6)
+	if coat:
+		b.rings(Anim.TORSO, SLOT_TRIM, [[0.0, 1.47, -0.01, 0.13 * (j / 1.1), 0.1 * (j / 1.1)], [0.0, 1.53, -0.015, 0.11 * (j / 1.1), 0.09 * (j / 1.1)]], 10)   # collar
+	if style == "longcoat":                          # belt
+		b.rings(Anim.TORSO, SLOT_TRIM, [[0.0, 1.02, 0.0, 0.172, 0.116], [0.0, 1.05, 0.0, 0.172, 0.116]], 10)
+	if style == "sweater":                           # ribbed hem and crew neck
+		b.rings(Anim.TORSO, SLOT_TRIM, [[0.0, 0.93, 0.0, 0.168, 0.112], [0.0, 0.98, 0.0, 0.166, 0.111]], 10)
+		b.rings(Anim.TORSO, SLOT_TRIM, [[0.0, 1.47, 0.005, 0.085, 0.07], [0.0, 1.5, 0.008, 0.075, 0.065]], 10)
+	if style == "shirt":                             # collar points and button placket
+		for k in [-1.0, 1.0]:
+			b.oval(Anim.TORSO, SLOT_TOP, 0.04 * k, 1.475, 0.075, 0.04, 0.03, 0.022, 6, 3)
+		b.oval(Anim.TORSO, SLOT_SKIN, 0.0, 1.47, 0.085, 0.03, 0.03, 0.02, 4, 3)
+		b.oval(Anim.TORSO, SLOT_TRIM, 0.0, 1.2, 0.112, 0.012, 0.25, 0.008, 4, 3)
+	if style == "tee":
+		b.oval(Anim.TORSO, SLOT_SKIN, 0.0, 1.475, 0.05, 0.05, 0.025, 0.04, 6)     # the neckline
+
+
+static func _bottom(b: Builder, l: Dictionary) -> void:
+	var kind: String = l.bottom
+	var leg_slot := SLOT_PANTS if l.get("tights", "no") == "yes" else SLOT_SKIN
+	var hip := 1.04 if l.body == "f" else 1.0
+	_robe(b, Anim.PELVIS, SLOT_PANTS, [[0.84, 0.147 * hip, 0.10], [0.93, 0.158 * hip, 0.108], [1.01, 0.15, 0.098]])
+	if kind == "skirt":
+		_robe(b, Anim.PELVIS, SLOT_PANTS, [[0.62, 0.22, 0.145], [0.80, 0.181, 0.116], [0.95, 0.151, 0.105]])
+	for s in _sides():
+		var x: float = 0.094 * s[4]
+		var lb: int = s[2]
+		var kb: int = s[3]
+		b.rings(lb, SLOT_PANTS if kind != "skirt" else leg_slot, [[x, 0.505, 0.0, 0.061, 0.062], [x, 0.62, 0.0, 0.069, 0.073],
+			[x, 0.8, 0.0, 0.086, 0.092], [x, 0.925, 0.0, 0.085, 0.091]], 8)
+		b.rings(kb, SLOT_PANTS if kind == "trousers" else leg_slot, [[x, 0.115, -0.006, 0.042, 0.043], [x, 0.22, -0.005, 0.047, 0.05],
+			[x, 0.37, -0.017, 0.066, 0.072], [x, 0.5, 0.0, 0.062, 0.064], [x, 0.55, 0.0, 0.061, 0.064, {kb: 0.55, lb: 0.45}]], 8)
+		if kind == "shorts":
+			b.rings(lb, SLOT_PANTS, [[x, 0.62, 0.001, 0.074, 0.078], [x, 0.80, 0.0, 0.089, 0.095]], 8)
+
+
+static func _shoes(b: Builder, l: Dictionary) -> void:
+	var style: String = l.shoes
+	for s in _sides():
+		var x: float = 0.094 * s[4]
+		var kb: int = s[3]
+		b.oval(kb, SLOT_SHOES, x, 0.078, 0.048, 0.059, 0.061, 0.122)
+		b.oval(kb, SLOT_SOLE if style != "boots" else SLOT_DARK, x, 0.03, 0.047, 0.061, 0.022, 0.125, 6)
+		if style != "sneakers":
+			b.oval(kb, SLOT_SHOES, x, 0.125 if style == "hightops" else 0.15, -0.005, 0.05, 0.047 if style == "hightops" else 0.08, 0.052, 6)
+
+
+const FACES := {"oval": [0.079, 1.0, 0.111], "round": [0.095, 0.95, 0.113], "angular": [0.096, 1.04, 0.108],
+	"narrow": [0.071, 1.06, 0.104], "square": [0.1, 1.0, 0.112], "heart": [0.066, 1.02, 0.116]}
+
+
+static func _face(b: Builder, l: Dictionary) -> void:
+	var f: Array = FACES.get(l.face, FACES.oval)
+	var jaw: float = f[0]
+	var length: float = f[1]
+	var wide: float = f[2]
+	var feat := int(l.get("features", 0))
+	var nose: float = [0.85, 1.0, 1.15, 1.3][feat % 4]
+	var brow := 1.25 if feat >= 4 else 0.85
+	var eye_x := 0.041 + 0.006 * float(feat % 2)
+	b.oval(Anim.TORSO, SLOT_SKIN, 0.0, 1.52, 0.0, 0.058, 0.073, 0.057)       # neck
+	var rows := []
+	for r in [[1.535, 0.024, 0.048, 0.055], [1.56, 0.015, jaw, 0.083], [1.615, 0.0, 0.107 * wide / 0.111, 0.101],
+			[1.68, -0.003, wide, 0.104], [1.735, -0.009, 0.096, 0.096], [1.763, -0.009, 0.06, 0.062]]:
+		rows.append([0.0, 1.535 + (r[0] - 1.535) * length, r[1], r[2], r[3]])
+	b.rings(Anim.HEAD, SLOT_SKIN, rows, 12)
+	var detail := 4
+	for k in [-1.0, 1.0]:
+		b.oval(Anim.HEAD, SLOT_SKIN, (wide - 0.006) * k, 1.638, 0.0, 0.018, 0.035, 0.017, detail, 3)             # ears
+		if b.lod == 0:
+			b.oval(Anim.HEAD, SLOT_WHITE, eye_x * k, 1.653, 0.092, 0.025, 0.010, 0.009, 6, 3)
+			b.oval(Anim.HEAD, SLOT_IRIS, eye_x * k, 1.653, 0.10, 0.0105, 0.0105, 0.005, 5, 3)
+			b.oval(Anim.HEAD, SLOT_DARK, eye_x * k, 1.653, 0.104, 0.005, 0.005, 0.002, 4, 3)
+		else:
+			b.oval(Anim.HEAD, SLOT_DARK, eye_x * k, 1.653, 0.098, 0.022, 0.01, 0.006, 4, 3)
+		b.oval(Anim.HEAD, SLOT_HAIR, (eye_x + 0.001) * k, 1.674, 0.094, 0.026, 0.005 * brow, 0.006, detail, 3)   # brows
+	b.oval(Anim.HEAD, SLOT_SKIN, 0.0, 1.628, 0.10, 0.017 * nose, 0.027, 0.024 * nose, detail, 3)                 # nose
+	b.oval(Anim.HEAD, SLOT_LIP, 0.0, 1.582, 0.094, 0.03 * (0.9 + 0.1 * float(feat % 3)), 0.006, 0.006, detail, 3)
+
+
+static func _hair(b: Builder, l: Dictionary) -> void:
+	var hair := Look.hair_shown(l)
+	if hair == "bald":
+		return
+	var thin := hair in ["buzz", "fade"]
+	var g := 0.004 if thin else 0.0
+	b.rings(Anim.HEAD, SLOT_HAIR, [[0.0, 1.667, -0.011, 0.11 - g, 0.104 - g], [0.0, 1.715, -0.008, 0.115 - g, 0.109 - g],
+		[0.0, 1.75, -0.009, 0.099 - g, 0.1 - g], [0.0, 1.77, -0.009, 0.061, 0.065], [0.0, 1.778 - g * 2.0, -0.009, 0.025, 0.03]], 14)
+	if hair in ["short", "wavy", "fade"]:
+		for i in 5:
+			b.oval(Anim.HEAD, SLOT_HAIR, (i - 2) * 0.033, 1.732 + 0.004 * i, 0.052, 0.04, 0.025 if hair == "fade" else 0.041, 0.052, 6, 3)
+	if hair in ["curly", "coily", "wavy"]:
+		var lumps := [[0, 11, 0.098, 1.69], [1, 9, 0.093, 1.742], [2, 6, 0.059, 1.775]] if b.lod == 0 else []
+		if b.lod > 0:      # far: one fuller cap stands in for the curls
+			b.rings(Anim.HEAD, SLOT_HAIR, [[0.0, 1.66, -0.012, 0.13, 0.125], [0.0, 1.73, -0.01, 0.135, 0.13], [0.0, 1.79, -0.01, 0.08, 0.08]], 8)
+		for ring in lumps:
+			for i in int(ring[1]):
+				var a: float = (i + 0.4 * ring[0]) * TAU / ring[1]
+				var r: float = ring[2]
+				b.oval(Anim.HEAD, SLOT_HAIR, r * cos(a), ring[3], -0.012 + r * sin(a), 0.036, 0.034 if hair == "coily" else 0.045, 0.035, 4, 3)
+	if hair in ["bob", "long", "pony", "bun"]:
+		b.oval(Anim.HEAD, SLOT_HAIR, 0.0, 1.65, -0.069, 0.108, 0.092, 0.055)
+		if hair in ["bob", "long"]:
+			for k in [-1.0, 1.0]:
+				b.oval(Anim.HEAD, SLOT_HAIR, k * 0.092, 1.63 if hair == "bob" else 1.55, -0.027, 0.038, 0.099 if hair == "bob" else 0.18, 0.082)
+			if hair == "long":
+				b.oval(Anim.HEAD, SLOT_HAIR, 0.0, 1.52, -0.075, 0.1, 0.15, 0.05)
+		if hair == "bun":
+			b.oval(Anim.HEAD, SLOT_HAIR, 0.0, 1.759, -0.10, 0.072, 0.061, 0.073)
+		if hair == "pony":
+			b.oval(Anim.HEAD, SLOT_HAIR, 0.0, 1.59, -0.126, 0.049, 0.139, 0.051)
+	if hair in ["braids", "locs"]:
+		var strands := 11 if b.lod == 0 else 5
+		var seg := 4 if b.lod == 0 else 2
+		for i in strands:
+			var a := PI * (0.91 + 1.18 * i / float(strands - 1))
+			var x := 0.105 * cos(a)
+			var z := 0.101 * sin(a) - 0.013
+			if b.lod == 0:
+				for j in seg:
+					b.oval(Anim.HEAD, SLOT_HAIR, x + 0.003 * pow(-1, j), 1.67 - 0.036 * j, z, 0.014 if hair == "braids" else 0.02, 0.031, 0.017, 4, 3)
+			else:
+				b.oval(Anim.HEAD, SLOT_HAIR, x, 1.62, z, 0.02, 0.08, 0.02, 4, 3)
+
+
+static func _hat(b: Builder, l: Dictionary) -> void:
+	var style: String = l.hat
+	if style == "hijab":
+		# A scarf framing the face: over the crown and back of the head, down both sides past the jaw, and
+		# around the neck onto the shoulders and chest (approximate: shape from written styling guides, see
+		# research/people-2026-12-03.md).
+		b.oval(Anim.HEAD, SLOT_HAT, 0.0, 1.70, -0.022, 0.127, 0.105, 0.122)
+		for k in [-1.0, 1.0]:
+			b.oval(Anim.HEAD, SLOT_HAT, 0.097 * k, 1.62, -0.03, 0.045, 0.125, 0.09)
+		b.rings(Anim.TORSO, SLOT_HAT, [[0.0, 1.38, 0.0, 0.17, 0.125], [0.0, 1.46, -0.005, 0.15, 0.115], [0.0, 1.53, -0.02, 0.1, 0.095],
+			[0.0, 1.58, -0.035, 0.085, 0.08, {Anim.HEAD: 1.0}]], 12)
+		b.oval(Anim.TORSO, SLOT_HAT, 0.0, 1.36, 0.06, 0.13, 0.08, 0.07)
+		return
+	if style == "turban":
+		# A wrapped turban: layered wraps rising to a point above the forehead, ears covered (approximate:
+		# shape from written descriptions of the dastar, see research/people-2026-12-03.md).
+		for j in 3:
+			b.oval(Anim.HEAD, SLOT_HAT, 0.0, 1.70 + 0.03 * j, -0.012 - 0.004 * j, 0.124 - 0.008 * j, 0.05, 0.122 - 0.006 * j)
+		b.oval(Anim.HEAD, SLOT_HAT, 0.0, 1.765, 0.035, 0.085, 0.055, 0.07, 6)
+		b.oval(Anim.HEAD, SLOT_HAT, 0.0, 1.66, 0.096, 0.02, 0.02, 0.008, 4, 3)
+		return
+	b.oval(Anim.HEAD, SLOT_HAT, 0.0, 1.725, -0.012, 0.122, 0.083, 0.119)
+	if style == "cap":
+		b.oval(Anim.HEAD, SLOT_HAT, 0.0, 1.705, 0.1, 0.115, 0.012, 0.09)
+	if style == "beanie":
+		b.rings(Anim.HEAD, SLOT_HAT, [[0.0, 1.66, -0.012, 0.124, 0.121], [0.0, 1.70, -0.012, 0.125, 0.122]], 12)    # folded band
+		b.oval(Anim.HEAD, SLOT_HAT, 0.0, 1.81, -0.02, 0.06, 0.035, 0.06, 6)
+
+
+static func _facial_hair(b: Builder, l: Dictionary) -> void:
+	var kind: String = l.facialHair
+	var f: Array = FACES.get(l.face, FACES.oval)
+	var jaw: float = f[0]
+	if kind == "beard":
+		b.rings(Anim.HEAD, SLOT_HAIR, [[0.0, 1.535, 0.029, 0.053, 0.063], [0.0, 1.553, 0.028, jaw, 0.072], [0.0, 1.578, 0.014, jaw + 0.012, 0.087],
+			[0.0, 1.63, 0.0, 0.106, 0.098]], 12)
+	if kind == "goatee":
+		b.oval(Anim.HEAD, SLOT_HAIR, 0.0, 1.55, 0.075, 0.03, 0.025, 0.02, 6)
+	if kind == "stubble":
+		b.rings(Anim.HEAD, SLOT_HAIR, [[0.0, 1.545, 0.022, 0.05, 0.066], [0.0, 1.565, 0.018, jaw + 0.002, 0.086], [0.0, 1.6, 0.004, jaw + 0.012, 0.094]], 12)
+	if kind in ["beard", "moustache", "goatee"]:
+		for k in [-1.0, 1.0]:
+			b.oval(Anim.HEAD, SLOT_HAIR, k * 0.019, 1.602, 0.099, 0.024, 0.006, 0.007, 6, 3)
+
+
+static func _glasses(b: Builder, l: Dictionary) -> void:
+	for k in [-1.0, 1.0]:
+		b.oval(Anim.HEAD, SLOT_DARK, k * 0.047, 1.654, 0.106, 0.039, 0.022, 0.006, 8, 3)
+		if l.glasses == "frames":
+			b.oval(Anim.HEAD, SLOT_WHITE, k * 0.047, 1.654, 0.111, 0.032, 0.016, 0.002, 8, 3)
+		b.oval(Anim.HEAD, SLOT_DARK, k * 0.108, 1.66, 0.05, 0.004, 0.004, 0.055, 4, 3)     # arms to the ears
+	b.oval(Anim.HEAD, SLOT_DARK, 0.0, 1.658, 0.105, 0.019, 0.004, 0.004, 4, 3)
+
+
+static func _backpack(b: Builder, l: Dictionary) -> void:
+	var j := (1.12 if l.top == "puffer" else 1.08) if l.top in Look.COATS else 1.0
+	b.oval(Anim.TORSO, SLOT_BAG, 0.0, 1.23, -0.134 * j, 0.144, 0.202, 0.088)
+	for k in [-1.0, 1.0]:
+		b.oval(Anim.TORSO, SLOT_BAG, k * 0.115, 1.32, 0.085 * j, 0.015, 0.132, 0.02, 6)
+
+
+static func _lanyard(b: Builder) -> void:
+	for k in [-1.0, 1.0]:
+		b.oval(Anim.TORSO, SLOT_TRIM, k * 0.033, 1.369, 0.12, 0.008, 0.087, 0.008, 4, 3)
+	b.oval(Anim.TORSO, SLOT_BADGE, 0.0, 1.28, 0.122, 0.027, 0.034, 0.008, 6, 3)
+
+
+static func _scarf(b: Builder) -> void:
+	b.rings(Anim.TORSO, SLOT_HAT, [[0.0, 1.44, 0.0, 0.125, 0.105], [0.0, 1.49, 0.0, 0.1, 0.09], [0.0, 1.53, 0.005, 0.078, 0.074],
+		[0.0, 1.555, 0.01, 0.07, 0.07, {Anim.HEAD: 0.5, Anim.TORSO: 0.5}]], 10)
+	b.oval(Anim.TORSO, SLOT_HAT, 0.045, 1.3, 0.125, 0.038, 0.13, 0.016, 6)
+
+
+# Props, built at the hand of their gesture and carried back to the rest pose.
+const PROP_POSE := {"tray": "carry_tray", "phone": "phone", "book": "read", "cup": "drink", "pencil": "sit_write", "fork": "sit_eat",
+	"laptop": "sit_type"}
+
+
+static func _prop(b: Builder, kind: String, prop_id: int) -> void:
+	var pose := PackedFloat32Array()
+	pose.resize(Anim.N * 3 + 3)
+	Anim.pose(PROP_POSE.get(kind, "idle"), 0.0, 0.0, 0.0, pose)
+	var mats: Array = Anim.skin_matrices(pose)
+	var s: Transform3D = mats[Anim.ELBOW_R]
+	var hand: Vector3 = s * Vector3(0.209, 0.86, -0.01)
+	var inv := s.affine_inverse()
+	b.prop = prop_id
+	b.xform = inv
+	b.weight_bone = Anim.ELBOW_R
+	match kind:
+		"tray":
+			var c := Vector3(0.0, hand.y + 0.03, hand.z - 0.05)
+			b.box(c, Vector3(0.40, 0.024, 0.30), SLOT_TRAY)
+			b.box(c + Vector3(0.05, 0.02, 0.0), Vector3(0.2, 0.014, 0.16), SLOT_WHITE)
+			b.box(c + Vector3(0.05, 0.04, 0.0), Vector3(0.1, 0.03, 0.08), SLOT_FOOD)
+			b.cyl(c + Vector3(-0.12, 0.06, 0.06), 0.034, 0.09, SLOT_WHITE)
+		"phone":
+			b.box(hand + Vector3(-0.02, 0.06, -0.02), Vector3(0.066, 0.134, 0.013), SLOT_DARK)
+		"book":
+			var c2 := Vector3(0.0, hand.y + 0.02, hand.z - 0.02)
+			b.box(c2, Vector3(0.205, 0.025, 0.144), SLOT_TRAY)
+			b.box(c2 + Vector3(0, 0.016, 0), Vector3(0.199, 0.013, 0.138), SLOT_WHITE)
+		"cup":
+			b.cyl(hand + Vector3(-0.02, 0.03, 0.0), 0.036, 0.086, SLOT_WHITE)
+		"laptop":        # on the desk under both hands (the right forearm carries it; typing keeps the arms still)
+			var c3 := Vector3(hand.x - 0.2, hand.y - 0.035, hand.z - 0.06)
+			b.box(c3, Vector3(0.33, 0.018, 0.23), SLOT_DARK)
+			b.box(c3 + Vector3(0.0, 0.11, -0.12), Vector3(0.33, 0.22, 0.012), SLOT_DARK)
+			b.box(c3 + Vector3(0.0, 0.11, -0.112), Vector3(0.3, 0.19, 0.004), SLOT_TRAY)
+		"pencil", "fork":
+			b.box(hand + Vector3(0, 0, -0.05), Vector3(0.011, 0.011, 0.116), SLOT_FOOD if kind == "pencil" else SLOT_WHITE)
+	b.prop = 0
+	b.xform = Transform3D()
+	b.weight_bone = -1
+
+
+# ---------------------------------------------------------------------------------------------------------------
+
+class Builder:
+	var lod := 0
+	var prop := 0
+	var xform := Transform3D()
+	var weight_bone := -1
+	var pos := PackedVector3Array()
+	var nrm := PackedVector3Array()
+	var ba := PackedInt32Array()
+	var bb := PackedInt32Array()
+	var wa := PackedFloat32Array()
+	var slot := PackedInt32Array()
+	var props := PackedInt32Array()
+	var idx := PackedInt32Array()
+
+	static func flip(x: float, y: float, z: float) -> Vector3:
+		return Vector3(-x, y, -z)
+
+	func _vert(p: Vector3, n: Vector3, w: Dictionary, s: int) -> void:
+		pos.append(p)
+		nrm.append(n)
+		var keys := w.keys()
+		var a: int = keys[0]
+		var wa_v: float = w[a]
+		var b2: int = keys[1] if keys.size() > 1 else a
+		if keys.size() == 1:
+			wa_v = 1.0
+		ba.append(a)
+		bb.append(b2)
+		wa.append(wa_v)
+		slot.append(s)
+		props.append(prop)
+
+	## Godot's front faces wind clockwise: orient each triangle so its normal agrees with `out`.
+	func _tri(a: int, b2: int, c: int, out: Vector3) -> void:
+		var fn := (pos[b2] - pos[a]).cross(pos[c] - pos[a])
+		if fn.dot(out) > 0.0:
+			idx.append_array([a, c, b2])
+		else:
+			idx.append_array([a, b2, c])
+
+	## Stacked rings (old Part.rings): rows of [x, y, z, rx, rz, (weights)], n points round each, capped.
+	func rings(bone: int, s: int, rows: Array, n: int) -> void:
+		if lod > 0:
+			n = maxi(4, n / 2)
+			if rows.size() > 3:        # far: every other inner ring
+				var kept := [rows[0]]
+				for i in range(2, rows.size() - 1, 2):
+					kept.append(rows[i])
+				kept.append(rows[rows.size() - 1])
+				rows = kept
+		var base := pos.size()
+		var centres: Array = []
+		for r in rows:
+			var c := flip(r[0], r[1], r[2])
+			centres.append(c)
+			var w: Dictionary = r[5] if r.size() > 5 else {bone: 1.0}
+			for j in n:
+				var a := j * TAU / n
+				var p := flip(r[0] + r[3] * cos(a), r[1], r[2] + r[4] * sin(a))
+				_vert(p, (p - c).normalized() if (p - c).length() > 1e-5 else Vector3.UP, w, s)
+		var rn := rows.size()
+		for i in rn - 1:
+			for j in n:
+				var a := base + i * n + j
+				var b2 := base + i * n + (j + 1) % n
+				var mid: Vector3 = (pos[a] + pos[b2] + pos[a + n] + pos[b2 + n]) * 0.25
+				var out: Vector3 = mid - (centres[i] + centres[i + 1]) * 0.5
+				_tri(a, a + n, b2 + n, out)
+				_tri(a, b2 + n, b2, out)
+		var down: Vector3 = centres[0] - centres[1]
+		var up: Vector3 = centres[rn - 1] - centres[rn - 2]
+		for j in range(1, n - 1):
+			_tri(base, base + j, base + j + 1, down)
+			var t := base + (rn - 1) * n
+			_tri(t, t + j, t + j + 1, up)
+		_smooth(base, rows, n, centres)
+
+	## Normals: radial, tilted by how the radius changes between rings, so tapers shade right.
+	func _smooth(base: int, rows: Array, n: int, centres: Array) -> void:
+		var rn := rows.size()
+		for i in rn:
+			var i0 := maxi(0, i - 1)
+			var i1 := mini(rn - 1, i + 1)
+			for j in n:
+				var v := base + i * n + j
+				var radial := nrm[v]
+				var dy: float = (centres[i1] as Vector3).y - (centres[i0] as Vector3).y
+				var r0: float = (pos[base + i0 * n + j] - centres[i0]).length()
+				var r1: float = (pos[base + i1 * n + j] - centres[i1]).length()
+				var slope := -(r1 - r0) / dy if absf(dy) > 1e-5 else 0.0
+				var nn := (radial + Vector3.UP * slope).normalized()
+				if i == 0 and r0 < 0.02:
+					nn = (nn + Vector3.DOWN).normalized()
+				if i == rn - 1 and r1 < 0.03:
+					nn = (nn + Vector3.UP).normalized()
+				nrm[v] = nn
+
+	## An ellipsoid (old Part.oval): rows from bottom tip to top tip.
+	func oval(bone: int, s: int, x: float, y: float, z: float, w: float, h: float, d: float, n := 6, rows := 5) -> void:
+		if lod > 0:
+			if maxf(w, maxf(h, d)) < 0.035:     # far: details under 3.5 cm (eyes, brows, lips, ears) are not drawn
+				return
+			rows = 3
+		var spec := [[-1.0, 0.13], [-0.62, 0.78], [0.0, 1.0], [0.62, 0.78], [1.0, 0.13]] if rows == 5 else [[-1.0, 0.3], [0.0, 1.0], [1.0, 0.3]]
+		var r := []
+		for t in spec:
+			r.append([x, y + h * t[0], z, w * t[1], d * t[1]])
+		rings(bone, s, r, n)
+
+	## Props: a box or a cylinder in model space at the gesture pose, carried back by `xform`.
+	func box(c: Vector3, size: Vector3, s: int) -> void:
+		var h := size * 0.5
+		for f in [[Vector3.RIGHT, Vector3.UP, Vector3.BACK], [Vector3.LEFT, Vector3.UP, Vector3.FORWARD],
+				[Vector3.UP, Vector3.RIGHT, Vector3.FORWARD], [Vector3.DOWN, Vector3.RIGHT, Vector3.BACK],
+				[Vector3.BACK, Vector3.RIGHT, Vector3.UP], [Vector3.FORWARD, Vector3.LEFT, Vector3.UP]]:
+			var nv: Vector3 = f[0]
+			var u: Vector3 = f[1]
+			var v: Vector3 = f[2]
+			var base := pos.size()
+			for q in [[-1, -1], [1, -1], [1, 1], [-1, 1]]:
+				var p: Vector3 = c + Vector3(nv.x * h.x, nv.y * h.y, nv.z * h.z) + Vector3(u.x * h.x, u.y * h.y, u.z * h.z) * q[0] + Vector3(v.x * h.x, v.y * h.y, v.z * h.z) * q[1]
+				_vert(xform * p, (xform.basis * nv).normalized(), {weight_bone: 1.0}, s)
+			var out := xform.basis * nv
+			_tri(base, base + 1, base + 2, out)
+			_tri(base, base + 2, base + 3, out)
+
+	func cyl(c: Vector3, r: float, h: float, s: int) -> void:
+		var base := pos.size()
+		var n := 8
+		for k in 2:
+			for j in n:
+				var a := j * TAU / n
+				var p := c + Vector3(r * cos(a), (k - 0.5) * h, r * sin(a))
+				_vert(xform * p, (xform.basis * Vector3(cos(a), 0, sin(a))).normalized(), {weight_bone: 1.0}, s)
+		for j in n:
+			var a := base + j
+			var b2 := base + (j + 1) % n
+			var out := xform.basis * Vector3(cos(j * TAU / n), 0, sin(j * TAU / n))
+			_tri(a, a + n, b2 + n, out)
+			_tri(a, b2 + n, b2, out)
+		for j in range(1, n - 1):
+			_tri(base, base + j, base + j + 1, xform.basis * Vector3.DOWN)
+			_tri(base + n, base + n + j, base + n + j + 1, xform.basis * Vector3.UP)
+
+	func result() -> Dictionary:
+		return {"pos": pos, "nrm": nrm, "ba": ba, "bb": bb, "wa": wa, "slot": slot, "prop": props, "idx": idx}

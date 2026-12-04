@@ -1,0 +1,23 @@
+{
+	"about": "West and East Garage decks with the Innerlink access doors (tools/interiors/garages.gd)",
+	"chunks": [
+		{
+			"cx": -395.27,
+			"cz": -27.45,
+			"id": "in_G_WG",
+			"kind": "interior",
+			"path": "res://world/chunks/in_G_WG.scn",
+			"r": 79.6,
+			"top": 18.7
+		},
+		{
+			"cx": 378.95,
+			"cz": -136.65,
+			"id": "in_G_EG",
+			"kind": "interior",
+			"path": "res://world/chunks/in_G_EG.scn",
+			"r": 69.1,
+			"top": 16.7
+		}
+	]
+}
