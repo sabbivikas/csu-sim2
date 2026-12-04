@@ -275,6 +275,10 @@ func _process(delta: float) -> void:
 	if _acc < 0.5:
 		return
 	var ms := _acc / _frames * 1000.0
+	if _status and _panel and _panel.visible:      # overnight: keep the Online status live while the panel is open
+		var net = main.features.get("net")
+		if net and net.has_method("status_text") and net.status_text() != "":
+			_status.text = net.status_text()
 	if values.showFps:
 		_fps.text = "%d fps · %.1f ms" % [roundi(1000.0 / ms), ms]
 	if values.quality == "auto" and _auto_ok and main._playable_ms >= 0:

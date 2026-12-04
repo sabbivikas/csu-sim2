@@ -15,12 +15,29 @@ extends Node
 ##     170 m. Name tags within 70 m; chat bubbles for 6 s (settings "tags" and "chat" turn them off).
 ##   - chat: Enter (settings key "chat") or / opens the box while connected; Esc closes; 140 characters.
 ## Reconnects after 2, 4, 8, 16, 32 s, then plays alone quietly (old behaviour).
-## API: online(), status_text() (settings Online tab), peers (id -> Dictionary), stats(), say(text).
+## Overnight build (4 Dec 2026, docs/overnight/contract.md, docs/overnight/net.md):
+##   - position at most 5 a second, nothing while standing still (one final position when stopping), a {t:'ping'}
+##     after 50 s of silence so idle sockets are not cut (the relay can answer it without waking up).
+##   - account: {t:'acct'} right after connecting (resume with the id + key account.gd keeps on the device, or create
+##     a guest), 'hello' once it is answered (or after 3 s: an old relay never answers). {t:'profile'} with the name
+##     and look after that and whenever the look changes. Account messages go to account.gd (signal account_msg),
+##     economy messages (res / st / ev) to economy.gd (signal econ_msg).
+##   - emotes: send_emote(name) up; received ones are played on that person (person.play_emote if the animation
+##     part has it, else a wave), held while they stand still.
+##   - zone hand-off {t:'hop', url} (same host only): reconnect quietly and resume; others stay drawn and are matched
+##     to their new ids by account id ('aid' in join) or name; those not seen again within 4 s are removed.
+##   - at most 30 full characters (12 on phones; the nearest), the shared crowd beyond, none beyond 170 m.
+## API: online(), status_text() (settings Online tab), peers (id -> Dictionary), stats(), say(text),
+##      send_emote(e), recover(code), send_text(json), has_relay(), connected(), acct_ok, acct_id.
 ## Test switches (desktop --x / web ?x):
 ##   --server=ws://127.0.0.1:8138   relay address          --net-name=Name   name to join with (tests)
 ##   --net-chat=text                say it 3 s after joining (then every --net-chat-every=S seconds if given)
 ##   --net-type=text                open the chat box (a real Enter key event) and type text into it (screenshots)
 ##   --net-stats                    print a NET {...} line every 5 s (peers, shown, bytes per second)
+##   --net-emote=dance              send that emote 4 s after joining (then every --net-emote-every=S seconds)
+##   --net-log                      print chat and emotes received ("net: chat from ...", "net: emote from ...")
+##   --net-walk=S                   after joining, walk the player round a 3 m circle for S seconds, then stand still
+##                                  (tests the 5-a-second limit and the silence when standing)
 
 const Protocol := preload("res://scripts/net/protocol.gd")
 const Relay := preload("res://scripts/net/relay.gd")
@@ -38,6 +55,16 @@ const TAG_RANGE := 70.0          # name tags within this (old)
 const SAY_SECS := 6.0
 const SNAPS := 12
 const RIDE_LIFT := 0.42          # the "sit" pose's seat is a chair; the saddle is 0.95 m
+const FULL_MAX := 30             # full characters (skeletons) among other players, the nearest (owner's brief)
+const FULL_MAX_PHONE := 12
+const ACCT_WAIT := 3.0           # seconds to wait for the account answer before 'hello' anyway (old relays)
+const EMOTE_SECS := 6.0          # how long a received emote plays when the person has no emote_length()
+const HOP_KEEP := 4.0            # seconds others stay drawn after a hand-off without being seen again
+
+signal account_msg(m: Dictionary)     # {t:'acct'} / {t:'err'}: for account.gd
+signal econ_msg(m: Dictionary)        # {t:'res'} / {t:'st'} / {t:'ev'}: for economy.gd
+signal session_ready(m: Dictionary)   # the account answer arrived (m is the whole {t:'acct', id, st, ...})
+signal emoted(id: int, e: String)
 
 var main: Node
 var url := ""
@@ -69,6 +96,25 @@ var _cost_us := 0
 var _cost_n := 0
 var _pending: Array[int] = []
 var _upd_us := 0
+var acct_ok := false             # this connection's account was answered
+var acct_id := ""
+var _acct_wait := -1.0
+var _hello_due := false
+var _last_s := []                # [x, y, z, h, r, v] of the last 's' sent
+var _full_max := FULL_MAX
+var _rank_t := 0.0
+var _orig_max_near := -1
+var _hop_stale := {}             # old peer id -> true, after a hand-off until matched or HOP_KEEP passes
+var _hop_t := -1.0
+var _silent_welcome := false
+var _profile_t := -1.0
+var _log := false
+var _test_emote := ""
+var _test_emote_t := -1.0
+var _test_emote_every := 0.0
+var _walk_t := -1.0
+var _walk_c := Vector3.ZERO
+var _walk_a := 0.0
 
 
 func setup(m: Node) -> void:
@@ -110,12 +156,78 @@ func setup(m: Node) -> void:
 	var a: Dictionary = main._args
 	_test_chat = String(a.get("net-chat", ""))
 	_test_chat_every = float(a.get("net-chat-every", "0"))
+	_test_emote = Protocol.clean_emote(String(a.get("net-emote", "")))
+	_test_emote_every = float(a.get("net-emote-every", "0"))
+	_log = a.has("net-log")
+	_full_max = FULL_MAX_PHONE if C.is_phone(main) else FULL_MAX
 	relay = Relay.new(url)
 	print("net: relay ", url)
 
 
+## Close the socket before the engine shuts down (an open WebSocketPeer at exit aborted the desktop build).
+func _exit_tree() -> void:
+	if relay:
+		relay.close()
+		relay.ws = null
+
+
+## Everyone drawn with a skeleton right now (other players, NPCs, the player), for the stats line.
+func _people_near() -> int:
+	var n := 0
+	var S: Script = Person
+	var all = S.get("_all")
+	if all is Array:
+		for p in all:
+			if is_instance_valid(p) and p.is_visible_in_tree() and p.get("_far_id") == 0:
+				n += 1
+	return n
+
+
 func online() -> bool:
 	return relay != null and relay.is_open() and me_id != 0
+
+
+## A relay address was given (multiplayer and accounts are possible this session).
+func has_relay() -> bool:
+	return relay != null
+
+
+## The socket is open (joined or not).
+func connected() -> bool:
+	return relay != null and relay.is_open()
+
+
+## The relay stopped retrying: playing alone for the rest of the session.
+func gave_up() -> bool:
+	return relay == null or relay.gave_up
+
+
+## Send one message (a JSON string from protocol.gd) if connected; false otherwise.
+func send_text(text: String) -> bool:
+	if not connected():
+		return false
+	relay.send(text)
+	return true
+
+
+## The player's look or name changed outside the character editor (account recovery): send 'look' and 'profile'.
+func refresh_look() -> void:
+	_look_t = 0.1
+
+
+## Play on another device: ask the relay for the account behind a recovery code (answer through account_msg).
+func recover(code: String) -> bool:
+	_profile_t = -1.0                    # no profile for the old account now: it would land on the recovered one
+	return send_text(Protocol.recover(code))
+
+
+## The player's emote, for everyone within 60 m (the animation part plays it on the player's own body).
+func send_emote(e: String) -> bool:
+	var c := Protocol.clean_emote(e)
+	if c == "" or not online():
+		return false
+	relay.send(Protocol.emote(c))
+	return true
 
 
 func status_text() -> String:
@@ -130,7 +242,9 @@ func status_text() -> String:
 
 
 func stats() -> Dictionary:
+	var S: Script = Person
 	return {"online": online(), "count": count, "peers": peers.size(), "shown": _shown, "skeletons": _near,
+		"max_near": S.get("max_near"), "people_near": _people_near(),
 		"bytes_in": relay.bytes_in if relay else 0, "bytes_out": relay.bytes_out if relay else 0}
 
 
@@ -220,26 +334,74 @@ func _process(dt: float) -> void:
 	var msgs: Array = relay.poll(dt)
 	if relay.just_opened:
 		me_id = 0
-		if _want_join:
-			relay.send(Protocol.hello(_my_look()))
+		acct_ok = false
+		_last_s = []
+		_hello_due = true
+		_acct_wait = ACCT_WAIT
+		var ac = main.features.get("account")
+		relay.send(Protocol.acct(ac.id(), ac.key()) if ac and ac.has_method("key") else Protocol.acct("", ""))
+		if relay.hopped:                   # zone hand-off: keep drawing everyone until they are seen again
+			_silent_welcome = true
+			for id in peers:
+				_hop_stale[id] = true
+			print("net: zone hand-off to ", relay.url)
 	if relay.just_closed:
 		_drop_all()
+		acct_ok = false
 		print("net: disconnected; retrying (peers now %d)" % peers.size())
 	for m in msgs:
 		_on_message(m)
 	if not _want_join and _ready_to_join():
 		_want_join = true
-		if relay.is_open():
-			relay.send(Protocol.hello(_my_look()))
+	if _acct_wait > 0.0:
+		_acct_wait -= dt
+	if _hello_due and _want_join and relay.is_open() and (acct_ok or _acct_wait <= 0.0):
+		_hello_due = false
+		relay.send(Protocol.hello(_my_look()))
+	if _hop_t > 0.0:
+		_hop_t -= dt
+		if _hop_t <= 0.0:
+			var lost := _hop_stale.size()
+			for id in _hop_stale.keys():
+				_remove_peer(id)
+			_hop_stale.clear()
+			print("net: hand-off kept %d players drawn, %d not seen again" % [peers.size(), lost])
 	if _look_t > 0.0:
 		_look_t -= dt
-		if _look_t <= 0.0 and online():
-			relay.send(Protocol.look_msg(_my_look()))
+		if _look_t <= 0.0:
+			if online():
+				relay.send(Protocol.look_msg(_my_look()))
+			_profile_t = 0.01
+	if _profile_t > 0.0:
+		_profile_t -= dt
+		if _profile_t <= 0.0 and acct_ok and connected():
+			var l := _my_look()
+			relay.send(Protocol.profile(String(l.get("name", "")), l))
+	if _walk_t > 0.0:
+		_walk_t -= dt
+		_walk_a += dt * 1.4 / 3.0
+		var pl3: CharacterBody3D = main.player
+		pl3.global_position = _walk_c + Vector3(cos(_walk_a) * 3.0 - 3.0, 0, sin(_walk_a) * 3.0)
+		pl3.velocity = Vector3.ZERO
+		if _walk_t <= 0.0:
+			print("net: test walk done, standing still")
 	_send_t -= dt
 	if _send_t <= 0.0 and online():
 		_send_t = Protocol.SEND_EVERY
 		var pl: CharacterBody3D = main.player
-		relay.send(Protocol.state(pl.global_position, pl.heading, pl.riding, absf(pl.speed)))
+		var pos := pl.global_position
+		var spd := absf(pl.speed)
+		if Protocol.moved_since(_last_s, pos, pl.heading, pl.riding, spd):
+			relay.send(Protocol.state(pos, pl.heading, pl.riding, spd))
+			_last_s = [pos.x, pos.y, pos.z, pl.heading, pl.riding, clampf(spd, 0.0, 20.0)]
+		elif Time.get_ticks_msec() - relay.last_send_ms > int(Protocol.KEEPALIVE * 1000.0):
+			relay.send(Protocol.ping())
+	if _test_emote != "" and _test_emote_t >= 0.0:
+		_test_emote_t -= dt
+		if _test_emote_t < 0.0:
+			print("net: emote sent ", _test_emote, " ", send_emote(_test_emote))
+			if _test_emote_every > 0.0:
+				_test_emote_t = _test_emote_every
 	if _test_chat != "" and _test_chat_t >= 0.0:
 		_test_chat_t -= dt
 		if _test_chat_t < 0.0:
@@ -281,6 +443,16 @@ func _on_message(m: Dictionary) -> void:
 		"welcome":
 			me_id = int(m.get("id", 0))
 			me_name = String(m.get("name", ""))
+			if _silent_welcome:            # after a zone hand-off: nothing to tell the player
+				_silent_welcome = false
+				_hop_t = HOP_KEEP
+				print("net: rejoined after hand-off as %s (id %d)" % [me_name, me_id])
+				return
+			if _test_emote != "":
+				_test_emote_t = 4.0
+			if main._args.has("net-walk") and _walk_t < 0.0:
+				_walk_t = float(main._args["net-walk"])
+				_walk_c = main.player.global_position
 			var key := "Enter"
 			var st = main.features.get("settings")
 			if st and st.has_method("key_label"):
@@ -292,7 +464,12 @@ func _on_message(m: Dictionary) -> void:
 				_open_typed.call_deferred(String(main._args["net-type"]))
 			print("net: joined as %s (id %d)" % [me_name, me_id])
 		"join":
-			_add_peer(int(m.get("id", 0)), String(m.get("name", "")), m.get("look", {}))
+			var jid := int(m.get("id", 0))
+			if not _hop_stale.is_empty() and _adopt(jid, m):
+				return
+			_add_peer(jid, String(m.get("name", "")), m.get("look", {}))
+			if peers.has(jid):
+				peers[jid].aid = str(m.get("aid", ""))
 		"look":
 			var id := int(m.get("id", 0))
 			if peers.has(id):
@@ -324,9 +501,76 @@ func _on_message(m: Dictionary) -> void:
 			var text := String(m.get("text", ""))
 			var mine := id == me_id
 			chat.line("You" if mine else String(m.get("name", "")), text, mine)
+			if _log:
+				print("net: chat from %s: %s" % [m.get("name", ""), text])
 			if peers.has(id):
 				peers[id].say = text
 				peers[id].say_until = _clock + SAY_SECS
+		"acct":
+			acct_ok = true
+			acct_id = str(m.get("id", ""))
+			account_msg.emit(m)
+			session_ready.emit(m)
+			_profile_t = 0.5
+			print("net: account ready (%s)" % ("new guest" if m.has("code") else "resumed"))
+		"err":
+			account_msg.emit(m)
+			print("net: relay says ", String(str(m.get("e", ""))).substr(0, 80))
+		"res", "st", "ev":
+			econ_msg.emit(m)
+		"emote":
+			_on_emote(m)
+		"hop":
+			var to := str(m.get("url", ""))
+			if Protocol.hop_ok(relay.url, to):
+				relay.hop(to)
+			else:
+				print("net: ignored a hand-off to another host")
+
+
+func _on_emote(m: Dictionary) -> void:
+	var id := int(m.get("id", 0))
+	var e := Protocol.clean_emote(m.get("e", ""))
+	if id == me_id or e == "":
+		return
+	var p = peers.get(id)
+	if p == null:
+		return
+	var node: Node3D = p.node
+	var secs := EMOTE_SECS
+	if node and node.has_method("emote_length"):
+		secs = maxf(1.0, float(node.emote_length(e)))
+	p.emote = e
+	p.emote_until = _clock + secs
+	if node:
+		if node.has_method("play_emote"):
+			node.play_emote(e)
+		else:
+			node.play("wave", 0.2)
+	emoted.emit(id, e)
+	if _log:
+		print("net: emote from %s: %s" % [p.name, e])
+
+
+## After a zone hand-off: a player joining under a new id who was drawn before (same account id, else same name)
+## keeps their body, place and movement history.
+func _adopt(new_id: int, m: Dictionary) -> bool:
+	var aid := str(m.get("aid", ""))
+	var nm := String(m.get("name", ""))
+	for old in _hop_stale.keys():
+		var p = peers.get(old)
+		if p == null:
+			_hop_stale.erase(old)
+			continue
+		if (aid != "" and p.aid == aid) or (aid == "" and nm != "" and p.name == nm):
+			_hop_stale.erase(old)
+			peers.erase(old)
+			p.id = new_id
+			if p.node:
+				p.node.name = "Player%d" % new_id
+			peers[new_id] = p
+			return true
+	return false
 
 
 func _add_peer(id: int, nm: String, look) -> void:
@@ -336,7 +580,8 @@ func _add_peer(id: int, nm: String, look) -> void:
 	# players arrive at once when you join.
 	peers[id] = {"id": id, "name": nm, "look": Look.clean(look), "node": null, "bike": null, "body": null, "snaps": [],
 		"pos": Vector3.ZERO, "h": 0.0, "riding": false, "spd": 0.0, "moved": 0.0, "pedal": 0.0, "ride_w": 0.0, "say": "",
-		"say_until": 0.0, "seen": false, "vis": false}
+		"say_until": 0.0, "seen": false, "vis": false, "aid": "", "emote": "", "emote_until": 0.0, "d": 0.0,
+		"lod0": -1.0}
 	_pending.append(id)
 
 
@@ -356,6 +601,10 @@ func _build_one() -> void:
 			node.set_look(p.look)
 		node.name = "Player%d" % id
 		node.add_to_group("npc")             # solid (scripts/crowds/bodies.gd)
+		if "view_distance" in node:
+			node.view_distance = RANGE
+		if "lod_distance" in node:
+			p.lod0 = node.lod_distance
 		node.visible = false
 		_root.add_child(node)
 		p.node = node
@@ -371,6 +620,7 @@ func _remove_peer(id: int) -> void:
 	if p.bike:
 		p.bike.queue_free()
 	peers.erase(id)
+	_hop_stale.erase(id)
 
 
 func _drop_all() -> void:
@@ -378,6 +628,9 @@ func _drop_all() -> void:
 		_remove_peer(id)
 	me_id = 0
 	count = 0
+	_hop_stale.clear()
+	_hop_t = -1.0
+	_silent_welcome = false
 	if chat:
 		chat.set_count(0)
 		if chat.typing():
@@ -420,6 +673,7 @@ func _update_peers(dt: float) -> void:
 		p.moved = moved
 		p.seen = true
 		var d := Vector2(pos.x - cp.x, pos.z - cp.z).length()
+		p.d = d
 		var vis := d < RANGE
 		if vis != p.vis:
 			p.vis = vis
@@ -442,7 +696,15 @@ func _update_peers(dt: float) -> void:
 			anim = "jump"
 		else:
 			anim = "run" if p.spd > 4.0 else ("walk" if p.spd > 0.15 else "idle")
-		node.play(anim, 0.12 if anim == "jump" else 0.2)
+		if p.emote != "":
+			if _clock < p.emote_until and p.spd < 0.3 and anim == "idle":
+				anim = ""                  # the emote keeps playing while they stand still
+			else:
+				p.emote = ""
+				if node.has_method("stop_emote"):
+					node.stop_emote()
+		if anim != "":
+			node.play(anim, 0.12 if anim == "jump" else 0.2)
 		node.set_speed(0.0 if p.riding else p.spd)
 		var xf := Transform3D(Basis(Vector3.UP, p.h), pos)
 		if p.riding:
@@ -468,6 +730,32 @@ func _update_peers(dt: float) -> void:
 	_shown = shown
 	overlay.n = n
 	overlay.queue_redraw()
+	_rank_t -= dt
+	if _rank_t <= 0.0:
+		_rank_t = 0.25
+		_rank_full()
+
+
+## At most _full_max full characters among other players: the nearest keep person.gd's own level of detail, the
+## rest are drawn by the shared crowd (lod_distance 0). person.gd's global budget (max_near, shared with NPCs) is
+## raised to the same number while other players are around, and put back when they have gone.
+func _rank_full() -> void:
+	var S: Script = Person
+	if peers.is_empty():
+		if _orig_max_near >= 0:
+			S.set("max_near", _orig_max_near)
+			_orig_max_near = -1
+		return
+	if _orig_max_near < 0 and S.get("max_near") != null:
+		_orig_max_near = int(S.get("max_near"))
+		S.set("max_near", maxi(_orig_max_near, _full_max))
+	var list := []
+	for p in peers.values():
+		if p.node and p.vis and p.lod0 >= 0.0:
+			list.append(p)
+	list.sort_custom(func(a, b): return a.d < b.d)
+	for i in list.size():
+		list[i].node.lod_distance = list[i].lod0 if i < _full_max else 0.0
 
 
 ## Riders near the camera: the pedalling pose (scripts/player/body.gd numbers) over person.gd's "sit", applied

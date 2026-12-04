@@ -1,0 +1,21 @@
+// csu-relay: the campus relay on Cloudflare Workers + Durable Objects + D1 (overnight build, 4 Dec 2026).
+// FREE plan only. See relay/PROTOCOL.md and docs/overnight/relay.md.
+{
+  "name": "csu-relay",
+  "main": "src/index.js",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": true,
+  "routes": [{ "pattern": "relay.csusimulator.com", "custom_domain": true }],
+  "durable_objects": { "bindings": [{ "name": "SHARD", "class_name": "Shard" }] },
+  // SQLite-backed Durable Objects: the only kind the free plan has.
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Shard"] }],
+  "d1_databases": [
+    { "binding": "DB", "database_name": "csu-game", "database_id": "bbb11a42-7e82-48df-bd35-667466e2bfa9", "migrations_dir": "migrations" }
+  ],
+  "vars": {
+    // "one": all six zones in one Durable Object (free plan: no cross-shard requests). "zones": one per zone.
+    "SHARDS": "one",
+    "MAX_CLIENTS": "600",
+    "ALLOWED_ORIGINS": ""
+  }
+}
