@@ -15,6 +15,7 @@ extends Node3D
 const Look := preload("res://scripts/people/look.gd")
 const Anim := preload("res://scripts/people/anim.gd")
 const BodyMesh := preload("res://scripts/people/body_mesh.gd")
+const Clips := preload("res://scripts/people/clips.gd")
 
 const FRAMES := 32
 const SHAPES := 24
@@ -70,23 +71,42 @@ func _init() -> void:
 
 static func release() -> void:
 	_bone_tex = null
+	_clips_baked = false
 
 
 ## The baked bone matrices: one row per (animation, frame), three RGBA float texels (a 3x4 matrix) per bone.
+## Procedural poses at first; when the motion-capture clips arrive (clips.gd) the same texture is re-baked from
+## them in place, so every crowd material picks them up.
 static func bone_texture() -> ImageTexture:
 	if _bone_tex:
 		return _bone_tex
+	_bone_tex = ImageTexture.create_from_image(_bake())
+	if Clips.ready():
+		_clips_baked = true
+	else:
+		Clips.on_ready.append(func(): _rebake())
+	return _bone_tex
+
+
+static var _clips_baked := false
+
+
+static func _rebake() -> void:
+	if _bone_tex and not _clips_baked:
+		_clips_baked = true
+		_bone_tex.update(_bake())
+
+
+static func _bake() -> Image:
 	var rows := Anim.BAKED.size() * FRAMES
 	var data := PackedFloat32Array()
 	data.resize(Anim.N * 3 * 4 * rows)
-	var pose := PackedFloat32Array()
-	pose.resize(Anim.N * 3 + 3)
+	var pose := Clips.new_pose()
 	var i := 0
 	for a in Anim.BAKED.size():
 		for f in FRAMES:
-			var args: Array = Anim.baked_args(a, f, FRAMES)
-			Anim.pose(args[0], args[1], args[2], args[3], pose)
-			var mats: Array = Anim.skin_matrices(pose)
+			Clips.baked_pose(a, f, FRAMES, pose)
+			var mats: Array = Clips.skin_matrices(pose)
 			for b in Anim.N:
 				var t: Transform3D = mats[b]
 				for r in 3:
@@ -95,9 +115,7 @@ static func bone_texture() -> ImageTexture:
 					data[i + 2] = t.basis.z[r]
 					data[i + 3] = t.origin[r]
 					i += 4
-	var img := Image.create_from_data(Anim.N * 3, rows, false, Image.FORMAT_RGBAF, data.to_byte_array())
-	_bone_tex = ImageTexture.create_from_image(img)
-	return _bone_tex
+	return Image.create_from_data(Anim.N * 3, rows, false, Image.FORMAT_RGBAF, data.to_byte_array())
 
 
 ## A random look whose shape is one of SHAPES shared shapes (so a crowd batches well), with free colours.
@@ -279,6 +297,8 @@ func _row(p: Dictionary) -> int:
 
 
 func _process(dt: float) -> void:
+	Clips.request()
+	Clips.ready()                      # polls the background load; re-bakes the bone texture when it lands
 	var cam := get_viewport().get_camera_3d()
 	var cp := cam.global_position if cam else Vector3.ZERO
 	var vd2 := view_distance * view_distance

@@ -97,6 +97,7 @@ func setup(m: Node) -> void:
 		touch.player = player
 		touch.hud_layer = m._hud_layer
 		touch.use_cb = use
+		touch.emote_cb = _touch_emote
 		touch.show_swing = player.extras.swing
 		touch.show_charge = player.extras.chargeJump
 		m._hud_layer.add_child(touch)
@@ -252,3 +253,29 @@ func _avatar_chores(dt: float) -> void:
 		for t in _avatar._test:
 			if t.has("node"):
 				t.node.winter = w
+
+
+# --- emotes (overnight build, anim agent's request): X waves, F cycles the three dances; others see them ------------
+var _dance := 0
+
+func _unhandled_key_input(e: InputEvent) -> void:
+	var k := e as InputEventKey
+	if k == null or not k.pressed or k.echo or player == null or player.frozen or person == null or not person.has_method("emote_local"):
+		return
+	if k.physical_keycode == KEY_X:
+		person.emote_local("wave")
+	elif k.physical_keycode == KEY_F:
+		_dance = _dance % 3 + 1
+		person.emote_local("dance%d" % _dance)
+	else:
+		return
+	get_viewport().set_input_as_handled()
+
+
+var _touch_emote_i := 0
+
+func _touch_emote() -> void:          # the touch Emote button: wave, dance 1, 2, 3, wave...
+	if person == null or not person.has_method("emote_local") or player.frozen:
+		return
+	person.emote_local(["wave", "dance1", "dance2", "dance3"][_touch_emote_i % 4])
+	_touch_emote_i += 1

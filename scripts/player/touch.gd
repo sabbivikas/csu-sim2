@@ -15,6 +15,7 @@ var use_cb: Callable            # what Use does (player_extras.gd: the interiors
 var show_swing := false
 var show_charge := false
 var use_text := "Call bike"
+var emote_cb: Callable          # overnight: the Emote button (player_extras.gd: wave, then the dances)
 
 var _buttons: Array = []        # [{id, text, c: Vector2, r: float}]
 var _touch_btn := {}            # touch index -> button id
@@ -67,6 +68,8 @@ func _layout() -> void:
 		_buttons.append({"id": "swing", "text": "Swing", "c": Vector2(jc.x, row), "r": r})
 	if show_charge:
 		_buttons.append({"id": "charge", "text": "Charge", "c": Vector2(jc.x - (rj + r + gap), row), "r": r})
+	if emote_cb.is_valid():
+		_buttons.append({"id": "emote", "text": "Emote", "c": Vector2(jc.x - 2.0 * (rj + r + gap), jc.y + rj - r), "r": r})
 	queue_redraw()
 
 
@@ -180,6 +183,9 @@ func _press(id: String, down: bool) -> void:
 				player.start_swing()
 		"charge":
 			player.held["charge"] = down
+		"emote":
+			if down and emote_cb.is_valid():
+				emote_cb.call()
 	queue_redraw()
 
 
