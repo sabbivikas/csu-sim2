@@ -1,6 +1,12 @@
 extends SceneTree
 ## Headless checks for the school model (scripts/school/model.gd): parsing, timetable, attendance, homework,
 ## grades, GPA, senate, old saves.  godot --headless --path . --script res://tools/test/school_test.gd
+## Overnight build (4 Dec 2026): classes run on college time. The checks above the "College time" block are
+## unchanged: the model still takes (hour, day, date key); only what the feature passes changed (college hour and
+## day, date key "S<sem>W<week>" instead of a calendar date), so the old dates below are just keys. Grades now come
+## from scripts/econ/school_rules.gd (attendance, homework, quizzes, midterm, final); with no exams taken yet they
+## are the old 60/40, so the old grade checks hold. New checks at the end: college clock, outbox actions, exam
+## weights, timetables that skip passed courses.
 
 const Model := preload("res://scripts/school/model.gd")
 var fails := 0
@@ -152,5 +158,51 @@ func _init() -> void:
 	ok(gp != null and gp.pct == 94, "old save grade (2 on, 1 late, 1/1 hw: 0.6*2.7/3+0.4 = 94 %%): %s" % str(gp))
 	ok(m2.from_json(m2.to_json()) and m2.st.rec["PSY 101"].on == 2, "round trip")
 	ok(not m2.from_json("not json") and not m2.from_json(""), "bad save ignored")
+	# ---- College time (overnight build) ----
+	var E := 1796360400.0
+	var cx := Model.college_ctx(E + 9.0 * 86400.0 / 168.0 + 10.0 * 86400.0 / 7.0)   # 10 college days and 9 college hours after the epoch
+	ok(cx.date == "S1W2" and cx.dow == 4 and absf(cx.h - 9.0) < 1e-6, "college clock: epoch + 10 college days + 9 h = week 2, Thu 9:00 (%s)" % str(cx))
+	var cy := Model.college_ctx(E + 15.0 * 86400.0)
+	ok(cy.sem == 2 and cy.week == 1 and cy.dow == 1, "15 real days later: semester 2, week 1, Monday")
+	# Outbox: attending queues school.attend, the library queues school.homework, a missed class queues missed.
+	m.reset_state()
+	m.st.type = "undergrad"
+	m.st.subject = "TST"
+	m.st.items = [{"code": "TST 100", "title": "Test", "days": [3], "start": 10.0, "end": 11.0, "room": "BH 405", "building": "Berkman Hall"}]
+	m.outbox.clear()
+	var c2 := {"h": 10.0, "dow": 3, "date": "S1W2", "room": "BH 405", "building": "Berkman Hall", "library": false, "x": null, "z": null, "playing": true}
+	for i in 130:
+		m.update(0.1, c2)
+	ok(m.outbox.size() == 1 and m.outbox[0][0] == "school.attend" and m.outbox[0][1].code == "TST 100", "attendance queued for the server: %s" % str(m.outbox))
+	c2.library = true
+	c2.room = ""
+	c2.h = 12.0
+	for i in 105:
+		m.update(0.1, c2)
+	ok(m.outbox.size() == 2 and m.outbox[1][0] == "school.homework", "homework queued")
+	c2.library = false
+	c2.date = "S1W3"
+	c2.h = 10.5
+	m.update(0.1, c2)
+	c2.h = 11.01
+	m.update(0.1, c2)
+	ok(m.outbox.size() == 3 and m.outbox[2][1].get("missed", false) == true, "missed class queued as missed")
+	# Exams count: an A in attendance and homework with a 50 % midterm is (15 + 10 + 12.5) / 50 = 75 %.
+	m.st.rec["TST 100"] = {"on": 3, "late": 0, "miss": 0, "hwDue": 0, "hwDone": 3, "hwMiss": 0, "ex": {"mid": 50}}
+	var gx = m.grade_of("TST 100")
+	ok(gx.pct == 75 and gx.letter == "C", "midterm weighs in: 75 %% C (%s)" % str(gx))
+	# Passed courses are not picked again; the timetable fills from other subjects when the subject runs out.
+	var first: Array = m.build_timetable("undergrad", "PSY")
+	var ex := {}
+	for x in first:
+		ex[x.code] = true
+	var second: Array = m.build_timetable("undergrad", "PSY", ex)
+	ok(second.size() >= 3 and not second.any(func(x): return ex.has(x.code)), "next semester skips passed courses (%d new)" % second.size())
+	var all_psy := {}
+	for x in m.sections:
+		if x.subj == "PSY" or x.code == "ENG 101" or x.code == "MTH 181":
+			all_psy[x.code] = true
+	var third: Array = m.build_timetable("undergrad", "PSY", all_psy)
+	ok(third.size() >= 4, "subject used up: filled from other subjects (%d)" % third.size())
 	print("SCHOOL TEST %d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)

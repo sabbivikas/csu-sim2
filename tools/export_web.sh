@@ -10,7 +10,7 @@ godot --headless --path . --script res://tools/build_world.gd
 # doorway joins (data/classbuildings_joins.json) that build_interiors.gd cuts into the Innerlink corridors.
 godot --headless --path . --script res://tools/interiors/class_buildings.gd
 godot --headless --path . --script res://tools/build_interiors.gd
-for t in student_center library garages lofts; do godot --headless --path . --script res://tools/interiors/$t.gd; done
+for t in student_center library garages lofts housing_buildings wolstein restaurants; do godot --headless --path . --script res://tools/interiors/$t.gd; done
 # Last bake step: solids, glass, shells per interior, ground, door gates (one collision world, owner 3 Dec 2026).
 godot --headless --path . --script res://tools/bake_collision.gd
 mkdir -p build/web && rm -rf build/web/chunks

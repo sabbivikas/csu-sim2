@@ -6,8 +6,14 @@ extends RefCounted
 ## code, title, section, days, times, room and the instructor CSU lists. Real (CSU SGA pages, viewed 3 Dec 2026):
 ## the Fall 2026 senate dates, Mondays 7:00 PM, and their rooms; 2.5 GPA to become a senator.
 ## The game's own: which sections go in your timetable, the PhD blocks, every score.
-## Grades: each course is 60% attendance (on time 1, late 0.7, missed 0; missed only if you were playing while it
-## met) and 40% homework. Every class attended sets one homework, done by 10 s in the library before that course
+## College time (overnight build, 4 Dec 2026): the timetable's days and hours are college days and hours
+## (scripts/world/college.gd; 1 real day = 1 college week), so scripts/features/school.gd passes h = college hour,
+## dow = college day (0 Sun here), date = "S<semester>W<week>". The record that counts (attendance, homework,
+## exams, credits, GPA) is the server's: scripts/econ/school_rules.gd (relay/src/rules/school.js); this model finds
+## where you are and what is on, keeps a local mirror for display, and queues actions in `outbox` for the feature.
+## Grades (school_rules.gd grade()): 15 % attendance (on time 1, late 0.7, missed 0; missed only if you were
+## playing while it met), 10 % homework, 15 % quizzes, 25 % midterm, 35 % final; before any exam that is the old
+## game's 60 % attendance and 40 % homework. Every class attended sets one homework, done by 10 s in the library before that course
 ## meets again. Attendance: 12 s in the room (or at the building where the room is not built), from 5 min before
 ## the start; more than 10 min after the start is late.
 ## Pure logic, no nodes: tools/test/school_test.gd drives it headless.
@@ -62,6 +68,8 @@ const SGA_DOW := 1
 const SGA_START := 19.0
 const SGA_END := 20.0           # approximate: a 2025 meeting adjourned at 7:44 PM (S3)
 const SGA_ROOM_OTHER := "SC Ballroom"
+const Rules := preload("res://scripts/econ/school_rules.gd")
+const College := preload("res://scripts/world/college.gd")
 
 var sections: Array = []        # {l, code, title, sect, comp, cap, instr, days[], start, end, room, building, num, subj}
 var subjects: Dictionary = {}   # subject code -> name
@@ -77,6 +85,7 @@ var last_key := ""
 var study_t := 0.0
 var _warned: Dictionary = {}    # next-class reminders already given
 var dirty := false              # st changed: save it
+var outbox: Array = []          # [action, params] for the feature to send (school.attend, school.homework)
 
 
 func _init() -> void:
@@ -85,6 +94,14 @@ func _init() -> void:
 
 func reset_state() -> void:
 	st = {"type": null, "subject": null, "items": null, "done": {}, "attended": 0, "late": 0, "sga": 0, "rec": {}, "senator": false}
+
+
+## The model's clock for a real unix time: college hour, college day (0 Sun .. 6 Sat, as the timetable), and a
+## "date" key per college week ("S1W3"), plus semester and week.
+static func college_ctx(unix: float) -> Dictionary:
+	var c := College.at(unix)
+	return {"h": float(c.hour), "dow": (int(c.dow) + 1) % 7, "date": "S%dW%d" % [c.semester, c.week],
+		"sem": int(c.semester), "week": int(c.week)}
 
 
 static func norm(room: String) -> String:
@@ -195,7 +212,7 @@ func _built_first(a: Dictionary, b: Dictionary) -> bool:
 	return a.num < b.num
 
 
-func build_timetable(type: String, subj: String) -> Array:
+func build_timetable(type: String, subj: String, exclude := {}) -> Array:
 	var L: Dictionary = LEVELS[type]
 	var picked := []
 	var codes := {}
@@ -203,7 +220,7 @@ func build_timetable(type: String, subj: String) -> Array:
 		for x in pool:
 			if picked.size() >= mx:
 				break
-			if codes.has(x.code):
+			if codes.has(x.code) or exclude.has(x.code):
 				continue
 			var bad := false
 			for p in picked:
@@ -222,6 +239,13 @@ func build_timetable(type: String, subj: String) -> Array:
 		var core := sections.filter(func(x): return x.code == "ENG 101" or x.code == "MTH 181")
 		core.sort_custom(func(a, b): return built.has(norm(a.room)) and not built.has(norm(b.room)))
 		add.call(core, L.n + 1)
+	# Subject used up (courses already passed): fill with other subjects' lectures at the level (college time:
+	# a degree takes many semesters; the old game had one).
+	var want: int = L.n + (1 if type == "undergrad" else 0)
+	if picked.filter(func(x): return not x.has("kind")).size() < want:
+		var more := sections.filter(func(x): return x.l == L.l and x.num >= L.lo and x.num <= L.hi and x.comp == "LEC" and x.subj != subj)
+		more.sort_custom(_built_first)
+		add.call(more, want)
 	if type == "phd":     # the game's own blocks, in the room of the first class
 		var room: String = picked[0].room if not picked.is_empty() else (mine[0].room if not mine.is_empty() else "BH 201")
 		for x in [{"code": "TA", "title": "Teach a %s section" % subj, "days": [1, 3], "start": 10.25, "end": 11.0833, "kind": "teach"},
@@ -239,8 +263,8 @@ func build_timetable(type: String, subj: String) -> Array:
 	return picked
 
 
-func choose(type: String, subj: String) -> Array:
-	var items := build_timetable(type, subj)
+func choose(type: String, subj: String, exclude := {}) -> Array:
+	var items := build_timetable(type, subj, exclude)
 	st.type = type
 	st.subject = subj
 	st.items = items
@@ -308,16 +332,10 @@ func rec(code: String) -> Dictionary:
 func grade_of(code: String) -> Variant:
 	if not st.rec.has(code):
 		return null
-	var r: Dictionary = st.rec[code]
-	var held: int = int(r.on) + int(r.late) + int(r.miss)
-	var hw: int = int(r.hwDone) + int(r.hwMiss)
-	if held == 0:
+	var g = Rules.grade(st.rec[code], String(st.type) if st.type != null else "undergrad", false)
+	if g == null:
 		return null
-	var pct := 100.0 * (0.6 * (float(r.on) + 0.7 * float(r.late)) / held + 0.4 * (float(r.hwDone) / hw if hw > 0 else 1.0))
-	for L in LETTERS:
-		if pct >= L[0]:
-			return {"pct": int(round(pct)), "letter": L[1], "points": L[2]}
-	return null
+	return {"pct": g.pct, "letter": g.letter, "points": g.p10 / 10.0}
 
 
 func gpa() -> Variant:
@@ -433,6 +451,8 @@ func update(dt: float, ctx: Dictionary) -> Array:
 			if kind == "sga":
 				st.sga = int(st.sga) + 1
 			var extra := ""
+			if kind != "sga":
+				outbox.append(["school.attend", {"code": c.code}])
 			if kind == "":
 				var r := rec(c.code)
 				if late:
@@ -473,6 +493,8 @@ func update(dt: float, ctx: Dictionary) -> Array:
 			elif h >= x.end and watched.has(k) and not st.done.has(k):
 				st.done[k] = 2
 				watched.erase(k)
+				if x.get("kind", "") != "sga":
+					outbox.append(["school.attend", {"code": x.code, "missed": true}])
 				if not x.has("kind"):
 					rec(x.code).miss = int(rec(x.code).miss) + 1
 					msgs.append("Missed %s." % x.code)
@@ -487,6 +509,7 @@ func update(dt: float, ctx: Dictionary) -> Array:
 					var r: Dictionary = st.rec[x.code]
 					r.hwDue = int(r.hwDue) - 1
 					r.hwDone = int(r.hwDone) + 1
+					outbox.append(["school.homework", {"code": x.code}])
 					dirty = true
 					msgs.append("%s homework done." % x.code)
 					break
