@@ -158,6 +158,12 @@ func _init() -> void:
 			var z := e.y - iz * (d + 2.5) - iz * 1.5
 			if furn._at(x, z) >= 0 or Vector2(x, z).length() > 520.0:
 				continue
+			var by_door := false
+			for od in furn.doors:
+				if (od as Vector2).distance_to(Vector2(x, z)) < 2.6:
+					by_door = true
+			if by_door:
+				continue
 			var near := false
 			for s in stands:
 				if s.distance_to(Vector2(x, z)) < 14.0:
@@ -167,15 +173,36 @@ func _init() -> void:
 				stand_names.append(String(world.buildings[bi].n))
 	var n_entr := stands.size()
 	var places: Array = o.places.get("places", [])
+	# Every street door (shops and housing): a talking group (0.75 m round its spot) must leave each one clear, now
+	# that people are solid; at 1.6 m a group by Pizza Hut blocked The Langston's door (4 Dec 2026).
+	var all_doors: Array = []
+	for dpt in furn.doors:
+		all_doors.append(dpt)
+	if FileAccess.file_exists("res://world/manifest_parts/housing.json"):
+		var hs = JSON.parse_string(FileAccess.get_file_as_string("res://world/manifest_parts/housing.json"))
+		for hd in hs.get("doors", []):
+			if hd.has("street"):
+				all_doors.append(Vector2(float(hd.street[0]), float(hd.street[2])))
 	var di := 0
 	for dpt in furn.doors:
-		# furniture.gd keeps the door spot 1.2 m out; the old crowd stood 2.6 m out: step out to a free spot.
+		# furniture.gd keeps the door spot 1.2 m out; the old crowd stood 2.6 m out: step out to a free spot at least
+		# 2.6 m from every door.
 		var best: Vector2 = Vector2.INF
-		for k in 16:
-			var a := TAU * k / 16.0
-			var q: Vector2 = dpt + Vector2(sin(a), cos(a)) * 1.6
-			if furn._at(q.x, q.y) < 0 and furn._at(dpt.x + sin(a) * 0.4, dpt.y + cos(a) * 0.4) < 0:
-				best = q
+		for r in [2.6, 3.4]:
+			for k in 16:
+				var a := TAU * k / 16.0
+				var q: Vector2 = dpt + Vector2(sin(a), cos(a)) * r
+				if furn._at(q.x, q.y) >= 0 or furn._at(dpt.x + sin(a) * 0.4, dpt.y + cos(a) * 0.4) >= 0:
+					continue
+				var clear := true
+				for od in all_doors:
+					if (od as Vector2).distance_to(q) < 2.6:
+						clear = false
+						break
+				if clear:
+					best = q
+					break
+			if best != Vector2.INF:
 				break
 		var kind := ""
 		if di < places.size():

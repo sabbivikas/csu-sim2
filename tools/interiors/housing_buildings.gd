@@ -400,7 +400,7 @@ func _lobby(b: Dictionary, look: Dictionary) -> void:
 	K.faces.append_array(PackedVector3Array([_v3(ap[0], 0.02), _v3(ap[1], 0.02), _v3(ap[2], 0.02), _v3(ap[0], 0.02), _v3(ap[2], 0.02), _v3(ap[3], 0.02)]))
 	# Street wall with glass double doors standing open.
 	K.wall(P(-4.2, 0.35), P(4.2, 0.35), 0.0, yc, look.wall, [[3.2, 5.2, 0.0, 2.5]], true)
-	K.door(at(0.0, 0.0, 0.35, 0, 1), {"w": 2.0, "h": 2.5, "double": true, "glass_door": true, "open": 90.0, "leaf": 0x2b2b2b, "frame": 0x2b2b2b})
+	K.door(at(0.0, 0.0, 0.35, 0, 1), {"w": 2.0, "h": 2.5, "double": true, "glass_door": true, "open": 90.0, "swing_in": true, "leaf": 0x2b2b2b, "frame": 0x2b2b2b})
 	K.exit_sign(at(0.0, 0.0, 0.36, 0, 1), {"y": 2.62})
 	# West: the stair door. East: Residence Life 198 (Euclid Commons) or a plain wall. Back: elevator and staff door.
 	K.wall(P(-4.1, 0.3), P(-4.1, LOBBY_D + 0.1), 0.0, yc, look.wall, [[0.45, 1.75, 0.0, 2.2]], true)

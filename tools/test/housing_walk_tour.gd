@@ -49,7 +49,7 @@ func _run() -> void:
 		_stuck = false
 		await _walk([Vector2(street.x, street.z), Vector2(lobby.x, lobby.z)])
 		await _wait(0.8)
-		_note("%s: walked in from the street door to the lobby" % b, not _stuck and _flat(player.global_position, lobby) < 0.6)
+		_note("%s: walked in from the street door to the lobby" % b, not _stuck and _flat(player.global_position, lobby) < 1.0)
 		_note("%s: inside (interior zone)" % b, bool(main.interiors.inside) if main.get("interiors") else true)
 		await _snap("%s_1_lobby" % b)
 		_stuck = false
@@ -112,21 +112,33 @@ func _until(f: Callable, timeout: float) -> void:
 
 
 func _walk(pts: Array, speed := 2.0) -> void:
+	var prev := Vector2(player.global_position.x, player.global_position.z)
 	for q in pts:
 		var t0 := Time.get_ticks_msec()
 		var asides := 0
 		while true:
 			var p := player.global_position
 			var d := Vector2(q.x - p.x, q.y - p.z)
-			if d.length() < 0.2:
+			if d.length() < 0.08:        # on the line: unit doors leave 15 cm a side of the player's capsule
 				break
 			var bump := player.get_last_slide_collision()
+			if bump and str(bump.get_collider().name).begins_with("Person") and d.length() < 0.9:
+				break                    # someone is standing on the spot: next to it is there
 			if bump and str(bump.get_collider().name).begins_with("Person") and Time.get_ticks_msec() - t0 > 1500 and asides < 4:
 				asides += 1
 				# A passer-by in the way: step aside for a moment and go on (a person would).
 				var side := Vector2(-d.y, d.x).normalized() * 1.5
 				for f in 30:
 					player.drive = Vector3(side.x, 0, side.y)
+					await get_tree().physics_frame
+				# Back onto the line from the last point before going on: a straight line from the side clipped a
+				# door frame (University Studios, 4 Dec 2026).
+				for f in 90:
+					var bp := Vector2(player.global_position.x, player.global_position.z)
+					var back := _closest_on(prev, q, bp) - bp
+					if back.length() < 0.1:
+						break
+					player.drive = Vector3(back.normalized().x, 0, back.normalized().y) * 1.5
 					await get_tree().physics_frame
 				t0 = Time.get_ticks_msec() - 4000
 				continue
@@ -143,6 +155,7 @@ func _walk(pts: Array, speed := 2.0) -> void:
 			player.yaw = atan2(-v.x, -v.y)
 			await get_tree().physics_frame
 		player.drive = Vector3.ZERO
+		prev = q
 		if _stuck:
 			break
 	player.drive = Vector3.ZERO
@@ -155,3 +168,7 @@ func _snap(name: String) -> void:
 	var img := get_viewport().get_texture().get_image()
 	img.resize(960, 540)
 	img.save_jpg(ProjectSettings.globalize_path("res://%s/%s.jpg" % [out_dir, name]), 0.8)
+
+
+func _closest_on(a: Vector2, b: Vector2, p: Vector2) -> Vector2:
+	return Geometry2D.get_closest_point_to_segment(p, a, b)
