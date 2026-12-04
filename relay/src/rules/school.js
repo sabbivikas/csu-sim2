@@ -239,6 +239,7 @@ export function inProgress(sch) {
   return n;
 }
 const passedBefore = (sch, code) => sch.hist.some((h) => Array.isArray(h) && h.length >= 7 && String(h[1]) === code && num(h[6]) === 1);
+const withdrawnIn = (sch, code, sem) => sch.hist.some((h) => Array.isArray(h) && h.length >= 4 && num(h[0]) === sem && String(h[1]) === code && String(h[3]) === 'W');
 const degreeName = (level) => ({ undergrad: "Bachelor's degree", masters: "Master's degree", phd: 'PhD' })[level] ?? level;
 
 function tick(p, sch, c, ev, pid) {
@@ -335,6 +336,8 @@ function enroll(p, sch, c, params, data, ev, pid) {
     const rg = LEVELS[level];
     if (n < rg[0] || n > rg[1]) return `${code} is not a ${level} course`;
     if (passedBefore(sch, code)) return `${code} already passed`;
+    // A course dropped with a W this semester stays dropped: re-adding it would start a fresh record (exams retaken).
+    if (withdrawnIn(sch, code, cur)) return `${code}: you withdrew from it this semester`;
     const sect = String(x.sect ?? '');
     const want = typeof x.start === 'number' ? Math.trunc(x.start) : -1;
     const hit = (ss[code] || []).find((s) => String(s[0]) === sect && (want < 0 || num(s[2]) === want));
@@ -351,7 +354,8 @@ function enroll(p, sch, c, params, data, ev, pid) {
       const code = String(it.code ?? '');
       if (seen.has(code) || String(it.kind ?? '') !== '') continue;
       const r = rec_(sch, code);
-      if (r.on + r.late + r.miss + Object.keys(r.ex).length > 0) sch.hist.push([cur, code, num(it.credits ?? 0), 'W', -1, 0, 0]);
+      const opened = isObj(sch.open) && String(sch.open.code ?? '') === code;     // an exam seen counts as work begun
+      if (r.on + r.late + r.miss + Object.keys(r.ex).length > 0 || opened) sch.hist.push([cur, code, num(it.credits ?? 0), 'W', -1, 0, 0]);
     }
   } else { sch.rec = {}; sch.done = {}; sch.open = {}; }
   const rec = {};

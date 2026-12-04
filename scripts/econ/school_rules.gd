@@ -236,6 +236,13 @@ static func _passed_before(sch: Dictionary, code: String) -> bool:
 
 # ---- actions ----
 
+static func _withdrawn_in(sch: Dictionary, code: String, sem: int) -> bool:
+	for h in sch.hist:
+		if h is Array and h.size() >= 4 and _num(h[0]) == sem and String(h[1]) == code and String(h[3]) == "W":
+			return true
+	return false
+
+
 static func _tick(p: Dictionary, sch: Dictionary, c: Dictionary, now: int, data: Dictionary, ev: Array, pid: String) -> void:
 	var cur: int = c.semester
 	if sch.sem > 0 and sch.sem < cur:
@@ -361,6 +368,9 @@ static func _enroll(p: Dictionary, sch: Dictionary, c: Dictionary, params: Dicti
 			return "%s is not a %s course" % [code, level]
 		if _passed_before(sch, code):
 			return "%s already passed" % code
+		# A course dropped with a W this semester stays dropped: re-adding it would start a fresh record (exams retaken).
+		if _withdrawn_in(sch, code, cur):
+			return "%s: you withdrew from it this semester" % code
 		var sect := String(x.get("sect", ""))
 		var want := int(x.start) if (x.get("start") is int or x.get("start") is float) else -1
 		var hit = null
@@ -386,7 +396,8 @@ static func _enroll(p: Dictionary, sch: Dictionary, c: Dictionary, params: Dicti
 			if seen.has(code) or String(it.get("kind", "")) != "":
 				continue
 			var r := _rec(sch, code)
-			if r.on + r.late + r.miss + r.ex.size() > 0:
+			var opened: bool = sch.open is Dictionary and String(sch.open.get("code", "")) == code   # an exam seen counts
+			if r.on + r.late + r.miss + r.ex.size() > 0 or opened:
 				sch.hist.append([cur, code, _num(it.get("credits", 0)), "W", -1, 0, 0])
 	else:
 		sch.rec = {}

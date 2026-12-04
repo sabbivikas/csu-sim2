@@ -248,8 +248,8 @@ static func feet(g: Array) -> Array:
 # ---- the crowd's baked rows --------------------------------------------------------------------------------------
 
 ## Row `row` of anim.gd BAKED at frame f of `frames`, as a quat pose: the clips once loaded (walk and run over one
-## gait cycle, idle and seated loops over the crowd's 8-second idle loop, anim.gd's arms for gestures), anim.gd's
-## procedural pose otherwise (and for jump, floor sitting and sleep).
+## gait cycle, idle and seated loops over the crowd's 8-second idle loop, anim.gd's arms for gestures, the sleep
+## clip slowed), anim.gd's procedural pose otherwise (and for jump and floor sitting).
 static func baked_pose(row: int, f: int, frames: int, out: PackedFloat32Array) -> void:
 	var args: Array = Anim.baked_args(row, f, frames)
 	var e := PackedFloat32Array()
@@ -269,6 +269,9 @@ static func baked_pose(row: int, f: int, frames: int, out: PackedFloat32Array) -
 			sample(c, u * d.length / maxf(1.0, d.cycles), out)
 			if name == "carry_tray_walk":
 				blend_bones(out, proc, arms, 1.0)
+		"sleep":                             # Laying Sleeping, slowed to two breaths over the 8-second loop (the
+			if has("sleep"):                 # crowd's idle rows step at 4 frames a second: no fast motion)
+				sample("sleep", fposmod(u * 2.0, 1.0) * _decode("sleep").length, out)
 		"idle", "carry_tray", "queue_idle", "wave", "talk", "phone":
 			sample("idle", u * _decode("idle").length, out)
 			if name != "idle":

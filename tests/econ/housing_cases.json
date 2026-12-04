@@ -337,7 +337,7 @@
   }
  },
  {
-  "name": "sign: the Lumen alone costs the whole rent",
+  "name": "sign: the Lumen alone costs one bed (rent by the bed: $2,770 / 4)",
   "world": {
    "players": {
     "p1": {
@@ -364,12 +364,14 @@
   },
   "now": 1796446800,
   "expect": {
-   "ok": false,
-   "error": "not enough money: $3,462.50 needed (deposit $692.50 + first month $2,770.00)"
+   "ok": true,
+   "money": {
+    "p1": 61500
+   }
   }
  },
  {
-  "name": "sign: per-unit rent split with the roommate already there",
+  "name": "sign: per-unit rent by the bed, whoever is already there",
   "world": {
    "players": {
     "p1": {
@@ -435,7 +437,7 @@
   "expect": {
    "ok": true,
    "money": {
-    "p1": 83750
+    "p1": 122500
    },
    "paths": {
     "players.p1.lease": "lofts:2br:502",
@@ -851,6 +853,110 @@
     ],
     "players.p2.housing.invites.0.code": "TEST01",
     "players.p2.housing.invites.0.from": "Ana"
+   }
+  }
+ },
+ {
+  "name": "group: a player keeps only the 8 newest invites (create/invite/leave cannot grow their row; review 4 Dec 2026)",
+  "world": {
+   "players": {
+    "p1": {
+     "id": "p1",
+     "name": "Ana",
+     "origin": "domestic",
+     "money": 200000,
+     "created": 1796360400,
+     "lease": "",
+     "housing": {
+      "group": "grp-TEST01"
+     },
+     "jobs": {},
+     "school": {},
+     "ledger": []
+    },
+    "p2": {
+     "id": "p2",
+     "name": "Ben",
+     "origin": "domestic",
+     "money": 200000,
+     "created": 1796360400,
+     "lease": "",
+     "housing": {
+      "invites": [
+       {
+        "group": "grp-OLD000",
+        "code": "OLD000",
+        "from": "Ana"
+       },
+       {
+        "group": "grp-OLD001",
+        "code": "OLD001",
+        "from": "Ana"
+       },
+       {
+        "group": "grp-OLD002",
+        "code": "OLD002",
+        "from": "Ana"
+       },
+       {
+        "group": "grp-OLD003",
+        "code": "OLD003",
+        "from": "Ana"
+       },
+       {
+        "group": "grp-OLD004",
+        "code": "OLD004",
+        "from": "Ana"
+       },
+       {
+        "group": "grp-OLD005",
+        "code": "OLD005",
+        "from": "Ana"
+       },
+       {
+        "group": "grp-OLD006",
+        "code": "OLD006",
+        "from": "Ana"
+       },
+       {
+        "group": "grp-OLD007",
+        "code": "OLD007",
+        "from": "Ana"
+       }
+      ]
+     },
+     "jobs": {},
+     "school": {},
+     "ledger": []
+    }
+   },
+   "units": {},
+   "groups": {
+    "grp-TEST01": {
+     "id": "grp-TEST01",
+     "code": "TEST01",
+     "leader": "p1",
+     "members": [
+      "p1"
+     ],
+     "invites": [],
+     "status": "open",
+     "created": 1796446800
+    }
+   }
+  },
+  "pid": "p1",
+  "action": "housing.group_invite",
+  "params": {
+   "name": "ben"
+  },
+  "now": 1796446800,
+  "expect": {
+   "ok": true,
+   "paths": {
+    "players.p2.housing.invites.7.code": "TEST01",
+    "players.p2.housing.invites.0.code": "OLD001",
+    "players.p2.housing.invites.8": null
    }
   }
  },
@@ -1743,7 +1849,7 @@
   }
  },
  {
-  "name": "group: sign together splits a per-unit rent",
+  "name": "group: signing together, each pays one bed of a per-unit rent",
   "world": {
    "players": {
     "p1": {
@@ -1817,9 +1923,9 @@
   "expect": {
    "ok": true,
    "money": {
-    "p1": 68750,
-    "p2": 68750,
-    "p3": 68750
+    "p1": 87500,
+    "p2": 87500,
+    "p3": 87500
    }
   }
  },
@@ -2232,7 +2338,7 @@
   }
  },
  {
-  "name": "tick: off-campus late fee is 5% of the share (Cleveland: larger of $25 or 5%)",
+  "name": "tick: off-campus late fee is the larger of $25 or 5% of the bed's rent (Cleveland)",
   "world": {
    "players": {
     "p1": {
@@ -2284,8 +2390,8 @@
   "expect": {
    "ok": true,
    "paths": {
-    "players.p1.housing.late_fee": 3875,
-    "players.p1.housing.owed": 81375
+    "players.p1.housing.late_fee": 2500,
+    "players.p1.housing.owed": 80000
    }
   }
  },
@@ -2645,7 +2751,7 @@
   }
  },
  {
-  "name": "tick: rent split in three, the first one in pays the odd cent",
+  "name": "tick: three in a 4-bed unit, the first one in pays one bed",
   "world": {
    "players": {
     "p1": {
@@ -2698,12 +2804,12 @@
   "expect": {
    "ok": true,
    "paths": {
-    "players.p1.housing.owed": 92334
+    "players.p1.housing.owed": 69250
    }
   }
  },
  {
-  "name": "tick: rent split in three, the last one in pays the even share",
+  "name": "tick: three in a 4-bed unit, the last one in pays one bed",
   "world": {
    "players": {
     "p1": {
@@ -2756,12 +2862,12 @@
   "expect": {
    "ok": true,
    "paths": {
-    "players.p1.housing.owed": 92333
+    "players.p1.housing.owed": 69250
    }
   }
  },
  {
-  "name": "tick: a roommate moved out, the share goes up",
+  "name": "tick: a roommate moved out, the share stays one bed (the landlord carries the empty bed)",
   "world": {
    "players": {
     "p1": {
@@ -2813,7 +2919,7 @@
   "expect": {
    "ok": true,
    "paths": {
-    "players.p1.housing.owed": 138500
+    "players.p1.housing.owed": 69250
    }
   }
  },
@@ -3721,6 +3827,380 @@
     "players.p1.housing.vacancy.fenn:double.free_beds": 400,
     "players.p1.housing.vacancy.fenn:quad.free_beds": 320,
     "players.p1.housing.vacancy.ec:4bd2ba": null
+   }
+  }
+ },
+ {
+  "name": "sign: a bed held by a player who never came back is free again (review 4 Dec 2026)",
+  "world": {
+   "players": {
+    "p1": {
+     "id": "p1",
+     "name": "Ana",
+     "origin": "domestic",
+     "money": 200000,
+     "created": 1796360400,
+     "lease": "",
+     "housing": {},
+     "jobs": {},
+     "school": {},
+     "ledger": []
+    },
+    "p9": {
+     "id": "p9",
+     "name": "Ivy",
+     "origin": "domestic",
+     "money": 200000,
+     "created": 1796360400,
+     "lease": "fenn:double:305",
+     "housing": {
+      "status": "leased",
+      "unit": "fenn:double:305",
+      "building": "fenn",
+      "type": "double",
+      "signed": 1796446800,
+      "lease_end": 1797656400,
+      "next_due": 1796792400,
+      "owed": 0,
+      "owed_since": 0,
+      "late_fee": 0,
+      "deposit": 20000,
+      "reminded": 0,
+      "end_reminded": 0,
+      "group": "",
+      "invites": []
+     },
+     "jobs": {},
+     "school": {},
+     "ledger": []
+    }
+   },
+   "units": {
+    "fenn:double:305": {
+     "id": "fenn:double:305",
+     "building": "fenn",
+     "type": "double",
+     "occupants": [
+      "p8",
+      "p9"
+     ],
+     "until": {
+      "p8": 1796446799,
+      "p9": 1797051600
+     }
+    }
+   },
+   "groups": {}
+  },
+  "pid": "p1",
+  "action": "housing.sign",
+  "params": {
+   "building": "fenn",
+   "type": "double"
+  },
+  "now": 1796446800,
+  "expect": {
+   "ok": true,
+   "paths": {
+    "players.p1.lease": "fenn:double:305",
+    "units.fenn:double:305.occupants": [
+     "p9",
+     "p1"
+    ],
+    "units.fenn:double:305.until.p8": null
+   }
+  }
+ },
+ {
+  "name": "sign: a chosen unit whose other bed is held past its time",
+  "world": {
+   "players": {
+    "p1": {
+     "id": "p1",
+     "name": "Ana",
+     "origin": "domestic",
+     "money": 200000,
+     "created": 1796360400,
+     "lease": "",
+     "housing": {},
+     "jobs": {},
+     "school": {},
+     "ledger": []
+    },
+    "p9": {
+     "id": "p9",
+     "name": "Ivy",
+     "origin": "domestic",
+     "money": 200000,
+     "created": 1796360400,
+     "lease": "fenn:double:305",
+     "housing": {
+      "status": "leased",
+      "unit": "fenn:double:305",
+      "building": "fenn",
+      "type": "double",
+      "signed": 1796446800,
+      "lease_end": 1797656400,
+      "next_due": 1796792400,
+      "owed": 0,
+      "owed_since": 0,
+      "late_fee": 0,
+      "deposit": 20000,
+      "reminded": 0,
+      "end_reminded": 0,
+      "group": "",
+      "invites": []
+     },
+     "jobs": {},
+     "school": {},
+     "ledger": []
+    }
+   },
+   "units": {
+    "fenn:double:305": {
+     "id": "fenn:double:305",
+     "building": "fenn",
+     "type": "double",
+     "occupants": [
+      "p8",
+      "p9"
+     ],
+     "until": {
+      "p8": 1796446800,
+      "p9": 1796446810
+     }
+    }
+   },
+   "groups": {}
+  },
+  "pid": "p1",
+  "action": "housing.sign",
+  "params": {
+   "building": "fenn",
+   "type": "double",
+   "unit": "fenn:double:305"
+  },
+  "now": 1796446800,
+  "expect": {
+   "ok": true,
+   "paths": {
+    "units.fenn:double:305.occupants": [
+     "p9",
+     "p1"
+    ]
+   }
+  }
+ },
+ {
+  "name": "sign: a full unit whose occupants still have time is not taken",
+  "world": {
+   "players": {
+    "p1": {
+     "id": "p1",
+     "name": "Ana",
+     "origin": "domestic",
+     "money": 200000,
+     "created": 1796360400,
+     "lease": "",
+     "housing": {},
+     "jobs": {},
+     "school": {},
+     "ledger": []
+    },
+    "p9": {
+     "id": "p9",
+     "name": "Ivy",
+     "origin": "domestic",
+     "money": 200000,
+     "created": 1796360400,
+     "lease": "fenn:double:305",
+     "housing": {
+      "status": "leased",
+      "unit": "fenn:double:305",
+      "building": "fenn",
+      "type": "double",
+      "signed": 1796446800,
+      "lease_end": 1797656400,
+      "next_due": 1796792400,
+      "owed": 0,
+      "owed_since": 0,
+      "late_fee": 0,
+      "deposit": 20000,
+      "reminded": 0,
+      "end_reminded": 0,
+      "group": "",
+      "invites": []
+     },
+     "jobs": {},
+     "school": {},
+     "ledger": []
+    }
+   },
+   "units": {
+    "fenn:double:305": {
+     "id": "fenn:double:305",
+     "building": "fenn",
+     "type": "double",
+     "occupants": [
+      "p8",
+      "p9"
+     ],
+     "until": {
+      "p8": 1796446801,
+      "p9": 1796446810
+     }
+    }
+   },
+   "groups": {}
+  },
+  "pid": "p1",
+  "action": "housing.sign",
+  "params": {
+   "building": "fenn",
+   "type": "double",
+   "unit": "fenn:double:305"
+  },
+  "now": 1796446800,
+  "expect": {
+   "ok": false,
+   "error": "not enough free beds in that unit"
+  }
+ },
+ {
+  "name": "sign: the unit row keeps when the new tenant has certainly left (next due + grace + a day)",
+  "world": {
+   "players": {
+    "p1": {
+     "id": "p1",
+     "name": "Ana",
+     "origin": "domestic",
+     "money": 200000,
+     "created": 1796360400,
+     "lease": "",
+     "housing": {},
+     "jobs": {},
+     "school": {},
+     "ledger": []
+    },
+    "p9": {
+     "id": "p9",
+     "name": "Ivy",
+     "origin": "domestic",
+     "money": 200000,
+     "created": 1796360400,
+     "lease": "fenn:double:305",
+     "housing": {
+      "status": "leased",
+      "unit": "fenn:double:305",
+      "building": "fenn",
+      "type": "double",
+      "signed": 1796446800,
+      "lease_end": 1797656400,
+      "next_due": 1796792400,
+      "owed": 0,
+      "owed_since": 0,
+      "late_fee": 0,
+      "deposit": 20000,
+      "reminded": 0,
+      "end_reminded": 0,
+      "group": "",
+      "invites": []
+     },
+     "jobs": {},
+     "school": {},
+     "ledger": []
+    }
+   },
+   "units": {},
+   "groups": {}
+  },
+  "pid": "p1",
+  "action": "housing.sign",
+  "params": {
+   "building": "fenn",
+   "type": "double"
+  },
+  "now": 1796446800,
+  "expect": {
+   "ok": true,
+   "paths": {
+    "players.p1.lease": "fenn:double:201",
+    "units.fenn:double:201.until.p1": 1797051600
+   }
+  }
+ },
+ {
+  "name": "listings: a bed held past its time counts as free",
+  "world": {
+   "players": {
+    "p1": {
+     "id": "p1",
+     "name": "Ana",
+     "origin": "domestic",
+     "money": 200000,
+     "created": 1796360400,
+     "lease": "",
+     "housing": {},
+     "jobs": {},
+     "school": {},
+     "ledger": []
+    },
+    "p9": {
+     "id": "p9",
+     "name": "Ivy",
+     "origin": "domestic",
+     "money": 200000,
+     "created": 1796360400,
+     "lease": "fenn:double:305",
+     "housing": {
+      "status": "leased",
+      "unit": "fenn:double:305",
+      "building": "fenn",
+      "type": "double",
+      "signed": 1796446800,
+      "lease_end": 1797656400,
+      "next_due": 1796792400,
+      "owed": 0,
+      "owed_since": 0,
+      "late_fee": 0,
+      "deposit": 20000,
+      "reminded": 0,
+      "end_reminded": 0,
+      "group": "",
+      "invites": []
+     },
+     "jobs": {},
+     "school": {},
+     "ledger": []
+    }
+   },
+   "units": {
+    "fenn:double:305": {
+     "id": "fenn:double:305",
+     "building": "fenn",
+     "type": "double",
+     "occupants": [
+      "p8",
+      "p9"
+     ],
+     "until": {
+      "p8": 1796446795
+     }
+    }
+   },
+   "groups": {}
+  },
+  "pid": "p1",
+  "action": "housing.listings",
+  "params": {
+   "building": "fenn"
+  },
+  "now": 1796446800,
+  "expect": {
+   "ok": true,
+   "paths": {
+    "players.p1.housing.vacancy.fenn:double.free_beds": 399,
+    "players.p1.housing.vacancy.fenn:double.partial": 1
    }
   }
  },

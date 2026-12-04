@@ -360,6 +360,13 @@ func _building(b: Dictionary, types: Array, q: Dictionary) -> void:
 	var cu0 := minf(start, ST.u0)
 	var cu1 := maxf(start + wtot, 4.2)
 	_upper(b, look, cu0, cu1)
+	# The corridor's far wall is the units' own corridor walls; close it where no unit is (the stair end, the far end
+	# and the slots between units), or the corridor opens onto the outside (fuzz test, 4 Dec 2026).
+	var wc: int = look.wall
+	if start + 0.1 > cu0 + 0.01:
+		K.wall(P(cu0, vu), P(start + 0.12, vu), H, 2.0 * H - 0.3, wc, [], true)
+	if start + wtot - 0.1 < cu1 - 0.01:
+		K.wall(P(start + wtot - 0.12, vu), P(cu1, vu), H, 2.0 * H - 0.3, wc, [], true)
 	var x := start
 	for t in types:
 		var key := "%s:%s" % [b.id, t.id]
@@ -370,6 +377,18 @@ func _building(b: Dictionary, types: Array, q: Dictionary) -> void:
 		S = {"ou": 0.0, "ov": 0.0, "sx": 1.0, "sz": 1.0}
 		Y0 = 0.0
 		x += float(pl.w) + 0.2
+		if x < start + wtot - 0.1:   # the slot to the next unit
+			K.wall(P(x - 0.12, vu), P(x + 0.12, vu), H, 2.0 * H - 0.3, wc, [], true)
+	# A collision-only lid at the floor-2 ceilings (both faces): floor 3 is not built, and a probe that climbed the
+	# furniture walked out over the wall tops (fuzz test, 4 Dec 2026).
+	var lu0 := minf(cu0, ST.u0) - 0.3
+	var lu1 := cu1 + 0.3
+	var ly := 2.0 * H - 0.3
+	var la := W3(lu0, ly, 0.0)
+	var lb := W3(lu1, ly, 0.0)
+	var lc := W3(lu1, ly, vu + dmax + 0.3)
+	var ld := W3(lu0, ly, vu + dmax + 0.3)
+	K.faces.append_array(PackedVector3Array([la, lb, lc, la, lc, ld, la, lc, lb, la, ld, lc]))
 
 
 func _lobby(b: Dictionary, look: Dictionary) -> void:
@@ -381,11 +400,11 @@ func _lobby(b: Dictionary, look: Dictionary) -> void:
 	K.faces.append_array(PackedVector3Array([_v3(ap[0], 0.02), _v3(ap[1], 0.02), _v3(ap[2], 0.02), _v3(ap[0], 0.02), _v3(ap[2], 0.02), _v3(ap[3], 0.02)]))
 	# Street wall with glass double doors standing open.
 	K.wall(P(-4.2, 0.35), P(4.2, 0.35), 0.0, yc, look.wall, [[3.2, 5.2, 0.0, 2.5]], true)
-	K.door(at(0.0, 0.0, 0.35, 0, 1), {"w": 2.0, "h": 2.5, "double": true, "glass_door": true, "open": 70.0, "leaf": 0x2b2b2b, "frame": 0x2b2b2b})
+	K.door(at(0.0, 0.0, 0.35, 0, 1), {"w": 2.0, "h": 2.5, "double": true, "glass_door": true, "open": 90.0, "leaf": 0x2b2b2b, "frame": 0x2b2b2b})
 	K.exit_sign(at(0.0, 0.0, 0.36, 0, 1), {"y": 2.62})
 	# West: the stair door. East: Residence Life 198 (Euclid Commons) or a plain wall. Back: elevator and staff door.
 	K.wall(P(-4.1, 0.3), P(-4.1, LOBBY_D + 0.1), 0.0, yc, look.wall, [[0.45, 1.75, 0.0, 2.2]], true)
-	K.door(at(-4.1, 0.0, 1.4, 1, 0), {"w": 1.3, "h": 2.2, "open": 100.0, "swing_in": true, "leaf": WOOD, "vision": false})
+	K.door(at(-4.1, 0.0, 1.4, 1, 0), {"w": 1.3, "h": 2.2, "open": 100.0, "swing_in": true, "hinge": "right" if SD > 0.0 else "left", "leaf": WOOD, "vision": false})
 	K.box(at(-4.1, 0.0, 1.4, 1, 0), Vector3(-0.4, 2.3, 0.0), Vector3(0.4, 2.5, 0.012), look.accent)
 	_label(at(-4.1, 0.0, 1.4, 1, 0), Vector3(0, 2.4, 0.014), "STAIRS", 0.06)
 	if b.id == "ec":
@@ -411,14 +430,15 @@ func _lobby(b: Dictionary, look: Dictionary) -> void:
 		K.box(et, Vector3(-0.2, 2.4, 0.0), Vector3(0.2, 2.65, 0.012), 0x1c1a18)
 		_label(et, Vector3(0, 2.52, 0.013), "1-%d" % int(b.floors), 0.09, Color(0.95, 0.85, 0.63))
 	# Front desk (a hall desk on campus, the leasing desk off campus), mailboxes, a name board, a bench.
-	B(-3.6, -1.2, 0.0, 1.05, 3.2, 4.0, WOOD, true)
-	B(-3.68, -1.12, 1.05, 1.1, 3.12, 4.08, COUNTER)
+	# Flush with the west wall: a 0.55 m slot between them wedged the player (fuzz test, 4 Dec 2026).
+	B(-4.05, -1.2, 0.0, 1.05, 3.2, 4.0, WOOD, true)
+	B(-4.05, -1.12, 1.05, 1.1, 3.12, 4.08, COUNTER)
 	K.place("chair_class", Transform3D(F.basis.rotated(Vector3.UP, PI), W3(-2.4, 0.0, 4.6)))
 	var dt := at(-2.4, 0.0, 4.02, 0, -1)
 	_label(dt, Vector3(0, 0.75, 0.0), ("FRONT DESK" if b.campus else "LEASING OFFICE"), 0.07, Color(0.92, 0.9, 0.85))
 	if not b.campus:
 		offices.append({"name": b.name + " leasing", "kind": b.id, "at": _a(W3(-2.4, 0.0, 2.6))})
-	var mt := at(-4.1, 0.0, 4.8, 1, 0)
+	var mt := at(-4.1, 0.0, 5.05, 1, 0)
 	K.box(mt, Vector3(-1.0, 0.85, 0.0), Vector3(1.0, 1.75, 0.03), 0x6f6a5a)
 	for i in 24:
 		var mx := -0.95 + (i % 8) * 0.24
@@ -429,7 +449,7 @@ func _lobby(b: Dictionary, look: Dictionary) -> void:
 	K.box(nb, Vector3(-1.0, 2.4, 0.0), Vector3(1.0, 2.85, 0.03), look.accent)
 	_label(nb, Vector3(0, 2.62, 0.032), str(b.name).to_upper(), 0.11)
 	K.place("bench", Transform3D(F.basis.rotated(Vector3.UP, -SD * PI / 2.0), W3(3.55, 0.0, 4.6)))
-	K.notice_board(at(4.1, 0.0, 1.6, -1, 0) if b.id != "ec" else at(-4.1, 0.0, 6.3, 1, 0), {"w": 1.0, "h": 0.7, "y": 1.1, "papers": 5, "seed": int(b.floors)})
+	K.notice_board(at(4.1, 0.0, 1.6, -1, 0) if b.id != "ec" else at(-4.1, 0.0, 6.6, 1, 0), {"w": 1.0, "h": 0.7, "y": 1.1, "papers": 5, "seed": int(b.floors)})
 	for v in [2.2, 5.2]:
 		B(-0.3, 0.3, yc - 0.03, yc, v - 0.3, v + 0.3, 0xfff3d6, false, 1.0, 1.5)
 	var src := "CSU Residence Life (2026-27 rates and floor plan guides)" if b.campus else "listing pages"
@@ -487,12 +507,17 @@ func _stair(b: Dictionary, look: Dictionary) -> void:
 		K.flooring(rect(ST.u0, ST.u1, ST.far, ST.v1), yh, "plain", 0xe4e0d6)
 		B(ST.u0, ST.u1, yh - 0.25, yh, ST.far, ST.v1, 0xf1efe8)
 		var rise := H / 20.0
+		# The steps are what you see; the ramps under them are what you walk on. Steps baked solid
+		# (tools/bake_collision.gd) would leave 16 cm risers the player can't climb, so they stay out of the bake.
+		var was: bool = K.k.collide
+		K.k.collide = false
 		for i in 10:
 			var a: float = ST.door + i * run / 10.0
 			var col := 0xdedad0 if i % 2 else 0xd2cdc2
 			B(ST.mid + 0.05, ST.u1, y0 + i * rise - 0.15, y0 + (i + 1) * rise, a, a + run / 10.0, col)
 			var bb: float = ST.far - (i + 1) * run / 10.0
 			B(ST.u0, ST.mid - 0.05, yh + i * rise - 0.15, yh + (i + 1) * rise, bb, bb + run / 10.0, col)
+		K.k.collide = was
 		_ramp(ST.mid + 0.05, ST.u1, ST.door, y0, ST.far, yh)
 		_ramp(ST.u0, ST.mid - 0.05, ST.far, yh, ST.door, y0 + H)
 		K.wall(P(ST.mid, ST.door + 0.3), P(ST.mid, ST.far), y0, y0 + H, 0xe9e2d2, [], true)
@@ -511,7 +536,7 @@ func _upper(b: Dictionary, look: Dictionary, cu0: float, cu1: float) -> void:
 	K.ceiling(rect(-4.1, 4.1, 0.25, LOBBY_D), yc, "plain", 0xf1efe8)
 	K.wall(P(-4.2, 0.35), P(4.2, 0.35), y0, yc, look.wall, [], true)
 	K.wall(P(-4.1, 0.3), P(-4.1, LOBBY_D), y0, yc, look.wall, [[0.45, 1.75, 0.0 + y0, 2.2 + y0]], true)
-	K.door(at(-4.1, y0, 1.4, 1, 0), {"w": 1.3, "h": 2.2, "open": 100.0, "swing_in": true, "leaf": WOOD, "vision": false})
+	K.door(at(-4.1, y0, 1.4, 1, 0), {"w": 1.3, "h": 2.2, "open": 100.0, "swing_in": true, "hinge": "right" if SD > 0.0 else "left", "leaf": WOOD, "vision": false})
 	K.wall(P(4.1, 0.3), P(4.1, LOBBY_D), y0, yc, look.wall, [], true)
 	K.notice_board(at(4.1, y0, 3.5, -1, 0), {"w": 1.0, "h": 0.7, "y": 1.15, "papers": 4, "seed": 7})
 	K.exit_sign(at(-4.1, y0, 1.4, 1, 0), {"y": 2.62})

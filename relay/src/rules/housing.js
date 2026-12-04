@@ -17,6 +17,7 @@
 
 const CODE_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const LEDGER_MAX = 50;
+const INVITES_MAX = 8;
 
 function res(ok, error, world, events) { return { ok, error, world, events }; }
 
@@ -71,12 +72,40 @@ export function typeOfUnit(data, uid) {
   return unitNumbers(t).includes(Number(parts[2])) ? t : null;
 }
 function occupants(world, uid) { const u = world.units[uid]; return u && Array.isArray(u.occupants) ? u.occupants : []; }
+const isObj = (v) => v != null && typeof v === 'object' && !Array.isArray(v);
+// When an occupant has certainly left if they do nothing more: evicted grace + evict after unpaid rent falls due, or
+// the lease's end. The unit row keeps it (until: {pid: unix}) because the relay ticks only players who are online: a
+// player who never comes back would otherwise hold their bed for ever. sign and listings count only the occupants
+// whose time has not passed (review 4 Dec 2026, docs/overnight/review-2026-12-04.md).
+function vacateBy(h, data) {
+  const grace = rint(data, 'grace_s', 172800), evict = rint(data, 'evict_after_late_s', 86400);
+  const owed = Math.trunc(Number(h.owed) || 0);
+  return Math.min(Math.trunc(Number(h.lease_end) || 0), Math.trunc(Number(owed > 0 ? h.owed_since : h.next_due) || 0) + grace + evict);
+}
+// The occupants of uid still living there at now.
+export function liveOccupants(world, uid, now) {
+  const u = world.units[uid];
+  const until = u && isObj(u.until) ? u.until : {};
+  return occupants(world, uid).filter((q) => !(q in until) || Math.trunc(Number(until[q])) > now);
+}
+// Every loaded player with a lease: their vacate time in their unit row (only rows that change are written).
+function syncUntil(world, data) {
+  for (const p of Object.values(world.players)) {
+    if (!isObj(p) || !p.lease || !isObj(p.housing)) continue;
+    const u = world.units[p.lease];
+    if (!isObj(u) || !Array.isArray(u.occupants) || !u.occupants.includes(p.id)) continue;
+    const v = vacateBy(p.housing, data);
+    if (!isObj(u.until)) u.until = {};
+    if (u.until[p.id] !== v) u.until[p.id] = v;
+  }
+}
 
 // Monthly share of pid in unit uid (pid among occupants occ).
 export function shareOf(t, occ, pid) {
   const rent = Math.trunc(Number(t.rent_cents));
   if (t.pricing !== 'unit') return rent;
-  const n = Math.max(1, occ.length);
+  // By the bed (owner, 4 Dec 2026): rent / beds, however many have moved in; the landlord carries empty beds.
+  const n = Math.max(1, Math.trunc(Number(t.beds) || 1));
   const i = occ.indexOf(pid);
   return Math.floor(rent / n) + (i >= 0 && i < rent % n ? 1 : 0);
 }
@@ -133,6 +162,7 @@ function leaveUnit(world, p, status, now) {
   const h = H(p);
   const u = world.units[h.unit];
   if (u && Array.isArray(u.occupants)) u.occupants = u.occupants.filter((x) => x !== p.id);
+  if (u && isObj(u.until)) delete u.until[p.id];
   h.last_unit = h.unit;
   h.ended = now;
   for (const k of ['unit', 'building', 'type']) h[k] = '';
@@ -242,18 +272,18 @@ function sign(world, pid, params, now, data, events) {
   if (params.unit) {
     uid = String(params.unit);
     if (typeOfUnit(data, uid) !== t) return 'no such unit';
-    if (beds - occupants(world, uid).length < members.length) return 'not enough free beds in that unit';
+    if (beds - liveOccupants(world, uid, now).length < members.length) return 'not enough free beds in that unit';
   } else {
     let bestN = -1;
     for (const num of unitNumbers(t)) {
       const id = unitId(t, num);
       if (excluded(data, id)) continue;
-      const n = occupants(world, id).length;
+      const n = liveOccupants(world, id, now).length;
       if (beds - n >= members.length && n > bestN) { bestN = n; uid = id; }
     }
     if (!uid) return 'no free beds in this listing';
   }
-  const after = occupants(world, uid).concat(members);
+  const after = liveOccupants(world, uid, now).concat(members);
   const dep = Math.trunc(Number(t.deposit_cents));
   for (const m of members) {
     const q = world.players[m];
@@ -263,6 +293,12 @@ function sign(world, pid, params, now, data, events) {
   if (!world.units[uid]) world.units[uid] = { id: uid, building: t.building, type: t.id, occupants: [] };
   const u = world.units[uid];
   if (!Array.isArray(u.occupants)) u.occupants = [];
+  // Occupants whose time has passed (never came back) give up their beds now; their own next tick ends their lease.
+  const stay = liveOccupants(world, uid, now);
+  if (stay.length !== u.occupants.length) {
+    if (isObj(u.until)) for (const q of u.occupants) if (!stay.includes(q)) delete u.until[q];
+    u.occupants = stay;
+  }
   const others = u.occupants.slice();
   for (const m of members) u.occupants.push(m);
   const end = leaseEnd(data, now);
@@ -319,6 +355,7 @@ function groupInvite(world, pid, params, data, events) {
   const th = H(target);
   th.invites = th.invites.filter((x) => x.group !== g.id);
   th.invites.push({ group: g.id, code: g.code, from: String(me.name ?? '') });
+  while (th.invites.length > INVITES_MAX) th.invites.shift();     // the newest few: create/invite/leave cannot grow a row
   ev(events, target.id, `${me.name} invited you to share housing. Join with code ${g.code}.`);
   return '';
 }
@@ -364,7 +401,7 @@ function groupLeave(world, pid, events) {
   return '';
 }
 
-function listings(world, pid, params, data) {
+function listings(world, pid, params, now, data) {
   const me = world.players[pid];
   const h = H(me);
   const v = {};
@@ -375,7 +412,7 @@ function listings(world, pid, params, data) {
     for (const num of unitNumbers(t)) {
       const id = unitId(t, num);
       if (excluded(data, id)) continue;
-      const n = occupants(world, id).length;
+      const n = liveOccupants(world, id, now).length;
       units++;
       free += Math.max(0, beds - n);
       if (n > 0 && n < beds) partial++;
@@ -405,7 +442,7 @@ export function apply(world, pid, action, params, now, data) {
       else me.origin = o;
       break;
     }
-    case 'housing.listings': err = listings(world, pid, params, data); break;
+    case 'housing.listings': err = listings(world, pid, params, now, data); break;
     case 'housing.sign': catchUp(world, me, now, data, events); err = sign(world, pid, params, now, data, events); break;
     case 'housing.group_create': err = groupCreate(world, pid, now, events); break;
     case 'housing.group_invite': err = groupInvite(world, pid, params, data, events); break;
@@ -462,6 +499,7 @@ export function apply(world, pid, action, params, now, data) {
     default: err = 'unknown action';
   }
   if (err) return res(false, err, world, []);
+  syncUntil(world, data);
   return res(true, '', world, events);
 }
 

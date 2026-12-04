@@ -118,6 +118,17 @@ case("enroll: old csu.school.v2 counts carried over once, clamped", world(), "sc
 case("enroll: dropping a started course leaves a W", world(school(recs={"ACT 221": rec(on=2), "PSY 101": rec()})),
      "school.enroll", {"level": "undergrad", "subject": "ACT", "items": [{"code": "PSY 101", "sect": "2"}]}, T(1, 2, 0, 8.0),
      paths={S + "hist.0": [1, "ACT 221", 3, "W", -1, 0, 0], S + "items.0.code": "PSY 101", S + "credits": 0})
+# Review 4 Dec 2026: a W'd course could be re-added the same semester with a fresh record and its exams retaken.
+case("enroll: a course withdrawn this semester cannot be re-added",
+     world(school(items=[PSY], recs={"PSY 101": rec()}, hist=[[1, "ACT 221", 3, "W", -1, 0, 0]])), "school.enroll", enr,
+     T(1, 3, 0, 8.0), ok=False, error="ACT 221: you withdrew from it this semester")
+case("enroll: a course withdrawn in an earlier semester can be taken again",
+     world(school(sem=0, items=[], recs={}, hist=[[1, "ACT 221", 3, "W", -1, 0, 0]])), "school.enroll", enr,
+     T(2, 1, 0, 8.0), paths={S + "items.0.code": "ACT 221", S + "sem": 2})
+case("enroll: dropping a course after opening its exam leaves a W",
+     world(school(open={"code": "ACT 221", "exam": "q3", "sem": 1, "at": T(1, 3, 0, 7.0)})), "school.enroll",
+     {"level": "undergrad", "subject": "ACT", "items": [{"code": "PSY 101", "sect": "2"}]}, T(1, 3, 0, 8.0),
+     paths={S + "hist.0": [1, "ACT 221", 3, "W", -1, 0, 0], S + "open": {}})
 case("enroll: a new semester closes the old one first", world(school(recs={"ACT 221": A_REC, "PSY 101": A_REC})),
      "school.enroll", {"level": "undergrad", "subject": "ACT", "items": [{"code": "ACT 222", "sect": "2"}]}, T(2, 1, 0, 8.0),
      paths={S + "credits": 6, S + "sem": 2, S + "items.0.code": "ACT 222", S + "hist.1.1": "PSY 101"})

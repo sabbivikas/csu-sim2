@@ -68,15 +68,28 @@ static func load_fbx(path: String) -> Source:
 	s.root = doc.generate_scene(st, 30.0)
 	s.skel = s.root.find_children("*", "Skeleton3D", true, false)[0]
 	var ap: AnimationPlayer = s.root.find_children("*", "AnimationPlayer", true, false)[0]
-	s.anim = ap.get_animation(ap.get_animation_list()[0])
+	# "With Skin" downloads carry an empty "Take 001" next to the real "mixamo_com" take: use the take with the
+	# most tracks (ties: the first, as Without Skin files have just one).
+	var best := StringName()
+	var most := -1
+	for an in ap.get_animation_list():
+		var c := ap.get_animation(an).get_track_count()
+		if c > most:
+			most = c
+			best = an
+	s.anim = ap.get_animation(best)
+	# Bone prefix: "mixamorig_" / "mixamorig:" (Without Skin) or "mixamorig6_" and the like (With Skin).
+	var prefix := "mixamorig_"
+	for b in s.skel.get_bone_count():
+		var bn := s.skel.get_bone_name(b)
+		if bn.ends_with("Hips"):
+			prefix = bn.substr(0, bn.length() - 4)
+			break
 	# BoneMap over Godot's humanoid profile: the mapping a Godot import retarget would use.
 	s.bone_map = BoneMap.new()
 	s.bone_map.profile = SkeletonProfileHumanoid.new()
 	for prof in MIXAMO:
-		var name := "mixamorig_" + String(MIXAMO[prof])
-		if s.skel.find_bone(name) < 0:
-			name = "mixamorig:" + String(MIXAMO[prof])
-		s.bone_map.set_skeleton_bone_name(prof, name)
+		s.bone_map.set_skeleton_bone_name(prof, prefix + String(MIXAMO[prof]))
 	for prof in MIXAMO:
 		s.idx[prof] = s.skel.find_bone(s.bone_map.get_skeleton_bone_name(prof))
 		assert(s.idx[prof] >= 0, "missing bone " + prof)

@@ -98,17 +98,17 @@ func _run() -> void:
 	var emotes := ["", "", "", "", "wave", "dance1", "dance2", "dance3"]
 	for i in anims.size():
 		var p := _person(60 + i * 7, anims[i], 0.0)
-		p.global_position = Vector3(30 + i * 1.1, 0.0 if anims[i] != "sleep" else 0.45, 0)
+		p.global_position = Vector3(30 + i * 1.45, 0.0 if anims[i] != "sleep" else 0.45, 0)
 		if anims[i] == "sleep":
 			p.rotation.y = PI * 0.5
 		row.append(p)
-	cam.look_at_from_position(Vector3(33.9, 1.6, -6.2), Vector3(33.9, 0.7, 0))
+	cam.look_at_from_position(Vector3(35.1, 1.6, -7.6), Vector3(35.1, 0.7, 0))
 	await _wait(1.0)
 	for i in anims.size():
 		if emotes[i] != "":
 			row[i].play_emote(emotes[i])
 	await _wait(1.3)
-	cam.look_at_from_position(Vector3(33.9, 1.6, -6.2), Vector3(33.9, 0.7, 0))
+	cam.look_at_from_position(Vector3(35.1, 1.6, -7.6), Vector3(35.1, 0.7, 0))
 	await _shot("tour_sit_sleep_emotes")
 	for p in row:
 		p.queue_free()

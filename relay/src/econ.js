@@ -72,9 +72,12 @@ export class Loader {
     const { results } = await this.db.prepare(`SELECT * FROM units WHERE id IN (${inList(ids.length)})`).bind(...ids).all();
     for (const r of results) { this.world.units[r.id] = J(r.data, {}); this.ver.units[r.id] = r.ver; }
   }
+  // Every unit row of a building (Fenn Tower, the largest, has 280 units). With LIMIT 200 a building with more rows
+  // than that showed the rest as free: listings over-counted beds, and sign could pick a unit whose row exists but was
+  // not loaded, whose INSERT then failed on every retry ("busy, try again") (review 4 Dec 2026).
   async unitsOf(buildings) {
     for (const b of buildings) {
-      const { results } = await this.db.prepare('SELECT * FROM units WHERE building = ? LIMIT 200').bind(b).all();
+      const { results } = await this.db.prepare('SELECT * FROM units WHERE building = ? LIMIT 1000').bind(b).all();
       for (const r of results) if (!(r.id in this.world.units)) { this.world.units[r.id] = J(r.data, {}); this.ver.units[r.id] = r.ver; }
     }
   }

@@ -292,7 +292,10 @@ func door(at: Transform3D, opts := {}) -> Label3D:
 	var leaves := [[-w / 2, w / 2 if not dbl else 0.0, opts.get("hinge", "left") == "left"]]
 	if dbl:
 		leaves = [[-w / 2, 0.0, true], [0.0, w / 2, false]]
-	var ang := deg_to_rad(float(opts.get("open", 0.0))) * (-1.0 if opts.get("swing_in", false) else 1.0)
+	var open_deg := float(opts.get("open", 0.0))
+	if opts.get("glass_door", false) and open_deg > 0.0:
+		open_deg = maxf(open_deg, 90.0)   # solid when open (_leaf): flat out, no acute wedge with the wall to get caught in
+	var ang := deg_to_rad(open_deg) * (-1.0 if opts.get("swing_in", false) else 1.0)
 	for lv in leaves:
 		var x0: float = lv[0]
 		var x1: float = lv[1]
@@ -318,9 +321,11 @@ func door(at: Transform3D, opts := {}) -> Label3D:
 func _leaf(lat: Transform3D, s: float, lw: float, h: float, opts: Dictionary, shut: bool) -> void:
 	# A leaf drawn open is not solid (see door()): the collision bake takes the kits' solid boxes and panes, so turn
 	# them off while it is drawn. Before this, the Lofts stair door, drawn open at 100 degrees, blocked the stair.
+	# Glass leaves stay solid when open: they look solid, and the glass test walked through The Edge's open street
+	# doors (4 Dec 2026).
 	var kc: bool = k.collide
 	var gc: bool = g.collide
-	if not shut:
+	if not shut and not opts.get("glass_door", false):
 		k.collide = false
 		g.collide = false
 	_leaf_draw(lat, s, lw, h, opts, shut)

@@ -129,7 +129,7 @@ func _build(j: Dictionary, rings: Array, spots: Dictionary, views: Dictionary) -
 	front_open.append(Kit.opening(win_c - x0, win_w, 0.5, 2.1))
 	K.wall(Vector2(x0, zf), Vector2(x1, zf), 0.0, H, WALL, front_open)
 	K.window(Kit.on_wall(Vector2(x0, zf), Vector2(x1, zf), win_c - x0, 0.0, Vector2(0, D)), win_w, {"sill": 0.5, "h": 2.1, "mullions": 2, "frame": 0x2c2c2c})
-	K.door(Kit.on_wall(Vector2(x0, zf), Vector2(x1, zf), dx - x0, 0.0, Vector2(0, D)), {"w": 1.0, "h": 2.2, "glass_door": true, "open": 75, "frame": 0x2c2c2c})
+	K.door(Kit.on_wall(Vector2(x0, zf), Vector2(x1, zf), dx - x0, 0.0, Vector2(0, D)), {"w": 1.0, "h": 2.2, "glass_door": true, "open": 90, "frame": 0x2c2c2c})
 	K.wall(Vector2(x0, zf), Vector2(x0, D), 0.0, H, WALL)
 	K.wall(Vector2(x1, zf), Vector2(x1, D), 0.0, H, WALL)
 	K.wall(Vector2(x0, D), Vector2(x1, D), 0.0, H, KITCHEN_WALL)

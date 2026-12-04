@@ -50,6 +50,22 @@ func _run() -> void:
 			for v in qp:
 				finite = finite and is_finite(v)
 	check("clip samples finite", finite)
+	# Clips added 4 Dec 2026 (emotes, sleep, idle variety): present and finite.
+	for n in ["wave", "dance1", "dance2", "dance3", "yawn", "sleep", "sad", "warm_up"]:
+		check("clip " + n, Clips.has(n))
+		if not Clips.has(n):
+			continue
+		var d := Clips.info(n)
+		var lo := 9.0
+		for i in 20:
+			Clips.sample(n, d.length * i / 20.0, qp)
+			for v in qp:
+				finite = finite and is_finite(v)
+			for f in Clips.feet(Clips.globals(qp)):
+				lo = minf(lo, (f as Vector3).y)
+		if n != "sleep":
+			check("%s: lowest sole %.3f m (on the ground)" % [n, lo], absf(lo - 0.03) < 0.02)
+	check("new clip samples finite", finite)
 	for n in ["walk", "run"]:
 		var d := Clips.info(n)
 		numbers.append("%s clip: %.3f m/s at rate 1, %.2f m per gait cycle" % [n, d.speed, Clips.cycle_length(n)])
@@ -231,6 +247,14 @@ func _scenes() -> void:
 	var g := Clips.globals(p._out)
 	var head_y: float = (g[Anim.HEAD] as Transform3D).origin.y
 	check("sleep: lying (head %.2f m above the mattress)" % head_y, head_y < 0.4)
+	var face: Vector3 = -(g[Anim.HEAD] as Transform3D).basis.z
+	var head_z: float = (g[Anim.HEAD] as Transform3D).origin.z
+	var pel_y: float = (g[Anim.PELVIS] as Transform3D).origin.y
+	var lo_y := 9.0
+	for b in Anim.N:
+		lo_y = minf(lo_y, (g[b] as Transform3D).origin.y)
+	check("sleep clip: face up (%.2f), head toward +Z (%.2f m), pelvis %.2f m and no joint under the mattress (%.2f m)" % [face.y, head_z, pel_y, lo_y],
+		face.y > 0.5 and head_z > 0.4 and absf(pel_y - 0.11) < 0.06 and lo_y > -0.02)
 	p.play("idle", 0.2)
 	_step(p, 60)
 	# Emotes.
@@ -250,6 +274,24 @@ func _scenes() -> void:
 		p.stop_emote()
 		_step(p, 30)
 	check("emote_length wave %.1f s, dance %.1f s" % [p.emote_length("wave"), p.emote_length("dance")], p.emote_length("wave") > 1.0 and p.emote_length("dance") > 4.0)
+	var lens := []
+	var ok_len := true
+	for e in ["dance1", "dance2", "dance3", "yawn"]:
+		var want: float = Clips.info(e).length * (4.0 if e == "dance3" else 1.0)
+		lens.append("%s %.2f" % [e, p.emote_length(e)])
+		ok_len = ok_len and absf(p.emote_length(e) - want) < 0.01
+	check("emote lengths from the clips (%s)" % ", ".join(lens), ok_len)
+	# A dance clip drives the whole body: the pose matches the clip's frame (fully blended in after 1 s).
+	p.play_emote("dance2")
+	_step(p, 60)
+	var cq := Clips.new_pose()
+	Clips.sample("dance2", p._emote_t, cq)
+	var err := 0.0
+	for b in [Anim.TORSO, Anim.ARM_R, Anim.ELBOW_L, Anim.LEG_L]:
+		err = maxf(err, Clips.q(p._out, b).angle_to(Clips.q(cq, b)))
+	check("dance2 plays the Macarena Dance clip (largest bone difference %.3f rad)" % err, err < 0.05)
+	p.stop_emote()
+	_step(p, 60)
 	p.play_emote("dance2")
 	_step(p, 20)
 	p.set_speed(1.4)

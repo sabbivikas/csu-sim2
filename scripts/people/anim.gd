@@ -73,7 +73,8 @@ const ANIMS := {
 	"adjust": ["auto", "adjust"], "door": ["auto", "door"],
 	"sleep": ["lie", ""], "lean_wall": ["auto", "lean_wall"],
 }
-## Emotes (person.gd play_emote): procedural until Mixamo clips are downloaded (docs/overnight/anim.md).
+## Emotes (person.gd play_emote). Once clips.res is loaded, person.gd plays dance1-3 and yawn from their clips
+## (lengths from the clips); these procedural versions are the fallback until then, and the wave is always this one.
 ## name -> [seconds (0 = until the person moves), whole body (false = arms and head only, over the legs)].
 const EMOTES := {"wave": [2.6, false], "dance1": [8.0, true], "dance2": [8.0, true], "dance3": [8.0, true],
 	"yawn": [3.2, false]}
@@ -274,8 +275,8 @@ static func _lying(out: PackedFloat32Array, t: float) -> void:
 	out[N * 3 + 2] = 0.0
 
 
-## An emote at time t (seconds since it started), as a full Euler pose. Procedural stand-ins for Mixamo's Waving,
-## Hip Hop Dancing, Macarena Dance, Bboy / Robot and Yawn (see docs/overnight/anim.md, "needs a Mixamo download").
+## An emote at time t (seconds since it started), as a full Euler pose. The wave, and stand-ins for the Hip Hop
+## Dancing, Macarena Dance, Bboy Hip Hop Move and Yawn clips while clips.res loads (docs/overnight/anim.md).
 ## Dances keep 120 beats a minute.
 static func emote_pose(name: String, t: float, out: PackedFloat32Array) -> void:
 	out.fill(0.0)

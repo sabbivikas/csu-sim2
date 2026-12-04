@@ -12,8 +12,9 @@ extends Node3D
 ## The node's origin is between the feet; it faces -Z.
 ##
 ## Animation (docs/overnight/anim.md): motion-capture clips (clips.gd, streamed in after start) for idle, walk,
-## run, sitting, texting, phone calls, talking, looking around and getting up; anim.gd's procedural poses for
-## everything else (hand gestures and props, jumps, sleep, emotes) and until the clips arrive. Per person, a cheap
+## run, sitting, texting, phone calls, talking, looking around, getting up, sleep, the dances and the yawn, and
+## NPC idle variety (Sad Idle, Warming Up); anim.gd's procedural poses for everything else (hand gestures and
+## props, the wave, jumps) and until the clips arrive. Per person, a cheap
 ## layered controller instead of an AnimationTree: locomotion blend by ground speed with playback matched to the
 ## speed (feet do not slide), procedural arms over the clip legs, landing dip, stair lean, lean into turns, and
 ## foot locking (two-bone leg IK) while a foot is planted. The person measures its own motion (vertical speed,
@@ -191,11 +192,21 @@ func stop_emote() -> void:
 	_emote = ""
 
 
-## Seconds an emote plays (the net part holds remote players' emotes this long).
+## Seconds an emote plays (the net part holds remote players' emotes this long): whole clip cycles once the
+## clips are loaded (EMOTE_PLAYS), anim.gd's procedural lengths until then.
 func emote_length(e: String) -> float:
 	if e == "dance":
 		e = "dance1"
-	return float(Anim.EMOTES.get(e, Anim.EMOTES.wave)[0])
+	if not Anim.EMOTES.has(e):
+		e = "wave"
+	Clips.request()
+	if _emote_clip(e):
+		return Clips.info(e).length * float(EMOTE_PLAYS.get(e, 1))
+	return float(Anim.EMOTES[e][0])
+
+
+func _emote_clip(e: String) -> bool:
+	return e in EMOTE_CLIP and Clips.ready() and Clips.has(e)
 
 
 func emote() -> String:
@@ -381,6 +392,14 @@ const ARMS_HEAD := [Anim.ARM_R, Anim.ELBOW_R, Anim.ARM_L, Anim.ELBOW_L, Anim.HEA
 const UPPER := [Anim.ARM_R, Anim.ELBOW_R, Anim.ARM_L, Anim.ELBOW_L, Anim.HEAD, Anim.TORSO]
 ## Standing gestures the clips cover themselves (otherwise anim.gd's arms are laid over the clip's legs).
 const CLIP_GESTURE := {"": "idle", "phone": "text", "talk": "talk", "lean_wall": "lean"}
+## Emotes played from clips once loaded. Not "wave": Mixamo's Waving Gesture is a low two-handed gesture at the
+## waist that does not read as a wave on our people (add "wave" here and run tools/anim/tour_emotes.gd -- --group=wave
+## to see it), so the wave stays anim.gd's raised hand over the idle clip. The clip is still in clips.res.
+const EMOTE_CLIP := ["dance1", "dance2", "dance3", "yawn"]
+## How many times each emote clip plays (Bboy Hip Hop Move is 2.2 s: 4 times; the others are 7-8 s clips).
+const EMOTE_PLAYS := {"dance3": 4}
+## What NPCs do now and then while standing still (clips; the player's own body only looks around or yawns).
+const NPC_VARIETY := ["look", "text", "phone_call", "look", "yawn", "sad", "warm_up"]
 
 
 ## The person's own motion: vertical speed (stairs, jumps, landings) and turn rate (leaning into turns).
@@ -430,8 +449,10 @@ func _apply(dt: float) -> void:
 		for i in Clips.QN:
 			_out[i] = _qp[i]
 	_additive(legs)
-	if foot_lock and legs == "auto" and _emote_w < 0.5 and _getup < 0.0 and dt > 0.0:
-		_feet(dt)
+	# Whole-body emotes and the stepping idle clips (Sad Idle, Warming Up) place the feet themselves: let go smoothly.
+	var lock_k := 1.0 - smoothstep(0.0, 0.6, maxf(_emote_w, _variant_w if _variant in ["sad", "warm_up"] else 0.0))
+	if foot_lock and legs == "auto" and lock_k > 0.0 and _getup < 0.0 and dt > 0.0:
+		_feet(dt, lock_k)
 	else:
 		_lock[0].on = false
 		_lock[1].on = false
@@ -460,7 +481,7 @@ func _clip_layer(legs: String, g: String, dt: float) -> void:
 	match legs:
 		"auto":
 			_locomotion(g, dt)
-			if not CLIP_GESTURE.has(g):
+			if not CLIP_GESTURE.has(g) or not Clips.has(CLIP_GESTURE[g]):
 				Clips.blend_bones(_qp, _pq, ARMS_HEAD, 1.0)
 			elif g == "phone" and speed > 0.3 and not Clips.has("walk_text"):
 				Clips.blend_bones(_qp, _pq, ARMS_HEAD, 1.0)
@@ -475,6 +496,12 @@ func _clip_layer(legs: String, g: String, dt: float) -> void:
 			Clips.sample(c, _t + _toff, _qp)
 			if g != "" and g != "talk":
 				Clips.blend_bones(_qp, _pq, ARMS_HEAD, 1.0)
+		"lie":
+			if Clips.has("sleep"):                 # Laying Sleeping: on the back, head toward +Z, as _lying()
+				Clips.sample("sleep", _t + _toff, _qp)
+			else:
+				for i in Clips.QN:
+					_qp[i] = _pq[i]
 		_:
 			for i in Clips.QN:
 				_qp[i] = _pq[i]
@@ -489,6 +516,8 @@ func _locomotion(g: String, dt: float) -> void:
 	_cyc = fposmod(_cyc + s * dt / maxf(stride, 0.1), 6.0)
 	# Standing: the idle clip (or the gesture's own clip), with now and then something to do.
 	var stand: String = CLIP_GESTURE.get(g, "idle")
+	if not Clips.has(stand):
+		stand = "idle"
 	Clips.sample(stand, _t + _toff, _qp)
 	if g == "" and global_transform.basis.y.y > 0.8:     # upright (home.gd lays sleepers down whole)
 		_idle_variety(dt)
@@ -523,7 +552,7 @@ func _idle_variety(dt: float) -> void:
 	else:
 		_still += dt
 	if _variant == "" and _still > _next_variant and _emote == "":
-		var pick := ["look", "yawn"] if always_near else ["look", "text", "phone_call", "look", "yawn"]
+		var pick: Array = ["look", "yawn"] if always_near else NPC_VARIETY
 		_variant = pick[_rng.randi() % pick.size()]
 		if _variant == "yawn":
 			play_emote("yawn")
@@ -535,14 +564,22 @@ func _idle_variety(dt: float) -> void:
 			_variant = ""
 			return
 		_variant_t = 0.0
-		_variant_len = Clips.info(_variant).length if _variant == "look" else _rng.randf_range(10.0, 20.0)
+		match _variant:
+			"look":
+				_variant_len = Clips.info(_variant).length
+			"warm_up":                         # one round of the stretches
+				_variant_len = Clips.info(_variant).length + 0.5
+			"sad":
+				_variant_len = _rng.randf_range(6.0, 12.0)
+			_:
+				_variant_len = _rng.randf_range(10.0, 20.0)
 	if _variant == "":
 		return
 	_variant_t += dt
 	var on := _variant_t < _variant_len - 0.5 and speed < 0.3
 	_variant_w = clampf(_variant_w + (dt if on else -dt) / 0.5, 0.0, 1.0)
 	if _variant_w > 0.0:
-		Clips.sample(_variant, _variant_t + (_toff if _variant != "look" else 0.0), _tb)
+		Clips.sample(_variant, _variant_t + (_toff if _variant in ["text", "phone_call", "sad"] else 0.0), _tb)
 		Clips.blend(_qp, _tb, _variant_w, _qp)
 	elif not on:
 		_variant = ""
@@ -554,26 +591,33 @@ func _idle_variety(dt: float) -> void:
 func _emote_layer(dt: float) -> void:
 	if _emote != "":
 		_emote_t += dt
-		var spec: Array = Anim.EMOTES[_emote]
-		var dur: float = spec[0]
+		var dur := emote_length(_emote)
 		if (dur > 0.0 and _emote_t >= dur) or (speed > 0.6 and _emote_t > 0.3) or Anim.ANIMS[anim][0] in ["air", "lie"]:
 			_emote = ""
 	var want := 1.0 if _emote != "" else 0.0
-	_emote_w = clampf(_emote_w + (want - _emote_w) * minf(1.0, dt * 6.0), 0.0, 1.0)
-	if _emote_w < 0.002:
-		_emote_w = 0.0
+	_emote_w = move_toward(_emote_w, want, dt / 0.45)      # eased in and out over 0.45 s (no jerk at the start)
+	if _emote_w <= 0.0:
 		return
 	var e := _emote if _emote != "" else _emote_last     # fading out: the last emote's frame
 	if e == "":
 		return
 	_emote_last = e
-	Anim.emote_pose(e, _emote_t, _te)
-	Clips.from_euler(_te, _tb)
-	if Anim.EMOTES[e][1]:
-		Clips.blend(_qp, _tb, _emote_w, _qp)
+	var standing: bool = Anim.ANIMS[anim][0] == "auto"
+	var whole: bool = Anim.EMOTES[e][1]
+	if _emote_clip(e):
+		# The clip (Hip Hop Dancing, Macarena Dance, Bboy Hip Hop Move, Yawn): the whole body when
+		# standing, the upper body over a seat. Played from its start, held at the last frame while fading out.
+		Clips.sample(e, minf(_emote_t, emote_length(e) - 0.001), _tb)
+		whole = standing
 	else:
-		for b in UPPER if e == "yawn" else ARMS_HEAD:
-			Clips.set_q(_qp, b, Clips.q(_qp, b).slerp(Clips.q(_tb, b), _emote_w))
+		Anim.emote_pose(e, _emote_t, _te)
+		Clips.from_euler(_te, _tb)
+	var w := smoothstep(0.0, 1.0, _emote_w)
+	if whole:
+		Clips.blend(_qp, _tb, w, _qp)
+	else:
+		for b in UPPER if (e == "yawn" or _emote_clip(e)) else ARMS_HEAD:
+			Clips.set_q(_qp, b, Clips.q(_qp, b).slerp(Clips.q(_tb, b), w))
 
 
 ## Small layers added on top: the landing dip, leaning into stairs and into turns.
@@ -621,7 +665,7 @@ func _rot_z(b: int, a: float) -> void:
 ## Foot locking: a foot that comes down is pinned where it landed (world space) until the clip lifts it or it
 ## would have to stretch too far; the leg follows with two-bone IK (hip, knee, sole point). Removes what is left
 ## of the sliding after the speed match, and all of it when stopping, turning on the spot or blending.
-func _feet(dt: float) -> void:
+func _feet(dt: float, k := 1.0) -> void:
 	var g := Clips.globals(_out)
 	var ft := Clips.feet(g)
 	var to_world := skeleton.global_transform
@@ -636,7 +680,7 @@ func _feet(dt: float) -> void:
 			L.at = to_world * f
 		elif L.on and (f.y > 0.10 or absf(_vy) >= 0.6):
 			L.on = false
-		L.w = (1.0 - smoothstep(0.05, 0.10, f.y)) if L.on else 0.0
+		L.w = (1.0 - smoothstep(0.05, 0.10, f.y)) * k if L.on else 0.0
 		if L.on:
 			var target: Vector3 = to_local * (L.at as Vector3)
 			target.y = f.y

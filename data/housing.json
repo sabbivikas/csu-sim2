@@ -17,7 +17,7 @@
 			"_off": "Cleveland: late fees generally may not exceed the larger of $25 or 5% of the monthly rent (signalcleveland.org, viewed 4 Dec 2026; city code seen as a snippet). Applied to the player's own share: approximate."
 		},
 		"monthly_formula": "CSU halls bill per person per semester. Monthly rent = semester rate / 4 (one 15-week semester holds 4 rent months of 4 college weeks in the game, data/college.json), rounded to the cent. CSU rates without winter break are used for Fenn Tower and Euclid Commons (the game's semester has no winter break).",
-		"split_rule": "Per-bed listings (CSU halls): every occupant pays the bed rate. Per-unit listings (off campus): the unit's monthly rent is split evenly among the occupants at the moment each rent falls due: floor(rent / n), and the first (rent mod n) occupants in move-in order pay one cent more, so the shares always add up to the rent.",
+		"split_rule": "Per-bed listings (CSU halls): every occupant pays the bed rate. Per-unit listings (off campus): rent by the bed (owner's choice, 4 Dec 2026): every tenant pays the unit's monthly rent / its beds, however many have moved in, and the landlord carries empty beds; the first (rent mod beds) tenants in move-in order pay one cent more.",
 		"deposit_rule": "Deposit per bed, paid with the first month at signing. CSU: the $200 housing deposit (verified). Off campus: one month's rent per unit divided by its beds (approximate: no deposit is published for these buildings; one month is common practice). Returned in full on a clean move-out at lease end (ORC 5321.16: unpaid rent may be deducted); kept when a lease is broken early (CSU's cancellation fee after the deadline is $500, more than the deposit)."
 	},
 	"offices": {

@@ -157,8 +157,9 @@ func _inside(feet: Vector3) -> String:
 ## Interior chunk ids (manifest and its parts).
 func _interior_ids() -> Array:
 	var out := []
+	var only := String(main._args.get("only", ""))       # --only=in_HOUSING (a prefix): just those interiors
 	for c in main.streamer.manifest.chunks:
-		if String(c.id).begins_with("in_"):
+		if String(c.id).begins_with("in_") and String(c.id).begins_with(only):
 			out.append(c)
 	return out
 
@@ -492,9 +493,13 @@ func _fuzz() -> void:
 					e.bad = true
 					_fail("fuzz %s: inside a wall or furniture (%s)" % [id, inside], p)
 					continue
+				if _in_any_zone(p, 0.0):
+					e.last_in = p
 				if not _in_any_zone(p, 1.0):
 					var d := _door_dist(p)
-					if d < 3.0:
+					var li: Vector3 = e.get("last_in", Vector3.INF)
+					if d < 3.0 or li != Vector3.INF and _door_dist(li) < 2.5:
+						# By a door, or it left the zones by one (checks are 5 frames apart: a sprint can be 3 m on).
 						e.out = true          # walked out through a door: fine, done
 					elif _roofed(p):
 						if not e.get("noted", false):
@@ -502,7 +507,7 @@ func _fuzz() -> void:
 							_res.notes.append("%s: under a roof outside every zone at %s (a stair, ramp or corridor the zone map leaves out)" % [id, str(p.snapped(Vector3.ONE * 0.01))])
 					else:
 						e.bad = true
-						_fail("fuzz %s: out of the building not by a door (nearest door %.1f m)" % [id, d], p)
+						_fail("fuzz %s: out of the building not by a door (nearest door %.1f m; last inside at %s)" % [id, d, str((e.get("last_in", Vector3.INF) as Vector3).snapped(Vector3.ONE * 0.01))], p)
 		for e in probes:
 			if not e.bad:
 				_ok("fuzz")

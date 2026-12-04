@@ -357,7 +357,8 @@ func _render_lease() -> void:
 	var occ: Array = units.get(_st.lease, {}).get("occupants", []) if units.get(_st.lease) is Dictionary else []
 	_l("Your home: %s" % hm.get("name", _st.lease), 18)
 	if t != null:
-		_l("%s. %d of %d beds taken. %s" % [t.name, maxi(1, occ.size()), int(t.beds), "Rent per bed." if str(t.pricing) == "bed" else "Rent split evenly among the people living there."], 13, C.DIM)
+		var taken := Rules.live_occupants({"units": units}, str(_st.lease), int(Time.get_unix_time_from_system())).size()
+		_l("%s. %d of %d beds taken. %s" % [t.name, maxi(1, taken), int(t.beds), "Rent per bed." if str(t.pricing) == "bed" else "Rent by the bed: the unit's rent / %d beds, however many have moved in." % int(t.beds)], 13, C.DIM)
 		_l("Your rent this month: %s. Money: %s." % [_money(Rules.share_of(t, occ if not occ.is_empty() else [_st.get("id", "")], str(_st.get("id", "")))), _money(_st.get("money", 0))], 14)
 	var now := int(Time.get_unix_time_from_system())
 	var owed := int(h.get("owed", 0))
@@ -449,7 +450,7 @@ func _render_listings() -> void:
 				continue
 			var key := "%s:%s" % [t.building, t.id]
 			var v: Dictionary = vac.get(key, {})
-			var per := "a bed" if str(t.pricing) == "bed" else "the unit (split among up to %d)" % int(t.beds)
+			var per := "a bed" if str(t.pricing) == "bed" else "the unit, %s a bed (%d beds)" % [_money(floori(float(t.rent_cents) / maxi(1, int(t.beds)))), int(t.beds)]
 			_l("%s: %s" % [t.name, t.plan], 13)
 			_l("%s a month for %s (%s). Deposit %s a bed (%s)." % [_money(t.rent_cents), per, t.rent_label, _money(t.deposit_cents), t.deposit_label], 12, C.DIM)
 			if not v.is_empty():

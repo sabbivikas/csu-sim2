@@ -26,6 +26,7 @@ gd school_exam tools/test/school_exam_test.gd
 gd school_flow tools/test/school_flow_test.gd
 gd housing_flow tools/test/housing_flow.gd
 gd jobs_flow scripts/jobs/test_flow.gd
+gd economy_semester tools/test/economy_semester_test.gd
 gd people tools/people/test_people.gd
 gd player tools/player/test_player.gd
 gd anim tools/anim/test_anim.gd
@@ -33,6 +34,8 @@ js relay_unit sh -c "cd relay && npm run -s test:unit"
 js housing_rules_js node tools/test/housing_rules.mjs
 js school_rules_js node tools/test/school_rules_test.mjs
 js jobs_rules_js node scripts/jobs/run_cases.mjs
+js econ_parity_trace node tools/test/econ_parity.mjs 60 80 1
+gd econ_parity tools/test/econ_parity.gd
 echo "logs: $out"
 [ $fails -eq 0 ] && echo "ALL TESTS PASS" || echo "$fails FAILED"
 exit $([ $fails -eq 0 ] && echo 0 || echo 1)

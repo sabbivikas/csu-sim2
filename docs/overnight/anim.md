@@ -269,3 +269,64 @@ speed from root motion (in-place also works). Copy the file into `assets/anim_sr
    which is fine.
 6. **Optional, `scripts/features/avatar.gd`**: a `bench-people=N` alias for
    `avatar-crowd=N&avatar-players=30`. The existing switches already work, including in Chrome as a query.
+
+## 4 Dec 2026 (later): emote, sleep and idle-variety clips
+
+The owner's Mixamo downloads were copied from `~/Downloads` into `assets/anim_src/` (local only, gitignored and
+`.gdignore`d; never commit them). The 14 original FBX files are not on this Mac, so the bake now **merges**.
+
+- **`tools/anim/bake.gd`: merge by default.** It loads the existing `clips.res` and re-bakes only the clips whose
+  FBX is in `assets/anim_src/`. `-- --only=a,b` limits the bake to the named clips, and `-- --fresh` starts from an
+  empty library. After saving, every kept clip is compared key by key with the file as it was before. The bake exits
+  1 if any clip changed or went missing. Result here: 14/14 original clips identical (also checked against a copy of
+  the old file). New options: `ground` puts the lowest sole on the floor, `lie` sets the lying origin, and
+  `legs_in` turns the thighs in.
+- **`tools/anim/retarget.gd`: copes with "With Skin" files.** Those have bones named `mixamorig6_*` and an empty
+  `Take 001` beside `mixamo_com`. The bone prefix is now detected from the Hips bone, and the take with the most
+  tracks is used.
+- **New clips in `clips.res`** (compressed track data per clip):
+
+  | Clip | Mixamo source | Length | Size |
+  | --- | --- | --- | --- |
+  | `wave` | Waving Gesture | 1.47 s, 30 fps | 3.0 KB |
+  | `dance1` | Hip Hop Dancing | 7.07 s, 30 fps | 15.5 KB |
+  | `dance2` | Macarena Dance | 8.23 s, 30 fps | 16.9 KB |
+  | `dance3` | Bboy Hip Hop Move | 2.20 s, 30 fps | 4.9 KB |
+  | `yawn` | Yawn | 8.33 s, 15 fps | 8.3 KB |
+  | `sleep` | Laying Sleeping | 1.73 s, 15 fps | 1.4 KB |
+  | `sad` | Sad Idle | 2.80 s, 15 fps | 3.1 KB |
+  | `warm_up` | Warming Up | 6.30 s, 20 fps | 9.4 KB |
+
+  - Sleep is shifted so that the pelvis lies 0.11 m above the origin (the mattress top), centred, with the head
+    toward +Z and the face up, the same as the procedural `_lying()`. The thighs are turned in 0.16 rad so the feet
+    stay on a single bed.
+  - **clips.res is now 195,711 bytes** (it was 128,373).
+- **`scripts/people/person.gd`:**
+  - **Emotes:** `dance1`, `dance2`, `dance3` and `yawn` play their clips once clips.res is loaded.
+    - Standing, the clip drives the whole body; over a seat, only the upper body.
+    - `emote_length()` comes from the clips: dance1 7.07 s, dance2 8.23 s, dance3 4 × 2.2 = 8.8 s, yawn 8.33 s.
+    - The procedural versions are used until the library loads.
+    - The emote blend is now an eased 0.45 s ramp instead of an exponential, which started with a jerk.
+    - Foot locking lets go smoothly as a whole-body emote comes in. Before, it cut out at 50%, and the feet
+      jumped up to 27 cm in one frame.
+  - **Sleep:** `sleep` (legs `lie`) plays Laying Sleeping.
+  - **Idle variety:** NPCs (not the player) can also do Sad Idle (6–12 s) or one round of Warming Up. Foot locking
+    is eased off while these play, because they step.
+- **Wave stays procedural, on purpose.** Mixamo's Waving Gesture is a low, two-handed gesture at the waist, with
+  the knees bent. In the source the hands never rise above the shoulders. On our people it does not read as a wave
+  (checked with `tour_emotes.gd -- --group=wave`), while the procedural raised-hand wave does. The clip is baked but unused.
+  To try it, add `"wave"` to person.gd `EMOTE_CLIP`.
+- **Crowd (`clips.gd` `baked_pose`):** the `sleep` row uses the sleep clip, slowed to two breaths per 8-second loop
+  (crowd idle rows step at 4 frames a second). The `wave` row keeps the procedural arm, as before.
+- **Real vs procedural now:**
+  - **Real (clips):** idle, walk, run, walk_text, sitting (3), phone_call, text, talk, look, lean, get_up, dance1,
+    dance2, dance3, yawn, sleep, and Sad Idle and Warming Up as NPC idle variety.
+  - **Procedural:** the wave (emote and gesture), jump, fall and land (no FBX on this Mac), stairs, sit down and
+    stand up, and the prop arm gestures.
+- **Tests:** `test_anim` has 61 checks, 0 failed (it had 42). The new checks cover clip presence, soles on the
+  ground, the sleep pose (face up, head toward +Z, pelvis at 0.11 m, nothing under the mattress), emote lengths
+  from the clips, and that dance2 really plays the clip. `tools/test/all.sh`: all pass.
+- **New tool: `tools/anim/tour_emotes.gd`.** It writes `shots/anim/emote_*.png`: each emote and variety clip at
+  six moments, side views of the dances, and sleepers on beds. Options: `-- --group=dance1,yawn --times=0.5,1.0`
+  and `--only=0|1|2|side|sleep`. The tour.gd row is spaced wider (1.45 m), so the waving hand is no longer hidden
+  behind the dancer next to it.

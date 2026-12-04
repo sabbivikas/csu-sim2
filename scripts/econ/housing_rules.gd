@@ -7,6 +7,7 @@ extends RefCounted
 
 const CODE_ABC := "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
 const LEDGER_MAX := 50
+const INVITES_MAX := 8
 const INT_KEYS := ["signed", "lease_end", "next_due", "owed", "owed_since", "late_fee", "deposit", "reminded", "end_reminded"]
 
 
@@ -114,12 +115,47 @@ static func _occupants(world: Dictionary, uid: String) -> Array:
 	return u.occupants if u is Dictionary and u.get("occupants") is Array else []
 
 
+## When an occupant has certainly left if they do nothing more: evicted grace + evict after unpaid rent falls due, or
+## the lease's end. The unit row keeps it (until: {pid: unix}) because the relay ticks only players who are online: a
+## player who never comes back would otherwise hold their bed for ever. sign and listings count only the occupants
+## whose time has not passed (review 4 Dec 2026, docs/overnight/review-2026-12-04.md).
+static func _vacate_by(h: Dictionary, data: Dictionary) -> int:
+	var grace := _rint(data, "grace_s", 172800)
+	var evict := _rint(data, "evict_after_late_s", 86400)
+	var owed := int(h.get("owed", 0))
+	return mini(int(h.get("lease_end", 0)), int(h.get("owed_since", 0) if owed > 0 else h.get("next_due", 0)) + grace + evict)
+
+
+## The occupants of uid still living there at now.
+static func live_occupants(world: Dictionary, uid: String, now: int) -> Array:
+	var u = world.units.get(uid)
+	var until: Dictionary = u.until if u is Dictionary and u.get("until") is Dictionary else {}
+	return _occupants(world, uid).filter(func(q): return not until.has(q) or int(until[q]) > now)
+
+
+## Every loaded player with a lease: their vacate time in their unit row.
+static func _sync_until(world: Dictionary, data: Dictionary) -> void:
+	for p in world.players.values():
+		if not (p is Dictionary) or str(p.get("lease", "")) == "" or not (p.get("housing") is Dictionary):
+			continue
+		var u = world.units.get(str(p.lease))
+		if not (u is Dictionary) or not (u.get("occupants") is Array) or not u.occupants.has(p.id):
+			continue
+		var v := _vacate_by(p.housing, data)
+		if not (u.get("until") is Dictionary):
+			u["until"] = {}
+		if not u.until.has(p.id) or int(u.until[p.id]) != v:
+			u.until[p.id] = v
+
+
 ## Monthly share of pid among occupants occ.
 static func share_of(t: Dictionary, occ: Array, pid: String) -> int:
 	var rent := int(t.rent_cents)
 	if str(t.get("pricing", "bed")) != "unit":
 		return rent
-	var n := maxi(1, occ.size())
+	# By the bed (owner, 4 Dec 2026): everyone pays the unit's rent / its beds, however many have moved in; the
+	# landlord carries empty beds. The first (rent mod beds) beds in move-in order pay the odd cent.
+	var n := maxi(1, int(t.get("beds", 1)))
 	var i := occ.find(pid)
 	return floori(float(rent) / n) + (1 if i >= 0 and i < rent % n else 0)
 
@@ -202,6 +238,8 @@ static func _leave_unit(world: Dictionary, p: Dictionary, status: String, now: i
 	var u = world.units.get(h.unit)
 	if u is Dictionary and u.get("occupants") is Array:
 		u["occupants"] = u.occupants.filter(func(x): return x != p.id)
+	if u is Dictionary and u.get("until") is Dictionary:
+		u.until.erase(p.id)
 	h["last_unit"] = h.unit
 	h["ended"] = now
 	for k in ["unit", "building", "type"]:
@@ -337,7 +375,7 @@ static func _sign(world: Dictionary, pid: String, params: Dictionary, now: int, 
 		uid = str(params.unit)
 		if type_of_unit(data, uid) != t:
 			return "no such unit"
-		if beds - _occupants(world, uid).size() < members.size():
+		if beds - live_occupants(world, uid, now).size() < members.size():
 			return "not enough free beds in that unit"
 	else:
 		var best_n := -1
@@ -345,13 +383,13 @@ static func _sign(world: Dictionary, pid: String, params: Dictionary, now: int, 
 			var id := unit_id(t, num)
 			if _excluded(data, id):
 				continue
-			var n := _occupants(world, id).size()
+			var n := live_occupants(world, id, now).size()
 			if beds - n >= members.size() and n > best_n:
 				best_n = n
 				uid = id
 		if uid == "":
 			return "no free beds in this listing"
-	var after: Array = _occupants(world, uid).duplicate()
+	var after: Array = live_occupants(world, uid, now)
 	after.append_array(members)
 	var dep := int(t.deposit_cents)
 	for m in members:
@@ -366,6 +404,14 @@ static func _sign(world: Dictionary, pid: String, params: Dictionary, now: int, 
 	var u: Dictionary = world.units[uid]
 	if not (u.get("occupants") is Array):
 		u["occupants"] = []
+	# Occupants whose time has passed (never came back) give up their beds now; their own next tick ends their lease.
+	var stay := live_occupants(world, uid, now)
+	if stay.size() != u.occupants.size():
+		if u.get("until") is Dictionary:
+			for q in u.occupants:
+				if not stay.has(q):
+					u.until.erase(q)
+		u["occupants"] = stay
 	var others: Array = u.occupants.duplicate()
 	for m in members:
 		u.occupants.append(m)
@@ -443,6 +489,8 @@ static func _group_invite(world: Dictionary, pid: String, params: Dictionary, da
 	var th := H(target)
 	th["invites"] = th.invites.filter(func(x): return not (x is Dictionary and x.get("group") == g.id))
 	th.invites.append({"group": g.id, "code": g.code, "from": str(me.get("name", ""))})
+	while th.invites.size() > INVITES_MAX:        # the newest few: create/invite/leave cannot grow a row
+		th.invites.pop_front()
 	_ev(events, target.id, "%s invited you to share housing. Join with code %s." % [me.get("name", ""), g.code])
 	return ""
 
@@ -501,7 +549,7 @@ static func _group_leave(world: Dictionary, pid: String, events: Array) -> Strin
 	return ""
 
 
-static func _listings(world: Dictionary, pid: String, params: Dictionary, data: Dictionary) -> String:
+static func _listings(world: Dictionary, pid: String, params: Dictionary, now: int, data: Dictionary) -> String:
 	var h := H(world.players[pid])
 	var v := {}
 	var only := str(params.get("building", "")) if params.get("building") != null else ""
@@ -516,7 +564,7 @@ static func _listings(world: Dictionary, pid: String, params: Dictionary, data: 
 			var id := unit_id(t, num)
 			if _excluded(data, id):
 				continue
-			var n := _occupants(world, id).size()
+			var n := live_occupants(world, id, now).size()
 			units += 1
 			free += maxi(0, beds - n)
 			if n > 0 and n < beds:
@@ -547,7 +595,7 @@ static func apply(world: Dictionary, pid: String, action: String, params: Dictio
 			else:
 				me["origin"] = o
 		"housing.listings":
-			err = _listings(world, pid, params, data)
+			err = _listings(world, pid, params, now, data)
 		"housing.sign":
 			_catch_up(world, me, now, data, events)
 			err = _sign(world, pid, params, now, data, events)
@@ -616,4 +664,5 @@ static func apply(world: Dictionary, pid: String, action: String, params: Dictio
 			err = "unknown action"
 	if err != "":
 		return _res(false, err, world, [])
+	_sync_until(world, data)
 	return _res(true, "", world, events)
