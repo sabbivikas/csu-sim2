@@ -361,6 +361,8 @@ func _unhandled_input(e: InputEvent) -> void:
 		var av = main.features.get("avatar")
 		if av and av.has_method("is_editor_open") and av.is_editor_open():
 			return
+		if not (main.get_meta("ui_modals_open", []) as Array).is_empty():
+			return      # a housing / jobs / budget panel is open: its own Esc handler closes it (overnight build)
 		open()
 
 

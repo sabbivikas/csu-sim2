@@ -58,7 +58,7 @@ func setup(m: Node) -> void:
 	_btn.text = "Jobs"
 	_btn.focus_mode = Control.FOCUS_NONE
 	_btn.pressed.connect(toggle_panel)
-	C.add_to_column(main, _btn, 5)
+	C.add_to_life_row(main, _btn, 5)
 	_prompt = Button.new()
 	_prompt.visible = false
 	_prompt.focus_mode = Control.FOCUS_NONE
@@ -67,6 +67,12 @@ func setup(m: Node) -> void:
 	_prompt.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	_prompt.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_prompt.position.y -= 170 * s
+	if C.is_phone(main):          # clear of the touch stick and buttons (overnight phone check)
+		_prompt.anchor_top = 0.6
+		_prompt.anchor_bottom = 0.6
+		_prompt.offset_top = 0.0
+		_prompt.offset_bottom = 0.0
+		_prompt.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_prompt.pressed.connect(_use)
 	main._hud_layer.add_child(_prompt)
 	_panel = PanelContainer.new()
@@ -86,6 +92,7 @@ func setup(m: Node) -> void:
 	_box.add_theme_constant_override("separation", int(6 * s))
 	sc.add_child(_box)
 	main._hud_layer.add_child(_panel)
+	C.modal(main, _panel)
 
 
 # ---- state ----------------------------------------------------------------------------------------------------

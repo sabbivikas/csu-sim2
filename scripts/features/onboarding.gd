@@ -38,6 +38,7 @@ func setup(m: Node) -> void:
 	_panel.custom_minimum_size = Vector2(w, 0)
 	_panel.position = Vector2((vp.x - w) / 2.0, vp.y * 0.22)
 	main._hud_layer.add_child(_panel)
+	C.modal(main, _panel)
 
 
 func _active() -> bool:

@@ -542,6 +542,8 @@ func _on_emote(m: Dictionary) -> void:
 		secs = maxf(1.0, float(node.emote_length(e)))
 	p.emote = e
 	p.emote_until = _clock + secs
+	if _log:
+		print("net: emote from %s: %s" % [p.get("name", id), e])
 	if node:
 		if node.has_method("play_emote"):
 			node.play_emote(e)

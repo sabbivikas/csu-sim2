@@ -67,7 +67,7 @@ func setup(m: Node) -> void:
 	_btn.tooltip_text = "Listings, your lease and rent (H)"
 	_btn.size_flags_horizontal = Control.SIZE_SHRINK_END
 	_btn.pressed.connect(func(): toggle(""))
-	C.add_to_column(main, _btn, 4)
+	C.add_to_life_row(main, _btn, 4)
 	_prompt = Button.new()
 	_prompt.visible = false
 	_prompt.focus_mode = Control.FOCUS_NONE
@@ -75,6 +75,12 @@ func setup(m: Node) -> void:
 	_prompt.add_theme_font_size_override("font_size", int(17 * s))
 	_prompt.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	_prompt.position.y -= 170 * s
+	if C.is_phone(main):          # clear of the touch stick and buttons (overnight phone check)
+		_prompt.anchor_top = 0.6
+		_prompt.anchor_bottom = 0.6
+		_prompt.offset_top = 0.0
+		_prompt.offset_bottom = 0.0
+		_prompt.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_prompt.pressed.connect(_use)
 	main._hud_layer.add_child(_prompt)
 	_panel = PanelContainer.new()
@@ -93,6 +99,7 @@ func setup(m: Node) -> void:
 	_body.add_theme_constant_override("separation", int(8 * s))
 	sc.add_child(_body)
 	main._hud_layer.add_child(_panel)
+	C.modal(main, _panel)
 
 
 # --- the API for other parts ---------------------------------------------------------------------------------------

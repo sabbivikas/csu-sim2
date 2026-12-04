@@ -126,6 +126,32 @@ static func held(main: Node) -> bool:
 	return not (main.get_meta("ui_holds", {}) as Dictionary).is_empty()
 
 
+# --- modal panels (overnight build): drawn above the rest of the HUD, nearly opaque, touch controls hidden ------------
+
+## Call once after adding a big panel to main._hud_layer. While it is visible it is moved to the front, its
+## background is made nearly opaque (text over the 3D view stays readable), and the touch stick and buttons are
+## hidden so taps reach the panel (phone check, 4 Dec 2026).
+static func modal(main: Node, panel: Control) -> void:
+	if panel is PanelContainer:
+		var sb = panel.get_theme_stylebox("panel")
+		if sb is StyleBoxFlat:
+			sb = sb.duplicate()
+			sb.bg_color.a = maxf(sb.bg_color.a, 0.94)
+			panel.add_theme_stylebox_override("panel", sb)
+	var open: Array = main.get_meta("ui_modals_open", [])
+	main.set_meta("ui_modals_open", open)
+	panel.visibility_changed.connect(func():
+		if panel.visible:
+			if not open.has(panel): open.append(panel)
+			panel.move_to_front()
+		else:
+			open.erase(panel)
+		var px = main.features.get("player_extras") if "features" in main else null
+		var t = px.get("touch") if px else null
+		if t is CanvasItem:
+			t.visible = open.is_empty())
+
+
 # --- the right-hand HUD column (minimap, time and settings buttons, Viking Run) --------------------------------
 
 ## A VBox anchored top-right on main's HUD layer, made by whichever part asks first. slot orders the children.
@@ -148,6 +174,27 @@ static func column(main: Node) -> VBoxContainer:
 	main._hud_layer.add_child(c)
 	main.set_meta("ui_column", c)
 	return c
+
+
+## Overnight build: one right-aligned row in the column (slot 4) for the college-life buttons (Housing, Jobs,
+## Budget), so they take one line instead of three and stay clear of the touch buttons on phones.
+static func add_to_life_row(main: Node, ctl: Control, order: int) -> void:
+	var row: HBoxContainer = main.get_meta("ui_life_row") if main.has_meta("ui_life_row") else null
+	if row == null:
+		row = HBoxContainer.new()
+		row.name = "LifeRow"
+		row.alignment = BoxContainer.ALIGNMENT_END
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_theme_constant_override("separation", int(6 * float(main._hud_scale)))
+		main.set_meta("ui_life_row", row)
+		add_to_column(main, row, 4)
+	ctl.size_flags_horizontal = Control.SIZE_SHRINK_END
+	ctl.set_meta("order", order)
+	row.add_child(ctl)
+	var kids := row.get_children()
+	kids.sort_custom(func(a, b): return int(a.get_meta("order", 0)) < int(b.get_meta("order", 0)))
+	for i in kids.size():
+		row.move_child(kids[i], i)
 
 
 static func add_to_column(main: Node, ctl: Control, slot: int) -> void:

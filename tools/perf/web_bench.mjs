@@ -25,7 +25,12 @@ const CASES = [
   { name: 'indoors', q: 'notitle&time=2026-12-03T14:00&inside-at=70.2,8.8,-66,3.14' },
   { name: 'crowd', q: 'notitle&time=2026-12-03T12:25' },
   { name: 'lunch', q: 'notitle&time=2026-12-02T12:15&inside-at=-35.3,4.7,37.4,0' },
+  // overnight build (4 Dec 2026): 200 animated people on screen (anim part), and the real current time and weather
+  { name: 'people200', q: 'notitle&time=2026-12-03T14:00&avatar-crowd=200&avatar-players=30' },
+  { name: 'now', q: 'notitle' },
 ];
+// Benchmarks never join the live relay (the page sets window.CAMPUS_RELAY): every case plays alone.
+for (const c of CASES) c.q += '&server=off' + (process.env.EXTRA_Q ? '&' + process.env.EXTRA_Q : '');
 
 async function run(c) {
   const profile = join(tmpdir(), 'csu-web-bench-' + c.name);

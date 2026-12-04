@@ -28,7 +28,7 @@ func setup(m: Node) -> void:
 	_btn.text = "Budget"
 	_btn.focus_mode = Control.FOCUS_NONE
 	_btn.pressed.connect(toggle)
-	C.add_to_column(main, _btn, 6)
+	C.add_to_life_row(main, _btn, 6)
 	_panel = PanelContainer.new()
 	_panel.visible = false
 	_panel.theme = C.theme(s)
@@ -46,6 +46,7 @@ func setup(m: Node) -> void:
 	_box.add_theme_constant_override("separation", int(5 * s))
 	sc.add_child(_box)
 	main._hud_layer.add_child(_panel)
+	C.modal(main, _panel)
 
 
 func _on_changed(_st: Dictionary) -> void:
