@@ -5,7 +5,7 @@ extends Node3D
 ##    students, riders at stops) and the single figures (group "npc": teachers, roommates, other players). The player
 ##    cannot walk into or through anyone.
 ##  - Avoidance: walkers steer round the player and each other with the navigation server's RVO avoidance, the same
-##    agents NavigationAgent3D drives (NavigationServer3D agent_* on a map of their own; no navmesh needed).
+##    agents NavigationAgent3D drives (NavigationServer3D agent_* on the world's navigation map; no navmesh needed).
 ##    steer(key, pos, want) returns the velocity to walk at: a walker the player blocks slows and waits, then
 ##    sidesteps as the avoidance finds room. Everyone else near the player (seated, standing, the player) is an
 ##    agent that does not move, which walkers go round.
@@ -15,8 +15,8 @@ const LAYER := 32
 const RADIUS := 0.3
 const HEIGHT := 1.7
 const POOL := 40
-const BODY_RANGE := 12.0         # capsules on people within this of the player
-const AVOID_RANGE := 30.0        # walkers within this steer with avoidance
+const BODY_RANGE := 8.0          # capsules on people within this of the player (0.65 m between scans at a sprint)
+const AVOID_RANGE := 16.0        # walkers within this steer with avoidance (more cost lunch its 60 fps on the web)
 
 var main: Node
 var _bodies: Array = []          # [StaticBody3D]
@@ -48,20 +48,41 @@ func setup(m: Node) -> void:
 		add_child(b)
 		_bodies.append(b)
 		_shapes.append(cs)
-	_map = NavigationServer3D.map_create()
-	NavigationServer3D.map_set_active(_map, true)
+	_map = get_world_3d().navigation_map       # the world's own map (a map of our own aborted the engine at quit)
 	_player_rid = _agent(1.0)
 	NavigationServer3D.agent_set_radius(_player_rid, 0.4)
 
 
 func _exit_tree() -> void:
+	# Callbacks off before the agents go: a callback left on a freed agent aborted the engine at quit (exit 134,
+	# "recursive_mutex lock failed", 3 Dec 2026).
+	_release()
+
+
+## Everything off the navigation server: callbacks, then agents off the map, then the map. Called on quit (before
+## the tree is torn down) and on leaving the tree.
+func _release() -> void:
+	if not _map.is_valid():
+		return
+	var rids := []
 	for k in _agents:
-		NavigationServer3D.free_rid(_agents[k].rid)
-	_agents.clear()
+		rids.append(_agents[k].rid)
 	if _player_rid.is_valid():
-		NavigationServer3D.free_rid(_player_rid)
-	if _map.is_valid():
-		NavigationServer3D.free_rid(_map)
+		rids.append(_player_rid)
+	for r in rids:
+		NavigationServer3D.agent_set_avoidance_callback(r, Callable())
+		NavigationServer3D.agent_set_avoidance_enabled(r, false)
+		NavigationServer3D.agent_set_map(r, RID())
+	for r in rids:
+		NavigationServer3D.free_rid(r)
+	_agents.clear()
+	_player_rid = RID()
+	_map = RID()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_PREDELETE:
+		_release()
 
 
 func _agent(priority: float) -> RID:
@@ -90,7 +111,7 @@ func steer(key, pos: Vector3, want: Vector3) -> Vector3:
 		var r := _agent(0.5)
 		a = {"rid": r, "safe": want, "seen": _frame}
 		_agents[key] = a
-		NavigationServer3D.agent_set_avoidance_callback(r, func(v: Vector3): a.safe = v)
+		NavigationServer3D.agent_set_avoidance_callback(r, _on_safe.bind(key))
 	if a.get("still", false):
 		a.still = false
 		NavigationServer3D.agent_set_avoidance_priority(a.rid, 0.5)
@@ -101,14 +122,58 @@ func steer(key, pos: Vector3, want: Vector3) -> Vector3:
 	return Vector3(s.x, want.y, s.z)
 
 
+## The avoidance's safe velocity for a walker (a bound method, not a lambda: see _release()).
+func _on_safe(v: Vector3, key) -> void:
+	var a: Dictionary = _agents.get(key, {})
+	if not a.is_empty():
+		a.safe = v
+
+
 ## Every physics frame: capsules on the nearest people, still people and the player as agents that do not move.
+## Who is nearest is found every RESCAN frames (a scan of everyone in range; nobody 8 m away reaches the player in
+## 0.1 s); in between only the chosen capsules follow their people. The full scan every frame cost 0.45 ms natively
+## and pulled lunch in the dining hall under 60 fps on the web (4 Dec 2026).
+const RESCAN := 6
+var _chosen: Array = []          # [crowd node or npc node, person id or -1]
+var _scan_at := Vector3.INF
+
+
 func tick() -> void:
 	_frame += 1
 	var pl: CharacterBody3D = main.player
 	var pp := pl.global_position
 	NavigationServer3D.agent_set_position(_player_rid, pp)
 	NavigationServer3D.agent_set_velocity(_player_rid, Vector3(pl.velocity.x, 0.0, pl.velocity.z))
-	var near := []                # [d2, pos, key, moving]
+	if _frame % RESCAN == 1 or _chosen.is_empty() or pp.distance_squared_to(_scan_at) > 1.0:
+		_scan_at = pp                # also at once after a jump (a seat, a lift, a tour placing the player)
+		_scan(pp)
+	positions.clear()
+	var used := 0
+	for ch in _chosen:
+		var o := Vector3.INF
+		if not is_instance_valid(ch[0]):
+			continue
+		if ch[1] >= 0:
+			var p: Dictionary = ch[0]._people.get(ch[1], {})
+			if p.is_empty():
+				continue
+			o = (p.xf as Transform3D).origin
+		else:
+			o = ch[0].global_position
+		if _bodies[used].global_position.distance_squared_to(o) > 0.000001:   # a move costs Jolt a broadphase update
+			_bodies[used].global_position = o
+		if _shapes[used].disabled:
+			_shapes[used].disabled = false
+		positions.append(o)
+		used += 1
+	for i in range(used, POOL):
+		if not _shapes[i].disabled:
+			_shapes[i].disabled = true
+			_bodies[i].position = Vector3(0, -1000, 0)
+
+
+func _scan(pp: Vector3) -> void:
+	var near := []                # [d2, pos, key, moving, node, id]
 	for c in get_tree().get_nodes_in_group("crowd_mm"):
 		if not c.is_visible_in_tree():
 			continue
@@ -120,29 +185,20 @@ func tick() -> void:
 			var dz := o.z - pp.z
 			if absf(dx) > AVOID_RANGE or absf(dz) > AVOID_RANGE or absf(o.y - pp.y) > 3.0:
 				continue
-			near.append([dx * dx + dz * dz, o, Vector2i(cid, id), float(p.speed) > 0.05])
+			near.append([dx * dx + dz * dz, o, Vector2i(cid, id), float(p.speed) > 0.05, c, id])
 	for n in get_tree().get_nodes_in_group("npc"):
 		if not (n is Node3D) or not n.is_visible_in_tree():
 			continue
 		var o: Vector3 = n.global_position
 		var d2 := Vector2(o.x - pp.x, o.z - pp.z).length_squared()
 		if d2 < AVOID_RANGE * AVOID_RANGE and absf(o.y - pp.y) < 3.0:
-			near.append([d2, o, n.get_instance_id(), false])
+			near.append([d2, o, n.get_instance_id(), false, n, -1])
 	near.sort_custom(func(x, y): return x[0] < y[0])
-	positions.clear()
-	var used := 0
+	_chosen.clear()
 	for e in near:
-		if e[0] > BODY_RANGE * BODY_RANGE or used >= POOL:
+		if e[0] > BODY_RANGE * BODY_RANGE or _chosen.size() >= POOL:
 			break
-		_bodies[used].global_position = e[1]
-		if _shapes[used].disabled:
-			_shapes[used].disabled = false
-		positions.append(e[1])
-		used += 1
-	for i in range(used, POOL):
-		if not _shapes[i].disabled:
-			_shapes[i].disabled = true
-			_bodies[i].position = Vector3(0, -1000, 0)
+		_chosen.append([e[4], e[5]])
 	# Still people near the player are agents standing still, so walkers go round them too.
 	for e in near:
 		if e[3] or _agents.has(e[2]) and _agents[e[2]].seen >= _frame - 1:
@@ -155,7 +211,7 @@ func tick() -> void:
 		NavigationServer3D.agent_set_velocity(a.rid, Vector3.ZERO)
 		a.seen = _frame
 	# Agents nobody updated for a while leave the map.
-	if _frame % 30 == 0:
+	if _frame % 30 == 1:             # a scan frame (RESCAN divides 30)
 		for k in _agents.keys():
 			if _agents[k].seen < _frame - 30:
 				NavigationServer3D.free_rid(_agents[k].rid)

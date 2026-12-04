@@ -1310,6 +1310,12 @@ func _move(dt: float) -> void:
 					if fl.fy.has(_cell(Vector2(np.x + off.x, np.z + off.y))):
 						np.x += off.x
 						np.z += off.y
+			# Never into the player (owner, 3 Dec 2026: nobody overlaps): a step that ends within 0.65 m of the player
+			# and closer than before is not taken; the walker waits until there is room.
+			if absf(pp.y - np.y) < 1.2:
+				var dn := Vector2(np.x - pp.x, np.z - pp.z).length()
+				if dn < 0.65 and dn < Vector2(p.x - pp.x, p.z - pp.z).length():
+					np = p
 			moved = Vector2(np.x - p.x, np.z - p.z).length()
 			if moved > 0.002:
 				var want := atan2(np.x - p.x, np.z - p.z)

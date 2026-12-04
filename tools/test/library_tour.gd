@@ -83,7 +83,7 @@ func _yaw_to(dx: float, dz: float) -> float:
 func _wg(n: Node3D) -> void:
 	var lift: Node3D = n.get_node("Frame/Lift_WG")
 	# 1. Street, outside the E 17th vehicle entrance, then walk in.
-	var out := L(-21.0, 0.0)
+	var out := L(-22.5, 0.0)       # west of the vehicle entrance zone (its edge is 0.2 m from L(-21, 0))
 	_place(Vector3(out.x, 0.3, out.y), _yaw_to(1, 0))
 	interiors.set_inside(false)
 	await _wait(1.5)
@@ -288,7 +288,8 @@ func _lib(n: Node3D) -> void:
 	player.yaw = _yaw_to(-0.6, 1)
 	await _snap("lib_13_f2_math_emporium")
 	# 5. Through the Innerlink doorway into Berkman Hall's floor 2 corridor, and back.
-	await _walk([L(-40.85, 7.9), L(-34.0, 11.6), L(-12.0, 11.6), L(3.0, 11.6), L(3.0, 22.8), L(39.0, 23.2)], 3.0)
+	# Out of the Math Emporium's door, then north through the gap in the desks east of its walls (solid since the physics round, 3 Dec 2026).
+	await _walk([L(-40.85, 7.9), L(-27.0, 7.9), L(-27.0, 11.6), L(-12.0, 11.6), L(3.0, 11.6), L(3.0, 22.8), L(39.0, 23.2)], 3.0)
 	var ild: Node3D = n.get_node("Frame/Door_MSL_IL2")
 	_note("Innerlink door open at 2 pm (library hours)", not ild.get_meta("blocked", false))
 	player.yaw = _yaw_to(1, 0)
@@ -386,7 +387,12 @@ func _walk(pts: Array, speed := 2.0, yaw = null) -> void:
 			await get_tree().physics_frame
 		player.drive = Vector3.ZERO
 		if Time.get_ticks_msec() - t0 > 25000:
-			_note("stuck walking to (%.1f, %.1f)" % [q.x, q.y], false)
+			var col := player.get_last_slide_collision()
+			var hit := ""
+			if col:
+				var cn: Node = col.get_collider()
+				hit = " against %s at (%.1f, %.2f, %.1f)" % [str(cn.get_path()) if cn else "?", col.get_position().x, col.get_position().y, col.get_position().z]
+			_note("stuck walking to (%.1f, %.1f)%s" % [q.x, q.y, hit], false)
 			break
 	player.drive = Vector3.ZERO
 	player.velocity = Vector3.ZERO

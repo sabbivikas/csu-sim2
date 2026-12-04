@@ -103,6 +103,8 @@ var falls: Array = []           # safety-net catches: {at, back, msec} (also pri
 var _safe := Vector3.INF        # the last floor stood on (updated every 0.25 s on the ground)
 var _safe_t := 0.0
 var _end_pos := Vector3.INF     # where the last physics frame left the player (a jump from it means placed)
+var _safe_before := Vector3.INF # the last floor before the latest placement
+var _placed := Vector3.INF      # where the latest placement put the player
 var _ray := PhysicsRayQueryParameters3D.new()
 var _col := KinematicCollision3D.new()
 
@@ -129,6 +131,7 @@ func _ready() -> void:
 	probe.radius = 0.25
 	arm.shape = probe
 	arm.add_excluded_object(get_rid())
+	collision_layer = 2                # the player's own layer (nothing else needs to hit it)
 	collision_mask = 1 | 4 | 16 | 32   # one collision world: outdoors, interiors, loose things, people
 	arm.collision_mask = WALL_MASK
 	_pivot.add_child(arm)
@@ -467,31 +470,40 @@ func _physics_process(dt: float) -> void:
 
 ## The safety net (owner, 3 Dec 2026): a drop of NET_DROP below the last floor stood on, or below the world, puts
 ## the player back on that floor at once, with no fall, and logs where it happened so the hole can be found.
-## Being placed (by a tour, the elevator scripts, a seat) counts as standing where you were put.
+## Being placed (by a tour, a seat, the home's start spots) is not a fall: the drop is measured from where you were
+## put, and a catch then goes back to the last floor stood on before (or the placement, if there was none).
 func _net(dt: float) -> void:
 	var p := global_position
 	if _end_pos != Vector3.INF and _end_pos.distance_to(p) > 2.5 and velocity.length() * dt < 2.5:
-		_safe = p                                # placed, not moved
-	if is_on_floor() and toy == "":
+		if _safe != Vector3.INF:
+			_safe_before = _safe
+		_safe = Vector3.INF                      # placed, not moved
+		_placed = p
+	if is_on_floor() and toy == "" and p.y > WORLD_BOTTOM:
 		_safe_t += dt
 		if _safe_t >= 0.25 or _safe == Vector3.INF:
 			_safe_t = 0.0
 			_safe = p
-	elif _safe != Vector3.INF and (p.y < _safe.y - NET_DROP or p.y < WORLD_BOTTOM):
-		var rec := {"at": p, "back": _safe, "msec": Time.get_ticks_msec()}
-		falls.append(rec)
-		print("SAFETY NET: fell to (%.2f, %.2f, %.2f), put back at (%.2f, %.2f, %.2f)" % [p.x, p.y, p.z, _safe.x, _safe.y, _safe.z])
-		global_position = _safe + Vector3(0, 0.05, 0)
-		velocity = Vector3.ZERO
-		speed = 0.0
-		gliding = false
-		if toy == "swing":
-			_end_swing(true)
-		toy = ""
-	elif _safe == Vector3.INF and p.y < WORLD_BOTTOM:
-		global_position = Vector3(p.x, 1.0, p.z)
-		velocity = Vector3.ZERO
-	_end_pos = global_position
+	else:
+		var ref := _safe if _safe != Vector3.INF else _placed
+		if (ref != Vector3.INF and p.y < ref.y - NET_DROP) or p.y < WORLD_BOTTOM:
+			var back := _safe
+			if back == Vector3.INF:
+				back = _safe_before if _safe_before != Vector3.INF else ref
+			if back == Vector3.INF or back.y < WORLD_BOTTOM:
+				back = Vector3(p.x, 1.0, p.z)
+			falls.append({"at": p, "back": back, "msec": Time.get_ticks_msec()})
+			print("SAFETY NET: fell to (%.2f, %.2f, %.2f), put back at (%.2f, %.2f, %.2f)" % [p.x, p.y, p.z, back.x, back.y, back.z])
+			global_position = back + Vector3(0, 0.05, 0)
+			p = global_position
+			_safe = back
+			velocity = Vector3.ZERO
+			speed = 0.0
+			gliding = false
+			if toy == "swing":
+				_end_swing(true)
+			toy = ""
+	_end_pos = p
 
 
 func _move(dt: float, f: float, s: float, moving: bool, sprint: bool, want: float) -> void:

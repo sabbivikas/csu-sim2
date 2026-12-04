@@ -64,7 +64,7 @@ func _day() -> void:
 	var H: float = home.H
 	var Y3: float = home.Y3
 	# 1. In from the pavement, walked.
-	_place(W(0, 0.3, -2.4), home.yaw_of(0, 1))
+	_place(W(0, 0.3, -3.5), home.yaw_of(0, 1))      # past the street-door zone (v -3.2 to 0.25)
 	await _wait(1.0)
 	await _snap("00_street_door")
 	_note("outside before the door", not interiors.inside)
@@ -107,7 +107,8 @@ func _day() -> void:
 	await _cam_snap("06_corridor_floor3", W(-5.0, Y3 + 1.6, 13.0), W(-31.0, Y3 + 1.2, 13.0), 65.0)
 	await _walk([P2(-21.5, 13.0)])
 	await _wait(0.8)
-	await _walk([P2(-21.5, 11.0), P2(-21.0, 9.5)])
+	# In past the island: its stools (and whoever sits on one) are solid since the physics round (3 Dec 2026).
+	await _walk([P2(-21.5, 11.0), P2(-21.9, 10.2), P2(-21.9, 9.4)])
 	var z: Dictionary = interiors._zone(player.global_position)
 	_note("in apartment 301 (%s)" % String(z.get("text", "")).substr(0, 40), String(z.get("text", "")).begins_with("Apartment 301"))
 	_note("roommates drawn", home._mates_node != null and home._mates_node.visible)
@@ -120,7 +121,7 @@ func _day() -> void:
 	await _cam_snap("12_bathroom1", W(-25.6, Y3 + 1.7, 9.3), W(-30.5, Y3 + 0.6, 9.3), 85.0)
 	await _cam_snap("13_fireplace", W(-20.2, Y3 + 1.5, 3.6), W(-18.0, Y3 + 0.7, 0.8), 70.0)
 	# 5. A window view: the real city at this height, looking north up East 19th / across Euclid.
-	await _walk([P2(-23.0, 6.0), P2(-23.8, 1.3)])
+	await _walk([P2(-23.2, 9.0), P2(-23.2, 6.0), P2(-23.4, 1.3)])      # clear of the sofa's back and the corner bed
 	await _cam_snap("14_window_view_north", W(-23.8, Y3 + 1.6, 1.0), W(-23.8, Y3 + 1.0, -60.0), 70.0)
 	await _cam_snap("15_window_view_west", W(-30.2, Y3 + 1.6, 2.05), W(-90.0, Y3 - 2.0, 2.05), 70.0)
 	# 6. The sofa and the TV.

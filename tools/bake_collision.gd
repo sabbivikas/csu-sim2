@@ -77,14 +77,22 @@ func _run() -> void:
 			_doorway_gates(id)
 	if interiors.has("in_SC_hall") and not interiors["in_SC_hall"].done:
 		_sc_join_gates()
+	# Walls as thin boxes (see _box_walls), except where a doorway is cut at run time.
+	var cuts := _runtime_cuts()
 	for id in interiors:
 		var r: Node3D = interiors[id].root
-		root.remove_child(r)
-		if interiors[id].done:
-			r.free()
-		else:
-			_save(r, DIR + "/" + id + ".scn")
-		interiors[id].erase("root")
+		if not r.has_meta("basement_slab"):
+			_basement_slab(r)
+			r.set_meta("basement_slab", true)
+			interiors[id].done = false
+	for id in interiors:
+		var r: Node3D = interiors[id].root
+		if not r.has_meta("walls_boxed"):
+			_box_walls(r, cuts.get(id, []))
+			r.set_meta("walls_boxed", true)
+			interiors[id].done = false
+	for i in 3:
+		await physics_frame
 	# 2. Tiles: their props' solids, the shells cut per interior, the ground.
 	for f in files:
 		if not f.begins_with("t_"):
@@ -97,8 +105,266 @@ func _run() -> void:
 		_shells(root)
 		root.set_meta("collision_pass", true)
 		_save(root, DIR + "/" + f)
+	# The interiors stayed in the physics world for the shell claims (_covered); now they are saved.
+	for id in interiors:
+		var r: Node3D = interiors[id].root
+		root.remove_child(r)
+		if interiors[id].done:
+			r.free()
+		else:
+			_save(r, DIR + "/" + id + ".scn")
+		interiors[id].erase("root")
 	print("collision pass: %s in %.1f s" % [str(_stats), (Time.get_ticks_msec() - t0) / 1000.0])
 	quit()
+
+
+# --- basement slabs ------------------------------------------------------------------------------------------------
+# The class buildings' basements had no floor under their stair (the physics fuzz fell through it to below the world
+# in BU, PE and HS, 3 Dec 2026). Nothing lies under a basement, so every basement zone (y0 below -1 m) gets a floor
+# slab over its whole outline, 5 mm under the floor measured by rays in it.
+
+func _basement_slab(root: Node3D) -> void:
+	var space := self.root.get_world_3d().direct_space_state
+	var faces := PackedVector3Array()
+	for z in root.get_meta("zones", []):
+		if float(z.y0) > -1.0:
+			continue
+		var poly: PackedVector2Array = z.poly
+		var tri := Geometry2D.triangulate_polygon(poly)
+		if tri.is_empty():
+			continue
+		# The floor height: the most common ray hit inside the zone (cm buckets).
+		var votes := {}
+		var r := Rect2(poly[0], Vector2.ZERO)
+		for q in poly:
+			r = r.expand(q)
+		for i in 12:
+			for j in 12:
+				var q := r.position + r.size * Vector2((i + 0.5) / 12.0, (j + 0.5) / 12.0)
+				if not Geometry2D.is_point_in_polygon(q, poly):
+					continue
+				var rq := PhysicsRayQueryParameters3D.create(Vector3(q.x, float(z.y0) + 1.2, q.y), Vector3(q.x, float(z.y0) - 1.5, q.y), IN_LAYER)
+				var h := space.intersect_ray(rq)
+				if not h.is_empty() and Vector3(h.normal).y > 0.9:
+					var k := roundi(Vector3(h.position).y * 100.0)
+					votes[k] = int(votes.get(k, 0)) + 1
+		if votes.is_empty():
+			continue
+		var best: int = votes.keys()[0]
+		for k in votes:
+			if votes[k] > votes[best]:
+				best = k
+		var fy := best / 100.0 - 0.005
+		for t in range(0, tri.size(), 3):
+			for k in 3:
+				var q: Vector2 = poly[tri[t + k]]
+				faces.append(Vector3(q.x, fy, q.y))
+	if faces.is_empty():
+		return
+	var body := StaticBody3D.new()
+	body.name = "BasementSlab"
+	body.collision_layer = IN_LAYER
+	body.collision_mask = 0
+	var cs := CollisionShape3D.new()
+	var sh := ConcavePolygonShape3D.new()
+	sh.backface_collision = true
+	sh.set_faces(faces)
+	cs.shape = sh
+	body.add_child(cs)
+	root.add_child(body)
+	_stats["basement_slab_tris"] = _stats.get("basement_slab_tris", 0) + faces.size() / 3
+
+
+# --- walls as boxes -------------------------------------------------------------------------------------------------
+# Jolt lets a capsule sliding fast along a zero-thickness wall (two triangles of a triangle mesh) sink up to 0.1 m
+# into it, and with a larger safe margin go through it (measured 3 Dec 2026: tools/test/physics_test.gd fuzz, and a
+# run at the Innerlink wall in in_UR at 0.5 rad, 6.5 m/s). The same wall as a 0.1 m box holds the capsule at 0.30 m
+# or more. So every rectangular vertical face of an interior's static collision (two triangles sharing an edge, at
+# least 0.3 m by 0.3 m) becomes a BoxShape3D 0.1 m thick centred on the face, and leaves the triangle mesh.
+# Faces within 0.6 m of a doorway cut at run time (classbuildings.gd il_joins spans, sc_join.gd join segments) stay
+# triangles, which those scripts clip.
+
+const WALL_T := 0.1
+const WALL_PER_BODY := 200
+
+
+## chunk id -> [[a: Vector2, b: Vector2, y0, y1]]: the wall spans cut out at run time.
+func _runtime_cuts() -> Dictionary:
+	var out := {}
+	for id in interiors:
+		var r: Node3D = interiors[id].root
+		if r.has_meta("il_joins"):
+			var j: Dictionary = r.get_meta("il_joins")
+			var y := float(j.get("y", 0.0))
+			for sp: Array in j.get("spans", []):
+				if not out.has(j.chunk):
+					out[j.chunk] = []
+				out[j.chunk].append([Vector2(sp[0], sp[1]), Vector2(sp[2], sp[3]), y - 0.5, float(j.get("ytop", y + 3.3)) + 0.5])
+		if r.has_meta("join"):
+			var jn: Dictionary = r.get_meta("join")
+			for sg: Array in jn.get("segs", []):
+				if not out.has("in_SC"):
+					out["in_SC"] = []
+				out["in_SC"].append([Vector2(sg[0]), Vector2(sg[1]), float(jn.y0) - 0.5, float(jn.y1) + 0.5])
+	return out
+
+
+func _box_walls(root: Node3D, cuts: Array) -> void:
+	var made := 0
+	var wb: StaticBody3D = null
+	for cs: CollisionShape3D in root.find_children("*", "CollisionShape3D", true, false):
+		if not (cs.shape is ConcavePolygonShape3D) or not (cs.get_parent() is StaticBody3D):
+			continue
+		var skip := false
+		var a: Node = cs
+		while a != null and a != root:
+			var nm := String(a.name)
+			if nm.begins_with("Lift") or nm.begins_with("Door") or nm.begins_with("Gate") or nm.begins_with("Loose") or a is AnimatableBody3D:
+				skip = true
+			a = a.get_parent()
+		if skip:
+			continue
+		var sh: ConcavePolygonShape3D = cs.shape
+		var f := sh.get_faces()
+		var gx: Transform3D = cs.global_transform
+		var nt := f.size() / 3
+		var edge := {}
+		var mate := PackedInt32Array()
+		mate.resize(nt)
+		mate.fill(-1)
+		var nrm := []
+		for t in nt:
+			var n := (f[t * 3 + 1] - f[t * 3]).cross(f[t * 3 + 2] - f[t * 3])
+			nrm.append(n.normalized() if n.length() > 1e-6 else Vector3.ZERO)
+		for t in nt:
+			if absf((gx.basis * nrm[t]).normalized().y) > 0.05 or nrm[t] == Vector3.ZERO:
+				continue
+			for e in 3:
+				# Only across a diagonal edge (rising and running): a wall rectangle's two triangles share one; a
+				# vertical or level edge is shared with the next wall piece, which would pair the wrong triangles.
+				var e0: Vector3 = f[t * 3 + e]
+				var e1: Vector3 = f[t * 3 + (e + 1) % 3]
+				var de := gx.basis * (e1 - e0)
+				if absf(de.y) < 0.01 or Vector2(de.x, de.z).length() < 0.01:
+					continue
+				var k0 := (e0 * 200.0).round()
+				var k1 := (e1 * 200.0).round()
+				var key := [k0, k1] if str(k0) < str(k1) else [k1, k0]
+				var ks := str(key)
+				if edge.has(ks):
+					var o: int = edge[ks]
+					if mate[o] < 0 and mate[t] < 0 and absf(nrm[o].dot(nrm[t])) > 0.999:
+						mate[o] = t
+						mate[t] = o
+				else:
+					edge[ks] = t
+		var drop := {}
+		var tri_keep := PackedVector3Array()
+		var body: StaticBody3D = cs.get_parent()
+		for t in nt:
+			var o := mate[t]
+			if o < t:
+				continue
+			var pts: Array[Vector3] = []
+			for q in [f[t * 3], f[t * 3 + 1], f[t * 3 + 2], f[o * 3], f[o * 3 + 1], f[o * 3 + 2]]:
+				var w: Vector3 = gx * q
+				var dup := false
+				for r in pts:
+					if r.distance_to(w) < 0.005:
+						dup = true
+				if not dup:
+					pts.append(w)
+			if pts.size() != 4:
+				continue
+			var ys: Array = pts.map(func(q): return q.y)
+			var ylo: float = ys.min()
+			var yhi: float = ys.max()
+			var lo := pts.filter(func(q): return absf(q.y - ylo) < 0.01)
+			var hi := pts.filter(func(q): return absf(q.y - yhi) < 0.01)
+			if lo.size() != 2 or hi.size() != 2 or yhi - ylo < 0.3:
+				continue
+			var a2 := Vector2(lo[0].x, lo[0].z)
+			var b2 := Vector2(lo[1].x, lo[1].z)
+			var c2 := Vector2(hi[0].x, hi[0].z)
+			var d2 := Vector2(hi[1].x, hi[1].z)
+			# a rectangle: the top edge over the bottom one
+			if not ((c2.distance_to(a2) < 0.01 and d2.distance_to(b2) < 0.01) or (c2.distance_to(b2) < 0.01 and d2.distance_to(a2) < 0.01)):
+				continue
+			var ln := a2.distance_to(b2)
+			if ln < 0.3:
+				continue
+			var u := (b2 - a2) / ln
+			var nv := Vector2(-u.y, u.x)
+			# Stretches of this wall that a run-time cut may open: [t0, t1] along it (0.3 m spare each side).
+			var holes := []
+			for c in cuts:
+				if yhi < c[2] or ylo > c[3]:
+					continue
+				if absf((c[0] - a2).dot(nv)) > 0.6 or absf((c[1] - a2).dot(nv)) > 0.6:
+					continue
+				var t0: float = minf((c[0] - a2).dot(u), (c[1] - a2).dot(u)) - 0.3
+				var t1: float = maxf((c[0] - a2).dot(u), (c[1] - a2).dot(u)) + 0.3
+				if t1 > 0.0 and t0 < ln:
+					holes.append(Vector2(maxf(t0, 0.0), minf(t1, ln)))
+			holes.sort_custom(func(x, y): return x.x < y.x)
+			# The pieces outside them become boxes; the stretches inside stay triangles (full height) for the cut.
+			var pieces := []
+			var at := 0.0
+			for h: Vector2 in holes:
+				if h.x > at:
+					pieces.append(Vector2(at, h.x))
+				at = maxf(at, h.y)
+			if at < ln:
+				pieces.append(Vector2(at, ln))
+			var inv := gx.affine_inverse()
+			for h: Vector2 in holes:
+				var p0 := a2 + u * h.x
+				var p1 := a2 + u * h.y
+				var q0 := Vector3(p0.x, ylo, p0.y); var q1 := Vector3(p1.x, ylo, p1.y)
+				var q2 := Vector3(p1.x, yhi, p1.y); var q3 := Vector3(p0.x, yhi, p0.y)
+				tri_keep.append_array([inv * q0, inv * q1, inv * q2, inv * q0, inv * q2, inv * q3])
+			var bs := Basis(Vector3(u.x, 0, u.y), Vector3.UP, Vector3(-u.y, 0, u.x))
+			for pc: Vector2 in pieces:
+				var pl := pc.y - pc.x
+				if pl < 0.05:
+					continue
+				if pl < 0.3:                 # too short for a box: keep it as triangles
+					var r0 := a2 + u * pc.x
+					var r1 := a2 + u * pc.y
+					tri_keep.append_array([inv * Vector3(r0.x, ylo, r0.y), inv * Vector3(r1.x, ylo, r1.y), inv * Vector3(r1.x, yhi, r1.y),
+						inv * Vector3(r0.x, ylo, r0.y), inv * Vector3(r1.x, yhi, r1.y), inv * Vector3(r0.x, yhi, r0.y)])
+					continue
+				var mid := a2 + u * ((pc.x + pc.y) * 0.5)
+				var box := BoxShape3D.new()
+				box.size = Vector3(pl, yhi - ylo, WALL_T)
+				# In bodies of their own, WALL_PER_BODY each: Jolt refuses one body holding thousands of shapes beside a
+				# large triangle mesh ("compound hierarchy is too deep").
+				if wb == null or wb.get_child_count() >= WALL_PER_BODY:
+					wb = StaticBody3D.new()
+					wb.name = "Walls_%d" % (made / WALL_PER_BODY)
+					wb.collision_layer = body.collision_layer
+					wb.collision_mask = 0
+					root.add_child(wb)
+				var ncs := CollisionShape3D.new()
+				ncs.name = "Wall_%d" % made
+				ncs.shape = box
+				wb.add_child(ncs)
+				ncs.global_transform = Transform3D(bs, Vector3(mid.x, (ylo + yhi) * 0.5, mid.y))
+				made += 1
+			drop[t] = true
+			drop[o] = true
+		if drop.is_empty():
+			continue
+		var keep := tri_keep
+		for t in nt:
+			if not drop.has(t):
+				keep.append_array([f[t * 3], f[t * 3 + 1], f[t * 3 + 2]])
+		var ns := ConcavePolygonShape3D.new()
+		ns.backface_collision = sh.backface_collision
+		ns.set_faces(keep)
+		cs.shape = ns
+	_stats["wall_boxes"] = _stats.get("wall_boxes", 0) + made
+	print("  walls boxed in %s: %d" % [root.name, made])
 
 
 # --- 1. solids ----------------------------------------------------------------------------------------------------
@@ -468,7 +734,12 @@ func _claim(piece: Array, ids: Array) -> String:
 		for z in interiors[id].zones:
 			if c.y < z.y0 - 0.6 or c.y > z.y1 + 0.6 or not z.box.grow(GROW).has_point(q):
 				continue
-			if Geometry2D.is_point_in_polygon(q, z.poly) or _poly_dist(q, z.poly) <= GROW:
+			if Geometry2D.is_point_in_polygon(q, z.poly):
+				got = true
+				break
+			# Just outside the interior: only where the interior has its own wall right behind the shell. Where it
+			# has none (the Lofts' north side, 3 Dec 2026) the shell stays, or the building is open to the street.
+			if _poly_dist(q, z.poly) <= GROW and _covered(piece):
 				got = true
 				break
 		if not got:
@@ -484,6 +755,33 @@ func _claim(piece: Array, ids: Array) -> String:
 			who.append(id)
 	who.sort()
 	return "+".join(who)
+
+
+## Whether an interior wall stands within GROW + 0.6 m of this shell piece, on one side of it, over all of it (three
+## rays from points near its corners). A level piece (roof, floor) counts as covered.
+func _covered(piece: Array) -> bool:
+	var n: Vector3 = (piece[1] - piece[0]).cross(piece[2] - piece[0])
+	if n.length() < 1e-6:
+		return true
+	n = n.normalized()
+	if absf(n.y) > 0.7:
+		return true
+	n = Vector3(n.x, 0, n.z).normalized()
+	var c: Vector3 = (piece[0] + piece[1] + piece[2]) / 3.0
+	var space := root.get_world_3d().direct_space_state
+	for side in [1.0, -1.0]:
+		var all := true
+		for k in 3:
+			var o: Vector3 = c.lerp(piece[k], 0.7)
+			var q := PhysicsRayQueryParameters3D.create(o + n * side * 0.02, o + n * side * (GROW + 0.6), IN_LAYER)
+			q.hit_back_faces = true
+			var h := space.intersect_ray(q)
+			if h.is_empty() or absf(Vector3(h.normal).dot(n)) < 0.7:
+				all = false
+				break
+		if all:
+			return true
+	return false
 
 
 func _poly_dist(q: Vector2, poly: PackedVector2Array) -> float:

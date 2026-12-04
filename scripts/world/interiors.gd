@@ -135,10 +135,10 @@ func _floors(y: float) -> void:
 				if c.has_meta("y_range"):
 					_parts.append([c, c.get_meta("y_range")])
 	for pr in _parts:
-		var node: Node3D = pr[0]
-		if not is_instance_valid(node):
+		if not is_instance_valid(pr[0]):         # its chunk was unloaded (checked before a typed assignment, which errors)
 			_parts_dirty = true
 			continue
+		var node: Node3D = pr[0]
 		var r: Vector2 = pr[1]
 		var want := show_all or (y >= r.x and y <= r.y)
 		if node.visible != want:

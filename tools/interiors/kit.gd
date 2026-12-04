@@ -316,6 +316,19 @@ func door(at: Transform3D, opts := {}) -> Label3D:
 
 
 func _leaf(lat: Transform3D, s: float, lw: float, h: float, opts: Dictionary, shut: bool) -> void:
+	# A leaf drawn open is not solid (see door()): the collision bake takes the kits' solid boxes and panes, so turn
+	# them off while it is drawn. Before this, the Lofts stair door, drawn open at 100 degrees, blocked the stair.
+	var kc: bool = k.collide
+	var gc: bool = g.collide
+	if not shut:
+		k.collide = false
+		g.collide = false
+	_leaf_draw(lat, s, lw, h, opts, shut)
+	k.collide = kc
+	g.collide = gc
+
+
+func _leaf_draw(lat: Transform3D, s: float, lw: float, h: float, opts: Dictionary, shut: bool) -> void:
 	var t := 0.022
 	var col = opts.get("leaf", DOOR_WOOD)
 	var X := func(a: float) -> float: return a * s

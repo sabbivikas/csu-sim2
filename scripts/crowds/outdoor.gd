@@ -315,6 +315,16 @@ func _steer(w: Dictionary, speed: float, dt: float) -> float:
 	if bo == null or dt <= 0.0:
 		return 1.0
 	var u := Vector2(sin(w.heading), cos(w.heading))
+	# Never into the player (owner, 3 Dec 2026: nobody overlaps): no step that ends within 0.65 m of the player and
+	# closer than before; the walker waits (and the avoidance below sidesteps).
+	var pp: Vector3 = main.player.global_position
+	if pp.y < 2.5:
+		var here := Vector2(w.x, w.z) + dg
+		var dn := (here + u * speed * dt).distance_to(Vector2(pp.x, pp.z))
+		if dn < 0.65 and dn < here.distance_to(Vector2(pp.x, pp.z)):
+			bo.steer(Vector2i(crowd.get_instance_id(), w.id), Vector3(w.x, 0.0, w.z), Vector3(u.x, 0.0, u.y) * speed)
+			w["dodge"] = dg + Vector2(-u.y, u.x) * 0.5 * dt
+			return 0.0
 	var want := Vector3(u.x, 0.0, u.y) * speed
 	var safe: Vector3 = bo.steer(Vector2i(crowd.get_instance_id(), w.id), Vector3(w.x, 0.0, w.z), want)
 	var along := 1.0

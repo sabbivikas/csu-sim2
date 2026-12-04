@@ -264,8 +264,26 @@ func _level(code: String, i: int) -> void:
 				var t := a.distance_to(q)
 				opens.append([t - gp[1], t + gp[1], y - 1.0, y + 9.0])
 		P.K.wall(a, c, y, y + 1.07, SPANDREL, opens, true)
-		P.box(Vector3(minf(a.x, c.x) - 0.02, y + 1.07, minf(a.y, c.y) - 0.02), Vector3(maxf(a.x, c.x) + 0.02, y + 1.12, maxf(a.y, c.y) + 0.02),
-			g.top_rail if top else SPANDREL)
+		# The cap along the wall, broken at its openings. (It was one axis-aligned box over the wall's ends: on a garage
+		# set at an angle that drew a 5 cm sheet over the whole level at 1.07 m, across the vehicle mouth too, which
+		# the collision bake then made solid, 3 Dec 2026.)
+		var dir := (c - a) / L
+		var cap_at := Transform3D(Basis(Vector3(dir.x, 0, dir.y), Vector3.UP, Vector3(-dir.y, 0, dir.x)), Vector3(a.x, y, a.y))
+		var spans := [[-0.02, L + 0.02]]
+		for op in opens:
+			var nxt := []
+			for sp in spans:
+				if op[1] <= sp[0] or op[0] >= sp[1]:
+					nxt.append(sp)
+					continue
+				if op[0] > sp[0]:
+					nxt.append([sp[0], op[0]])
+				if op[1] < sp[1]:
+					nxt.append([op[1], sp[1]])
+			spans = nxt
+		for sp in spans:
+			if sp[1] - sp[0] > 0.01:
+				P.K.box(cap_at, Vector3(sp[0], 1.07, -0.12), Vector3(sp[1], 1.12, 0.12), g.top_rail if top else SPANDREL)
 		if i == 0 and opens.is_empty():
 			# Level 1: grey ribbed panels part way up between the columns (G4), open above.
 			var n := int(L / 8.1)

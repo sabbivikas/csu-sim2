@@ -332,6 +332,9 @@ func _corridor(k: int) -> void:
 		WL("u", 11.9, -10.2, -7.2, y0, yc, BEIGE, [{"a": -9.1, "b": -8.1, "hi": 2.15}])
 		WL("v", -10.1, 11.8, 14.2, y0, yc, BEIGE)
 		_apt_door(-8.6, 11.9, k, -1, str(n + 2), true)
+		# The north wall's opening at u -7 needs its door too: without it the corridor opened into the unbuilt
+		# apartment and out of the building (physics fuzz, 3 Dec 2026).
+		_apt_door(-7.0, 14.1, k, 1, str(n + 1), true)
 		skirt(-10.0, 12.05, -7.2, 12.05, y0, -8.0, 13.0, [[0.9, 1.9]])
 	skirt(west, 13.95, -4.2, 13.95, y0, -8.0, 13.0)
 	# Ceiling lights every 6 m, an exit sign by the stair, a fire extinguisher cabinet and the trash chute door

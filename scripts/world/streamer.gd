@@ -293,7 +293,9 @@ func _advance() -> void:
 	while not _queue.is_empty() and _http.size() < (MAX_FETCH_START if starting else MAX_FETCH):
 		var c: Dictionary = _queue.pop_front()
 		if ResourceLoader.exists(c.path):
-			if OS.has_feature("web"):
+			# Headless (tests, tools): no loader threads. The dummy renderer's mesh store is not thread-safe, and threaded
+			# loads there crashed the physics tests (3 Dec 2026).
+			if OS.has_feature("web") or DisplayServer.get_name() == "headless":
 				_pending[c.id] = "load"
 			else:
 				ResourceLoader.load_threaded_request(c.path, "PackedScene")
