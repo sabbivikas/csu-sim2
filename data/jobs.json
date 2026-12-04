@@ -1,0 +1,854 @@
+{
+ "about": "Jobs (overnight build, 4 Dec 2026, jobs agent). Read by scripts/econ/jobs_rules.gd, relay/src/rules/jobs.js, scripts/features/jobs.gd and budget.gd. Money in cents. Slots are weekly shifts in college time (scripts/world/college.gd: 1 real day = 1 college week); 'days' uses mon..sun ranges like data/hours.json; 'open' is the place's real opening hours (data/hours.json or research/jobs-2026-12-04.md) and every slot lies inside it. 'at' is world metres [x, y, z] (data/places.json 'at' for off-campus places; interior meta for on-campus desks). campus: on-campus employer; f1: F-1 students may take it (on campus only, S6/S7). Sources: research/jobs-2026-12-04.md (S-numbers there).",
+ "checked": "2026-12-04",
+ "rules": {
+  "min_wage_cents": 1100,
+  "tipped_wage_cents": 550,
+  "f1_week_hours": 20,
+  "campus_week_hours": 20,
+  "max_week_hours": 40,
+  "max_jobs": 3,
+  "early_h": 0.5,
+  "late_h": 1.0,
+  "grace_h": 1.0,
+  "min_real_s": 60,
+  "fire_after_misses": 3,
+  "worked_keep": 40,
+  "_src": "min wage and tipped wage: S1, S3/S4 (Ohio 2026); F-1 20 h on campus only: S6, S7; CSU student employees 20 h/week in semester, 40 in breaks: S2 (semesters run back to back in college time, so the 20 h cap always applies); early/late/grace windows, firing after 3 misses, 3 jobs at most: game rules"
+ },
+ "tasks": {
+  "serve": {
+   "target": 12,
+   "label": "Serve the line: tap the dish each student asks for"
+  },
+  "orders": {
+   "target": 10,
+   "label": "Take orders at the counter: ring up what the customer asks for"
+  },
+  "sandwich": {
+   "target": 8,
+   "label": "Build sandwiches: add the ingredients in the order on the ticket"
+  },
+  "pizza": {
+   "target": 8,
+   "label": "Make pizzas: put the toppings on the ticket, then into the oven"
+  },
+  "coffee": {
+   "target": 10,
+   "label": "Make drinks: pick the drink and size on the ticket"
+  },
+  "tables": {
+   "target": 8,
+   "label": "Wait tables: take each table's order and bring it out"
+  },
+  "info": {
+   "target": 10,
+   "label": "Answer questions: point visitors to the right building"
+  },
+  "shelve": {
+   "target": 12,
+   "label": "Shelve returned books: put each call number in its place"
+  },
+  "swipe": {
+   "target": 15,
+   "label": "Swipe Viking Cards at the desk: let in valid cards, turn away expired ones"
+  },
+  "scan": {
+   "target": 15,
+   "label": "Check parking permits at the garage: valid permit or not"
+  },
+  "idcheck": {
+   "target": 12,
+   "label": "Print Viking Cards: match each photo to the right name"
+  },
+  "tour": {
+   "target": 4,
+   "label": "Lead the tour: walk your group to each stop"
+  },
+  "rounds": {
+   "target": 3,
+   "label": "Do your rounds: check in at each point"
+  },
+  "tutor": {
+   "target": 8,
+   "label": "Tutor: work through each student's problem"
+  }
+ },
+ "costs": {
+  "phone_cents_month": 2500,
+  "books_cents_semester": 50000,
+  "food_plans": {
+   "groceries": {
+    "cents_week": 7900,
+    "label": "Groceries (cook at home)"
+   },
+   "weekly14": {
+    "cents_week": 13380,
+    "label": "Meal plan: Weekly 14 ($2,007 a semester)"
+   }
+  },
+  "swipe_cents": 1100,
+  "_src": "phone: cheapest prepaid unlimited $25/month (S24, approximate); books: CSU cost of attendance $1,000/yr = $500 a semester (S12); groceries: USDA thrifty one-person about $305-383/month (S23, approximate) = $79 a week; Weekly 14 meal plan $2,007 per semester (S8) over 15 weeks; one meal at the Viking Marketplace door: lunch $11.00 (S11, approximate). College month = 4 college weeks (data/college.json)."
+ },
+ "casa": "Not added. The owner's 'Casa' is most likely CASSA Kitchen & Catering, formerly at 1900 Euclid Ave (S25-S29): the downtown site is closed (the For Lease storefront in data/places.json) and the business is now in Rocky River. research/jobs-2026-12-04.md section 5.",
+ "jobs": [
+  {
+   "id": "vm_food",
+   "place": "Viking Marketplace",
+   "role": "Student Food Service Worker",
+   "wage_cents": 1100,
+   "tipped": false,
+   "campus": true,
+   "f1": true,
+   "at": [
+    -34.06,
+    4.6,
+    19.3
+   ],
+   "open": {
+    "mon-fri": "07:30-20:00",
+    "sat": "08:00-19:00",
+    "sun": "08:00-20:00"
+   },
+   "slots": [
+    {
+     "days": "mon-fri",
+     "start": 11,
+     "hours": 4
+    },
+    {
+     "days": "mon-thu",
+     "start": 16,
+     "hours": 4
+    },
+    {
+     "days": "sat-sun",
+     "start": 11,
+     "hours": 4
+    }
+   ],
+   "task": "serve",
+   "src": "Aramark (Viking Food Co.) Student Food Service Worker $11/h (research S21); hours: data/hours.json viking_marketplace (S3); location Student Center floor 2 (S10)",
+   "status": "approximate (pay from a job-board snippet; hours are the operator's current week)",
+   "where": "Student Center, floor 2",
+   "hours_key": "viking_marketplace"
+  },
+  {
+   "id": "cfa",
+   "place": "Chick-fil-A (Student Center)",
+   "role": "Food Production Worker",
+   "wage_cents": 1500,
+   "tipped": false,
+   "campus": true,
+   "f1": true,
+   "at": [
+    4.28,
+    4.6,
+    27.55
+   ],
+   "open": {
+    "mon": "10:30-22:00",
+    "tue-fri": "10:30-20:00",
+    "sat": "10:30-16:00",
+    "sun": "closed"
+   },
+   "slots": [
+    {
+     "days": "mon-fri",
+     "start": 11,
+     "hours": 4
+    },
+    {
+     "days": "mon-fri",
+     "start": 15,
+     "hours": 4
+    },
+    {
+     "days": "sat",
+     "start": 11,
+     "hours": 4
+    }
+   ],
+   "task": "orders",
+   "src": "Aramark Chick-fil-A at CSU Food Production Worker $15-16/h (S21, snippet); hours data/hours.json chick_fil_a (S3)",
+   "status": "approximate (pay from a job-board snippet)",
+   "where": "Student Center food court",
+   "hours_key": "chick_fil_a"
+  },
+  {
+   "id": "sc_info",
+   "place": "Student Center Info Desk",
+   "role": "Information Desk Assistant",
+   "wage_cents": 1100,
+   "tipped": false,
+   "campus": true,
+   "f1": true,
+   "at": [
+    -12.6,
+    0.0,
+    60.0
+   ],
+   "open": {
+    "mon-thu": "07:00-22:00",
+    "fri": "07:00-20:00",
+    "sat-sun": "08:00-16:00"
+   },
+   "slots": [
+    {
+     "days": "mon-fri",
+     "start": 8,
+     "hours": 4
+    },
+    {
+     "days": "mon-thu",
+     "start": 17,
+     "hours": 4
+    },
+    {
+     "days": "sat-sun",
+     "start": 10,
+     "hours": 4
+    }
+   ],
+   "task": "info",
+   "src": "Ohio minimum $11.00/h (S1); CENTERS LLC operations roles $10.75-11.25 (S22); desk hours data/hours.json student_center_info_desk (S4)",
+   "status": "approximate (no info-desk posting found; pay set to the Ohio minimum)",
+   "where": "Student Center, Euclid Ave entrance (desk position approximate)",
+   "hours_key": "student_center_info_desk"
+  },
+  {
+   "id": "lib_desk",
+   "place": "Michael Schwartz Library",
+   "role": "Library Student Assistant (service desk, shelving)",
+   "wage_cents": 1100,
+   "tipped": false,
+   "campus": true,
+   "f1": true,
+   "at": [
+    -27.77,
+    0.0,
+    -90.84
+   ],
+   "open": {
+    "mon-thu": "08:00-20:00",
+    "fri": "08:00-17:00",
+    "sat": "closed",
+    "sun": "13:00-20:00"
+   },
+   "slots": [
+    {
+     "days": "mon-thu",
+     "start": 9,
+     "hours": 4
+    },
+    {
+     "days": "mon-thu",
+     "start": 15,
+     "hours": 4
+    },
+    {
+     "days": "fri",
+     "start": 9,
+     "hours": 4
+    },
+    {
+     "days": "sun",
+     "start": 14,
+     "hours": 4
+    }
+   ],
+   "task": "shelve",
+   "src": "Library jobs page: shelving and stack maintenance, service desk support (S17); pay not posted, Ohio minimum used (S1); hours data/hours.json library (S2)",
+   "status": "verified duties; pay approximate (Ohio minimum)",
+   "where": "Library Help Desk, Rhodes Tower floor 1",
+   "hours_key": "library"
+  },
+  {
+   "id": "rec_desk",
+   "place": "Recreation Center",
+   "role": "Front Desk / Operations Assistant",
+   "wage_cents": 1100,
+   "tipped": false,
+   "campus": true,
+   "f1": true,
+   "at": [
+    289.0,
+    0.0,
+    -113.6
+   ],
+   "open": {
+    "mon-thu": "05:45-22:00",
+    "fri": "05:45-21:00",
+    "sat-sun": "09:30-16:30"
+   },
+   "slots": [
+    {
+     "days": "mon-fri",
+     "start": 6,
+     "hours": 4
+    },
+    {
+     "days": "mon-thu",
+     "start": 17,
+     "hours": 4
+    },
+    {
+     "days": "sat-sun",
+     "start": 10,
+     "hours": 4
+    }
+   ],
+   "task": "swipe",
+   "src": "CENTERS LLC PT Operations Assistant at the CSU Rec Center, front desk, $10.75-11.25/h (S22, likely pre-2026: Ohio minimum $11.00 used, S1); hours data/hours.json rec_center (S16)",
+   "status": "approximate (desk position is the building's centre)",
+   "where": "Recreation Center front desk",
+   "hours_key": "rec_center"
+  },
+  {
+   "id": "parking",
+   "place": "Parking & Transportation Services",
+   "role": "Parking Services Student Assistant",
+   "wage_cents": 1100,
+   "tipped": false,
+   "campus": true,
+   "f1": true,
+   "at": [
+    30.93,
+    0.0,
+    -86.0
+   ],
+   "open": {
+    "mon-fri": "09:00-16:00",
+    "sat-sun": "closed"
+   },
+   "slots": [
+    {
+     "days": "mon-fri",
+     "start": 9,
+     "hours": 3
+    },
+    {
+     "days": "mon-fri",
+     "start": 12,
+     "hours": 4
+    }
+   ],
+   "task": "scan",
+   "src": "Parking & Transportation Services, Berkman Hall room 115, Mon-Fri 9am-4pm (S14); pay not posted, Ohio minimum (S1)",
+   "status": "office verified; pay approximate; room 115 is not built, the job starts at Berkman Hall's door",
+   "where": "Berkman Hall 115",
+   "hours_key": ""
+  },
+  {
+   "id": "vcard",
+   "place": "Viking Card Office",
+   "role": "Viking Card Office Student Assistant",
+   "wage_cents": 1100,
+   "tipped": false,
+   "campus": true,
+   "f1": true,
+   "at": [
+    30.93,
+    0.0,
+    -86.0
+   ],
+   "open": {
+    "mon-fri": "09:00-16:00",
+    "sat-sun": "closed"
+   },
+   "slots": [
+    {
+     "days": "mon-fri",
+     "start": 9,
+     "hours": 3
+    },
+    {
+     "days": "mon-fri",
+     "start": 12,
+     "hours": 4
+    }
+   ],
+   "task": "idcheck",
+   "src": "Viking Card Office, Berkman Hall 112, Mon-Fri 9am-4pm (S13; the same page also says Main Classroom 112); pay not posted, Ohio minimum (S1)",
+   "status": "office verified (with that conflict); pay approximate; room 112 not built, the job starts at Berkman Hall's door",
+   "where": "Berkman Hall 112",
+   "hours_key": ""
+  },
+  {
+   "id": "tour",
+   "place": "Undergraduate Admissions (Welcome Center)",
+   "role": "Campus Tour Guide",
+   "wage_cents": 1100,
+   "tipped": false,
+   "campus": true,
+   "f1": true,
+   "at": [
+    273.5,
+    0.0,
+    120.0
+   ],
+   "open": {
+    "mon-fri": "09:00-17:00",
+    "sat-sun": "closed"
+   },
+   "slots": [
+    {
+     "days": "mon-fri",
+     "start": 10,
+     "hours": 2
+    },
+    {
+     "days": "mon-fri",
+     "start": 14,
+     "hours": 2
+    }
+   ],
+   "task": "tour",
+   "src": "Welcome Center, Euclid Commons 100; tours Mon-Fri 10am and 2pm with current CSU students (S20); program name and pay not found, Ohio minimum (S1)",
+   "status": "tour times verified; pay approximate; the stops are the game's choice",
+   "where": "Euclid Commons 100",
+   "stops": [
+    {
+     "name": "Fenn Tower",
+     "at": [
+      257.4,
+      12.9
+     ]
+    },
+    {
+     "name": "Student Center plaza",
+     "at": [
+      -12.6,
+      75.0
+     ]
+    },
+    {
+     "name": "Rhodes Tower and the library",
+     "at": [
+      -16.7,
+      -46.0
+     ]
+    },
+    {
+     "name": "Berkman Hall",
+     "at": [
+      30.9,
+      -80.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tutor",
+   "place": "Tutoring & Academic Success Center",
+   "role": "Peer Tutor",
+   "wage_cents": 1100,
+   "tipped": false,
+   "campus": true,
+   "f1": true,
+   "at": [
+    30.93,
+    0.0,
+    -86.0
+   ],
+   "open": {
+    "mon-thu": "09:00-19:00",
+    "fri": "09:00-16:00",
+    "sat-sun": "closed"
+   },
+   "slots": [
+    {
+     "days": "mon-thu",
+     "start": 10,
+     "hours": 3
+    },
+    {
+     "days": "mon-thu",
+     "start": 15,
+     "hours": 3
+    },
+    {
+     "days": "fri",
+     "start": 10,
+     "hours": 3
+    }
+   ],
+   "task": "tutor",
+   "src": "TASC, Berkman Hall 233, Fall 2026 Mon-Thu 9am-7pm, Fri 9am-4pm; tutors need an A in the course and a 3.0 GPA (S15); pay not found, Ohio minimum (S1)",
+   "status": "location, hours, GPA rule verified; pay approximate",
+   "where": "Berkman Hall 233",
+   "req": {
+    "gpa": 3.0
+   }
+  },
+  {
+   "id": "ra",
+   "place": "Residence Life",
+   "role": "Resident Assistant",
+   "wage_cents": 0,
+   "tipped": false,
+   "campus": true,
+   "f1": true,
+   "at": [
+    273.5,
+    0.0,
+    120.0
+   ],
+   "open": {
+    "daily": "00:00-24:00"
+   },
+   "slots": [
+    {
+     "days": "sun-thu",
+     "start": 20,
+     "hours": 3
+    }
+   ],
+   "task": "rounds",
+   "src": "RA application (2019-20): minimum 2.5 cumulative GPA (S18); The Cauldron (undated, about 2023): RAs $13.60/h, 20 h/week, free meal plan, room billed (S19); one completed semester: owner's brief",
+   "status": "approximate: reward per the owner's brief (reduced rent) plus the free meal plan (S19), not CSU's current pay",
+   "where": "Euclid Commons (Residence Life office, room 198 in 2019)",
+   "req": {
+    "semesters": 1,
+    "gpa": 2.5
+   },
+   "reward": {
+    "rent_credit_cents_month": 34800,
+    "free_food": true
+   },
+   "stops": [
+    {
+     "name": "Euclid Commons, east door",
+     "at": [
+      300.0,
+      108.0
+     ]
+    },
+    {
+     "name": "Euclid Commons courtyard",
+     "at": [
+      273.5,
+      95.0
+     ]
+    },
+    {
+     "name": "Euclid Commons, Euclid Ave side",
+     "at": [
+      250.0,
+      135.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rascal",
+   "place": "Rascal House Pizza",
+   "role": "Pizza Maker / Counter",
+   "wage_cents": 1100,
+   "tipped": false,
+   "campus": false,
+   "f1": false,
+   "at": [
+    -229.2,
+    0.0,
+    145.2
+   ],
+   "open": {
+    "daily": "11:00-22:00"
+   },
+   "slots": [
+    {
+     "days": "mon-fri",
+     "start": 11,
+     "hours": 4
+    },
+    {
+     "days": "daily",
+     "start": 17,
+     "hours": 4
+    }
+   ],
+   "task": "pizza",
+   "src": "Ohio minimum $11.00/h (S1); this branch's hours not found (the University Circle branch opens 10am to 2:30am), so the window is approximate",
+   "status": "approximate (hours and pay)",
+   "where": "1836 Euclid Ave"
+  },
+  {
+   "id": "bombay",
+   "place": "Bombay Chaat",
+   "role": "Counter Crew",
+   "wage_cents": 1100,
+   "tipped": false,
+   "campus": false,
+   "f1": false,
+   "at": [
+    -53.1,
+    0.0,
+    122.1
+   ],
+   "open": {
+    "daily": "10:00-22:00"
+   },
+   "slots": [
+    {
+     "days": "daily",
+     "start": 11,
+     "hours": 4
+    },
+    {
+     "days": "daily",
+     "start": 17,
+     "hours": 4
+    }
+   ],
+   "task": "orders",
+   "src": "Ohio minimum (S1); hours daily 10am-10pm (Zabihah; Birdeye differs) (S30)",
+   "status": "approximate",
+   "where": "2044 Euclid Ave"
+  },
+  {
+   "id": "subway",
+   "place": "Subway",
+   "role": "Sandwich Artist",
+   "wage_cents": 1100,
+   "tipped": false,
+   "campus": false,
+   "f1": false,
+   "at": [
+    132.6,
+    0.0,
+    91.9
+   ],
+   "open": {
+    "mon-fri": "09:00-20:00",
+    "sat-sun": "11:00-17:00"
+   },
+   "slots": [
+    {
+     "days": "mon-fri",
+     "start": 11,
+     "hours": 4
+    },
+    {
+     "days": "mon-fri",
+     "start": 15,
+     "hours": 4
+    },
+    {
+     "days": "sat-sun",
+     "start": 12,
+     "hours": 4
+    }
+   ],
+   "task": "sandwich",
+   "src": "Ohio minimum (S1); hours Mon-Fri 9am-8pm, Sat-Sun 11am-5pm (Subway locator table, S30)",
+   "status": "approximate",
+   "where": "2242 Euclid Ave"
+  },
+  {
+   "id": "dunkin",
+   "place": "Dunkin'",
+   "role": "Crew Member",
+   "wage_cents": 1100,
+   "tipped": false,
+   "campus": false,
+   "f1": false,
+   "at": [
+    -312.1,
+    0.0,
+    159.3
+   ],
+   "open": {
+    "mon-fri": "06:00-18:00",
+    "sat-sun": "07:00-15:00"
+   },
+   "slots": [
+    {
+     "days": "mon-fri",
+     "start": 6,
+     "hours": 4
+    },
+    {
+     "days": "mon-fri",
+     "start": 13,
+     "hours": 4
+    }
+   ],
+   "task": "orders",
+   "src": "Dunkin' careers posting, 1750 Euclid, 'Starting at $10.45 per hour' (S31; below the Ohio minimum, so the Ohio $11.00 is used); hours about 6am-6pm weekdays (S30), weekends not confirmed",
+   "status": "approximate (weekend hours guessed)",
+   "where": "1750 Euclid Ave"
+  },
+  {
+   "id": "pizzahut",
+   "place": "Pizza Hut",
+   "role": "Team Member (carryout)",
+   "wage_cents": 1100,
+   "tipped": false,
+   "campus": false,
+   "f1": false,
+   "at": [
+    57.9,
+    0.0,
+    -171.2
+   ],
+   "open": {
+    "sun-thu": "10:30-24:00",
+    "fri-sat": "10:30-01:00"
+   },
+   "slots": [
+    {
+     "days": "daily",
+     "start": 11,
+     "hours": 4
+    },
+    {
+     "days": "daily",
+     "start": 18,
+     "hours": 5
+    }
+   ],
+   "task": "pizza",
+   "src": "Ohio minimum (S1); hours Sun-Thu 10:30am-midnight, Fri-Sat to 1am (Mapdoor; official locator 'open until midnight') (S30)",
+   "status": "approximate",
+   "where": "2211 Chester Ave"
+  },
+  {
+   "id": "yum",
+   "place": "YumVillage",
+   "role": "Counter Crew",
+   "wage_cents": 1100,
+   "tipped": false,
+   "campus": false,
+   "f1": false,
+   "at": [
+    65.8,
+    0.0,
+    -173.4
+   ],
+   "open": {
+    "mon-fri": "11:00-22:00",
+    "sat": "12:00-22:00",
+    "sun": "closed"
+   },
+   "slots": [
+    {
+     "days": "mon-fri",
+     "start": 11,
+     "hours": 4
+    },
+    {
+     "days": "mon-sat",
+     "start": 17,
+     "hours": 4
+    }
+   ],
+   "task": "orders",
+   "src": "Ohio minimum (S1); hours Mon-Fri 11am-10pm, Sat noon-10pm (cleveland.co, S30; another listing says Monday closed)",
+   "status": "approximate",
+   "where": "2215 Chester Ave"
+  },
+  {
+   "id": "sittoos",
+   "place": "Sittoo's Lebanese Grill",
+   "role": "Counter Crew",
+   "wage_cents": 1100,
+   "tipped": false,
+   "campus": false,
+   "f1": false,
+   "at": [
+    -415.6,
+    0.0,
+    134.8
+   ],
+   "open": {
+    "daily": "10:00-19:00"
+   },
+   "slots": [
+    {
+     "days": "daily",
+     "start": 11,
+     "hours": 4
+    },
+    {
+     "days": "daily",
+     "start": 15,
+     "hours": 4
+    }
+   ],
+   "task": "orders",
+   "src": "Ohio minimum (S1); hours daily 10am-7pm (ezCater, S30)",
+   "status": "approximate",
+   "where": "1625 Euclid Ave"
+  },
+  {
+   "id": "ahroma",
+   "place": "Café Ah-Roma",
+   "role": "Barista",
+   "wage_cents": 1100,
+   "tipped": false,
+   "campus": false,
+   "f1": false,
+   "at": [
+    115.1,
+    0.0,
+    95.5
+   ],
+   "open": {
+    "daily": "08:00-16:00"
+   },
+   "slots": [
+    {
+     "days": "daily",
+     "start": 8,
+     "hours": 4
+    },
+    {
+     "days": "daily",
+     "start": 12,
+     "hours": 4
+    }
+   ],
+   "task": "coffee",
+   "src": "Ohio minimum (S1); only Sunday 8am-5:30pm found and a review says it closes at 4pm (S30): 8am-4pm daily is approximate",
+   "status": "approximate (weekday hours not found)",
+   "where": "2230 Euclid Ave"
+  },
+  {
+   "id": "yourstruly",
+   "place": "Yours Truly",
+   "role": "Server (tipped)",
+   "wage_cents": 550,
+   "tipped": true,
+   "campus": false,
+   "f1": false,
+   "at": [
+    -718.4,
+    0.0,
+    224.6
+   ],
+   "open": {
+    "mon-thu": "06:30-22:00",
+    "fri-sat": "06:30-23:00",
+    "sun": "07:30-22:00"
+   },
+   "slots": [
+    {
+     "days": "daily",
+     "start": 8,
+     "hours": 5
+    },
+    {
+     "days": "daily",
+     "start": 17,
+     "hours": 5
+    }
+   ],
+   "task": "tables",
+   "src": "Ohio tipped wage $5.50/h plus tips, employer makes up to $11.00 (S1, S3/S4); table-service diner; hours OpenTable (S30). Conflict: MapQuest marks it permanently closed",
+   "status": "approximate (open status conflicts)",
+   "where": "1228 Euclid Ave",
+   "tip_max_cents_h": 1000
+  }
+ ]
+}
