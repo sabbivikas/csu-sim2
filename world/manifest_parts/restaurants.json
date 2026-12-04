@@ -1,0 +1,207 @@
+{
+	"about": "Off-campus restaurant interiors for jobs (tools/interiors/restaurants.gd). spots: job id -> counter (world x, y, z) where the shift task is done.",
+	"chunks": [
+		{
+			"cx": -228.85,
+			"cz": 147.59,
+			"id": "in_R_rascal",
+			"kind": "interior",
+			"path": "res://world/chunks/in_R_rascal.scn",
+			"r": 18.7,
+			"top": 3.3
+		},
+		{
+			"cx": -53.03,
+			"cz": 122.63,
+			"id": "in_R_bombay",
+			"kind": "interior",
+			"path": "res://world/chunks/in_R_bombay.scn",
+			"r": 18.7,
+			"top": 3.3
+		},
+		{
+			"cx": 133.08,
+			"cz": 95.77,
+			"id": "in_R_subway",
+			"kind": "interior",
+			"path": "res://world/chunks/in_R_subway.scn",
+			"r": 18.7,
+			"top": 3.3
+		},
+		{
+			"cx": -311.44,
+			"cz": 159.2,
+			"id": "in_R_dunkin",
+			"kind": "interior",
+			"path": "res://world/chunks/in_R_dunkin.scn",
+			"r": 18.7,
+			"top": 3.3
+		},
+		{
+			"cx": 57.63,
+			"cz": -172.83,
+			"id": "in_R_pizzahut",
+			"kind": "interior",
+			"path": "res://world/chunks/in_R_pizzahut.scn",
+			"r": 18.1,
+			"top": 3.3
+		},
+		{
+			"cx": 65.68,
+			"cz": -174.14,
+			"id": "in_R_yum",
+			"kind": "interior",
+			"path": "res://world/chunks/in_R_yum.scn",
+			"r": 18.1,
+			"top": 3.3
+		},
+		{
+			"cx": -415.56,
+			"cz": 135.06,
+			"id": "in_R_sittoos",
+			"kind": "interior",
+			"path": "res://world/chunks/in_R_sittoos.scn",
+			"r": 18.7,
+			"top": 3.3
+		},
+		{
+			"cx": 115.41,
+			"cz": 97.98,
+			"id": "in_R_ahroma",
+			"kind": "interior",
+			"path": "res://world/chunks/in_R_ahroma.scn",
+			"r": 18.7,
+			"top": 3.3
+		},
+		{
+			"cx": -718.28,
+			"cz": 225.26,
+			"id": "in_R_yourstruly",
+			"kind": "interior",
+			"path": "res://world/chunks/in_R_yourstruly.scn",
+			"r": 18.7,
+			"top": 3.3
+		}
+	],
+	"spots": {
+		"ahroma": [
+			115.0,
+			0.0,
+			99.95
+		],
+		"bombay": [
+			-53.42,
+			0.0,
+			124.61
+		],
+		"dunkin": [
+			-313.43,
+			0.0,
+			158.85
+		],
+		"pizzahut": [
+			57.97,
+			0.0,
+			-174.82
+		],
+		"rascal": [
+			-229.22,
+			0.0,
+			149.58
+		],
+		"sittoos": [
+			-415.19,
+			0.0,
+			133.08
+		],
+		"subway": [
+			132.68,
+			0.0,
+			97.75
+		],
+		"yourstruly": [
+			-718.42,
+			0.0,
+			228.24
+		],
+		"yum": [
+			66.02,
+			0.0,
+			-176.13
+		]
+	},
+	"views": {
+		"ahroma": [
+			118.85,
+			1.75,
+			93.27,
+			114.41,
+			1.2,
+			99.22
+		],
+		"bombay": [
+			-49.63,
+			1.75,
+			117.89,
+			-54.02,
+			1.2,
+			123.88
+		],
+		"dunkin": [
+			-306.63,
+			1.75,
+			162.5,
+			-312.71,
+			1.2,
+			158.23
+		],
+		"pizzahut": [
+			55.25,
+			1.75,
+			-168.15,
+			58.59,
+			1.2,
+			-174.11
+		],
+		"rascal": [
+			-225.5,
+			1.75,
+			142.83,
+			-229.83,
+			1.2,
+			148.86
+		],
+		"sittoos": [
+			-418.93,
+			1.75,
+			139.82,
+			-414.58,
+			1.2,
+			133.8
+		],
+		"subway": [
+			136.53,
+			1.75,
+			91.07,
+			132.08,
+			1.2,
+			97.01
+		],
+		"yourstruly": [
+			-715.07,
+			1.75,
+			220.4,
+			-719.05,
+			1.2,
+			227.54
+		],
+		"yum": [
+			63.3,
+			1.75,
+			-169.46,
+			66.64,
+			1.2,
+			-175.42
+		]
+	}
+}

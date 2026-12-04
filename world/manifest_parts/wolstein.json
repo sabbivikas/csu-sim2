@@ -1,0 +1,14 @@
+{
+	"about": "Wolstein Center arena set for commencement (tools/interiors/wolstein.gd, docs/overnight/school.md)",
+	"chunks": [
+		{
+			"cx": -152.5,
+			"cz": 361.0,
+			"id": "in_WC_arena",
+			"kind": "interior",
+			"path": "res://world/chunks/in_WC_arena.scn",
+			"r": 98.5626373291016,
+			"top": 20.0
+		}
+	]
+}

@@ -53,6 +53,7 @@ const COAT_W := {0x1e2024: 22, 0x27406b: 14, 0x70757d: 12, 0x5d6237: 8, 0xb08a5e
 	0xd7a739: 4, 0x7fb1cf: 4, 0xe0a3b6: 3, 0xb9a7d0: 3, 0x9c2b2b: 3, 0x006747: 3}
 const HAT_W := {0x1e2024: 22, 0x006747: 6, 0xf2efe7: 12, 0x9c2b2b: 10, 0x27406b: 14, 0xd7a739: 8, 0x70757d: 16, 0xb08a5e: 12}
 const PANTS_W := {0x2c3646: 14, 0x1c1d21: 18, 0x6b6f76: 10, 0x7a6a52: 8, 0x3d4f3a: 6, 0x3b5a80: 22, 0x6d88a8: 12, 0xb9a582: 10}
+const C := preload("res://scripts/ui/common.gd")
 const STORE_KEY := "csu.look"
 const DESKTOP_PATH := "user://csu.look.json"
 
@@ -199,23 +200,11 @@ static func hair_shown(l: Dictionary) -> String:
 
 
 static func load_saved() -> Dictionary:
-	var text := ""
-	if OS.has_feature("web"):
-		var v = JavaScriptBridge.eval("(function(){try{return localStorage.getItem('%s')||''}catch(e){return ''}})()" % STORE_KEY, true)
-		text = str(v) if v != null else ""
-	elif FileAccess.file_exists(DESKTOP_PATH):
-		text = FileAccess.get_file_as_string(DESKTOP_PATH)
-	return from_old_json(text)
+	return from_old_json(C.load_text(STORE_KEY, DESKTOP_PATH))
 
 
 static func save(look: Dictionary) -> void:
-	var text := to_json(look)
-	if OS.has_feature("web"):
-		JavaScriptBridge.eval("try{localStorage.setItem('%s', %s)}catch(e){}" % [STORE_KEY, JSON.stringify(text)], true)
-	else:
-		var f := FileAccess.open(DESKTOP_PATH, FileAccess.WRITE)
-		if f:
-			f.store_string(text)
+	C.save_text(STORE_KEY, to_json(look), DESKTOP_PATH)
 
 
 static func rgb(hex: int) -> Color:

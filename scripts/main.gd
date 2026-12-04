@@ -368,6 +368,8 @@ func _update_hud() -> void:
 	hud_time.text = features.weather.hud_text() if features.has("weather") and features.weather.has_method("hud_text") else Clock.local_string()
 	hud_place.text = _nearest_name()
 	if OS.has_feature("web"):
+		if features.has("net") and features.net.has_method("stats"):
+			s["net"] = features.net.stats()      # overnight: the two-browser relay test reads peers from here
 		_js("window.csuStats = %s;" % JSON.stringify(s))
 		if _playable_ms < 0:      # what play is still waiting for, and in what state (stalled-start diagnosis)
 			var wait := {}

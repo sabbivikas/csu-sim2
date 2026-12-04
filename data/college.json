@@ -1,0 +1,9 @@
+{
+  "_note": "College time (overnight build, 4 Dec 2026). The one ratio: real days per college week. Everything else derives from it. Read by scripts/world/college.gd and relay/src/rules/college.js.",
+  "real_days_per_college_week": 1.0,
+  "epoch_utc": 1796360400,
+  "_epoch": "2026-12-04 00:00 Cleveland (EST) = 2026-12-04T05:00:00Z: semester 1, week 1, Monday 00:00",
+  "weeks_per_semester": 15,
+  "weeks_per_month": 4,
+  "start_money_cents": 200000
+}

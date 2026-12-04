@@ -22,9 +22,11 @@ extends Node
 ## (start there; tests).
 
 const Look := preload("res://scripts/people/look.gd")
+const C := preload("res://scripts/ui/common.gd")
 const Person := preload("res://scripts/people/person.gd")
 const ID := "in_LOFTS_1900"
 const HOME_KEY := "csu.home"
+const HOME_FILE := "user://csu.home"
 const NEAR := 70.0
 
 var main: Node
@@ -117,7 +119,7 @@ func setup(m: Node) -> void:
 		_home_at = "sofa"
 	_build_ui()
 	_load_channels()
-	_visited = _load_visited()
+	_visited = load_visited()
 	main.streamer.chunk_loaded.connect(_on_chunk)
 	if main.streamer.loaded.has(ID):
 		_on_chunk(ID)
@@ -372,6 +374,8 @@ func _prompt_for(p: Vector3, l: Vector3, k: int, inside: bool) -> void:
 	if _prompt_kind == "":
 		for d in meta.get("locked", []):
 			if int(d.k) == k and Vector2(p.x - d.p.x, p.z - d.p.z).length() < 1.0:
+				if _leased_lofts_door(k):           # overnight: a Lofts unit the player rents (housing.gd opens it)
+					continue
 				_prompt_kind = "locked"
 				text = "E · Locked"
 				break
@@ -923,18 +927,17 @@ func _world_yaw(h: float) -> float:
 
 # --- saving the first visit --------------------------------------------------------------------------------------------
 
-func _load_visited() -> bool:
-	if OS.has_feature("web"):
-		var v = JavaScriptBridge.eval("(function(){try{return localStorage.getItem('%s')}catch(e){return null}})()" % HOME_KEY, true)
-		return v != null and str(v) != "" and str(v) != "null"
-	return FileAccess.file_exists("user://csu.home")
+static func load_visited() -> bool:
+	return C.load_text(HOME_KEY, HOME_FILE) != ""
 
 
 func _save_visited() -> void:
-	if OS.has_feature("web"):
-		_js("try{localStorage.setItem('%s','1')}catch(e){}" % HOME_KEY)
-	else:
-		var f := FileAccess.open("user://csu.home", FileAccess.WRITE)
-		if f:
-			f.store_string("1")
-			f.close()
+	C.save_text(HOME_KEY, "1", HOME_FILE)
+
+
+## Overnight build (housing): the Lofts unit on this floor the player holds a lease for (never 301: not rentable).
+func _leased_lofts_door(k: int) -> bool:
+	if not (main.features.has("housing") and main.features.has("economy")):
+		return false
+	var me: Dictionary = main.features.economy.me() if main.features.economy.has_method("me") else {}
+	return str(me.get("lease", "")) == "lofts:2br:%d" % ((k + 1) * 100 + 2)

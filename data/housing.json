@@ -1,0 +1,183 @@
+{
+	"_note": "Housing listings and rules (overnight build, 4 Dec 2026; docs/overnight/housing.md). Read by scripts/econ/housing_rules.gd and relay/src/rules/housing.js (the same rules) and scripts/features/housing.gd. Sources: research/housing-2026-12-04.md (every price and URL, viewed 4 Dec 2026). Money in integer cents, times in real seconds. Unit ids are <building>:<type>:<number>; the numbers of a type are floors[0]..floors[1] x 100 + first..first+per_floor-1. Labels: 'verified' = the number is on the source page as written; 'approximate' = derived or comparable, the label says how.",
+	"viewed": "2026-12-04",
+	"rules": {
+		"beds_max": 4,
+		"grace_s": 172800,
+		"_grace": "Owner's brief: a 2-day grace period after rent is due (real days).",
+		"evict_after_late_s": 86400,
+		"_evict": "One real day (= one college week) after the late fee, unpaid rent ends the lease and the player goes back to the listings. Game rule (approximate): Ohio's eviction notice is 3 days (ORC 1923.04), one real day is 7 college days.",
+		"remind_before_s": 86400,
+		"lease_end_remind_s": 172800,
+		"late_fee": {
+			"campus_cents": 2500,
+			"_campus": "CSU: $25 per late installment on the budget payment plan (search snippet attributed to CSU Treasury Services; page could not be opened): approximate.",
+			"off_min_cents": 2500,
+			"off_pct": 5,
+			"_off": "Cleveland: late fees generally may not exceed the larger of $25 or 5% of the monthly rent (signalcleveland.org, viewed 4 Dec 2026; city code seen as a snippet). Applied to the player's own share: approximate."
+		},
+		"monthly_formula": "CSU halls bill per person per semester. Monthly rent = semester rate / 4 (one 15-week semester holds 4 rent months of 4 college weeks in the game, data/college.json), rounded to the cent. CSU rates without winter break are used for Fenn Tower and Euclid Commons (the game's semester has no winter break).",
+		"split_rule": "Per-bed listings (CSU halls): every occupant pays the bed rate. Per-unit listings (off campus): the unit's monthly rent is split evenly among the occupants at the moment each rent falls due: floor(rent / n), and the first (rent mod n) occupants in move-in order pay one cent more, so the shares always add up to the rent.",
+		"deposit_rule": "Deposit per bed, paid with the first month at signing. CSU: the $200 housing deposit (verified). Off campus: one month's rent per unit divided by its beds (approximate: no deposit is published for these buildings; one month is common practice). Returned in full on a clean move-out at lease end (ORC 5321.16: unpaid rent may be deducted); kept when a lease is broken early (CSU's cancellation fee after the deadline is $500, more than the deposit)."
+	},
+	"offices": {
+		"campus": {
+			"name": "Residence Life, Euclid Commons room 198",
+			"address": "2450 Euclid Ave (north entrance), Cleveland OH 44115",
+			"building": "ec",
+			"src": "https://www.csuohio.edu/residence-life/incoming-student-housing-process",
+			"label": "verified"
+		}
+	},
+	"buildings": [
+		{
+			"id": "fenn", "name": "Fenn Tower", "address": "1983 E 24th St (2401 Euclid Ave)", "campus": true,
+			"at": [257.3, 41.7], "osm": 353119792, "floors": 22, "office": "campus",
+			"about": "First-year hall, reopened August 2026 after renovation; 22 floors, 5 elevators (1929-30 Art Deco tower).",
+			"src": ["https://www.csuohio.edu/residence-life/2026-2027-cohort-rates", "https://www.csuohio.edu/sites/default/files/2025-12/fall-26-27-incoming-student-floorplan-guide.pdf", "https://en.wikipedia.org/wiki/Fenn_Tower"],
+			"viewed": "2026-12-04"
+		},
+		{
+			"id": "ec", "name": "Euclid Commons", "address": "2450 Euclid Ave", "campus": true,
+			"at": [273.5, 120.0], "osm": 353120409, "floors": 4, "office": "campus",
+			"about": "Apartment-style hall with full kitchens; four buildings (2010). Residence Life is in room 198. Floor count: approximate.",
+			"src": ["https://www.csuohio.edu/residence-life/2026-2027-cohort-rates", "https://www.csuohio.edu/sites/default/files/2025-12/fall-26-27-incoming-student-floorplan-guide.pdf"],
+			"viewed": "2026-12-04"
+		},
+		{
+			"id": "edge", "name": "The Edge", "address": "1750 Euclid Ave", "campus": true,
+			"at": [-332.8, 186.2], "osm": 387414102, "floors": 11, "office": "campus",
+			"about": "11-storey student building leased through CSU Residence Life for 2026-27; kitchen and washer/dryer in every unit.",
+			"src": ["https://www.csuohio.edu/residence-life/2026-2027-cohort-rates", "https://www.csuohio.edu/sites/default/files/2025-12/fall-26-27-returning-student-floorplan-guide.pdf", "https://freshwatercleveland.com/breaking-ground/TheEdge072417.aspx"],
+			"viewed": "2026-12-04"
+		},
+		{
+			"id": "langston", "name": "The Langston", "address": "2303 Chester Ave", "campus": true,
+			"at": [48.4, -214.1], "osm": 5406168, "floors": 4, "office": "campus",
+			"about": "Low-rise apartments on Chester Ave leased through CSU Residence Life for 2026-27; kitchen and washer/dryer in every unit. 4 storeys: approximate (one listing site).",
+			"src": ["https://www.csuohio.edu/residence-life/2026-2027-cohort-rates", "https://www.csuohio.edu/sites/default/files/2025-12/fall-26-27-returning-student-floorplan-guide.pdf"],
+			"viewed": "2026-12-04"
+		},
+		{
+			"id": "lofts", "name": "1900 Euclid Lofts", "address": "1900 Euclid Ave", "campus": false,
+			"at": [-186.5, 145.3], "osm": 386224962, "floors": 8, "office": "lobby",
+			"about": "1921 building, about 80 apartments over 8 storeys. Apartment 301 is not for rent (the owner's apartment, docs/parts/home.md).",
+			"src": ["https://www.forrent.com/oh/cleveland/the-lofts/hq50xv3", "https://www.redfin.com/neighborhood/346873/OH/Cleveland/Csu-Euclid-Corridor/apartments-for-rent"],
+			"viewed": "2026-12-04"
+		},
+		{
+			"id": "lumen", "name": "The Lumen", "address": "1600 Euclid Ave", "campus": false,
+			"at": [-435.3, 201.2], "osm": 107488929, "floors": 34, "office": "lobby",
+			"about": "34-storey tower at Playhouse Square, 318 apartments.",
+			"src": ["https://www.rentcafe.com/apartments/oh/cleveland/the-lumen0/default.aspx"],
+			"viewed": "2026-12-04"
+		},
+		{
+			"id": "towerpress", "name": "Tower Press", "address": "1900 Superior Ave", "campus": false,
+			"at": [-325.5, -464.6], "osm": 245394594, "floors": 4, "office": "lobby",
+			"about": "Converted printing plant with lofts from studios to 3-bedroom suites.",
+			"src": ["https://www.towerpressdevelopment.com/tower-press"],
+			"viewed": "2026-12-04"
+		},
+		{
+			"id": "grand", "name": "Euclid Grand", "address": "1101 Euclid Ave", "campus": false,
+			"at": [-851.5, 190.0], "osm": 333533682, "floors": 7, "office": "lobby",
+			"about": "Historic apartment building on Euclid Ave downtown.",
+			"src": ["https://www.forrent.com/oh/cleveland/euclid-grand/2wc0eb8"],
+			"viewed": "2026-12-04"
+		},
+		{
+			"id": "ustudios", "name": "University Studios", "address": "2901 Euclid Ave", "campus": false,
+			"at": [571.3, -37.6], "osm": 172175274, "floors": 4, "office": "lobby",
+			"about": "Studio and 1-bedroom apartments east of campus.",
+			"src": ["https://www.padmapper.com/buildings/p5520/university-studios-apartments-at-2901-euclid-ave-cleveland-oh-44115"],
+			"viewed": "2026-12-04"
+		}
+	],
+	"types": [
+		{
+			"id": "double", "building": "fenn", "name": "Fenn Tower double", "plan": "1BD-1BA shared: one room, 2 twin beds, 2 desks, 2 wardrobes, a bathroom by the entry; no kitchen",
+			"beds": 2, "bedrooms": 1, "baths": 1, "kitchen": false, "sqft": 245, "sqft_label": "approximate (no size published; scaled from the floor plan render)",
+			"pricing": "bed", "rent_cents": 104475, "rent_label": "verified rate, converted: $4,179 a semester per person / 4 = $1,044.75 a month",
+			"deposit_cents": 20000, "deposit_label": "verified: CSU housing deposit $200",
+			"units": {"floors": [2, 21], "first": 1, "per_floor": 10},
+			"src": "https://www.csuohio.edu/residence-life/2026-2027-cohort-rates"
+		},
+		{
+			"id": "quad", "building": "fenn", "name": "Fenn Tower quad", "plan": "2BD-2BA shared: living room, two bedrooms with 2 twin beds each, two bathrooms; no kitchen",
+			"beds": 4, "bedrooms": 2, "baths": 2, "kitchen": false, "sqft": 500, "sqft_label": "approximate (no size published)",
+			"pricing": "bed", "rent_cents": 120600, "rent_label": "verified rate, converted: $4,824 a semester per person / 4 = $1,206.00 a month",
+			"deposit_cents": 20000, "deposit_label": "verified: CSU housing deposit $200",
+			"units": {"floors": [2, 21], "first": 11, "per_floor": 4},
+			"src": "https://www.csuohio.edu/residence-life/2026-2027-cohort-rates"
+		},
+		{
+			"id": "4bd2ba", "building": "ec", "name": "Euclid Commons 4-bedroom 2-bath", "plan": "4BD-2BA private: four single bedrooms in two pairs, each pair sharing a bathroom; living room, kitchen and dining area in the middle",
+			"beds": 4, "bedrooms": 4, "baths": 2, "kitchen": true, "sqft": 1150, "sqft_label": "approximate (no size published)",
+			"pricing": "bed", "rent_cents": 132650, "rent_label": "verified rate, converted: $5,306 a semester per person / 4 = $1,326.50 a month",
+			"deposit_cents": 20000, "deposit_label": "verified: CSU housing deposit $200",
+			"units": {"floors": [2, 4], "first": 1, "per_floor": 30},
+			"src": "https://www.csuohio.edu/residence-life/2026-2027-cohort-rates"
+		},
+		{
+			"id": "4bd4ba", "building": "edge", "name": "The Edge 4-bedroom 4-bath", "plan": "4BD-4BA private: four bedrooms each with its own bathroom, island kitchen, living room, washer/dryer",
+			"beds": 4, "bedrooms": 4, "baths": 4, "kitchen": true, "sqft": 1350, "sqft_label": "approximate (the building's plans run 492-1,391 sq ft; the 4-bedroom plans are the largest)",
+			"pricing": "bed", "rent_cents": 118625, "rent_label": "verified rate, converted: $4,745 a semester per person / 4 = $1,186.25 a month",
+			"deposit_cents": 20000, "deposit_label": "verified: CSU housing deposit $200",
+			"units": {"floors": [2, 10], "first": 1, "per_floor": 8},
+			"src": "https://www.csuohio.edu/residence-life/2026-2027-cohort-rates"
+		},
+		{
+			"id": "4bd4ba", "building": "langston", "name": "The Langston 4-bedroom 4-bath (D1)", "plan": "4BD-4BA private (plan D1): four bedrooms each with its own bathroom, kitchen, living room, washer/dryer",
+			"beds": 4, "bedrooms": 4, "baths": 4, "kitchen": true, "sqft": 1550, "sqft_label": "approximate (no size published)",
+			"pricing": "bed", "rent_cents": 118625, "rent_label": "verified rate, converted: $4,745 a semester per person / 4 = $1,186.25 a month",
+			"deposit_cents": 20000, "deposit_label": "verified: CSU housing deposit $200",
+			"units": {"floors": [1, 4], "first": 1, "per_floor": 12},
+			"src": "https://www.csuohio.edu/residence-life/2026-2027-cohort-rates"
+		},
+		{
+			"id": "2br", "building": "lofts", "name": "1900 Euclid Lofts 2-bedroom 2-bath", "plan": "2BR-2BA loft, 886-1,143 sq ft: open living room and kitchen on the street side, two bedrooms each with a bathroom",
+			"beds": 4, "bedrooms": 2, "baths": 2, "kitchen": true, "sqft": 1000,
+			"sqft_label": "listing range 886-1,143 sq ft (search snippet); layout approximate",
+			"pricing": "unit", "rent_cents": 155000, "rent_label": "approximate: $1,400-$1,550 a month (ForRent search snippet), top of the range used",
+			"deposit_cents": 38750, "deposit_label": "approximate: one month's rent ($1,550) per unit / 4 beds",
+			"units": {"floors": [4, 8], "first": 2, "per_floor": 1},
+			"src": "https://www.forrent.com/oh/cleveland/the-lofts/hq50xv3"
+		},
+		{
+			"id": "vignette", "building": "lumen", "name": "The Lumen 2-bedroom 2-bath (Vignette)", "plan": "Vignette 2/2, 1,102-1,136 sq ft: living room with kitchen island, two bedrooms each with a bathroom",
+			"beds": 4, "bedrooms": 2, "baths": 2, "kitchen": true, "sqft": 1102, "sqft_label": "verified (RentCafe)",
+			"pricing": "unit", "rent_cents": 277000, "rent_label": "verified listing: from $2,770 a month (RentCafe)",
+			"deposit_cents": 69250, "deposit_label": "approximate: one month's rent per unit / 4 beds (no deposit listed)",
+			"units": {"floors": [10, 30], "first": 4, "per_floor": 2},
+			"src": "https://www.rentcafe.com/apartments/oh/cleveland/the-lumen0/default.aspx"
+		},
+		{
+			"id": "3br", "building": "towerpress", "name": "Tower Press 3-bedroom suite", "plan": "3-bedroom loft suite: open living room and kitchen, three bedrooms, two bathrooms",
+			"beds": 4, "bedrooms": 3, "baths": 2, "kitchen": true, "sqft": 1950, "sqft_label": "approximate: the building lists 600-1,950 sq ft, the 3-bedroom suites are the largest",
+			"pricing": "unit", "rent_cents": 225000, "rent_label": "approximate: '$2,250 for our 3 bedroom suites' (Tower Press site, search snippet)",
+			"deposit_cents": 56250, "deposit_label": "approximate: one month's rent per unit / 4 beds",
+			"units": {"floors": [2, 4], "first": 1, "per_floor": 4},
+			"src": "https://www.towerpressdevelopment.com/tower-press"
+		},
+		{
+			"id": "1br", "building": "grand", "name": "Euclid Grand 1-bedroom", "plan": "1BR 1BA, 652-1,008 sq ft: living room, galley kitchen, one bedroom (two people sharing)",
+			"beds": 2, "bedrooms": 1, "baths": 1, "kitchen": true, "sqft": 652, "sqft_label": "listing range 652-1,008 sq ft (search snippet)",
+			"pricing": "unit", "rent_cents": 128400, "rent_label": "approximate: $1,284-$1,878 a month (ForRent / Apartments.com search snippets), lowest used",
+			"deposit_cents": 64200, "deposit_label": "approximate: one month's rent per unit / 2 beds",
+			"units": {"floors": [2, 7], "first": 1, "per_floor": 6},
+			"src": "https://www.forrent.com/oh/cleveland/euclid-grand/2wc0eb8"
+		},
+		{
+			"id": "studio", "building": "ustudios", "name": "University Studios studio", "plan": "Studio: one room with a bed, desk and kitchenette, a bathroom",
+			"beds": 1, "bedrooms": 0, "baths": 1, "kitchen": true, "sqft": 450, "sqft_label": "approximate (no size listed; comparable studios 400-500 sq ft)",
+			"pricing": "unit", "rent_cents": 78000, "rent_label": "verified listing: from $780 a month (PadMapper)",
+			"deposit_cents": 78000, "deposit_label": "approximate: one month's rent (the listing says 'contact property')",
+			"units": {"floors": [1, 4], "first": 1, "per_floor": 12},
+			"src": "https://www.padmapper.com/buildings/p5520/university-studios-apartments-at-2901-euclid-ave-cleveland-oh-44115"
+		}
+	],
+	"excluded": [
+		{"id": "lofts:apt:301", "why": "Apartment 301 at 1900 Euclid Lofts is the owner's easter egg: visitable, never rentable, its roommates unchanged (scripts/features/home.gd). No rentable unit of the Lofts is on floor 3."}
+	]
+}

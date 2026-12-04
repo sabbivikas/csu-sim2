@@ -379,7 +379,7 @@ test_hours 48/48, test_people 0 failures, test_player 44/44.
 
 **Open:** Euclid Avenue TV cam faces a wall; seated poses raise an arm; Film & Media Arts and Magnet Building have
 no hours; web build tries `ws://127.0.0.1:8138` from localhost; `in_BH` is 301k triangles (still 60 fps); TV
-YouTube overlay, old saves and sound untested in a browser; touch on a real phone; HealthLine riders; 14 rooms;
+YouTube overlay and sound untested in a browser; touch on a real phone; HealthLine riders; 14 rooms;
 library floor-2 Innerlink doorway shut; tyre lines uncalled; East Garage shell height; old `shots/school` images may
 show instructor names.
 
@@ -514,8 +514,8 @@ the "Parallel build" section); each agent's own notes are in `docs/parts/<name>.
 | Bike | done | `03_campus/05, 06` |
 | Extras: double jump, glider, rope swing, wall run, ledge grab, charge jump | done on desktop | `03_campus/07–09`; `test_player.gd` |
 | Touch controls and portrait layout | done in the iOS Simulator's Safari (the live beta loads, Play, joystick walks); not on a real phone. the class panel stops short of the date and weather line in portrait | `16b_ui_phone`; `shots/iphone_safari/4_panel_fixed_now_2200.png` |
-| Character editor (all old options plus height, face, facial hair, lanyard) | done on desktop; the web save is written but not run in a browser | `02_editor` |
-| Old saved looks load (`csu.look`) | in progress: same format; reading the real old save needs the build served from csusimulator.com | – |
+| Character editor (all old options plus height, face, facial hair, lanyard) | done; the web save (`localStorage`) runs in headless Chromium | `02_editor`; `tools/test/web_saves/run.sh` |
+| Old saved looks load (`csu.look`) | done in a browser test: looks saved by the three.js game (full and early, fewer-field saves) load from `localStorage`, damaged ones fall back, and what this build writes back reads the same in the three.js game. The live site shares the saves because /play is on the same origin (`tools/publish_play.sh`); not yet seen with a player's real save on csusimulator.com | `tools/test/web_saves/run.sh` (headless Chromium, 4 Dec 2026: 84 checks, 0 failed) |
 
 ### School
 
@@ -527,7 +527,7 @@ the "Parallel build" section); each agent's own notes are in `docs/parts/<name>.
 | Homework: one per class attended, done in the library | done | `08_class_sga/06` |
 | Grades (60% attendance, 40% homework) and GPA | done | `08_class_sga/05`; `school_test.gd` |
 | SGA senate; senator at 2.5 GPA | done. **Changed:** Mondays 7 pm (CSU's Fall 2026 page, viewed 3 Dec 2026), CSU's room on its dates, the SC Ballroom otherwise; the old game used Tuesday 6:30 pm | `08_class_sga/08`: attended inside the Ballroom |
-| Old progress loads (`csu.school.v2`) | in progress: same format, loads in the unit test; the browser path needs the csusimulator.com address | `school_test.gd` |
+| Old progress loads (`csu.school.v2`) | done in a browser test, as for looks; also `csu.settings`, `csu.run`, `csu.home`. **Fixed 4 Dec 2026:** saving rounded class times to 15 digits (9:10 am became 9.16666666666667), so the three.js game could no longer match a timetable item to its section; now saved at full precision | `school_test.gd`; `tools/test/web_saves/run.sh` |
 
 ### Multiplayer
 
@@ -565,6 +565,8 @@ the "Parallel build" section); each agent's own notes are in `docs/parts/<name>.
 | Doors follow hours.json; no after-hours card unless a CSU page says students have one | done: `data/hours.json` → `student_card` lists only the Innerlink access points and the library (sources and dates in `research/physics-access-2026-12-03.md`). Card-only buildings are locked to the player. Leaving a closed building works; re-entry, including from the Innerlink side, does not | hours test: **267 checks, 0 failed** (19 keys at 5 minutes before and after each posted time, on a weekday, Saturday and Sunday), plus walks: Berkman 9:55/10:05 pm, Student Center Thursday 10:06 pm (in, by the Euclid door, an Innerlink access point until midnight) and 1:00 am (locked), the Innerlink into Fenn Hall, leaving Berkman after closing |
 | Holes found and closed this round | Lofts: the corridor's north door on every floor but 3 was never placed, leaving a hole into the unbuilt apartments and out of the building. Class buildings BU, PE and HS: no basement floor under the stair (slab added under every basement zone). Lofts north side: the outdoor shell was switched off with no interior wall behind it | fuzz before these fixes: 537 failures; after: 0 |
 | Doors drawn open | an open leaf is not solid (`tools/interiors/kit.gd` `_leaf`), as the kit always said; the first bake made them solid, which shut the Lofts stair and the library's floor 4 stair door, both drawn open across the way | game tour: Lofts stop 22/0 |
+| Merged with the overnight build (4 Dec, 03:40) | rebaked with its new interiors (9 housing buildings, restaurants, Wolstein): 34,228 wall boxes | glass **9,487 runs, 0 crossings**; hours 267/0; fall 53/0; NPC 96/88/92/40, 0 failed; **fuzz 3,150 runs, 13 escapes, all in tonight's new interiors: Lumen 6, Edge 4, EC 1, U Studios 1, Pizza Hut 1. Open.** Lumen's is a wall gap where the floor 2 corridor's west end meets the model unit (about (−444.5, 185.0)); the others need a look. `tools/test/all.sh` 18/18; game tour 14 stops, 0 failed (08 needed `--econ-offline --econ-reset --graduation-test`, which the school tour's own header asks for: 17/17) |
+| Quit after release (4 Dec) | `bodies.gd` stops calling the navigation server once its agents are released (two "agent is null" errors at quit) | school tour: 0 engine errors |
 | Quit after the people bodies | the walkers' avoidance callbacks were GDScript lambdas; the navigation server still held them at quit and the engine aborted (exit 134, `recursive_mutex lock failed`) in 9 of 14 tour stops and in the fall test. Now a bound method on the world's navigation map | every tour stop and physics test exits 0 |
 | Garage wall cap | `tools/interiors/garages.gd` drew the 1.07 m spandrel wall's cap as one axis-aligned box over each wall's ends: on the West Garage, set at an angle, that made a 5 cm sheet over the whole level at waist height, across the vehicle entrance too. Baked solid, it shut the garage. The cap now follows the wall and stops at its openings | game tour: garage stop 13/0 |
 
@@ -584,3 +586,197 @@ the "Parallel build" section); each agent's own notes are in `docs/parts/<name>.
 
 Clubs and elections (left out on the owner's request in the old game too). Logo artwork, seals and brand marks
 on buildings (plain lettering as physically on the building is allowed, see the lettering rule at the top).
+
+## Overnight decisions (4 Dec 2026)
+
+The owner's overnight brief (`docs/overnight/brief.md`) was built by six parallel agents under one contract
+(`docs/overnight/contract.md`); each part's full report is `docs/overnight/<part>.md`. Decisions by the lead:
+
+- **This Mac was new**: Godot 4.7.2 and its web templates were installed from the official GitHub release (SHA-512 checked); the zip download in ~/Downloads was turned into a git checkout of main. No `~/.csu-deploy` here, so the beta could not be published (see MORNING_REPORT.md).
+- **Mixamo source**: the brief's FBX files were not on this Mac; the clips came from the owner's `~/Documents/heatmap-assets/mixamo/` (walk, jog, run, idles, sitting, phone, texting, getting up). Fighting, pistol, drunk, smoking and hit files were not used.
+- **College time**: one value, `data/college.json` `real_days_per_college_week` = 1.0; semester 1 starts Fri 4 Dec 2026 00:00 Cleveland (EST), semesters follow with no break; weeks start Monday; DST is ignored for the college calendar (fixed 24 h periods from the epoch).
+- **One rules function, two runners**: every money/lease/shift/grade change is an action run by a pure `apply()` with identical GDScript (offline) and JS (server) versions, checked by shared cases in `tests/econ/`.
+- **Physics round**: no unfinished glass/NPC/falling work existed on GitHub main, so nothing was finished there; the two failing player checks were a stale test (it never set `indoor`), fixed.
+- **Emote keys**: X waves, F cycles three dances; a touch Emote button cycles all four.
+- **Real prices kept even where tight**: a single player in a CSU hall pays $1,044.75 a college month while 20 h a week on campus earns $880 a month; sharing an off-campus unit (e.g. 1900 Euclid Lofts 2BR with 4, $387.50 each) is affordable. Left for the owner to decide (start money or cost scaling).
+- **Free-plan capacity (relay)**: Durable Object requests (100,000 a day, incoming WebSocket messages billed 20:1) bind first: about 220 player-hours a day, i.e. ~440 players a day at 30-minute sessions, or ~200 at once for an hour; a classic-game player costs 4× (10 positions a second, also standing). Over the cap, requests fail until 00:00 UTC and both games play alone; nothing is charged (`research/cloudflare-free-plan-2026-12-04.md`).
+- **Exams online**: question papers are built from public data, so a determined player could precompute answers; a server-only salt is the fix, not done tonight.
+
+### Phase 1 relay (Cloudflare)
+
+- Deployed with **one Durable Object for all six zones** (`SHARDS=one`), zones handled in memory — because on the free
+  plan every cross-object RPC is a billed request (border feeds would be ~430,000/day per busy border) and six awake
+  objects would exceed the 13,000 GB-s/day duration; one object also keeps one socket per client as the contract
+  asks. Real per-zone sharding with `hop` is built and tested (`SHARDS=zones`) for a paid plan.
+- Zone boundaries by x/z rectangles from data/places.json; "interiors" = height ≥ 3.5 m (Innerlink 4.6 m) because
+  ground-floor interiors share the street's coordinates and the wire format carries no "indoors" flag.
+- Interest: `join`/`leave` by distance (170 m in, 185 m out) instead of one join per connection — so a client never
+  holds a stale far-away player; the client cannot tell the difference.
+- Stopped players are re-sent for 3 s before going silent, because both clients compute walk speed from the
+  snapshot buffer and would otherwise keep walking in place.
+- `s` above 5/s is dropped (classic sends 10/s): the last accepted position is used; identical positions are not
+  re-broadcast.
+- Account number (D1 rowid) is the player's network id, so ids stay the same across hops and sessions; classic
+  players get per-connection ids above 1,000,000.
+- Device keys: 256 random bits, recovery code: 20 Crockford base32 characters (100 bits), both stored only as SHA-256.
+  Recovery gives the new device its own key and leaves old devices signed in (play on two devices).
+- Per-IP limits generous (30 creates/10 min, 30 recover failures/hour) because a campus Wi-Fi NAT puts many players on
+  one IP; brute force is still impossible (2^100 codes).
+- Economy writes use optimistic concurrency (row `ver` + SQLite triggers) inside one D1 batch rather than locks,
+  because D1 has no interactive transactions; one action at a time per shard on top.
+- Ticks: on connect, before an action (≥ 60 s since the last), and every 5 minutes by alarm while online (the
+  contract says at most once a minute; 5 minutes saves D1 reads and alarm requests; 1 college hour = 8.6 real
+  minutes, rent is counted in college days).
+- Events for offline players are kept in a D1 `inbox` table and delivered on the next `acct`.
+- Emotes are only sent to clients that used a new message (acct/ping/...), never to the classic game, in case its
+  net.js does not ignore unknown message types.
+- Static data bundled by a generate step (`tools/gen.mjs` → `src/gen/data.js`) instead of importing ../../data
+  directly, so missing files (other agents) never break a build.
+- `/stats` endpoint exists only with `--var STATS:on` (local); the live relay answers only a text line on HTTP.
+- `join` carries `aid` (account id) for signed-in players (net agent's request, via the lead) so hops pair people
+  reliably; classic players' `join` is unchanged.
+- `tools/gen.mjs` only rewrites generated files when they change, because a rewrite makes every running
+  `wrangler dev` (other agents run their own) reload and drop all sockets.
+- Hop URLs use `PUBLIC_WS` when set (local dev rewrites the request host to the custom domain).
+
+### Phase 1 client
+
+- Hello waits for the account answer (max 3 s) so the relay knows the account before the player joins; old relays never answer, so after 3 s hello goes anyway.
+- The recovery code is shown only once the player presses Play, not on the title screen: someone opening the game on a second device to enter their code would otherwise first be shown a throwaway guest's code.
+- The code is stored on the device until "I wrote it down" (so a closed tab does not lose it forever); it is deleted on that press.
+- A new device still creates a guest account first (the relay needs an account for the economy before the player can type a code); after recovery that guest is simply unused.
+- After `recover`, no `profile` is sent until the answer arrives, and the server's name/look replace the device's (otherwise the new device's default look would overwrite the saved one: seen in a test and fixed).
+- Hand-off only to the same scheme, host and port: the account key goes wherever the hop points.
+- After a hand-off, others are matched by account id (`aid`) if the relay adds it to `join`, else by name; unmatched ones disappear after 4 s.
+- Economy mode is decided once per session: online if the relay answers the account within 10 s, else offline for the rest of the session (a late connection does not swap money, lease and grades in the middle of play). The offline world (`csu.econ.v1`, player id `local`) is separate from the server's; it is not uploaded (clients never set money).
+- Requests made before the mode is known are queued; while reconnecting they wait 20 s then fail "offline"; no answer in 15 s fails "timeout".
+- `event` signal added (not in the contract) and events shown as a 5 s banner, so rent reminders reach the player even if a domain UI is closed.
+- Keepalive is `{"t":"ping"}` after 50 s of silence, exactly the string the relay registers for its hibernation auto-response.
+- Full-character cap uses person.gd's own `lod_distance` per player (0 = crowd) plus raising the shared `max_near` to 30 (12 phones) while players are present; the person budget is shared with NPCs (anim agent's file), so NPCs near the camera share those 30.
+- Emote names are not restricted to a list (lower-case letters, digits, `_`, 16 chars); person.gd maps unknown names to a wave.
+- Two test clients on one machine share user://, so `--acct-store=NAME` keeps their accounts apart.
+- wrangler dev for my tests runs on ports 8790-8792 with its own `--persist-to` folder, never 8787 or `relay/.wrangler` state the relay agent uses.
+
+### Phase 0 animation
+
+- **Baked our own 11-bone tracks offline** (BoneMap + SkeletonProfileHumanoid in a tool script) instead of a
+  humanoid Skeleton3D per person. Why:
+  - Our people are procedural meshes skinned to 11 bones, and the crowd is drawn from a baked bone texture.
+  - A 50+-bone humanoid skeleton per person would mean new meshes and a new crowd shader, and it would cost more
+    CPU per skeleton, which is already the measured bottleneck (about 0.5 ms each).
+  - Baking keeps player, NPCs, roommates, remote players and crowds all on the same clips.
+- **A cheap layered controller in person.gd instead of AnimationTree.** Why:
+  - We need clip legs with procedural arms, gestures and props, foot IK and crowd baking from the same data.
+    An AnimationTree per person would still need all of that as custom code, and it costs more per instance.
+  - Only 8 people have skeletons; the rest are baked.
+- **Loaded with `ResourceLoader.load_threaded_request` on first use, but shipped inside the pck, not fetched
+  separately after the title.** Why: 128 KB (0.5% of the 25 MB budget) doesn't justify an HTTP side-load, and
+  loading is threaded with a procedural fallback, so it never blocks the title or first play.
+- **Foot slide is fixed with foot locking (IK) on top of speed matching.** Why: speed-matched clips alone give
+  about 2–3 cm, which is borderline. With locking the slide is 0–1.2 cm, and turning and stopping are covered too.
+- **Jog is baked but not in the blend chain.** Why: Mixamo Jogging (1.93 m/s) is almost the same speed as Walking
+  (1.82 m/s), so it adds nothing between walk and run.
+- **The player's sprint (6.5 m/s) plays Unarmed Run Forward at 2.3× speed.** Why: it is the only run clip on
+  this Mac (2.13 m per cycle). The feet stay planted, but the cadence is fast. A faster run clip would fix it; it
+  is on the download list.
+- **Standing Arguing is used as the standing `talk`, damped to 55%.** Why: it is gesturing, not aggressive.
+  Damping makes it a calmer conversation.
+- **Smoking, fighting, kicking, boxing, zombie, pistol, cover, drunk, hit and fall clips are not used.**
+  Why: the brief and the lead said not to use them.
+- **Seated clips are shifted to the old pelvis height (-0.40 m).** Why: the seats in the existing interiors were
+  placed for that height.
+- **Emotes, sleep, yawn, jump, fall and land are procedural**, marked "needs a Mixamo download". Why: those
+  files are not on this Mac.
+- **Clips are not shown on far crowd people for emotes**: far people dance-less. Why: the crowd bakes only the
+  base animation rows. Emotes are seen on the near characters; the relay only sends emotes within 60 m anyway.
+
+### Phase 2 housing
+
+- **Monthly CSU rent is the semester rate ÷ 4, without winter break.** A 15-week semester holds 4 rent months of 4 college weeks, and the game's semester has no winter break. Over a semester it charges exactly CSU's semester rate (checked in the flow test).
+- **Off-campus listings are priced per unit and split evenly at each due date** (floor of rent ÷ n; the first (rent mod n) occupants in move-in order pay one cent more). This was the brief's rule; the shares always add up to the rent.
+- **CSU halls are priced per bed.** That is how CSU bills (per person).
+- **Off-campus beds are 2 per bedroom, at most 4; a studio is 1.** Otherwise most off-campus listings were unaffordable with $2,000, and real student leases commonly allow 2 per bedroom.
+- **Off-campus deposits are one month's rent divided by the beds (approximate).** None of these buildings publishes a deposit, and one month is common practice. The Ohio deposit law (ORC 5321.16) is cited for the return rules.
+- **One built "model unit" per listing.** Every unit number of that listing leads to it, and housing.gd shows your number on its door. Building hundreds of units would blow the download budget, and the brief asks for one real unit type per building.
+- **Only the ground floor and floor 2 are built**, joined by stairs. Elevators are drawn closed with the building's floor range. This keeps the chunks small (under 80 KB each); the zone texts say so.
+- **Unit doors stand open; the keys are the lease**, so there is no lock mechanic in the CSU and off-campus buildings. The exception is the Lofts, where lofts.gd's doors are shut and leaves, so a key prompt passes you through.
+- **Signing happens only at an office or desk.** The CSU halls are signed at Residence Life (EC 198); off campus, at the leasing desk or the street door. The listings can still be read anywhere. This fits the brief's flow. The street-door fallback keeps signing possible even where the baked interior collision pass has not run.
+- **The Euclid Commons entrance is 9 m from the sign's door.** EC's wings are about 12 m wide, and the core (lobby, stair, Residence Life) and a 4-bedroom unit only fit there. The bake searches the outline for the nearest wall where everything fits.
+- **The Langston is built mirrored** (stair on the east), because the wall at its pin is 4.8 m from the corner.
+- **Fenn Tower has no place pin.** The bake runs places.gd's own door rule on a pin on its Euclid Ave wall, and an integration request below adds the pin.
+- **The Lofts units are k02 on floors 4 to 8**, behind lofts.gd's shut doors on the upper corridors. Floor 3, the floor with 301, is left alone.
+- **The late fee is applied once per overdue period, not per day.** This follows the Ohio court guidance on reasonable late fees cited in research.
+- **Unpaid rent beyond the deposit is written off at eviction**, not kept as a debt. A debt would lock a player out of housing, and so out of classes and jobs, forever.
+- **Group ids are `grp-<code>`, where the code is 6 characters (FNV-1a of the player id and time).** This keeps the rules deterministic and identical in GDScript and JS.
+- **The onboarding is skipped in test runs unless `--onboarding` is given.** That keeps other agents' tours unchanged.
+
+### Phase 3 jobs
+
+- **The playable task stands for the whole shift.** A paid 4 h shift is 34 real minutes of college time, so the task takes at least 62 real seconds and at most 150 s (300 s for walking tasks), and pays the scheduled hours. Asking players to stand at a counter for 34 real minutes is not playable.
+- **Shifts are weekly college-time slots the player picks when applying, and each one recurs every real day.** A player who picks times they are online can keep the job, even though missed shifts get them fired.
+- **Opening hours bind the slot times, but not the real clock.** Every slot lies inside the place's real opening hours on that weekday (checked by `run_cases.mjs`). The shift itself runs in college time, so it can fall at a real hour when the building is shut. Clocking in only needs the player within 22 m of the place, so it works from the door. Staff entrances were out of scope.
+- **The CSU 20 h/week cap applies to all students' on-campus jobs** (S2), not only to F-1 students. Semesters follow each other with no break in college time, so the cap always applies. "Full-time in breaks" never comes up and is not built.
+- **Tips depend on the task score.** The score is a whole percentage, `(done - errors / 2) / target`. Tips are paid on the tipped job only, capped at 2 × target done. The Ohio make-up to the minimum wage is always paid. Counter jobs get no tips, because Ohio's tipped-employee rule concerns servers (S3/S4).
+- **A shift left open (window closed, browser gone) is paid the wage only and is not counted as missed.** The player was clocked in.
+- **Living costs live in `jobs.tick`, starting from the lease.** Books are charged once per semester, the phone monthly, and food weekly by plan. Unpaid bills become `owed` instead of negative money, so the housing rules never see a negative balance.
+- **RA reward.** The owner's brief asks for reduced or free rent. The research (S19, around 2023) says CSU now pays RAs $13.60/h with a free meal plan and bills the room. I implemented a monthly housing credit (labelled approximate) plus free meals (S19). The credit is paid by the jobs rules, so the housing rules stay untouched.
+- **School data is read as written by the school agent's rules.** The GPA is `school.qp10 / (10 × att_cr)` and completed semesters are the distinct `school.hist` semesters with a grade other than W. `school.gpa` and `school.semesters_done` are also accepted.
+- **Origin "" cannot apply** ("choose domestic or international first"). Origin is set by housing onboarding.
+- **Restaurant interiors are generic and labelled no reference.** The room goes behind the storefront wall nearest the place's sign point, at most 9 × 10 m. Pizza Hut and YumVillage are limited to 7.2 m wide because their signs are 8 m apart. The menu boards list generic dishes, not the real menus.
+- **Keys:** F (job prompt), O (jobs panel; J was taken by school), B (budget).
+- **On-campus counters use the existing interiors.** The Student Center hall, the library help desk and the Berkman Hall door are used as they are. Berkman rooms 112, 115 and 233 are not built, so those jobs start at Berkman's street door. The Rec Center desk uses the building's centre with a 22 m radius (approximate).
+- **The tour adds a slot for the demo.** If no Subway slot is open at the real current time, the tour adds one weekly slot starting this college hour to the in-memory data. This is marked in its header and log.
+
+### Phase 4 school
+
+- **College time.**
+  - The timetable's days and times are college days and hours. Why: the brief says classes run on college time;
+    keeping CSU's real pattern (MWF 9:10) inside each college week keeps the data true.
+  - "Missed" still counts only while you were playing. Why: a college day is 3.4 real hours, so counting every
+    unplayed meeting would fail anyone who sleeps. The client reports misses; this is honour-based.
+  - The SGA senate is a weekly game meeting on college Mondays at 7 pm. Why: CSU's real Fall 2026 dates no longer
+    map onto college weeks.
+  - Skip to class was removed. Why: the server keeps real time.
+- **Exams.**
+  - Quizzes in weeks 3, 6, 10 and 13, the midterm in week 8, the final in week 15. Any day of that week, once,
+    with a real-time limit. Why: one college week is one real day, so a player who comes once a day can take them.
+  - Exams are generated on demand from templates rather than stored. Why: download size. Storing them would have
+    been 5,370 papers per semester; deterministic generation plus a 168-row cross-language fixture gives the same
+    guarantee.
+  - The server makes the paper and scores it; the client sends only answers. The key is derivable from the public
+    bank (like a public question bank). Why: offline play needs the same files. Adding a server-only salt to the
+    choice order would hide it online (see Not done).
+- **Grades and standing.**
+  - The grade weights 15/10/15/25/35. Why: they keep the old game's attendance:homework 60:40 and its old grade
+    numbers while no exam is taken (the old tests still pass), and the exams carry 75 % as in a typical syllabus.
+  - Grades at the end count missing exams and homework as 0. In-progress grades count only what has happened.
+  - D earns undergraduate credit, and C is the lowest passing graduate grade. Why: CSU's grade pages (C7, C8); no
+    page opened says otherwise.
+  - Probation is CSU's "academic notice", and suspension (2 semesters) is checked after every semester. Why: CSU's
+    rule (C9); the game has no spring term label.
+  - Every attempt counts in the GPA, and passed courses are not retaken. Why: simple, and CSU's repeat policy was
+    not checked.
+- **Credits.**
+  - Credits are estimated from minutes where not verified, and labelled. Why: `data/courses.json` has no credit
+    hours. The brief allowed a typical 3; the estimate is closer (MTH 181's estimate matches CSU's 4).
+  - Master's needs 30, CIS 32; PhD needs 90. Why: CSU program pages (C3–C6); no CSU-wide master's minimum was
+    found.
+  - The PhD research block gives 9 credits a semester. Why: CSU PhDs include at least 30 dissertation credits (C5),
+    and a 2-course PhD timetable could never reach 90 otherwise.
+  - A degree resets the credit record for the next level, and the graduate GPA is separate. Why: as at CSU.
+- **Enrolment and saves.**
+  - The server enrolls by code and section (and start time). Why: sections in `courses.json` can meet twice
+    (MTH 181 lecture and recitation); only the picked meeting is enrolled. The second meeting is not attended.
+  - Re-enrolment in the same semester is allowed; a dropped course that had work gets a W. Why: the old "change"
+    button still works.
+  - Old v2 counts are imported once and clamped. Why: keep old progress without letting a save edit grant credits.
+- **Commencement.**
+  - Walking needs earned + in-progress credits, and the degree comes at the end of the semester. Why: CSU holds
+    commencement before final grades post.
+  - Commencement is on Saturday of week 15 from 12:30 pm. Why: the date and times of CSU's Fall 2026 ceremony (C11).
+  - Doctoral graduates walk in the same arena. Why: one venue to build; CSU uses Waetjen Auditorium (noted).
+  - The Wolstein Center is entered by a button. Why: the exterior shell's collision is not mine to cut (see
+    Integration requests).
+  - NPC people at the ceremony are simple capsule figures in MultiMeshes. Why: 1,900 figures at 2 draw calls;
+    the anim agent's animated people would be heavier.
+  - The announcer and every name read are fictional. Why: owner rule.

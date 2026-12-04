@@ -71,15 +71,24 @@ const ANIMS := {
 	"phone": ["auto", "phone"], "talk": ["auto", "talk"], "laugh": ["auto", "laugh"], "read": ["auto", "read"],
 	"drink": ["auto", "drink"], "point": ["auto", "point"], "raise": ["auto", "raise"], "board": ["auto", "board"],
 	"adjust": ["auto", "adjust"], "door": ["auto", "door"],
+	"sleep": ["lie", ""], "lean_wall": ["auto", "lean_wall"],
 }
+## Emotes (person.gd play_emote): procedural until Mixamo clips are downloaded (docs/overnight/anim.md).
+## name -> [seconds (0 = until the person moves), whole body (false = arms and head only, over the legs)].
+const EMOTES := {"wave": [2.6, false], "dance1": [8.0, true], "dance2": [8.0, true], "dance3": [8.0, true],
+	"yawn": [3.2, false]}
 ## The crowd's baked animations (crowd_mm.gd): row = index here. Walk and run loop over the stride phase;
 ## the others loop over a 4-second idle cycle.
 const BAKED := ["idle", "walk", "run", "sit", "sit_eat", "carry_tray_walk", "carry_tray", "queue_idle", "wave",
-	"talk", "phone", "sit_phone", "sit_floor", "jump", "sit_read", "sit_type", "sit_write", "sit_raise", "sit_talk"]
+	"talk", "phone", "sit_phone", "sit_floor", "jump", "sit_read", "sit_type", "sit_write", "sit_raise", "sit_talk", "sleep"]
+## Radians of stride phase per metre from the motion-capture clips once loaded ([walk, run]; clips.gd sets them).
+static var clip_stride := [0.0, 0.0]
 
 
 ## Radians per metre of the stride (old: walking 4.2, running 2.9): feet do not slide.
 static func stride_rate(speed: float) -> float:
+	if clip_stride[0] > 0.0:
+		return clip_stride[1] if speed > 4.0 else clip_stride[0]
 	return 2.9 if speed > 4.0 else 4.2
 
 
@@ -108,6 +117,9 @@ static func pose(anim: String, phase: float, t: float, speed: float, out: Packed
 	var arm_out := 0.06
 	if PROP.has(spec[1]) or spec[1] == "queue":     # hands full (or folded in a queue): the arms do not swing
 		sh_l = 0.0; sh_r = 0.0; elbow = 0.0
+	if legs == "lie":
+		_lying(out, t)
+		return
 	if legs == "air":
 		hip_l = 0.5; hip_r = 0.2; knee_l = 0.9; knee_r = 0.6; sh_l = 0.6; sh_r = 0.6; arm_out = 0.35
 		elbow = -0.3; bob = 0.0
@@ -240,3 +252,90 @@ static func baked_args(row: int, f: int, frames: int) -> Array:
 			return ["carry_tray", a, 0.0, 1.1]
 	# Idle cycles: t runs once round the LOOP; every idle sine in pose() is a whole multiple of it.
 	return [name, 0.0, LOOP * f / frames, 0.0]
+
+
+## Asleep on the back (beds): the body lies along the person's +Z (head) from its origin on the mattress top,
+## face up, breathing slowly. Place the person on the bed with -Z toward the foot end.
+static func _lying(out: PackedFloat32Array, t: float) -> void:
+	var br := sin(t * W * 2.0)          # one breath per 4 s
+	_put(out, PELVIS, PI * 0.5, 0.0, 0.0)
+	_put(out, TORSO, 0.015 * br, 0.0, 0.0)
+	_put(out, HEAD, -0.22, 0.12, 0.0)
+	_put(out, LEG_L, 0.06, 0.0, -0.03)
+	_put(out, LEG_R, 0.1, 0.0, 0.05)
+	_put(out, KNEE_L, -0.12, 0.0, 0.0)
+	_put(out, KNEE_R, -0.2, 0.0, 0.0)
+	_put(out, ARM_L, 0.1, 0.0, -0.12)
+	_put(out, ARM_R, 0.35, 0.0, 0.1)
+	_put(out, ELBOW_L, 0.35, 0.0, 0.0)
+	_put(out, ELBOW_R, 0.9, 0.0, 0.0)
+	out[N * 3] = 0.0
+	out[N * 3 + 1] = -REST[PELVIS].y + 0.11 + 0.004 * br
+	out[N * 3 + 2] = 0.0
+
+
+## An emote at time t (seconds since it started), as a full Euler pose. Procedural stand-ins for Mixamo's Waving,
+## Hip Hop Dancing, Macarena Dance, Bboy / Robot and Yawn (see docs/overnight/anim.md, "needs a Mixamo download").
+## Dances keep 120 beats a minute.
+static func emote_pose(name: String, t: float, out: PackedFloat32Array) -> void:
+	out.fill(0.0)
+	var b := t * 2.0                      # beats
+	var sb := sin(PI * b)                 # one side per beat
+	var bounce := 0.5 - 0.5 * cos(TAU * b)
+	match name:
+		"wave":
+			var up := smoothstep(0.0, 0.35, t) * (1.0 - smoothstep(2.2, 2.6, t))
+			_put(out, ARM_R, 0.25 * up, 0.0, 1.25 * up + 0.06)
+			_put(out, ELBOW_R, 0.0, 0.0, up * (1.55 + 0.35 * sin(TAU * 2.2 * t)))
+			_put(out, ARM_L, 0.0, 0.0, -0.08)
+			_put(out, HEAD, 0.04 * up, 0.0, 0.06 * up)
+		"yawn":
+			var u := clampf(t / 3.2, 0.0, 1.0)
+			var k := pow(sin(PI * u), 1.5)
+			_put(out, ARM_R, 2.5 * k, 0.0, 0.35 * k + 0.06)
+			_put(out, ARM_L, 2.5 * k, 0.0, -0.35 * k - 0.06)
+			_put(out, ELBOW_R, 0.7 * k, 0.0, 0.0)
+			_put(out, ELBOW_L, 0.7 * k, 0.0, 0.0)
+			_put(out, HEAD, 0.38 * k, 0.0, 0.0)
+			_put(out, TORSO, 0.12 * k, 0.0, 0.0)
+		"dance1":                         # hip-hop bounce: knees on the beat, arms pumping
+			_put(out, LEG_L, 0.28 * bounce, 0.0, -0.05)
+			_put(out, LEG_R, 0.28 * bounce, 0.0, 0.05)
+			_put(out, KNEE_L, -0.55 * bounce, 0.0, 0.0)
+			_put(out, KNEE_R, -0.55 * bounce, 0.0, 0.0)
+			_put(out, PELVIS, 0.0, 0.18 * sb, 0.0)
+			_put(out, TORSO, -0.14 - 0.1 * bounce, -0.12 * sb, 0.0)
+			_put(out, ARM_R, 0.7 + 0.55 * sb, 0.0, 0.25)
+			_put(out, ARM_L, 0.7 - 0.55 * sb, 0.0, -0.25)
+			_put(out, ELBOW_R, 1.5, 0.0, 0.0)
+			_put(out, ELBOW_L, 1.5, 0.0, 0.0)
+			_put(out, HEAD, -0.18 * bounce, 0.0, 0.0)
+			out[N * 3 + 1] = -0.06 * bounce
+		"dance2":                         # side steps, arms up swaying overhead
+			_put(out, PELVIS, 0.0, 0.0, -0.07 * sb)
+			_put(out, LEG_L, 0.1 * bounce, 0.0, -0.12 - 0.08 * sb)
+			_put(out, LEG_R, 0.1 * bounce, 0.0, 0.12 - 0.08 * sb)
+			_put(out, KNEE_L, -0.25 * bounce, 0.0, 0.0)
+			_put(out, KNEE_R, -0.25 * bounce, 0.0, 0.0)
+			_put(out, TORSO, 0.0, 0.0, 0.12 * sb)
+			_put(out, ARM_R, 0.2, 0.0, 2.55 + 0.3 * sb)
+			_put(out, ARM_L, 0.2, 0.0, -2.55 + 0.3 * sb)
+			_put(out, ELBOW_R, 0.0, 0.0, 0.35)
+			_put(out, ELBOW_L, 0.0, 0.0, -0.35)
+			_put(out, HEAD, 0.0, 0.0, 0.12 * sb)
+			out[N * 3] = 0.1 * sb
+			out[N * 3 + 1] = -0.03 * bounce
+		"dance3":                         # robot: snapping arms, twisting torso, alternating knees
+			var snap := tanh(5.0 * sb)
+			var snap2 := tanh(5.0 * sin(PI * b * 0.5))
+			_put(out, LEG_L, 0.32 * maxf(0.0, snap), 0.0, -0.04)
+			_put(out, LEG_R, 0.32 * maxf(0.0, -snap), 0.0, 0.04)
+			_put(out, KNEE_L, -0.6 * maxf(0.0, snap), 0.0, 0.0)
+			_put(out, KNEE_R, -0.6 * maxf(0.0, -snap), 0.0, 0.0)
+			_put(out, TORSO, -0.05, 0.38 * snap2, 0.0)
+			_put(out, HEAD, 0.0, -0.45 * snap2, 0.0)
+			_put(out, ARM_R, 0.25 + 0.35 * snap, 0.0, 0.6 + 0.3 * snap)
+			_put(out, ARM_L, 0.25 - 0.35 * snap, 0.0, -0.6 + 0.3 * snap)
+			_put(out, ELBOW_R, 1.57, 0.0, 0.0)
+			_put(out, ELBOW_L, 1.57 * (0.5 + 0.5 * snap), 0.0, 0.0)
+			out[N * 3 + 1] = -0.04 * absf(snap)

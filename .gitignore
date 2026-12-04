@@ -13,3 +13,4 @@ private/
 .env
 .env.*
 *.secret
+assets/anim_src/

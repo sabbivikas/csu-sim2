@@ -1,0 +1,12 @@
+{
+  "name": "csu-relay",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "gen": "node tools/gen.mjs",
+    "dev": "node tools/gen.mjs && npx -y wrangler@4 d1 migrations apply csu-game --local && npx -y wrangler@4 dev --port 8787",
+    "test": "node tools/gen.mjs && node test/run-all.mjs",
+    "test:unit": "node tools/gen.mjs && node test/college.test.mjs && node test/rules.test.mjs && node test/zones.test.mjs",
+    "deploy": "node tools/gen.mjs && npx -y wrangler@4 d1 migrations apply csu-game --remote && npx -y wrangler@4 deploy"
+  }
+}

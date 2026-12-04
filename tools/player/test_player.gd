@@ -67,6 +67,7 @@ func _reset(at: Vector3, yaw := 0.0) -> void:
 	p.shoulder = 1.0
 	p.collision_mask = 1
 	p.arm.collision_mask = 1
+	p.indoor = false
 	p.global_position = at
 	p.velocity = Vector3.ZERO
 	p.speed = 0.0
@@ -200,6 +201,7 @@ func _run() -> void:
 	await _reset(Vector3(0, 0.1, 296), 0.0)
 	p.collision_mask = 4
 	p.arm.collision_mask = 4
+	p.indoor = true                                                       # interiors.gd sets this in the game
 	await _frames(90)
 	_check("indoors the camera pulls in to 2.6 m", absf(p.arm.spring_length - 2.6) < 0.1, "%.2f m" % p.arm.spring_length)
 	p.jump()
@@ -209,6 +211,7 @@ func _run() -> void:
 	await _reset(Vector3(0, 0.1, 291.2), PI)                            # facing +z, the indoor wall 1 m behind the camera's way
 	p.collision_mask = 4
 	p.arm.collision_mask = 4
+	p.indoor = true                                                       # interiors.gd sets this in the game
 	p.pitch = 0.0
 	await _frames(60)
 	_check("indoor wall behind: camera on the player's side", p.cam.global_position.z > 290.15, "cam z %.2f" % p.cam.global_position.z)

@@ -38,7 +38,7 @@ stop 04_innerlink_bh  --tour=bh --tour-out=$OUT/04_innerlink_bh --time=2026-12-0
 stop 05_sc_walk       --tour=all --tour-script=res://tools/test/studentcenter_tour.gd --tour-out=$OUT/05_sc_walk --time=2026-12-03T14:00
 stop 06_sc_lunch      --tour=dining --tour-script=res://tools/test/crowds_tour.gd --tour-out=$OUT/06_sc_lunch --time=2026-12-02T12:15
 stop 07_library       --tour=lib --tour-script=res://tools/test/library_tour.gd --tour-out=$OUT/07_library --time=2026-12-03T14:00
-stop 08_class_sga     --tour=school --tour-script=res://tools/test/school_tour.gd --tour-out=$OUT/08_class_sga --school-save=off --time=2026-12-02T09:00
+stop 08_class_sga     --tour=school --tour-script=res://tools/test/school_tour.gd --tour-out=$OUT/08_class_sga --school-save=off --econ-offline --econ-reset --graduation-test --time=2026-12-02T09:00
 stop 09_class_crowd   --tour=class --tour-script=res://tools/test/crowds_tour.gd --tour-out=$OUT/09_class_crowd --time=2026-12-02T12:30
 stop 10_garage        --tour=wg --tour-script=res://tools/test/library_tour.gd --tour-out=$OUT/10_garage --time=2026-12-03T14:00 --inside-at=-416.03,0.2,-24.24
 stop 11_apartment301  --tour=day --tour-script=res://tools/test/home_tour.gd --tour-out=$OUT/11_apartment301 --time=2026-12-03T14:00

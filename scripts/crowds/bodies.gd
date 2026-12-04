@@ -103,6 +103,8 @@ func _agent(priority: float) -> RID:
 ## The velocity a walker should use this frame, given where it is and the velocity it wants (both 3D, y ignored).
 ## Walkers far from the player get want back unchanged.
 func steer(key, pos: Vector3, want: Vector3) -> Vector3:
+	if not _map.is_valid():          # released (quitting)
+		return want
 	var pp: Vector3 = main.player.global_position
 	if absf(pos.x - pp.x) > AVOID_RANGE or absf(pos.z - pp.z) > AVOID_RANGE or absf(pos.y - pp.y) > 4.0:
 		return want
@@ -139,6 +141,8 @@ var _scan_at := Vector3.INF
 
 
 func tick() -> void:
+	if not _map.is_valid():          # released on quit: frames still run before the tree goes
+		return
 	_frame += 1
 	var pl: CharacterBody3D = main.player
 	var pp := pl.global_position
