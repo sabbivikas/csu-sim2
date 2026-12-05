@@ -32,6 +32,7 @@ async function loadAnchors() {
   return JSON.parse(line.slice('BENCH_VIEWS '.length));
 }
 const anchors = await loadAnchors();
+const closedPacks = new Set(anchors.filter(anchor => anchor.open_at_lunch === false).map(anchor => anchor.menu_pack));
 const titles = { starbucks: 'Starbucks', chick_fil_a: 'Chick-fil-A', viking_express: 'Viking Express' };
 const cases = anchors.map(anchor => {
   const { venue, camera, chunk, floor, streetfront, spawn } = anchor;
@@ -273,7 +274,7 @@ try {
     arch: arch(), logicalCpus: cpus().length, ramGiB: Math.round(totalmem() / 2 ** 30),
     os: platform() + ' ' + release(), time, viewport, settleMs, sampleMs,
     indexPckSha256: await hashAsset('index.pck'), requested: selected.map(c => c.id), cases: [], errors: [],
-    cpuRates: paired ? [1, 4] : [1], profiling, disabledFeatures: disable ?? '', complete: false,
+    cpuRates: paired ? [1, 4] : [1], profiling, disabledFeatures: disable ?? '', availabilityFailures: [], complete: false,
   };
   async function save() {
     const file = join(output, 'results.json');
@@ -285,6 +286,11 @@ try {
     try {
       const row = await measure(browser, venue);
       run.cases.push(row);
+      const requestedClosedPacks = row.requestedMenuPacks.filter(pack => closedPacks.has(pack));
+      if (requestedClosedPacks.length) {
+        run.availabilityFailures.push({ id: venue.id, requestedClosedPacks });
+        console.warn(venue.name, 'requested closed venue menu packs:', requestedClosedPacks.join(', '));
+      }
       console.log(venue.name, row.fps, 'FPS at 1x (engine min ' + row.engineMinFps + ')',
         paired ? row.throttled.fps + ' FPS at 4x (engine min ' + row.throttled.engineMinFps + ')' : '');
       if (row.engineMinFps < 60 || (paired && row.throttled.engineMinFps < 30)) {
@@ -299,7 +305,7 @@ try {
   if (await hashAsset('index.pck') !== run.indexPckSha256) throw new Error('Export changed during run');
   run.complete = run.errors.length === 0;
   await save();
-  if (!run.complete) process.exitCode = 1;
+  if (!run.complete || run.availabilityFailures.length) process.exitCode = 1;
 } finally {
   await browser.close();
 }
