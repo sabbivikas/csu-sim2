@@ -1,5 +1,17 @@
 # Campus wardrobe · December 2026
 
+## Pre-merge character revision
+
+The 64 named residents each have an authored appearance keyed by resident ID. The cast's names and genders are preserved. Each record pairs face, build, height, hair, beard or makeup, headwear and glasses. Weather and activity still change clothing. Tests check every identity in four settings. [Resident designs](../../data/npc/appearance.json) · [30 resident portraits](characters.md)
+
+Ten hairstyles now use layered Blender clumps. Close models add curved hair cards with cutout edges. The head spring moves their tips, while the distant meshes retain the clumped silhouette. Stubble shades the actual cheek and chin vertices. Fuller beards and moustaches follow a surface sampled from each head. The moving-rig test measured 3.2 cm maximum long-hair tip movement. [Curls and coils](characters/groom-1.webp) · [Long layers](characters/groom-2.webp) · [Beards and stubble](characters/groom-3.webp)
+
+The white bands came from white dye assignments on individual torso vertices. As the renderer interpolated colours across coarse triangles, those assignments produced streaks down the front. Six tops now use their shell dye across that surface. The varsity sleeves keep their contrast. [Matched garment close-ups](characters/garment-fronts.webp)
+
+Distant tops and bottoms now preserve more of their shoulder, hip and hem outlines. Eight coordinated layer palettes supplement the existing colours in both crowd detail levels. The floor-sitting pose previously put the lowest leg vertex 44.4 cm below ground. The revised pose brings the lowest lower-body vertex to within 5 mm above ground across four builds, all shoe choices and both levels. The turf is mown short around the five seating circles. [Lawn at path level](characters/lawn-close.jpg) · [Wide lawn](characters/lawn.jpg) · [Marketplace at lunch](characters/lunch.jpg)
+
+## Previous wardrobe round
+
 The wardrobe has 115 selectable modeled pieces and hairstyles fitted to the game's 22-joint Mixamo rig. The six looks below use the same clothes, dyes and hairstyles players can select. Campus references include a yellow graphic tee with washed denim at Penn, UCLA's dark green crewneck with wide trousers, and a pale jacket with a short dark hem at Princeton. The visual study covers 17 photographs from four US student publications and a dated student-style survey. [Research and photo credits](../../research/wardrobe2-2026-12-05.md)
 
 ![Six outfits captured in the character renderer](lookbook.webp)

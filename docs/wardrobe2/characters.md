@@ -4,6 +4,12 @@ The 30 fictional residents below use their saved in-game appearance. Each sheet 
 
 [Base comparison](characters/base-comparison.jpg) · [Residents 1–6](characters/kit-portraits-1.webp) · [7–12](characters/kit-portraits-2.webp) · [13–18](characters/kit-portraits-3.webp) · [19–24](characters/kit-portraits-4.webp) · [25–30](characters/kit-portraits-5.webp)
 
+## Grooming revision
+
+The close-ups below use the game's player renderer. Each sheet shows front, three-quarter and profile views. The first two show hair without headwear so the edges are visible. The third shows facial hair over six fitted heads. The resident sheets above retain each resident's authored appearance.
+
+[Curls, coils and short cuts](characters/groom-1.webp) · [Long layers and parted styles](characters/groom-2.webp) · [Facial hair](characters/groom-3.webp) · [Three jacket fronts before and after](characters/garment-fronts.webp)
+
 ## Faces, bodies and motion
 
 Six head meshes combine the Quaternius Standard topology, local sculpting and displacement from six seeded adult MPFB models. Eye landmarks align the source geometry. Skin swatch, facial proportions, hair texture and colour can vary independently. In the closest tier the meshes have 4,638–5,266 triangles. The medium tier uses simplified geometry. Eye whites, irises, pupils, brows and lips retain distinct geometry and palette controls. Close rigs blink, shift gaze, smile, focus, look tired and laugh. The held-object control curls the fingers. Skin uses soft fill and rim lighting in the Compatibility renderer.
