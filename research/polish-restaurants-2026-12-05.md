@@ -1,5 +1,13 @@
 # Restaurant photo review, December 5, 2026
 
+## Reference status for review, December 5, 2026
+
+| Game view | Status | What the available evidence supports |
+| --- | --- | --- |
+| Subway, 2242 Euclid Avenue, interior | **Unverified** | The branch listing identifies the address. The gallery shows a game render only. No retained branch-specific interior photo establishes the layout. |
+| Dunkin’, 1750 Euclid Avenue, current storefront | **Unverified** | The branch listing identifies the address and a drink-station image supports interior details. Neither establishes the current street-facing facade. |
+
+
 ## Which sites and views were checked?
 
 The rows below cover all 18 named street venues in the food counter registry. The available exterior and interior frames were reviewed independently on December 5. Files sit under the ignored local directory `shots/polish/references/selected/`. The manifest records the game venue name, local filename and source-image URL. Links below identify the actual images. Photo capture dates were unavailable unless noted.
