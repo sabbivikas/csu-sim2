@@ -11,7 +11,7 @@ Unknown `t` values are ignored. Positions are world metres (+x east, +z south); 
 | --- | --- |
 | `{t:'hello', look}` | join (once). `look` cleaned exactly like the old relay (12 strings `^[a-z]{1,10}$`, 6 colour ints, `name` ≤ 16) |
 | `{t:'look', look}` | changed look; at most 2 a second |
-| `{t:'s', x, y, z, h, r, v}` | position; **at most 5 a second used** (faster ones are dropped, the last position is kept), send nothing while standing still |
+| `{t:'s', x, y, z, h, r, v}` | position; **at most 5 a second used** (faster ones are dropped, the last position is kept), stationary checkout can refresh a sample |
 | `{t:'chat', text}` | campus chat: 1 a second, 140 characters, control characters → spaces |
 
 | Down | Meaning |
@@ -44,7 +44,7 @@ Differences from the old relay that old clients cannot tell apart from normal pl
 | `{t:'acct', google_token}` | `{t:'err', e:'not yet'}` | reserved for Google sign-in |
 | `{t:'recover', code}` | `{t:'acct', id, key, st, name, look}` or `{t:'err', e:'unknown code'}` | play on another device: a new device key; old devices keep working. Code: any case, spaces/dashes ignored, O→0, I/L→1 |
 | `{t:'profile', name, look}` | (the usual `look` broadcast if joined) | saved in D1; returned as `name`/`look` in the `acct` answer; a `hello` without a name uses the saved name |
-| `{t:'act', rid, a, p}` | `{t:'res', rid, ok, err, st}` | economy action `a` (`core.*`, `housing.*`, `jobs.*`, `school.*`, not `*.tick`), params object `p` (≤ 2000 bytes JSON). `st` is always your current state |
+| `{t:'act', rid, a, p}` | `{t:'res', rid, ok, err, st}` | economy action `a` (`core.*`, `housing.*`, `jobs.*`, `school.*`, `food.buy`, `food.eat`, not `*.tick`), params object `p` (≤ 2000 bytes JSON). `st` is always your current state |
 | | `{t:'st', st}` | pushed when your state changed by someone else's action or a tick |
 | | `{t:'ev', kind, text}` | events (rent reminders, ...); events for offline players wait in D1 and arrive on the next `acct` |
 | `{t:'emote', e}` | `{t:'emote', id, e}` | `e` lower-case `[a-z0-9_]` ≤ 16; sent to players within 60 m (not back to you); 1 a second, burst 3 |
@@ -58,6 +58,19 @@ only ever changed by the rules functions on the server.
 
 With an account, your `id` in `welcome`/`join`/`snap` is your account number (the same on every shard and every
 session); without one (classic game) it is a per-connection number above 1,000,000.
+
+## Food orders
+
+Signed-in state includes `st.food_catalog`, the generated catalog version. A held serving appears in `st.meal` as `{venue, name, shape, serving_id}`. An empty hand has no meal field.
+
+| Action | Required params | Success |
+| --- | --- | --- |
+| `food.buy` | `{catalog, order_id, venue, item}` | Charges integer cents, appends one debit to the last 50 ledger entries, and saves the meal. Venue and item must match the catalog keys exactly. |
+| `food.eat` | `{catalog, order_id}` | Consumes the saved meal wherever the player is. Clients also send its `serving_id` to guard against a newer meal from another device. |
+
+Send a fresh `s` with finite numeric coordinates after signing in and before buying. The relay uses the latest accepted sample on that socket for up to 10 seconds. Repeating the same position refreshes it. Checkout checks the serving side, height and horizontal distance to the catalog counter. Opening and meal periods use server time in Cleveland. Date overrides precede date-range schedules, which precede weekly hours. The previous service day can extend past midnight. Marketplace entry uses the jobs swipe price. Takeout and retail use catalog cents.
+
+Use a new `order_id` for each logical action (1–96 ASCII letters, digits, underscores or hyphens). Persist the original parameters across timeouts, reconnects and retries. Each successful `res` includes `receipt: {order_id, action, catalog, at, cents, meal}`. `at` is Unix seconds and `cents` is the positive price paid or zero for eating. The durable receipt, debit and held meal commit in one transaction. Replaying a committed action returns the original receipt and current state, even after consumption, a catalog update or a reconnect. A player reusing a committed ID with different action parameters gets `order_id already used`. Refusals leave the ID available. Different accounts may use the same ID independently.
 
 ## Hop (zone hand-off) — exact client behaviour
 

@@ -1,5 +1,21 @@
-# Proposed relay support for retail orders
+# Online retail checkout
 
-The current relay implements jobs.buy_food for a fixed-price Marketplace swipe. The branch uses that action for online Marketplace service. Online retail menus are browse-only on this branch. Enabling online orders requires implementing the server changes below and connecting the menu to the advertised capability. A successful Marketplace swipe currently grants a session-local serving. A reconnect can restore the debit but cannot restore that serving. Offline saves use food.buy and food.eat through the existing economy dispatcher.
+The relay advertises its food catalog version in the signed-in state. A matching client can buy an available item from the guest side of its counter. The relay selects the price, serving period and shape from the generated catalog and uses its own Cleveland clock. The four Marketplace stations charge the configured $11 online swipe for entries and the catalog price for takeout. Legacy relays continue to offer their existing Marketplace swipe. Offline play uses the saved local economy.
 
-For the relay change, generate a versioned catalog shared with the client. Accept a venue and an item identifier. Look up cents, availability, hours and the player's recent position server-side. Reject unknown items, insufficient funds, a full hand, stale catalog versions and distant counters. Store the debit, bounded ledger entry and held meal together in the existing D1 player transaction. Use an idempotency key durable across reconnects so retrying after a lost reply returns the original receipt. Eating consumes the saved meal exactly once. Include meal state and catalog capability in the existing state reply. Add the branch's purchase, retry, rejection and consumption cases to the shared rules fixtures before enabling retail orders online.
+A client journals an order before sending it. A buy refreshes the ordinary position sample on the same WebSocket within its five-per-second limit. The relay checks the authenticated socket’s sample in world metres and accepts it for ten seconds. The D1 batch inserts a receipt keyed by account and order ID and updates the versioned player row. A reconnect restores the saved serving. Replaying a committed order returns its original receipt along with current state. The client identifies the held serving when eating so a delayed request cannot consume its replacement. [Wire fields and replay behavior](../../relay/PROTOCOL.md)
+
+## Local verification
+
+From the worktree root, run the catalog check and the client boundary tests. Regenerate the two checked-in catalog files by omitting `-- --check` after changing merchandise, prices, positions or hours.
+
+```sh
+godot --headless -s tools/food/generate_relay_catalog.gd -- --check
+godot --headless -s tools/food/test_online_checkout.gd
+(cd relay && npm test)
+```
+
+For the full game menu and reconnect case, run the relay suite with its Godot option. It starts a loopback Worker and local D1, opens the normal game with a fresh save, waits for the position sample to age past ten seconds, presses Buy, reloads the account and eats the saved serving. The test worker starts its food clock at Friday lunch and position samples age in real time.
+
+```sh
+(cd relay && npm test -- --food-client)
+```

@@ -101,6 +101,7 @@ var acct_ok := false             # this connection's account was answered
 var acct_id := ""
 var _acct_wait := -1.0
 var _hello_due := false
+var _last_position_ms := -1000
 var _last_s := []                # [x, y, z, h, r, v] of the last 's' sent
 var _full_max := FULL_MAX
 var _rank_t := 0.0
@@ -208,6 +209,28 @@ func send_text(text: String) -> bool:
 	if not connected():
 		return false
 	relay.send(text)
+	return true
+
+
+## Checkout sends this ordinary movement sample before the action on the same socket.
+## A move inside the rate limit waits for the next slot. An identical fresh sample already suffices.
+func refresh_position() -> bool:
+	if not online(): return false
+	return _send_position(true)
+
+
+func _send_position(force: bool) -> bool:
+	var pl: CharacterBody3D = main.player
+	var pos := pl.global_position
+	var spd := absf(pl.speed)
+	var moved := Protocol.moved_since(_last_s, pos, pl.heading, pl.riding, spd)
+	var now := Time.get_ticks_msec()
+	if now - _last_position_ms < ceili(Protocol.SEND_EVERY * 1000):
+		return force and not moved
+	if not force and not moved: return false
+	relay.send(Protocol.state(pos, pl.heading, pl.riding, spd))
+	_last_position_ms = now
+	_last_s = [pos.x, pos.y, pos.z, pl.heading, pl.riding, clampf(spd, 0.0, 20.0)]
 	return true
 
 
@@ -389,13 +412,7 @@ func _process(dt: float) -> void:
 	_send_t -= dt
 	if _send_t <= 0.0 and online():
 		_send_t = Protocol.SEND_EVERY
-		var pl: CharacterBody3D = main.player
-		var pos := pl.global_position
-		var spd := absf(pl.speed)
-		if Protocol.moved_since(_last_s, pos, pl.heading, pl.riding, spd):
-			relay.send(Protocol.state(pos, pl.heading, pl.riding, spd))
-			_last_s = [pos.x, pos.y, pos.z, pl.heading, pl.riding, clampf(spd, 0.0, 20.0)]
-		elif Time.get_ticks_msec() - relay.last_send_ms > int(Protocol.KEEPALIVE * 1000.0):
+		if not _send_position(false) and Time.get_ticks_msec() - relay.last_send_ms > int(Protocol.KEEPALIVE * 1000.0):
 			relay.send(Protocol.ping())
 	if _test_emote != "" and _test_emote_t >= 0.0:
 		_test_emote_t -= dt

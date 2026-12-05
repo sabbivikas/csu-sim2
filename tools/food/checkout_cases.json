@@ -1,0 +1,12 @@
+[
+  {"utc":"2026-12-04T17:15:00Z","venue":"starbucks","item":"Caffè latte (grande)","online_cents":545},
+  {"utc":"2026-12-04T17:15:00Z","venue":"market_0","item":"Hamburger lunch + entry","online_cents":1100},
+  {"utc":"2026-12-04T17:15:00Z","venue":"market_0","item":"Blueberry pancake breakfast + entry","online_cents":0},
+  {"utc":"2026-12-05T00:00:00Z","venue":"market_1","item":"16-inch cheese pizza to go","online_cents":0},
+  {"utc":"2026-12-04T17:15:00Z","venue":"market_1","item":"16-inch cheese pizza to go","online_cents":1400},
+  {"utc":"2026-12-18T17:15:00Z","venue":"market_0","item":"Hamburger lunch + entry","online_cents":0},
+  {"utc":"2026-12-04T17:15:00Z","venue":"Bin 216","item":"Margherita Flatbread","online_cents":0},
+  {"utc":"2026-12-04T23:15:00Z","venue":"Bin 216","item":"Margherita Flatbread","online_cents":1800},
+  {"utc":"2026-12-04T17:15:00Z","venue":"Barrio","item":"Barbacoa beef taco","online_cents":0},
+  {"utc":"2026-12-04T17:15:00Z","venue":"YumVillage","item":"Sweet and Spicy Plantains","online_cents":0}
+]

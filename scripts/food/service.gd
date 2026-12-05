@@ -1,5 +1,7 @@
 extends Node
 const Catalog = preload("res://scripts/food/catalog.gd")
+const Version = preload("res://data/food/version.gd")
+const Journal = preload("res://scripts/food/order_journal.gd")
 const Availability = preload("res://scripts/food/availability.gd")
 const Display = preload("res://scripts/food/displays.gd")
 const Barrio = preload("res://scripts/food/barrio.gd")
@@ -17,6 +19,11 @@ var choices := VBoxContainer.new()
 var message := Label.new()
 var pending := ""
 var ordered := {}
+var journal := Journal.new()
+var retry_at := 0
+var retry_delay := 1000
+var legacy_owner := ""
+var order_account := ""
 var swipe_meal := {}
 var timer := 0.0
 var bite_time := 0.0
@@ -59,6 +66,7 @@ func _process(dt: float) -> void:
 	timer -= dt
 	if timer > 0: return
 	timer = 0.2
+	_recover_order()
 	if main._playable_ms < 0: return
 	var pos: Vector3 = main.player.global_position
 	var best := 3.4
@@ -108,14 +116,19 @@ func _process(dt: float) -> void:
 		best = distance
 	var held := meal()
 	button.visible = not nearby.is_empty() or not held.is_empty()
-	button.disabled = pending != "" or bite_time > 0
+	button.disabled = _busy() or bite_time > 0
 	button.text = ("Drink" if Catalog.Signatures.category(held.get("shape","")) in ["drink","coffee","cup"] else "Eat") if not held.is_empty() else "Menu"
 	_update_prop(held)
 	if panel.visible and browsing != nearby:
 		panel.hide()
 
 func meal() -> Dictionary:
-	return economy.me().get("meal",swipe_meal)
+	var held = economy.me().get("meal")
+	if held is Dictionary and not held.is_empty():
+		return held
+	if economy.mode == "online" and legacy_owner != "" and legacy_owner == economy.net.acct_id:
+		return swipe_meal
+	return {}
 
 func _update_prop(held: Dictionary) -> void:
 	var avatar = main.features.get("player_extras")
@@ -169,15 +182,81 @@ func _meal_period() -> String:
 func _serving(venue: String, item_name: String) -> bool:
 	return Availability.serves(venue, item_name)
 
+# Only a relay without a catalog field gets the old session-only swipe path.
+func _legacy() -> bool:
+	return economy.mode == "online" and not economy.me().has("food_catalog")
+
+func _compatible() -> bool:
+	return economy.me().get("food_catalog") == Version.VERSION
+
+func _busy() -> bool:
+	return pending != "" or (economy.mode == "online" and not _legacy() and not journal.order.is_empty())
+
+func _can_buy(venue: String, item: String) -> bool:
+	if economy.mode == "offline":
+		return true
+	if not economy.online():
+		return false
+	return _compatible() or (_legacy() and venue.begins_with("market_") and item.ends_with("entry"))
+
+func _bind_order_account() -> void:
+	var previous := journal.key
+	journal.bind_account(economy.net.url, economy.net.acct_id)
+	if journal.key != previous:
+		retry_at = 0
+		retry_delay = 1000
+
+func _start_online(action: String, params: Dictionary) -> void:
+	if not economy.online() or not _compatible() or economy.net.acct_id == "":
+		_notice("Reconnect to a relay with the matching food menu.")
+		return
+	_bind_order_account()
+	params.catalog = Version.VERSION
+	if action == "food.eat" and meal().has("serving_id"):
+		params.serving_id = meal().serving_id
+	if not journal.begin(action, params, meal() if action == "food.eat" else {}):
+		_notice("Could not save a new order. Checking for an earlier order.")
+		return
+	_send_order()
+
+func _send_order() -> void:
+	if journal.order.action == "food.buy" and not economy.net.refresh_position():
+		return # Not joined yet, or the player moved within the last send interval.
+	order_account = economy.net.acct_id
+	pending = journal.order.action
+	economy.request(pending, journal.order.params.duplicate())
+
+func _recover_order() -> void:
+	if pending != "" or not economy.online() or economy.net.acct_id == "":
+		return
+	_bind_order_account()
+	if journal.order.is_empty() or Time.get_ticks_msec() < retry_at:
+		return
+	if _legacy():
+		return # Keep the payload for the capable relay. A legacy swipe cannot deduplicate it.
+	var entry := journal.order
+	# Never apply an interrupted eat to a different serving after reconnect or device switch.
+	if entry.action == "food.eat" and not entry.params.has("serving_id") and entry.get("held") != meal():
+		journal.complete()
+		return
+	_send_order() # Replay with the original catalog and order_id, even after a client update.
+
+func _notice(text: String) -> void:
+	message.text = text
+	message.show()
+	get_tree().create_timer(2.5).timeout.connect(message.hide)
+
 func _interact() -> void:
-	if pending != "" or bite_time > 0: return
+	if _busy() or bite_time > 0: return
 	if not meal().is_empty():
 		var food := meal()
 		bite_shape = food.shape
 		if Catalog.Signatures.category(bite_shape) in ["bag", "box", "bowl", "chaat", "plate", "salad"]:
 			bite_shape = "pizza" if str(food.name).to_lower().contains("pizza") else "bite"
 		bite_pose = "drink" if Catalog.Signatures.category(food.shape) in ["drink","coffee","cup"] else "eat"
-		if swipe_meal.is_empty():
+		if economy.mode == "online" and economy.me().get("meal") is Dictionary and not economy.me().meal.is_empty():
+			_start_online("food.eat", {})
+		elif economy.mode == "offline":
 			pending = "food.eat"
 			economy.request(pending,{})
 		else:
@@ -199,14 +278,16 @@ func _interact() -> void:
 		var price := "Meal swipe · " + Catalog.dollars(swipe_cents) if included else ("≈ " if row[3] else "") + Catalog.dollars(row[1])
 		pick.text = "%s   %s" % [row[0],price]
 		pick.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		pick.disabled = not _open(browsing) or not _serving(browsing, row[0]) or economy.mode == "" or (economy.mode == "online" and not included)
+		pick.disabled = not _open(browsing) or not _serving(browsing, row[0]) or not _can_buy(browsing, row[0])
 		pick.pressed.connect(_buy.bind(browsing,row,included))
 		choices.add_child(pick)
 	var note := Label.new()
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if not _open(browsing): note.text = "Closed"
 	elif economy.mode == "": note.text = "Connecting to your account"
-	elif economy.mode == "online" and not swipe: note.text = "Retail checkout is available in offline play."
+	elif economy.mode == "online" and not economy.online(): note.text = "Reconnecting to your account."
+	elif _legacy(): note.text = "This relay accepts Marketplace meal swipes only."
+	elif economy.mode == "online" and not _compatible(): note.text = "Food menu versions differ. Refresh the game to order."
 	else: note.text = "≈ indicates an estimated price."
 	choices.add_child(note)
 	var close := Button.new()
@@ -220,20 +301,38 @@ func _interact() -> void:
 	panel.popup_centered(Vector2i(minf(420,size.x-24),minf(320,size.y-32)))
 
 func _buy(venue: String, row: Array, swipe: bool) -> void:
-	if pending != "" or venue != nearby or not _open(venue) or not _serving(venue, row[0]) or not meal().is_empty(): return
+	if _busy() or not _can_buy(venue, row[0]) or venue != nearby or not _open(venue) or not _serving(venue, row[0]) or not meal().is_empty(): return
 	panel.hide()
+	if economy.mode == "online" and _compatible():
+		_start_online("food.buy", {"venue": venue, "item": row[0]})
+		return
 	ordered = {"venue":venue,"name":row[0],"shape":row[2]}
+	if swipe: legacy_owner = economy.net.acct_id
 	pending = "jobs.buy_food" if swipe else "food.buy"
 	economy.request(pending,{"kind":"swipe"} if swipe else {"venue":venue,"item":row[0]})
 
 func _result(action: String, ok: bool, err: String, _state: Dictionary) -> void:
 	if pending == "" or action != pending: return
 	pending = ""
-	if ok and action == "jobs.buy_food": swipe_meal = ordered.duplicate()
+	if not journal.order.is_empty() and journal.order.action == action and economy.mode == "online":
+		if order_account != economy.net.acct_id:
+			return # Keep its journal with its account. Reconcile after that player returns.
+		# Transport timeouts leave the commit outcome unknown. Keep the durable ID until answered.
+		if not ok and err in ["timeout", "offline", "server busy", "busy, try again", "slow down", "no account"]:
+			retry_at = Time.get_ticks_msec() + retry_delay
+			retry_delay = mini(retry_delay * 2, 30000)
+			_notice("Checking your food order…")
+			return
+		var item_name := str(journal.order.params.get("item", "meal"))
+		journal.complete()
+		retry_at = 0
+		retry_delay = 1000
+		if ok and action == "food.eat": bite_time = 1.8
+		_notice(("Enjoy your meal" if action == "food.eat" else "Picked up " + item_name) if ok else err)
+		return
+	if ok and action == "jobs.buy_food" and economy.net.acct_id == legacy_owner: swipe_meal = ordered.duplicate()
 	if ok and action == "food.eat": bite_time = 1.8
-	message.text = ("Enjoy your meal" if action == "food.eat" else "Picked up %s" % ordered.get("name","meal")) if ok else err
-	message.show()
-	get_tree().create_timer(2.5).timeout.connect(message.hide)
+	_notice(("Enjoy your meal" if action == "food.eat" else "Picked up %s" % ordered.get("name","meal")) if ok else err)
 	ordered.clear()
 
 func _closed() -> void:

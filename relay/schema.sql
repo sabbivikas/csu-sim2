@@ -1,4 +1,4 @@
--- D1 "csu-game" schema (overnight build, 4 Dec 2026). Same as migrations/0001_init.sql.
+-- D1 "csu-game" schema (overnight build, 4 Dec 2026). Includes migrations through 0002_food_receipts.sql.
 -- Money is integer cents. Times are unix seconds (UTC). JSON columns hold each domain's sub-dictionary.
 CREATE TABLE IF NOT EXISTS players (
   num       INTEGER PRIMARY KEY AUTOINCREMENT,   -- the numeric id other players see in join / snap
@@ -68,3 +68,12 @@ CREATE TRIGGER IF NOT EXISTS units_ver BEFORE UPDATE ON units WHEN NEW.ver != OL
 BEGIN SELECT RAISE(ABORT, 'conflict'); END;
 CREATE TRIGGER IF NOT EXISTS groups_ver BEFORE UPDATE ON groups WHEN NEW.ver != OLD.ver + 1
 BEGIN SELECT RAISE(ABORT, 'conflict'); END;
+
+-- The receipt and its player's versioned balance/inventory update commit in the same D1 batch.
+CREATE TABLE IF NOT EXISTS food_receipts (
+  pid TEXT NOT NULL REFERENCES players(pid),
+  order_id TEXT NOT NULL,
+  request TEXT NOT NULL,
+  receipt TEXT NOT NULL,
+  PRIMARY KEY (pid, order_id)
+) WITHOUT ROWID;
