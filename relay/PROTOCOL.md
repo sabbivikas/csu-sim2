@@ -86,6 +86,17 @@ all messages 30/s (burst 60; 300 dropped → closed 1008) · `s` 5/s · `chat` 1
 `recover` 5 tries per connection and 30 failures per IP per hour · new accounts 30 per IP per 10 min and 300 per shard
 per hour · 12 connections per IP · 600 connections per shard.
 
+## Exams: the paper without the key (review 4 Dec 2026)
+
+`{t:'act', a:'school.paper', p:{code, exam}}` opens an exam of this college week; the answer's `st.school.open.paper`
+is `{title, q: [{s, c: [4 choices]}]}`, without the key. The relay mixes its secret `EXAM_SECRET` (a Worker secret,
+`wrangler secret put EXAM_SECRET`; read as `env.EXAM_SECRET`) into the exam seed, so the key cannot be computed from
+the public data; unset (local dev, tests) the seed is the public one. Hand in with
+`{a:'school.exam', p:{code, exam, answers: [int]}}`; the server scores with the seed the exam was opened with.
+Compatibility for one release: `school.exam` without `answers` still opens an exam with the public seed (clients of
+the previous release build that paper themselves); remove it in the next release. A new client that gets
+`unknown action` for `school.paper` (a relay of the previous release) falls back to that old open.
+
 ## Economy dispatcher (server)
 
 `act` → queue (one action at a time per shard) → run due ticks (`housing.tick`, `jobs.tick`, `school.tick`, at most

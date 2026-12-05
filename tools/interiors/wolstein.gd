@@ -8,7 +8,9 @@ extends SceneTree
 ## of graduates' chairs, a stage with a podium and steps up and down, seating tiers on three sides for families and
 ## friends, plain-text banners (no logos), scoreboards, open roof trusses with catwalks and light rigs.
 ## Labels: the building and its use are verified (C10); the layout is approximate: an octagonal bowl fitted inside
-## the OSM footprint, the stage at the east end (which end is not confirmed). No floor plan was used.
+## the OSM footprint. No floor plan was used. The stage is at the WEST end, backed by the arena's dark green curtain
+## (gap search, 4 Dec 2026: CSU's own Flickr album of the 13 Dec 2025 ceremony, WC-5..WC-8, and the Fall 2025 and
+## Spring 2026 ceremony videos; the end is worked out from the curtain and the scoreboards, not from a seating chart).
 ## Photo pass (4 Dec 2026, research/interiors-photos-2026-12-04.md WC-1..WC-4): dark slate-green seats in two
 ## separated tiers (a lower bowl, a walkway ring, an upper tier behind a white fascia), a dark green curtain at the
 ## west end over the upper tier, a maple court with green lanes and apron, no centre-hung board (scoreboards in the
@@ -30,7 +32,8 @@ const STEP_D := 0.9
 const STEP_H := 0.45
 const RING := 2.0                                  # the walkway between the tiers
 const FASCIA := 1.4                                # white fascia at the front of the upper tier
-const STAGE := [17.0, 26.0, -10.0, 10.0, 1.2]      # a0, a1, b0, b1, height
+const CURTAIN_A := -27.0                           # the curtain across the west end, behind the stage
+const STAGE := [-17.0, -26.0, -12.5, 12.5, 1.2]    # front (towards the floor), back, b0, b1, height: west end (WC-5)
 
 const C_WALL := 0x3b3e42
 const C_CEIL := 0x17191c
@@ -42,7 +45,10 @@ const C_LANE := 0x1e5a3c          # green lanes and apron (WC-2)
 const C_CURTAIN := 0x1e3a2c       # the dark green curtain at the west end (WC-2)
 const C_FASCIA := 0xf0f0ec        # white fascia (WC-1, WC-2)
 const C_TRUSS := 0x0e0e10         # open black roof trusses (WC-1)
-const C_STAGE := 0x26282b
+const C_STAGE := 0x1a1a1c        # black stage skirt (WC-6)
+const C_COVER := 0x3a3b3d        # dark grey floor covering over the court (WC-5)
+const C_BANNER := 0x0e6b45       # green banners on poles (WC-6)
+const C_OAK := 0xb07a3c          # oak lecterns (WC-6)
 const C_GREEN := 0x00573f
 const C_WOOD := 0x8a6038
 
@@ -143,6 +149,8 @@ func _shell() -> void:
 	# Light rigs: glowing bars hung under the trusses (the arena's lights; positions approximate).
 	for a in [-30.0, -15.0, 0.0, 15.0, 30.0]:
 		K.box(F(a, ROOF - 3.4, 0.0, 1, 0), Vector3(-28, -0.15, -0.5), Vector3(28, 0.15, 0.5), 0xfff6e0, 1.0, 2.2)
+		for hb in [-20.0, 0.0, 20.0]:                # hung from the roof on rods (they floated: furniture check)
+			K.box(F(a, ROOF - 3.25, hb, 1, 0), Vector3(-0.015, 0.0, -0.015), Vector3(0.015, 3.25, 0.015), 0x2a2a2c)
 
 
 ## The event floor: green apron, maple court (28.65 x 15.24 m, NCAA) with green lanes and white lines (WC-2).
@@ -156,6 +164,8 @@ func _floor() -> void:
 	var lw := 0.05
 	for ln in [[-ca, -cb, ca, -cb + lw], [-ca, cb - lw, ca, cb], [-ca, -cb, -ca + lw, cb], [ca - lw, -cb, ca, cb], [-lw / 2, -cb, lw / 2, cb]]:
 		K.box(FR, Vector3(ln[0], 0.026, ln[1]), Vector3(ln[2], 0.034, ln[3]), 0xf4f4f0)
+	# WC-5 (Dec 2025): a dark grey covering over the event floor for the ceremony (the court is under it).
+	K.flooring(WP(R(STAGE[0], -FLOOR_B + 0.2, FLOOR_A - 0.2, FLOOR_B - 0.2)), 0.045, "plain", C_COVER, false)
 	for k in 12:                                     # the centre circle, as short straight pieces
 		var t0 := TAU * k / 12.0
 		var t1 := TAU * (k + 1) / 12.0
@@ -166,55 +176,91 @@ func _floor() -> void:
 
 
 func _stage() -> void:
-	var a0: float = STAGE[0]
-	var a1: float = STAGE[1]
+	# WC-5/WC-6 (CSU Flickr, 13 Dec 2025): a stage about 1.2 m high with a black skirt nearly the full width of the
+	# curtain, stair units at both ends, a back row of grey chairs, eight green banners on poles in two groups of four,
+	# flags in the middle, an oak lectern at the centre and a second one to the north (where names are read), a low
+	# table, potted poinsettias along the front edge, an LED screen hung centred above (teal side panels).
+	var fa: float = STAGE[0]
+	var ba: float = STAGE[1]
 	var b0: float = STAGE[2]
 	var b1: float = STAGE[3]
 	var h: float = STAGE[4]
-	K.box(FR, Vector3(a0, 0, b0), Vector3(a1, h, b1), C_STAGE, 1.0, 0.0, true)
-	K.flooring(WP(R(a0, b0, a1, b1)), h + 0.005, "carpet", C_GREEN, false)
-	# Steps up (north side, b -9) and down (south side, b +9), 4 risers of 0.3 m on the floor side of the stage.
+	K.box(FR, Vector3(ba, 0, b0), Vector3(fa, h, b1), C_STAGE, 1.0, 0.0, true)
+	K.flooring(WP(R(ba, b0, fa, b1)), h + 0.005, "carpet", 0x2a2c2e, false)
+	# Stair units up (north end, b -9) and down (south end, b +9): 4 risers of 0.3 m on the floor side of the stage.
+	# Walked on an invisible ramp through the steps' noses (Kit.RAMP_LAYER); the treads' collision is for the feet.
 	for side in [-1.0, 1.0]:
+		K.tread = true
 		for k in 4:
-			var aa := a0 - 0.6 * (4 - k)
-			K.box(FR, Vector3(aa, 0, side * 9.0 - 1.0), Vector3(a0, 0.3 * (k + 1), side * 9.0 + 1.0), C_STAGE, 1.0, 0.0, true)
-	# Podium at the front middle, facing the floor (-a).
-	var pa := a0 + 2.0
-	K.box(F(pa, h, 0.0, -1, 0), Vector3(-0.45, 0, -0.35), Vector3(0.45, 1.15, 0.35), C_WOOD, Kit.FINISH.wood_panel, 0.0, true)
-	K.text(F(pa - 0.36, h, 0.0, -1, 0), Vector3(0, 0.8, 0.01), "Cleveland State University", 0.07, Color(1, 1, 1))
-	# Backdrop: a green wall behind the stage with the ceremony's name in plain text.
-	K.box(FR, Vector3(a1 - 0.3, 0, -14), Vector3(a1, 9.0, 14), C_GREEN, 1.0, 0.0, true)
-	var bf := F(a1 - 0.32, 0, 0, -1, 0)
-	K.text(bf, Vector3(0, 6.6, 0.01), "Fall 2026 Commencement", 0.9, Color(1, 1, 1))
-	K.text(bf, Vector3(0, 5.2, 0.01), "Cleveland State University", 0.5, Color(1, 1, 1))
-	# Chairs on stage for the platform party (fictional; nobody named).
-	for b in [-6.0, -4.5, -3.0, 3.0, 4.5, 6.0]:
-		K.place("chair_class", F(a1 - 2.0, h, b, -1, 0))
+			var aa := fa + 0.6 * (4 - k)
+			K.box(FR, Vector3(fa, 0.045, side * 9.0 - 1.0), Vector3(aa, 0.3 * (k + 1), side * 9.0 + 1.0), C_STAGE)
+		K.tread = false
+		var z0: float = side * 9.0 - 1.0
+		var z1: float = side * 9.0 + 1.0
+		K.ramp(FR * Vector3(fa + 3.0, 0.0, z0), FR * Vector3(fa + 3.0, 0.0, z1), FR * Vector3(fa + 0.6, 1.2, z1), FR * Vector3(fa + 0.6, 1.2, z0))
+		K.ramp(FR * Vector3(fa + 0.6, 1.2, z0), FR * Vector3(fa + 0.6, 1.2, z1), FR * Vector3(fa, 1.2, z1), FR * Vector3(fa, 1.2, z0))
+	# The centre lectern, facing the floor (+a), and the reader's lectern to the north.
+	var pa := fa - 2.0
+	for lb in [0.0, -6.5]:
+		K.box(F(pa, h, lb, 1, 0), Vector3(-0.45, 0, -0.35), Vector3(0.45, 1.15, 0.35), C_OAK, Kit.FINISH.wood_panel, 0.0, true)
+	K.box(F(pa + 0.9, h, 0.0, 1, 0), Vector3(-0.9, 0, -0.3), Vector3(0.9, 0.45, 0.3), C_OAK, Kit.FINISH.wood_panel)
+	# Poinsettias along the front edge (December; red and cream-yellow).
+	var pb := b0 + 0.6
+	var k2 := 0
+	while pb < b1 - 0.3:
+		var pf := F(fa - 0.35, h, pb, 1, 0)
+		K.box(pf, Vector3(-0.15, 0, -0.15), Vector3(0.15, 0.25, 0.15), 0x2a2a2a)
+		K.box(pf, Vector3(-0.25, 0.25, -0.25), Vector3(0.25, 0.55, 0.25), 0xc81e28 if k2 % 2 == 0 else 0xe8dc8a)
+		pb += 1.1
+		k2 += 1
+	# Platform party chairs along the back (grey; nobody named).
+	var cb := b0 + 1.0
+	while cb < b1 - 0.9:
+		K.place("chair_class", F(ba + 1.6, h, cb, 1, 0))
+		cb += 0.85
+	# Banners on poles (plain green, no text copied) in two groups of four, plain flags on poles in the middle.
+	for gb in [[-11.0, -8.6, -6.2, -3.8], [3.8, 6.2, 8.6, 11.0]]:
+		for bb in gb:
+			var f := F(ba + 0.8, h, bb, 1, 0)
+			K.k.add_cyl(W3(ba + 0.8, h, bb), W3(ba + 0.8, h + 4.2, bb), 0.025, 0.025, 0xc8b070, 6)
+			K.box(f, Vector3(-0.42, h + 1.7, 0.03), Vector3(0.42, h + 3.9, 0.05), C_BANNER)
+	for fb in [[-1.6, 0xb8202a], [-0.55, 0xc8202a], [0.55, 0x1a3a7a], [1.6, C_BANNER]]:
+		K.k.add_cyl(W3(ba + 1.0, h, fb[0]), W3(ba + 1.0, h + 4.0, fb[0]), 0.025, 0.025, 0xc8b070, 6)
+		K.box(F(ba + 1.0, h, fb[0] + 0.45, 0, 1), Vector3(-0.02, h + 2.9, -0.45), Vector3(0.02, h + 3.9, 0.45), fb[1])
+	# The LED screen hung centred above the stage: teal side panels round a dark centre (plain text only).
+	var sf := F(ba + 0.5, 0, 0.0, 1, 0)
+	K.box(sf, Vector3(-9.0, 9.0, -0.3), Vector3(9.0, 14.2, 0.0), 0x0a0a0a)
+	for sx in [[-8.8, -5.6], [5.6, 8.8]]:
+		K.panel(sf, sx[0], 9.2, sx[1], 14.0, 0.01, 0x1ba39c, 1.0, 0.6)
+		K.text(sf, Vector3((sx[0] + sx[1]) / 2.0, 11.4, 0.03), "Cleveland State\nUniversity", 0.4, Color(1, 1, 1))
+	K.panel(sf, -5.5, 9.2, 5.5, 14.0, 0.01, 0x101a20, 1.0, 0.5)
+	K.text(sf, Vector3(0, 12.2, 0.03), "Fall 2026 Commencement", 0.75, Color(1, 1, 1))
+	K.box(sf, Vector3(-9.6, 14.2, -0.6), Vector3(9.6, 14.9, 0.1), 0x0e0e10)                  # the black-skirted truss
 
 
 func _chairs() -> void:
 	# Graduates' rows on the floor, facing the stage, with a centre aisle.
-	var a := -21.0
-	while a <= 12.0:
+	var a := -12.0
+	while a <= 21.0:
 		var b := -11.5
 		while b <= 11.6:
 			if absf(b) > 1.2:
-				K.place("chair_class", F(a, 0.02, b, 1, 0))
-				var w := W3(a, 0.02, b)
-				var d := U
-				grad_seats.append([snappedf(w.x, 0.01), 0.02, snappedf(w.z, 0.01), snappedf(d.x, 0.001), snappedf(d.y, 0.001)])
+				K.place("chair_class", F(a, 0.045, b, -1, 0))        # on the floor covering (0.045)
+				var w := W3(a, 0.045, b)
+				var d := -U
+				grad_seats.append([snappedf(w.x, 0.01), 0.045, snappedf(w.z, 0.01), snappedf(d.x, 0.001), snappedf(d.y, 0.001)])
 			b += 0.75
 		a += 1.5
 
 
-## Seating on three sides: north (b < 0), south (b > 0) and west (a < 0), in two separated tiers (WC-2): a lower
-## bowl stepping up from the floor, a walkway ring, then an upper tier behind a white fascia. The west upper tier is
-## behind the curtain (no seats used there).
+## Seating on three sides: north (b < 0), south (b > 0) and east (a > 0), in two separated tiers (WC-2): a lower
+## bowl stepping up from the floor, a walkway ring, then an upper tier behind a white fascia. The west end is behind
+## the curtain (WC-5: it closes off that end from floor to roof; its seats are not built).
 func _tiers() -> void:
 	var sides := [
-		{"n": Vector2(0, -1), "from": Vector2(-FLOOR_A, -FLOOR_B), "to": Vector2(STAGE[0], -FLOOR_B), "west": false},
-		{"n": Vector2(0, 1), "from": Vector2(-FLOOR_A, FLOOR_B), "to": Vector2(STAGE[0], FLOOR_B), "west": false},
-		{"n": Vector2(-1, 0), "from": Vector2(-FLOOR_A, -FLOOR_B), "to": Vector2(-FLOOR_A, FLOOR_B), "west": true},
+		{"n": Vector2(0, -1), "from": Vector2(CURTAIN_A + 0.3, -FLOOR_B), "to": Vector2(FLOOR_A, -FLOOR_B), "west": false},
+		{"n": Vector2(0, 1), "from": Vector2(CURTAIN_A + 0.3, FLOOR_B), "to": Vector2(FLOOR_A, FLOOR_B), "west": false},
+		{"n": Vector2(1, 0), "from": Vector2(FLOOR_A, -FLOOR_B), "to": Vector2(FLOOR_A, FLOOR_B), "west": false},
 	]
 	var top_lo := STEP_H * ROWS
 	var d_ring := 1.5 + ROWS * STEP_D
@@ -260,15 +306,15 @@ func _tiers() -> void:
 		K.box(FR, Vector3(minf(rf0.x, rf1.x), 0, minf(rf0.y, rf1.y)), Vector3(maxf(rf0.x, rf1.x), 1.0, maxf(rf0.y, rf1.y)), C_FASCIA, 1.0, 0.0, true)
 
 
-## The dark green curtain hung off the west end in front of the upper tier (WC-2), from the roof to the walkway.
+## The dark green curtain across the west end, floor to roof truss, behind the stage (WC-2 for basketball; WC-5:
+## the same curtain closes the end behind the commencement stage).
 func _curtain() -> void:
-	var a := -(FLOOR_A + 1.5 + ROWS * STEP_D + RING - 0.3)
 	var half := FLOOR_B + 1.5 + 2.0 * ROWS * STEP_D + RING
-	var f := F(a, 0, 0, 1, 0)
-	K.box(f, Vector3(-half, STEP_H * ROWS + 0.05, -0.08), Vector3(half, ROOF - 0.5, 0.0), C_CURTAIN)
+	var f := F(CURTAIN_A, 0, 0, 1, 0)
+	K.box(f, Vector3(-half, 0.0, -0.08), Vector3(half, ROOF - 0.5, 0.0), C_CURTAIN, 1.0, 0.0, true)
 	var x := -half + 0.6
 	while x < half:                                  # folds
-		K.box(f, Vector3(x - 0.12, STEP_H * ROWS + 0.05, 0.0), Vector3(x + 0.12, ROOF - 0.5, 0.08), 0x16301f)
+		K.box(f, Vector3(x - 0.12, 0.0, 0.0), Vector3(x + 0.12, ROOF - 0.5, 0.08), 0x16301f)
 		x += 1.6
 
 
@@ -299,17 +345,15 @@ func _banners() -> void:
 	for tb in texts:
 		var side: float = tb[1]
 		var b := side * (FLOOR_B + 1.5 + 2.0 * ROWS * STEP_D + RING + 1.2)
-		var f := F(-4.0, 0, b, 0, -side)
+		var f := F(4.0, 0, b, 0, -side)
 		K.box(f, Vector3(-14, 11.0, -0.1), Vector3(14, 14.0, 0.0), C_GREEN)
+		for cx in [-13.0, 0.0, 13.0]:                # on cables from the roof
+			K.box(f, Vector3(cx - 0.01, 14.0, -0.06), Vector3(cx + 0.01, ROOF, -0.04), 0x2a2a2c)
 		K.text(f, Vector3(0, 12.2, 0.02), tb[0], 1.1, Color(1, 1, 1))
-	# On the curtain (the curtain's own face: no wall behind it shows).
-	var west := F(-(FLOOR_A + 1.5 + ROWS * STEP_D + RING - 0.5), 0, 0, 1, 0)
-	K.box(west, Vector3(-12, 13.0, -0.1), Vector3(12, 15.5, 0.0), C_GREEN)
-	K.text(west, Vector3(0, 13.9, 0.02), "Cleveland State University · Wolstein Center", 0.8, Color(1, 1, 1))
 
 
 ## No centre-hung board (WC-2: the arena "lacks a center court videoboard"): scoreboards in the upper NE and SE
-## corners facing the floor, and two boards hung in front of the west curtain. Plain text only.
+## corners facing the floor (behind the families: the east end, opposite the stage). Plain text only.
 var _board_at := Vector3.ZERO
 func _board() -> void:
 	var A: float = poly[3].x
@@ -320,18 +364,13 @@ func _board() -> void:
 		var face := -p.normalized()
 		var f := F(p.x, 0, p.y, face.x, face.y)
 		K.box(f, Vector3(-3.2, 10.0, -0.6), Vector3(3.2, 13.6, 0.0), 0x111214)
+		for cx in [-2.6, 2.6]:                       # on cables from the roof
+			K.box(f, Vector3(cx - 0.02, 13.6, -0.32), Vector3(cx + 0.02, ROOF, -0.28), 0x2a2a2c)
 		K.panel(f, -2.9, 10.3, 2.9, 13.3, 0.01, 0x0a1a14, 1.0, 0.6)
 		K.text(f, Vector3(0, 12.4, 0.03), "Commencement", 0.5, Color(1, 1, 1))
 		K.text(f, Vector3(0, 11.3, 0.03), "Fall 2026", 0.45, Color(0.8, 1.0, 0.85))
 		if s < 0.0:
 			_board_at = W3(p.x, 11.8, p.y)
-	var aw := -(FLOOR_A + 1.5 + ROWS * STEP_D + RING - 2.0)
-	for b in [-9.0, 9.0]:
-		var f := F(aw, 0, b, 1, 0)
-		K.box(f, Vector3(-2.2, 8.6, -0.4), Vector3(2.2, 10.4, 0.0), 0x111214)
-		K.panel(f, -2.0, 8.8, 2.0, 10.2, 0.01, 0x0a1a14, 1.0, 0.6)
-		K.text(f, Vector3(0, 9.5, 0.03), "Class of 2026", 0.35, Color(1, 1, 1))
-		K.box(f, Vector3(-0.03, 10.4, -0.23), Vector3(0.03, ROOF - 2.6, -0.17), 0x333333)
 
 
 func _save() -> Dictionary:
@@ -340,22 +379,22 @@ func _save() -> Dictionary:
 	root.visible = false
 	K.attach(root)
 	var wp := WP(poly)
-	var zone_text := "Wolstein Center arena, set for commencement (Fall Commencement here on 12 Dec 2026: Cleveland 19, 14 Aug 2026). The building and its use for CSU's ceremonies: verified (CSU commencement page, viewed 4 Dec 2026). From photos (research/interiors-photos-2026-12-04.md WC-1, a May 2023 commencement on Google Maps; WC-2, Stadium Journey, 2021-24): dark slate-green seats in two separated tiers, the dark green curtain at the west end, a maple court with green lanes, no centre-hung board (scoreboards in the upper NE and SE corners, boards hung in front of the curtain), open black roof trusses with catwalks, a white fascia round the floor, the stage across one end backed in green with graduates in rows facing it. Still approximate: the bowl's shape and size (no floor plan), the row counts, which end the stage is at (not confirmed; built at the east end), any floor covering (the court is shown bare), banners and scoreboard text (plain text, no logos)."
+	var zone_text := "Wolstein Center arena, set for commencement (Fall Commencement here on 12 Dec 2026: Cleveland 19, 14 Aug 2026). The building and its use for CSU's ceremonies: verified (CSU commencement page, viewed 4 Dec 2026). From photos (research/interiors-photos-2026-12-04.md WC-1, a May 2023 commencement on Google Maps; WC-2, Stadium Journey, 2021-24): dark slate-green seats in two separated tiers, a maple court with green lanes, no centre-hung board (scoreboards in the upper NE and SE corners), open black roof trusses with catwalks, a white fascia round the floor. The ceremony set from CSU's own photos of the 13 Dec 2025 commencement (Flickr, WC-5..WC-8): the stage across the WEST end in front of the dark green curtain (floor to roof), about 1.2 m high with a black skirt, stair units at both ends, a back row of chairs, green banners on poles, flags, oak lecterns, poinsettias along the front, an LED screen with teal side panels hung above; graduates in rows on a dark grey floor covering facing it, families in the tiers on the other three sides. Still approximate: the bowl's shape and size (no floor plan), the row counts, the compass end (worked out from the curtain and the NE/SE scoreboards, not a seating chart), banner, flag and screen text (plain, no logos or seals)."
 	root.set_meta("zones", [{"poly": wp, "y0": -0.5, "y1": ROOF + 1.0, "text": zone_text, "open": false}])
 	root.set_meta("entrances", [])
 	root.set_meta("doors", [])
 	root.set_meta("rooms", [{"num": "WC Arena", "name": "Wolstein Center arena", "building": "WC", "poly": wp, "y0": -0.5, "y1": ROOF, "seats": grad_seats.size() + crowd_seats.size(), "kind": "arena"}])
-	var a0: float = STAGE[0]
+	var a0: float = STAGE[0]                         # the stage's front edge (it faces +a, east)
 	var h: float = STAGE[4]
 	var v3 := func(p: Vector3) -> Array:
 		return [snappedf(p.x, 0.01), snappedf(p.y, 0.01), snappedf(p.z, 0.01)]
 	root.set_meta("graduation", {
-		"frame": {"o": [O.x, O.y], "u": [U.x, U.y], "v": [V.x, V.y]},
-		"spawn": v3.call(W3(-30.0, 0.1, 0.0)),
+		"frame": {"o": [O.x, O.y], "u": [-U.x, -U.y], "v": [-V.x, -V.y]},      # u: towards the stage (west)
+		"spawn": v3.call(W3(22.5, 0.1, 0.0)),
 		"exit": v3.call(W3(-66.0, 0.3, 0.0)),
-		"stage": [v3.call(W3(a0 - 3.0, 0.1, -9.0)), v3.call(W3(a0 + 0.6, h + 0.05, -9.0)), v3.call(W3(a0 + 1.2, h + 0.05, 0.0)),
-			v3.call(W3(a0 + 0.6, h + 0.05, 9.0)), v3.call(W3(a0 - 3.0, 0.1, 9.0))],
-		"podium": v3.call(W3(a0 + 2.0, h, 0.0)),
+		"stage": [v3.call(W3(a0 + 3.0, 0.1, -9.0)), v3.call(W3(a0 - 0.6, h + 0.05, -9.0)), v3.call(W3(a0 - 1.2, h + 0.05, 0.0)),
+			v3.call(W3(a0 - 0.6, h + 0.05, 9.0)), v3.call(W3(a0 + 3.0, 0.1, 9.0))],
+		"podium": v3.call(W3(a0 - 2.0, h, 0.0)),
 		"board": v3.call(_board_at),
 		"grad_seats": grad_seats, "crowd_seats": crowd_seats})
 	var ps := PackedScene.new()

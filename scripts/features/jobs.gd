@@ -4,10 +4,13 @@ extends Node
 ## costs) are scripts/econ/jobs_rules.gd offline and relay/src/rules/jobs.js online. Data: data/jobs.json.
 ##
 ##   - Walk to a job's place (data/jobs.json "at", within NEAR metres): the prompt says "Apply" (F); the apply card lists
-##     the weekly shifts (college time) to pick. Jobs unlock with a lease (main.features.housing.has_lease()).
-##   - In a shift's clock-in window (half a college hour before to an hour after the start) at the place: "Start shift"
-##     (F) clocks in (jobs.shift_start) and opens the shift task (scripts/jobs/task.gd); when it ends, jobs.shift_end
-##     sends what was done and the server pays.
+##     the weekly shifts (college time) you may commit to (none is fine). Jobs unlock with a lease
+##     (main.features.housing.has_lease()).
+##   - At the place: in a committed shift's clock-in window (half a college hour before to an hour after the start)
+##     "Start shift" (F) clocks in to it; at any other time "Drop in" (F) starts a drop-in shift (jobs.shift_start
+##     {drop_in: true}, up to 4 hours, within the weekly hour limits). Either opens the shift task
+##     (scripts/jobs/task.gd); when it ends, jobs.shift_end sends what was done and the server pays. Only committed
+##     shifts can be missed (review 4 Dec 2026, money balance).
 ##   - Reminders: a banner when a shift is half a college hour away (~4 real minutes) and when its window opens.
 ##   - The Jobs panel (button "Jobs", key O): your jobs, shifts, warnings, last pay, and the job board.
 ## For other parts: open_panel(), held() -> Array of job ids, signal shift_done(job, pay).
@@ -202,12 +205,15 @@ func _update_prompt() -> void:
 	var text := ""
 	if held().has(id):
 		var up := _next_of(id)
-		if up.is_empty():
-			text = "%s: no shift scheduled" % _near.place
-		elif bool(up.open):
-			text = "Start shift at %s  [F]" % _near.place
+		var wh := Rules.week_hours(me(), data, _now(), id)
+		if not up.is_empty() and bool(up.open):
+			text = "Start your shift at %s  [F]" % _near.place
+		elif not me().get("jobs", {}).get("shift", {}).is_empty():
+			text = "%s: you are on a shift" % _near.place
+		elif int(wh.drop) > 0:
+			text = "Drop in for a %d-hour shift at %s  [F]" % [int(wh.drop), _near.place]
 		else:
-			text = "%s: next shift %s (in %s)" % [_near.place, Rules.slot_text(up.slot), _span(int(up.occ) - _now())]
+			text = "%s: you worked all the hours allowed this week (%d h)" % [_near.place, int(wh.worked)]
 	elif not has_lease():
 		text = "%s is hiring · find housing first" % _near.place
 	else:
@@ -245,6 +251,8 @@ func _use() -> void:
 		var up := _next_of(id)
 		if not up.is_empty() and bool(up.open):
 			_req("jobs.shift_start", {"job": id})
+		elif int(Rules.week_hours(me(), data, _now(), id).drop) > 0:
+			_req("jobs.shift_start", {"job": id, "drop_in": true})
 		return
 	if not has_lease():
 		_toast("Find housing first: jobs open after you sign a lease.")
@@ -360,11 +368,8 @@ func _render() -> void:
 		_render_apply()
 		return
 	var st := me()
-	var origin := str(st.get("origin", ""))
 	if not has_lease():
 		_l("Find housing first: jobs open after you sign a lease.", 15, Color(1, 0.8, 0.45))
-	if origin == "international":
-		_l("You are an F-1 international student: on-campus jobs only, at most 20 hours a week during the semester (Study in the States; CSU CISP).", 13, C.DIM)
 	_l("Time: %s (college time; 1 real day = 1 college week, 1 college hour = %d real minutes)." % [College.label(_now()), int(round(College.hour_s() / 60.0))], 12, C.DIM)
 	var js: Dictionary = st.get("jobs", {}) if st.get("jobs") is Dictionary else {}
 	var list: Dictionary = js.get("list", {})
@@ -372,6 +377,10 @@ func _render() -> void:
 	if not sh.is_empty():
 		_l("On shift now at %s." % Rules.find_job(J, str(sh.job)).get("place", ""), 15, C.ACCENT)
 	_l("Your jobs", 17)
+	if not list.is_empty():
+		var wh := Rules.week_hours(st, data, _now(), "")
+		_l("Worked this college week (this real day): %d h. Drop in at your job's place at any time for a shift of up to %d hours, as long as you stay within the weekly limit (%d h a week in all your jobs). Only the shifts you committed to count as missed if you do not come." % [int(wh.worked), int(J.rules.get("drop_in_hours", 4)),
+			int(wh.limit)], 12, C.DIM)
 	if list.is_empty():
 		_l("None yet. Walk to a place on the board below and apply there.", 13, C.DIM)
 	for id in list:
@@ -382,10 +391,10 @@ func _render() -> void:
 			shifts.append(Rules.slot_text(s))
 		_l("%s · %s · %s" % [job.place, job.role, _wage(job)], 15)
 		var nx := _next_of(str(id))
-		_l("Shifts: %s. Next: %s. Shifts worked %d, earned $%s.%s" % [", ".join(shifts),
+		_l("Shifts you committed to: %s. Next: %s. Shifts worked %d, earned $%s.%s" % [", ".join(shifts) if not shifts.is_empty() else "none (drop in when you like)",
 			("now, clock in at " + str(job.get("where", job.place))) if (not nx.is_empty() and bool(nx.open)) else (("in " + _span(int(nx.occ) - _now())) if not nx.is_empty() else "none"),
 			int(rec.get("shifts", 0)), Rules.usd(int(rec.get("earned", 0))),
-			("  Missed shifts: %d (fired at %d)." % [int(rec.misses), int(J.rules.fire_after_misses)]) if int(rec.get("misses", 0)) > 0 else ""], 12, C.DIM)
+			("  Missed shifts: %d (you are let go at %d)." % [int(rec.misses), int(J.rules.fire_after_misses)]) if int(rec.get("misses", 0)) > 0 else ""], 12, C.DIM)
 		var r := _row()
 		_b(r, "Quit " + str(job.place), func(): _req("jobs.quit", {"job": str(id)}))
 	var last: Dictionary = js.get("last", {})
@@ -394,9 +403,9 @@ func _render() -> void:
 			Rules.usd(int(last.wage)), (" + tips $%s" % Rules.usd(int(last.tips))) + ((" + make-up to the minimum wage $%s" % Rules.usd(int(last.makeup))) if int(last.makeup) > 0 else "") if bool(Rules.find_job(J, str(last.job)).get("tipped", false)) else "",
 			Rules.usd(int(last.total))], 12, C.DIM)
 	_l("Job board", 17)
-	_l("Ohio minimum wage 2026: $11.00/h; tipped $5.50/h plus tips, the employer makes up the difference (Ohio Department of Commerce). CSU student jobs: at most 20 hours a week in the semester.", 12, C.DIM)
+	_l("Ohio minimum wage 2026: $11.00/h; tipped $5.50/h plus tips, the employer makes up the difference (Ohio Department of Commerce). Any job is open to every student, at most %d hours a week in all (a game rule)." % int(J.rules.get("max_week_hours", 40)), 12, C.DIM)
 	for camp in [true, false]:
-		_l("On campus" if camp else "Off campus (domestic students only)", 15, C.ACCENT)
+		_l("On campus" if camp else "Off campus", 15, C.ACCENT)
 		for j in J.get("jobs", []):
 			if bool(j.campus) != camp:
 				continue
@@ -415,8 +424,6 @@ func _wage(j: Dictionary) -> String:
 ## Why this player cannot apply (client-side preview of the rules), or "".
 func _blocked(j: Dictionary) -> String:
 	var st := me()
-	if str(st.get("origin", "")) == "international" and not bool(j.get("f1", false)):
-		return "not for F-1 students"
 	var req: Dictionary = j.get("req", {})
 	var sch: Dictionary = st.get("school", {}) if st.get("school") is Dictionary else {}
 	if req.has("semesters") and Rules._sems_done(sch) < int(req.semesters):
@@ -437,7 +444,10 @@ func _render_apply() -> void:
 	var why := _blocked(j)
 	if why != "":
 		_l("You cannot apply: " + why, 14, Color(1, 0.75, 0.4))
-	_l("Pick your weekly shifts (college time). Each recurs every college week (every real day); miss %d and you are let go." % int(J.rules.fire_after_misses), 13)
+	_l("You can drop in for a shift at any time (up to %d hours, within the weekly hour limit). If you also want fixed shifts, tick them below (college time; each comes back every college week, that is every real day). A fixed shift is a promise: miss %d and you are let go. Ticking none is fine." % [int(J.rules.get("drop_in_hours", 4)), int(J.rules.fire_after_misses)], 13)
+	var usual: Array = Rules.slots_of(j)
+	if not usual.is_empty():
+		_l("Usual shift here: %s." % Rules.slot_text(usual[0]), 13, C.DIM)
 	var grid := GridContainer.new()
 	grid.columns = 3
 	_box.add_child(grid)

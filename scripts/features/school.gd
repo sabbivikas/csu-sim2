@@ -22,10 +22,12 @@ extends Node
 ##   server's player.school (scripts/econ/school_rules.gd, relay/src/rules/school.js) through main.features.economy
 ##   (request / me / changed / result); attendance, homework, exams and enrolment are requests. Without an economy
 ##   module the same rules run here on a local world saved as csu.school.v3. Old csu.school.v2 saves still load:
-##   their timetable (and counts, once, clamped) is enrolled for the current semester.
+##   their timetable (and counts, once, clamped to the classes held so far this semester) is enrolled for the
+##   current semester.
 ##   Classes need a lease: main.features.housing.has_lease() (when that module exists) gates the picker.
 ##   Exams (scripts/school/exams.gd): quizzes weeks 3, 6, 10, 13, midterm week 8, final week 15, taken in the
-##   course's room (or building where the room is not built) on scripts/school/exam_ui.gd; the server scores them.
+##   course's room (or building where the room is not built) on scripts/school/exam_ui.gd. The paper comes from
+##   school.paper (without the key; online built with the relay's secret) and the server scores the answers.
 ##   Skip to class / Next school day are gone: the server keeps real time (a college hour is 8.6 real minutes).
 ## Test switches (desktop --x=y, web ?x=y):
 ##   school-pick=undergrad,PSY   choose a timetable at start (not saved)
@@ -515,7 +517,7 @@ func _on_result(action: String, ok: bool, error: String, _st: Dictionary) -> voi
 			_hidden = false
 		_render_t = 0.0
 		return
-	if action == "school.exam" and not _exam.is_empty():
+	if (action == "school.exam" or action == "school.paper") and not _exam.is_empty():
 		_exam_result(ok, error)
 		return
 	if not ok and not error in QUIET:
@@ -575,35 +577,54 @@ func at_exam_place(code: String) -> bool:
 	return false
 
 
+## The paper comes from the rules (school.paper puts it, without the key, in school.open.paper; online the relay
+## mixes a secret into it, so the client cannot build the key: review 4 Dec 2026, finding 7). A relay of the previous
+## release answers "unknown action": then the exam is opened the old way and the paper built here (public seed).
 func start_exam(code: String, exam: String) -> void:
-	if not exams_data.has("bank") or not exams_data.has("courses"):
-		ui.toast("The exam papers are still loading.")
-		return
 	if not exam_ui.state in ["", "result"]:
 		return
-	_exam = {"code": code, "exam": exam, "phase": "open"}
-	_req("school.exam", {"code": code, "exam": exam})
+	_exam = {"code": code, "exam": exam, "phase": "paper"}
+	_req("school.paper", {"code": code, "exam": exam})
 
 
 func _exam_result(ok: bool, error: String) -> void:
 	var phase := String(_exam.get("phase", ""))
-	if phase == "open":
+	if phase == "paper" and not ok and error == "unknown action":     # previous relay release
+		if not exams_data.has("bank") or not exams_data.has("courses"):
+			ui.toast("The exam papers are still loading.")
+			_exam = {}
+			return
+		_exam.phase = "open"
+		_req("school.exam", {"code": _exam.code, "exam": _exam.exam})
+		return
+	if phase == "paper" or phase == "open":
 		if not ok:
 			ui.toast("Exam: %s" % error)
 			_exam = {}
 			return
-		var e := Exams.make(exams_data, _exam.code, _exam.exam, _now().sem)
-		if e.is_empty():
+		var title := ""
+		var q := []
+		var op = sch.get("open", {})
+		if phase == "paper":
+			var pp = op.get("paper", {}) if op is Dictionary else {}
+			if pp is Dictionary and pp.get("q") is Array:
+				title = String(pp.get("title", ""))
+				q = pp.q
+		else:
+			var e := Exams.make(exams_data, _exam.code, _exam.exam, _now().sem)
+			if not e.is_empty():
+				title = e.title
+				q = e.q
+		if q.is_empty():
 			ui.toast("No exam for %s." % _exam.code)
 			_exam = {}
 			return
 		_exam.phase = "taking"
-		var op = sch.get("open", {})
 		var limit := float(Exams.LIMIT_S[Exams.kind_of(_exam.exam)])
 		if op is Dictionary and op.has("at"):
 			limit -= maxf(0.0, Clock.unix() - float(op.at)) if econ == null else 0.0
 		C.hold(main, "exam", true)
-		exam_ui.open(e.title, e.q, limit, func(ans: Array):
+		exam_ui.open(title, q, limit, func(ans: Array):
 			_exam.phase = "hand"
 			_req("school.exam", {"code": _exam.code, "exam": _exam.exam, "answers": ans}))
 	elif phase == "hand":

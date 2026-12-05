@@ -83,7 +83,7 @@ static func apply(world: Dictionary, pid: String, action: String, params: Dictio
 ## A new player as the contract describes it: start money from data/college.json, origin not chosen yet.
 static func new_player(pid: String, name: String, now: int, data: Dictionary) -> Dictionary:
 	var college: Dictionary = data.get("college", {})
-	return {"id": pid, "name": name, "origin": "", "money": int(college.get("start_money_cents", 200000)),
+	return {"id": pid, "name": name, "origin": "", "money": int(college.get("start_money_cents", 500000)),
 		"created": now, "lease": "", "housing": {}, "jobs": {}, "school": {}, "ledger": []}
 
 

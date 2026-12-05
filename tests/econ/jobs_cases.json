@@ -34,7 +34,7 @@
   }
  },
  {
-  "name": "apply before choosing an origin",
+  "name": "apply with no origin chosen is fine (origin is cosmetic since 4 Dec 2026)",
   "world": {
    "players": {
     "p1": {
@@ -63,8 +63,7 @@
   },
   "now": 1796360410,
   "expect": {
-   "ok": false,
-   "error": "choose domestic or international first"
+   "ok": true
   }
  },
  {
@@ -114,7 +113,7 @@
   }
  },
  {
-  "name": "F-1 is blocked off campus",
+  "name": "an international student may work off campus (no F-1 rule since 4 Dec 2026)",
   "world": {
    "players": {
     "p1": {
@@ -143,12 +142,11 @@
   },
   "now": 1796360410,
   "expect": {
-   "ok": false,
-   "error": "F-1 students can only work on campus"
+   "ok": true
   }
  },
  {
-  "name": "F-1 is blocked at a tipped diner",
+  "name": "an international student may work at a tipped diner",
   "world": {
    "players": {
     "p1": {
@@ -177,8 +175,7 @@
   },
   "now": 1796360410,
   "expect": {
-   "ok": false,
-   "error": "F-1 students can only work on campus"
+   "ok": true
   }
  },
  {
@@ -222,7 +219,7 @@
   }
  },
  {
-  "name": "F-1 over 20 scheduled hours",
+  "name": "24 scheduled hours on campus are fine (no F-1 or campus 20 h cap)",
   "world": {
    "players": {
     "p1": {
@@ -270,8 +267,7 @@
   },
   "now": 1796360410,
   "expect": {
-   "ok": false,
-   "error": "F-1 students can work at most 20 hours a week"
+   "ok": true
   }
  },
  {
@@ -326,7 +322,7 @@
   }
  },
  {
-  "name": "CSU 20 h cap for domestic students too",
+  "name": "over 40 scheduled hours a week is refused",
   "world": {
    "players": {
     "p1": {
@@ -345,7 +341,13 @@
          "mon-11",
          "tue-11",
          "wed-11",
-         "thu-11"
+         "thu-11",
+         "fri-11",
+         "mon-15",
+         "tue-15",
+         "wed-15",
+         "thu-15",
+         "fri-15"
         ],
         "hired": 1796360400,
         "checked": 1796360400,
@@ -368,14 +370,13 @@
   "params": {
    "job": "vm_food",
    "slots": [
-    "mon-16",
-    "tue-16"
+    "sat-11"
    ]
   },
   "now": 1796360410,
   "expect": {
    "ok": false,
-   "error": "CSU student jobs: at most 20 hours a week in the semester"
+   "error": "at most 40 hours a week"
   }
  },
  {
@@ -831,7 +832,7 @@
   }
  },
  {
-  "name": "no shift picked",
+  "name": "no shift picked: hired for drop-in shifts only",
   "world": {
    "players": {
     "p1": {
@@ -858,8 +859,11 @@
   },
   "now": 1796360410,
   "expect": {
-   "ok": false,
-   "error": "pick at least one shift"
+   "ok": true,
+   "paths": {
+    "players.p1.jobs.list.subway.slots": [],
+    "players.p1.jobs.list.subway.misses": 0
+   }
   }
  },
  {
@@ -1738,7 +1742,7 @@
   }
  },
  {
-  "name": "F-1 capped at 20 hours worked in the week",
+  "name": "an international student with 18 hours worked may work a 4-hour shift",
   "world": {
    "players": {
     "p1": {
@@ -1800,12 +1804,11 @@
   },
   "now": 1796378400,
   "expect": {
-   "ok": false,
-   "error": "F-1 students can work at most 20 hours a week"
+   "ok": true
   }
  },
  {
-  "name": "CSU 20 h worked cap for domestic",
+  "name": "capped at 40 hours worked in the week",
   "world": {
    "players": {
     "p1": {
@@ -1845,6 +1848,26 @@
          ],
          [
           1796360900,
+          4
+         ],
+         [
+          1796361000,
+          4
+         ],
+         [
+          1796361100,
+          4
+         ],
+         [
+          1796361200,
+          4
+         ],
+         [
+          1796361300,
+          4
+         ],
+         [
+          1796361400,
           2
          ]
         ],
@@ -1868,7 +1891,7 @@
   "now": 1796378400,
   "expect": {
    "ok": false,
-   "error": "CSU student jobs: at most 20 hours a week in the semester"
+   "error": "at most 40 hours a week"
   }
  },
  {
@@ -4095,6 +4118,1748 @@
   "expect": {
    "ok": false,
    "error": "you do not work here"
+  }
+ },
+ {
+  "name": "drop-in: clock in at any time for a 4-hour shift",
+  "world": {
+   "players": {
+    "p1": {
+     "id": "p1",
+     "name": "Ann",
+     "origin": "domestic",
+     "money": 200000,
+     "created": 1796360400,
+     "lease": "u1",
+     "housing": {},
+     "jobs": {
+      "list": {
+       "subway": {
+        "id": "subway",
+        "slots": [
+         "tue-11"
+        ],
+        "hired": 1796360400,
+        "checked": 1796360400,
+        "misses": 0,
+        "worked": [],
+        "shifts": 0,
+        "earned": 0
+       }
+      }
+     },
+     "school": {},
+     "ledger": []
+    }
+   },
+   "units": {},
+   "groups": {}
+  },
+  "pid": "p1",
+  "action": "jobs.shift_start",
+  "params": {
+   "job": "subway",
+   "drop_in": true
+  },
+  "now": 1796386114,
+  "expect": {
+   "ok": true,
+   "paths": {
+    "players.p1.jobs.shift": {
+     "job": "subway",
+     "occ": 1796386114,
+     "started": 1796386114,
+     "hours": 4,
+     "drop": 1
+    }
+   }
+  }
+ },
+ {
+  "name": "drop-in: a job with no committed shifts",
+  "world": {
+   "players": {
+    "p1": {
+     "id": "p1",
+     "name": "Ann",
+     "origin": "domestic",
+     "money": 200000,
+     "created": 1796360400,
+     "lease": "u1",
+     "housing": {},
+     "jobs": {
+      "list": {
+       "cfa": {
+        "id": "cfa",
+        "slots": [],
+        "hired": 1796360400,
+        "checked": 1796360400,
+        "misses": 0,
+        "worked": [],
+        "shifts": 0,
+        "earned": 0
+       }
+      }
+     },
+     "school": {},
+     "ledger": []
+    }
+   },
+   "units": {},
+   "groups": {}
+  },
+  "pid": "p1",
+  "action": "jobs.shift_start",
+  "params": {
+   "job": "cfa",
+   "drop_in": true
+  },
+  "now": 1796386114,
+  "expect": {
+   "ok": true,
+   "paths": {
+    "players.p1.jobs.shift.hours": 4,
+    "players.p1.jobs.shift.drop": 1
+   }
+  }
+ },
+ {
+  "name": "drop-in: not without asking for one (outside a committed shift)",
+  "world": {
+   "players": {
+    "p1": {
+     "id": "p1",
+     "name": "Ann",
+     "origin": "domestic",
+     "money": 200000,
+     "created": 1796360400,
+     "lease": "u1",
+     "housing": {},
+     "jobs": {
+      "list": {
+       "cfa": {
+        "id": "cfa",
+        "slots": [],
+        "hired": 1796360400,
+        "checked": 1796360400,
+        "misses": 0,
+        "worked": [],
+        "shifts": 0,
+        "earned": 0
+       }
+      }
+     },
+     "school": {},
+     "ledger": []
+    }
+   },
+   "units": {},
+   "groups": {}
+  },
+  "pid": "p1",
+  "action": "jobs.shift_start",
+  "params": {
+   "job": "cfa"
+  },
+  "now": 1796386114,
+  "expect": {
+   "ok": false,
+   "error": "not your shift now"
+  }
+ },
+ {
+  "name": "drop-in: only true asks for one",
+  "world": {
+   "players": {
+    "p1": {
+     "id": "p1",
+     "name": "Ann",
+     "origin": "domestic",
+     "money": 200000,
+     "created": 1796360400,
+     "lease": "u1",
+     "housing": {},
+     "jobs": {
+      "list": {
+       "cfa": {
+        "id": "cfa",
+        "slots": [],
+        "hired": 1796360400,
+        "checked": 1796360400,
+        "misses": 0,
+        "worked": [],
+        "shifts": 0,
+        "earned": 0
+       }
+      }
+     },
+     "school": {},
+     "ledger": []
+    }
+   },
+   "units": {},
+   "groups": {}
+  },
+  "pid": "p1",
+  "action": "jobs.shift_start",
+  "params": {
+   "job": "cfa",
+   "drop_in": "yes"
+  },
+  "now": 1796386114,
+  "expect": {
+   "ok": false,
+   "error": "not your shift now"
+  }
+ },
+ {
+  "name": "drop-in: 38 hours worked this week gets the 2 hours left",
+  "world": {
+   "players": {
+    "p1": {
+     "id": "p1",
+     "name": "Ann",
+     "origin": "international",
+     "money": 200000,
+     "created": 1796360400,
+     "lease": "u1",
+     "housing": {},
+     "jobs": {
+      "list": {
+       "vm_food": {
+        "id": "vm_food",
+        "slots": [],
+        "hired": 1796360400,
+        "checked": 1796360400,
+        "misses": 0,
+        "worked": [
+         [
+          1796360500,
+          4
+         ],
+         [
+          1796360600,
+          4
+         ],
+         [
+          1796360700,
+          4
+         ],
+         [
+          1796360800,
+          4
+         ],
+         [
+          1796360900,
+          4
+         ],
+         [
+          1796361000,
+          4
+         ],
+         [
+          1796361100,
+          4
+         ],
+         [
+          1796361200,
+          4
+         ],
+         [
+          1796361300,
+          4
+         ],
+         [
+          1796361400,
+          2
+         ]
+        ],
+        "shifts": 0,
+        "earned": 0
+       }
+      }
+     },
+     "school": {},
+     "ledger": []
+    }
+   },
+   "units": {},
+   "groups": {}
+  },
+  "pid": "p1",
+  "action": "jobs.shift_start",
+  "params": {
+   "job": "vm_food",
+   "drop_in": true
+  },
+  "now": 1796386114,
+  "expect": {
+   "ok": true,
+   "paths": {
+    "players.p1.jobs.shift.hours": 2
+   }
+  }
+ },
+ {
+  "name": "drop-in: 40 hours worked this week is refused",
+  "world": {
+   "players": {
+    "p1": {
+     "id": "p1",
+     "name": "Ann",
+     "origin": "international",
+     "money": 200000,
+     "created": 1796360400,
+     "lease": "u1",
+     "housing": {},
+     "jobs": {
+      "list": {
+       "vm_food": {
+        "id": "vm_food",
+        "slots": [],
+        "hired": 1796360400,
+        "checked": 1796360400,
+        "misses": 0,
+        "worked": [
+         [
+          1796360500,
+          4
+         ],
+         [
+          1796360600,
+          4
+         ],
+         [
+          1796360700,
+          4
+         ],
+         [
+          1796360800,
+          4
+         ],
+         [
+          1796360900,
+          4
+         ],
+         [
+          1796361000,
+          4
+         ],
+         [
+          1796361100,
+          4
+         ],
+         [
+          1796361200,
+          4
+         ],
+         [
+          1796361300,
+          4
+         ],
+         [
+          1796361400,
+          4
+         ]
+        ],
+        "shifts": 0,
+        "earned": 0
+       }
+      }
+     },
+     "school": {},
+     "ledger": []
+    }
+   },
+   "units": {},
+   "groups": {}
+  },
+  "pid": "p1",
+  "action": "jobs.shift_start",
+  "params": {
+   "job": "vm_food",
+   "drop_in": true
+  },
+  "now": 1796386114,
+  "expect": {
+   "ok": false,
+   "error": "at most 40 hours a week"
+  }
+ },
+ {
+  "name": "drop-in: 20 hours on campus is fine (no campus 20 h cap)",
+  "world": {
+   "players": {
+    "p1": {
+     "id": "p1",
+     "name": "Ann",
+     "origin": "domestic",
+     "money": 200000,
+     "created": 1796360400,
+     "lease": "u1",
+     "housing": {},
+     "jobs": {
+      "list": {
+       "cfa": {
+        "id": "cfa",
+        "slots": [],
+        "hired": 1796360400,
+        "checked": 1796360400,
+        "misses": 0,
+        "worked": [
+         [
+          1796360500,
+          4
+         ],
+         [
+          1796360600,
+          4
+         ],
+         [
+          1796360700,
+          4
+         ],
+         [
+          1796360800,
+          4
+         ],
+         [
+          1796360900,
+          4
+         ]
+        ],
+        "shifts": 0,
+        "earned": 0
+       }
+      }
+     },
+     "school": {},
+     "ledger": []
+    }
+   },
+   "units": {},
+   "groups": {}
+  },
+  "pid": "p1",
+  "action": "jobs.shift_start",
+  "params": {
+   "job": "cfa",
+   "drop_in": true
+  },
+  "now": 1796386114,
+  "expect": {
+   "ok": true,
+   "paths": {
+    "players.p1.jobs.shift.hours": 4
+   }
+  }
+ },
+ {
+  "name": "drop-in: domestic at 20 CSU hours may drop in off campus",
+  "world": {
+   "players": {
+    "p1": {
+     "id": "p1",
+     "name": "Ann",
+     "origin": "domestic",
+     "money": 200000,
+     "created": 1796360400,
+     "lease": "u1",
+     "housing": {},
+     "jobs": {
+      "list": {
+       "cfa": {
+        "id": "cfa",
+        "slots": [],
+        "hired": 1796360400,
+        "checked": 1796360400,
+        "misses": 0,
+        "worked": [
+         [
+          1796360500,
+          4
+         ],
+         [
+          1796360600,
+          4
+         ],
+         [
+          1796360700,
+          4
+         ],
+         [
+          1796360800,
+          4
+         ],
+         [
+          1796360900,
+          4
+         ]
+        ],
+        "shifts": 0,
+        "earned": 0
+       },
+       "subway": {
+        "id": "subway",
+        "slots": [],
+        "hired": 1796360400,
+        "checked": 1796360400,
+        "misses": 0,
+        "worked": [],
+        "shifts": 0,
+        "earned": 0
+       }
+      }
+     },
+     "school": {},
+     "ledger": []
+    }
+   },
+   "units": {},
+   "groups": {}
+  },
+  "pid": "p1",
+  "action": "jobs.shift_start",
+  "params": {
+   "job": "subway",
+   "drop_in": true
+  },
+  "now": 1796386114,
+  "expect": {
+   "ok": true,
+   "paths": {
+    "players.p1.jobs.shift.hours": 4
+   }
+  }
+ },
+ {
+  "name": "drop-in: 40 hours a week at most",
+  "world": {
+   "players": {
+    "p1": {
+     "id": "p1",
+     "name": "Ann",
+     "origin": "domestic",
+     "money": 200000,
+     "created": 1796360400,
+     "lease": "u1",
+     "housing": {},
+     "jobs": {
+      "list": {
+       "subway": {
+        "id": "subway",
+        "slots": [],
+        "hired": 1796360400,
+        "checked": 1796360400,
+        "misses": 0,
+        "worked": [
+         [
+          1796360500,
+          4
+         ],
+         [
+          1796360600,
+          4
+         ],
+         [
+          1796360700,
+          4
+         ],
+         [
+          1796360800,
+          4
+         ],
+         [
+          1796360900,
+          4
+         ],
+         [
+          1796361000,
+          4
+         ],
+         [
+          1796361100,
+          4
+         ],
+         [
+          1796361200,
+          4
+         ],
+         [
+          1796361300,
+          4
+         ],
+         [
+          1796361400,
+          4
+         ]
+        ],
+        "shifts": 0,
+        "earned": 0
+       }
+      }
+     },
+     "school": {},
+     "ledger": []
+    }
+   },
+   "units": {},
+   "groups": {}
+  },
+  "pid": "p1",
+  "action": "jobs.shift_start",
+  "params": {
+   "job": "subway",
+   "drop_in": true
+  },
+  "now": 1796386114,
+  "expect": {
+   "ok": false,
+   "error": "at most 40 hours a week"
+  }
+ },
+ {
+  "name": "drop-in: 38 hours worked leaves a 2-hour drop-in",
+  "world": {
+   "players": {
+    "p1": {
+     "id": "p1",
+     "name": "Ann",
+     "origin": "domestic",
+     "money": 200000,
+     "created": 1796360400,
+     "lease": "u1",
+     "housing": {},
+     "jobs": {
+      "list": {
+       "subway": {
+        "id": "subway",
+        "slots": [],
+        "hired": 1796360400,
+        "checked": 1796360400,
+        "misses": 0,
+        "worked": [
+         [
+          1796360500,
+          4
+         ],
+         [
+          1796360600,
+          4
+         ],
+         [
+          1796360700,
+          4
+         ],
+         [
+          1796360800,
+          4
+         ],
+         [
+          1796360900,
+          4
+         ],
+         [
+          1796361000,
+          4
+         ],
+         [
+          1796361100,
+          4
+         ],
+         [
+          1796361200,
+          4
+         ],
+         [
+          1796361300,
+          4
+         ],
+         [
+          1796361900,
+          2
+         ]
+        ],
+        "shifts": 0,
+        "earned": 0
+       }
+      }
+     },
+     "school": {},
+     "ledger": []
+    }
+   },
+   "units": {},
+   "groups": {}
+  },
+  "pid": "p1",
+  "action": "jobs.shift_start",
+  "params": {
+   "job": "subway",
+   "drop_in": true
+  },
+  "now": 1796386114,
+  "expect": {
+   "ok": true,
+   "paths": {
+    "players.p1.jobs.shift.hours": 2
+   }
+  }
+ },
+ {
+  "name": "drop-in: last week's hours do not count",
+  "world": {
+   "players": {
+    "p1": {
+     "id": "p1",
+     "name": "Ann",
+     "origin": "international",
+     "money": 200000,
+     "created": 1796360400,
+     "lease": "u1",
+     "housing": {},
+     "jobs": {
+      "list": {
+       "vm_food": {
+        "id": "vm_food",
+        "slots": [],
+        "hired": 1796360400,
+        "checked": 1796360400,
+        "misses": 0,
+        "worked": [
+         [
+          1796359400,
+          4
+         ],
+         [
+          1796359400,
+          4
+         ],
+         [
+          1796359400,
+          4
+         ],
+         [
+          1796359400,
+          4
+         ],
+         [
+          1796359400,
+          4
+         ]
+        ],
+        "shifts": 0,
+        "earned": 0
+       }
+      }
+     },
+     "school": {},
+     "ledger": []
+    }
+   },
+   "units": {},
+   "groups": {}
+  },
+  "pid": "p1",
+  "action": "jobs.shift_start",
+  "params": {
+   "job": "vm_food",
+   "drop_in": true
+  },
+  "now": 1796386114,
+  "expect": {
+   "ok": true,
+   "paths": {
+    "players.p1.jobs.shift.hours": 4
+   }
+  }
+ },
+ {
+  "name": "drop-in asked inside a committed shift's window: the committed shift",
+  "world": {
+   "players": {
+    "p1": {
+     "id": "p1",
+     "name": "Ann",
+     "origin": "domestic",
+     "money": 200000,
+     "created": 1796360400,
+     "lease": "u1",
+     "housing": {},
+     "jobs": {
+      "list": {
+       "subway": {
+        "id": "subway",
+        "slots": [
+         "tue-11"
+        ],
+        "hired": 1796360400,
+        "checked": 1796360400,
+        "misses": 0,
+        "worked": [],
+        "shifts": 0,
+        "earned": 0
+       }
+      }
+     },
+     "school": {},
+     "ledger": []
+    }
+   },
+   "units": {},
+   "groups": {}
+  },
+  "pid": "p1",
+  "action": "jobs.shift_start",
+  "params": {
+   "job": "subway",
+   "drop_in": true
+  },
+  "now": 1796378200,
+  "expect": {
+   "ok": true,
+   "paths": {
+    "players.p1.jobs.shift": {
+     "job": "subway",
+     "occ": 1796378400,
+     "started": 1796378200,
+     "hours": 4,
+     "drop": 0
+    }
+   }
+  }
+ },
+ {
+  "name": "committed shift already worked: a drop-in instead",
+  "world": {
+   "players": {
+    "p1": {
+     "id": "p1",
+     "name": "Ann",
+     "origin": "domestic",
+     "money": 200000,
+     "created": 1796360400,
+     "lease": "u1",
+     "housing": {},
+     "jobs": {
+      "list": {
+       "subway": {
+        "id": "subway",
+        "slots": [
+         "tue-11"
+        ],
+        "hired": 1796360400,
+        "checked": 1796360400,
+        "misses": 0,
+        "worked": [
+         [
+          1796378400,
+          4
+         ]
+        ],
+        "shifts": 0,
+        "earned": 0
+       }
+      }
+     },
+     "school": {},
+     "ledger": []
+    }
+   },
+   "units": {},
+   "groups": {}
+  },
+  "pid": "p1",
+  "action": "jobs.shift_start",
+  "params": {
+   "job": "subway",
+   "drop_in": true
+  },
+  "now": 1796378500,
+  "expect": {
+   "ok": true,
+   "paths": {
+    "players.p1.jobs.shift": {
+     "job": "subway",
+     "occ": 1796378500,
+     "started": 1796378500,
+     "hours": 4,
+     "drop": 1
+    }
+   }
+  }
+ },
+ {
+  "name": "drop-in: paid hours x wage at clock-out",
+  "world": {
+   "players": {
+    "p1": {
+     "id": "p1",
+     "name": "Ann",
+     "origin": "domestic",
+     "money": 200000,
+     "created": 1796360400,
+     "lease": "u1",
+     "housing": {},
+     "jobs": {
+      "list": {
+       "subway": {
+        "id": "subway",
+        "slots": [],
+        "hired": 1796360400,
+        "checked": 1796360400,
+        "misses": 0,
+        "worked": [],
+        "shifts": 0,
+        "earned": 0
+       }
+      },
+      "shift": {
+       "job": "subway",
+       "occ": 1796386114,
+       "started": 1796386114,
+       "hours": 4,
+       "drop": 1
+      }
+     },
+     "school": {},
+     "ledger": []
+    }
+   },
+   "units": {},
+   "groups": {}
+  },
+  "pid": "p1",
+  "action": "jobs.shift_end",
+  "params": {
+   "done": 8,
+   "errors": 0
+  },
+  "now": 1796386234,
+  "expect": {
+   "ok": true,
+   "money": {
+    "p1": 204400
+   },
+   "paths": {
+    "players.p1.jobs.shift": {},
+    "players.p1.jobs.list.subway.worked": [
+     [
+      1796386114,
+      4
+     ]
+    ],
+    "players.p1.jobs.list.subway.shifts": 1
+   }
+  }
+ },
+ {
+  "name": "drop-in: a drop-in left open is closed with the wage",
+  "world": {
+   "players": {
+    "p1": {
+     "id": "p1",
+     "name": "Ann",
+     "origin": "domestic",
+     "money": 200000,
+     "created": 1796360400,
+     "lease": "",
+     "housing": {},
+     "jobs": {
+      "list": {
+       "subway": {
+        "id": "subway",
+        "slots": [],
+        "hired": 1796360400,
+        "checked": 1796360400,
+        "misses": 0,
+        "worked": [],
+        "shifts": 0,
+        "earned": 0
+       }
+      },
+      "shift": {
+       "job": "subway",
+       "occ": 1796386114,
+       "started": 1796386114,
+       "hours": 4,
+       "drop": 1
+      }
+     },
+     "school": {},
+     "ledger": []
+    }
+   },
+   "units": {},
+   "groups": {}
+  },
+  "pid": "p1",
+  "action": "jobs.tick",
+  "params": {},
+  "now": 1796389204,
+  "expect": {
+   "ok": true,
+   "money": {
+    "p1": 204400
+   },
+   "paths": {
+    "players.p1.jobs.shift": {},
+    "players.p1.jobs.list.subway.misses": 0
+   }
+  }
+ },
+ {
+  "name": "tick: no committed shifts, nothing is ever missed",
+  "world": {
+   "players": {
+    "p1": {
+     "id": "p1",
+     "name": "Ann",
+     "origin": "domestic",
+     "money": 200000,
+     "created": 1796360400,
+     "lease": "",
+     "housing": {},
+     "jobs": {
+      "list": {
+       "subway": {
+        "id": "subway",
+        "slots": [],
+        "hired": 1796360400,
+        "checked": 1796360400,
+        "misses": 0,
+        "worked": [],
+        "shifts": 0,
+        "earned": 0
+       }
+      }
+     },
+     "school": {},
+     "ledger": []
+    }
+   },
+   "units": {},
+   "groups": {}
+  },
+  "pid": "p1",
+  "action": "jobs.tick",
+  "params": {},
+  "now": 1796792400,
+  "expect": {
+   "ok": true,
+   "paths": {
+    "players.p1.jobs.list.subway.misses": 0,
+    "players.p1.jobs.list.subway.checked": 1796792400
+   }
+  }
+ },
+ {
+  "name": "tick: a committed shift the weekly limit no longer allowed is not a miss",
+  "world": {
+   "players": {
+    "p1": {
+     "id": "p1",
+     "name": "Ann",
+     "origin": "international",
+     "money": 200000,
+     "created": 1796360400,
+     "lease": "",
+     "housing": {},
+     "jobs": {
+      "list": {
+       "vm_food": {
+        "id": "vm_food",
+        "slots": [
+         "tue-11"
+        ],
+        "hired": 1796360400,
+        "checked": 1796360400,
+        "misses": 0,
+        "worked": [
+         [
+          1796360500,
+          4
+         ],
+         [
+          1796360600,
+          4
+         ],
+         [
+          1796360700,
+          4
+         ],
+         [
+          1796360800,
+          4
+         ],
+         [
+          1796360900,
+          4
+         ],
+         [
+          1796361000,
+          4
+         ],
+         [
+          1796361100,
+          4
+         ],
+         [
+          1796361200,
+          4
+         ],
+         [
+          1796361300,
+          4
+         ],
+         [
+          1796361400,
+          4
+         ]
+        ],
+        "shifts": 0,
+        "earned": 0
+       }
+      }
+     },
+     "school": {},
+     "ledger": []
+    }
+   },
+   "units": {},
+   "groups": {}
+  },
+  "pid": "p1",
+  "action": "jobs.tick",
+  "params": {},
+  "now": 1796397428,
+  "expect": {
+   "ok": true,
+   "paths": {
+    "players.p1.jobs.list.vm_food.misses": 0
+   }
+  }
+ },
+ {
+  "name": "tick: with hours left in the week the committed shift is still a miss",
+  "world": {
+   "players": {
+    "p1": {
+     "id": "p1",
+     "name": "Ann",
+     "origin": "international",
+     "money": 200000,
+     "created": 1796360400,
+     "lease": "",
+     "housing": {},
+     "jobs": {
+      "list": {
+       "vm_food": {
+        "id": "vm_food",
+        "slots": [
+         "tue-11"
+        ],
+        "hired": 1796360400,
+        "checked": 1796360400,
+        "misses": 0,
+        "worked": [
+         [
+          1796360500,
+          4
+         ],
+         [
+          1796360600,
+          4
+         ],
+         [
+          1796360700,
+          4
+         ],
+         [
+          1796360800,
+          4
+         ]
+        ],
+        "shifts": 0,
+        "earned": 0
+       }
+      }
+     },
+     "school": {},
+     "ledger": []
+    }
+   },
+   "units": {},
+   "groups": {}
+  },
+  "pid": "p1",
+  "action": "jobs.tick",
+  "params": {},
+  "now": 1796397428,
+  "expect": {
+   "ok": true,
+   "paths": {
+    "players.p1.jobs.list.vm_food.misses": 1
+   }
+  }
+ },
+ {
+  "name": "tick: hours worked after the missed shift do not excuse it",
+  "world": {
+   "players": {
+    "p1": {
+     "id": "p1",
+     "name": "Ann",
+     "origin": "international",
+     "money": 200000,
+     "created": 1796360400,
+     "lease": "",
+     "housing": {},
+     "jobs": {
+      "list": {
+       "vm_food": {
+        "id": "vm_food",
+        "slots": [
+         "tue-11"
+        ],
+        "hired": 1796360400,
+        "checked": 1796360400,
+        "misses": 0,
+        "worked": [
+         [
+          1796360500,
+          4
+         ],
+         [
+          1796360600,
+          4
+         ],
+         [
+          1796360700,
+          4
+         ],
+         [
+          1796360800,
+          4
+         ],
+         [
+          1796381400,
+          4
+         ]
+        ],
+        "shifts": 0,
+        "earned": 0
+       }
+      }
+     },
+     "school": {},
+     "ledger": []
+    }
+   },
+   "units": {},
+   "groups": {}
+  },
+  "pid": "p1",
+  "action": "jobs.tick",
+  "params": {},
+  "now": 1796397428,
+  "expect": {
+   "ok": true,
+   "paths": {
+    "players.p1.jobs.list.vm_food.misses": 1
+   }
+  }
+ },
+ {
+  "name": "quit: the job's warnings and hours are kept for the semester",
+  "world": {
+   "players": {
+    "p1": {
+     "id": "p1",
+     "name": "Ann",
+     "origin": "domestic",
+     "money": 200000,
+     "created": 1796360400,
+     "lease": "u1",
+     "housing": {},
+     "jobs": {
+      "list": {
+       "subway": {
+        "id": "subway",
+        "slots": [
+         "tue-11"
+        ],
+        "hired": 1796360400,
+        "checked": 1796360400,
+        "misses": 2,
+        "worked": [
+         [
+          1796378400,
+          4
+         ]
+        ],
+        "shifts": 1,
+        "earned": 4400
+       }
+      }
+     },
+     "school": {},
+     "ledger": []
+    }
+   },
+   "units": {},
+   "groups": {}
+  },
+  "pid": "p1",
+  "action": "jobs.quit",
+  "params": {
+   "job": "subway"
+  },
+  "now": 1796390000,
+  "expect": {
+   "ok": true,
+   "paths": {
+    "players.p1.jobs.list": {},
+    "players.p1.jobs.left.subway": {
+     "misses": 2,
+     "worked": [
+      [
+       1796378400,
+       4
+      ]
+     ],
+     "shifts": 1,
+     "earned": 4400,
+     "left": 1796390000
+    }
+   }
+  }
+ },
+ {
+  "name": "re-apply after quitting in the same semester: the warnings come back",
+  "world": {
+   "players": {
+    "p1": {
+     "id": "p1",
+     "name": "Ann",
+     "origin": "domestic",
+     "money": 200000,
+     "created": 1796360400,
+     "lease": "u1",
+     "housing": {},
+     "jobs": {
+      "list": {},
+      "left": {
+       "subway": {
+        "misses": 2,
+        "worked": [
+         [
+          1796378400,
+          4
+         ]
+        ],
+        "shifts": 1,
+        "earned": 4400,
+        "left": 1796390000
+       }
+      },
+      "history": [
+       [
+        1796390000,
+        "subway",
+        "quit"
+       ]
+      ]
+     },
+     "school": {},
+     "ledger": []
+    }
+   },
+   "units": {},
+   "groups": {}
+  },
+  "pid": "p1",
+  "action": "jobs.apply",
+  "params": {
+   "job": "subway",
+   "slots": [
+    "mon-11"
+   ]
+  },
+  "now": 1796391000,
+  "expect": {
+   "ok": true,
+   "paths": {
+    "players.p1.jobs.list.subway.misses": 2,
+    "players.p1.jobs.list.subway.worked": [
+     [
+      1796378400,
+      4
+     ]
+    ],
+    "players.p1.jobs.list.subway.slots": [
+     "mon-11"
+    ],
+    "players.p1.jobs.left": {}
+   }
+  }
+ },
+ {
+  "name": "re-apply in a later semester: a clean record",
+  "world": {
+   "players": {
+    "p1": {
+     "id": "p1",
+     "name": "Ann",
+     "origin": "domestic",
+     "money": 200000,
+     "created": 1796360400,
+     "lease": "u1",
+     "housing": {},
+     "jobs": {
+      "list": {},
+      "left": {
+       "subway": {
+        "misses": 2,
+        "worked": [
+         [
+          1796378400,
+          4
+         ]
+        ],
+        "shifts": 1,
+        "earned": 4400,
+        "left": 1796390000
+       }
+      },
+      "history": [
+       [
+        1796390000,
+        "subway",
+        "quit"
+       ]
+      ]
+     },
+     "school": {},
+     "ledger": []
+    }
+   },
+   "units": {},
+   "groups": {}
+  },
+  "pid": "p1",
+  "action": "jobs.apply",
+  "params": {
+   "job": "subway",
+   "slots": []
+  },
+  "now": 1797657400,
+  "expect": {
+   "ok": true,
+   "paths": {
+    "players.p1.jobs.list.subway.misses": 0,
+    "players.p1.jobs.list.subway.worked": [],
+    "players.p1.jobs.left": {}
+   }
+  }
+ },
+ {
+  "name": "a job quit this week still counts toward the weekly limit",
+  "world": {
+   "players": {
+    "p1": {
+     "id": "p1",
+     "name": "Ann",
+     "origin": "international",
+     "money": 200000,
+     "created": 1796360400,
+     "lease": "u1",
+     "housing": {},
+     "jobs": {
+      "list": {
+       "cfa": {
+        "id": "cfa",
+        "slots": [],
+        "hired": 1796360400,
+        "checked": 1796360400,
+        "misses": 0,
+        "worked": [],
+        "shifts": 0,
+        "earned": 0
+       }
+      },
+      "left": {
+       "vm_food": {
+        "misses": 0,
+        "worked": [
+         [
+          1796360500,
+          4
+         ],
+         [
+          1796360600,
+          4
+         ],
+         [
+          1796360700,
+          4
+         ],
+         [
+          1796360800,
+          4
+         ],
+         [
+          1796360900,
+          4
+         ],
+         [
+          1796361000,
+          4
+         ],
+         [
+          1796361100,
+          4
+         ],
+         [
+          1796361200,
+          4
+         ],
+         [
+          1796361300,
+          4
+         ],
+         [
+          1796361400,
+          4
+         ]
+        ],
+        "shifts": 10,
+        "earned": 44000,
+        "left": 1796361000
+       }
+      }
+     },
+     "school": {},
+     "ledger": []
+    }
+   },
+   "units": {},
+   "groups": {}
+  },
+  "pid": "p1",
+  "action": "jobs.shift_start",
+  "params": {
+   "job": "cfa",
+   "drop_in": true
+  },
+  "now": 1796386114,
+  "expect": {
+   "ok": false,
+   "error": "at most 40 hours a week"
+  }
+ },
+ {
+  "name": "a job quit this week: 36 hours there leave a 4-hour drop-in",
+  "world": {
+   "players": {
+    "p1": {
+     "id": "p1",
+     "name": "Ann",
+     "origin": "international",
+     "money": 200000,
+     "created": 1796360400,
+     "lease": "u1",
+     "housing": {},
+     "jobs": {
+      "list": {
+       "cfa": {
+        "id": "cfa",
+        "slots": [],
+        "hired": 1796360400,
+        "checked": 1796360400,
+        "misses": 0,
+        "worked": [],
+        "shifts": 0,
+        "earned": 0
+       }
+      },
+      "left": {
+       "vm_food": {
+        "misses": 0,
+        "worked": [
+         [
+          1796360500,
+          4
+         ],
+         [
+          1796360600,
+          4
+         ],
+         [
+          1796360700,
+          4
+         ],
+         [
+          1796360800,
+          4
+         ],
+         [
+          1796360900,
+          4
+         ],
+         [
+          1796361000,
+          4
+         ],
+         [
+          1796361100,
+          4
+         ],
+         [
+          1796361200,
+          4
+         ],
+         [
+          1796361300,
+          4
+         ]
+        ],
+        "shifts": 10,
+        "earned": 44000,
+        "left": 1796361000
+       }
+      }
+     },
+     "school": {},
+     "ledger": []
+    }
+   },
+   "units": {},
+   "groups": {}
+  },
+  "pid": "p1",
+  "action": "jobs.shift_start",
+  "params": {
+   "job": "cfa",
+   "drop_in": true
+  },
+  "now": 1796386114,
+  "expect": {
+   "ok": true,
+   "paths": {
+    "players.p1.jobs.shift.hours": 4
+   }
+  }
+ },
+ {
+  "name": "quit: records from an earlier semester are dropped",
+  "world": {
+   "players": {
+    "p1": {
+     "id": "p1",
+     "name": "Ann",
+     "origin": "domestic",
+     "money": 200000,
+     "created": 1796360400,
+     "lease": "u1",
+     "housing": {},
+     "jobs": {
+      "list": {
+       "subway": {
+        "id": "subway",
+        "slots": [],
+        "hired": 1797656900,
+        "checked": 1797656900,
+        "misses": 0,
+        "worked": [],
+        "shifts": 0,
+        "earned": 0
+       }
+      },
+      "left": {
+       "cfa": {
+        "misses": 1,
+        "worked": [],
+        "shifts": 0,
+        "earned": 0,
+        "left": 1796361000
+       }
+      }
+     },
+     "school": {},
+     "ledger": []
+    }
+   },
+   "units": {},
+   "groups": {}
+  },
+  "pid": "p1",
+  "action": "jobs.quit",
+  "params": {
+   "job": "subway"
+  },
+  "now": 1797657400,
+  "expect": {
+   "ok": true,
+   "paths": {
+    "players.p1.jobs.left": {
+     "subway": {
+      "misses": 0,
+      "worked": [],
+      "shifts": 0,
+      "earned": 0,
+      "left": 1797657400
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "fired: the record is kept for the semester (the hours still count)",
+  "world": {
+   "players": {
+    "p1": {
+     "id": "p1",
+     "name": "Ann",
+     "origin": "domestic",
+     "money": 200000,
+     "created": 1796360400,
+     "lease": "",
+     "housing": {},
+     "jobs": {
+      "list": {
+       "subway": {
+        "id": "subway",
+        "slots": [
+         "tue-11",
+         "thu-11"
+        ],
+        "hired": 1796360400,
+        "checked": 1796360400,
+        "misses": 0,
+        "worked": [],
+        "shifts": 0,
+        "earned": 0
+       }
+      }
+     },
+     "school": {},
+     "ledger": []
+    }
+   },
+   "units": {},
+   "groups": {}
+  },
+  "pid": "p1",
+  "action": "jobs.tick",
+  "params": {},
+  "now": 1796471486,
+  "expect": {
+   "ok": true,
+   "paths": {
+    "players.p1.jobs.list": {},
+    "players.p1.jobs.left.subway.misses": 3
+   }
   }
  },
  {

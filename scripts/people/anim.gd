@@ -121,10 +121,10 @@ static func pose(anim: String, phase: float, t: float, speed: float, out: Packed
 	if legs == "lie":
 		_lying(out, t)
 		return
-	if legs == "air":
-		hip_l = 0.5; hip_r = 0.2; knee_l = 0.9; knee_r = 0.6; sh_l = 0.6; sh_r = 0.6; arm_out = 0.35
-		elbow = -0.3; bob = 0.0
-	elif legs == "sit":
+	if legs == "air":                 # the crowd's baked jump row: near the top (person.gd drives it live)
+		air_pose(out, 0.6, 1.0, false)
+		return
+	if legs == "sit":
 		hip_l = 1.5; hip_r = 1.5; knee_l = 1.5; knee_r = 1.5; sh_l = 0.5; sh_r = 0.5; elbow = -0.5; lean = -0.05
 		drop = 0.4; bob = sin(t * W * 2.0) * 0.003
 	elif legs == "floor":
@@ -255,6 +255,40 @@ static func baked_args(row: int, f: int, frames: int) -> Array:
 	return [name, 0.0, LOOP * f / frames, 0.0]
 
 
+## Jumping and falling, hand-made (no jump, fall or land clip on this Mac), as a full Euler pose. vy = vertical
+## speed (m/s, + up), air_t = seconds since leaving the ground, takeoff = it left the ground going up (a jump, not
+## a step off a ledge). Takeoff: a crouch (knees bent, leaning in, arms back) springing open over the first
+## 0.17 s; going up: one leg trailing, arms swung up over the head; the top: knees tucked up; coming down: legs
+## reaching for the ground, arms out to the sides for balance. The landing squash is person.gd _additive().
+static func air_pose(out: PackedFloat32Array, vy: float, air_t: float, takeoff: bool) -> void:
+	out.fill(0.0)
+	var crouch := (1.0 - smoothstep(0.02, 0.17, air_t)) if takeoff else 0.0
+	var fall := smoothstep(0.3, 4.0, -vy)
+	var tuck := smoothstep(0.0, 1.0, clampf(1.0 - absf(vy) / 4.5, 0.0, 1.0))
+	# legs [hip L, hip R, knee L, knee R]: rising (one leg trailing), tucked, reaching down, crouched
+	var lg := _mix4([0.2, 0.45, 0.35, 0.75], [1.1, 0.9, 1.65, 1.5], tuck)
+	lg = _mix4(lg, [0.42, 0.1, 0.5, 0.2], fall)
+	lg = _mix4(lg, [1.0, 1.0, 1.75, 1.75], crouch)
+	_put(out, LEG_L, lg[0], 0.0, -0.05)
+	_put(out, LEG_R, lg[1], 0.0, 0.05)
+	_put(out, KNEE_L, -lg[2], 0.0, 0.0)
+	_put(out, KNEE_R, -lg[3], 0.0, 0.0)
+	# arms [shoulder forward, shoulder out, elbow]: up over the head, out to the sides, swung back for the push
+	var ar := _mix4([2.55, 0.4, 0.35, 0.0], [0.2, 1.5, 0.3, 0.0], fall)
+	ar = _mix4(ar, [-0.95, 0.15, 0.3, 0.0], crouch)
+	_put(out, ARM_L, ar[0], 0.0, -ar[1])
+	_put(out, ARM_R, ar[0] * 0.92, 0.0, ar[1])
+	_put(out, ELBOW_L, ar[2], 0.0, 0.0)
+	_put(out, ELBOW_R, ar[2], 0.0, 0.0)
+	_put(out, TORSO, -0.12 * tuck + 0.05 * fall - 0.5 * crouch, 0.0, 0.0)
+	_put(out, HEAD, 0.08 * tuck - 0.2 * fall + 0.25 * crouch, 0.0, 0.0)
+	out[N * 3 + 1] = -0.26 * crouch + 0.04 * tuck
+
+
+static func _mix4(a: Array, b: Array, k: float) -> Array:
+	return [lerpf(a[0], b[0], k), lerpf(a[1], b[1], k), lerpf(a[2], b[2], k), lerpf(a[3], b[3], k)]
+
+
 ## Asleep on the back (beds): the body lies along the person's +Z (head) from its origin on the mattress top,
 ## face up, breathing slowly. Place the person on the bed with -Z toward the foot end.
 static func _lying(out: PackedFloat32Array, t: float) -> void:
@@ -284,12 +318,15 @@ static func emote_pose(name: String, t: float, out: PackedFloat32Array) -> void:
 	var sb := sin(PI * b)                 # one side per beat
 	var bounce := 0.5 - 0.5 * cos(TAU * b)
 	match name:
-		"wave":
-			var up := smoothstep(0.0, 0.35, t) * (1.0 - smoothstep(2.2, 2.6, t))
-			_put(out, ARM_R, 0.25 * up, 0.0, 1.25 * up + 0.06)
-			_put(out, ELBOW_R, 0.0, 0.0, up * (1.55 + 0.35 * sin(TAU * 2.2 * t)))
-			_put(out, ARM_L, 0.0, 0.0, -0.08)
-			_put(out, HEAD, 0.04 * up, 0.0, 0.06 * up)
+		"wave":                           # hand-made: the right arm up above the shoulder, the forearm swinging
+			var up := smoothstep(0.0, 0.4, t) * (1.0 - smoothstep(2.15, 2.6, t))     # side to side 2.5 times
+			var amp := smoothstep(0.3, 0.6, t) * (1.0 - smoothstep(1.95, 2.3, t))
+			var sw := sin(TAU * 1.45 * (t - 0.4)) * amp
+			_put(out, ARM_R, -0.3 * up, 0.0, 2.2 * up + 0.06 + 0.06 * sw)
+			_put(out, ELBOW_R, 0.0, 0.0, up * (0.92 + 0.55 * sw))
+			_put(out, ARM_L, 0.05, 0.0, -0.08 - 0.06 * up)
+			_put(out, TORSO, 0.0, -0.06 * up, 0.075 * up + 0.012 * sw)
+			_put(out, HEAD, 0.05 * up, -0.1 * up, -0.07 * up)
 		"yawn":
 			var u := clampf(t / 3.2, 0.0, 1.0)
 			var k := pow(sin(PI * u), 1.5)

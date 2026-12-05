@@ -425,6 +425,7 @@ func stats() -> Dictionary:
 		"fetched_bytes": streamer.bytes_fetched,
 		"draw_calls": Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
 		"primitives": Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME),
+		"objects": Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME),
 		"render_cpu_ms": RenderingServer.viewport_get_measured_render_time_cpu(vp),
 		"render_gpu_ms": RenderingServer.viewport_get_measured_render_time_gpu(vp),
 		"process_ms": Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0,

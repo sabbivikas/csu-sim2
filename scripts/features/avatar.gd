@@ -157,11 +157,9 @@ func _process(dt: float) -> void:
 	# The player's body: walk / run / idle / jump from how it moves; it turns to face where it is going.
 	var pos := _player.global_position
 	var v := (pos - _last_pos) / maxf(dt, 1e-4)
+	var spd := move_speed(pos - _last_pos, dt)
 	_last_pos = pos
 	var flat := Vector2(v.x, v.z)
-	var spd := flat.length()
-	if spd > 6.0:      # teleports (tours, elevators) are not walking
-		spd = 0.0
 	person.set_speed(spd)
 	if not _player.is_on_floor() and absf(v.y) > 0.5 and not _player.frozen:
 		person.play("jump", 0.1)
@@ -173,6 +171,42 @@ func _process(dt: float) -> void:
 	person.global_rotation = Vector3(0, _heading, 0)
 	person.indoor = main.interiors.inside if main.interiors else false
 	_move_test(dt)
+
+
+## Ground speed of the player's body from one frame's move, 0 for a teleport (tours, elevators, respawns): a jump
+## faster than TELEPORT_SPEED or longer than TELEPORT_STEP in one frame. Above the fastest real move (player.gd
+## BIKE_SPRINT 11 m/s; on foot SPRINT 6.5) with margin, so a sprint plays the sprint (it used to cut off at 6 m/s,
+## below SPRINT, and a sprinting body showed idle).
+const TELEPORT_SPEED := 16.0
+const TELEPORT_STEP := 1.5
+
+
+static func move_speed(step: Vector3, dt: float) -> float:
+	var d := Vector2(step.x, step.z).length()
+	var spd := d / maxf(dt, 1e-4)
+	if spd > TELEPORT_SPEED or step.length() > TELEPORT_STEP:
+		return 0.0
+	return spd
+
+
+## Another player's ground speed over their snapshot buffer (scripts/features/net.gd: [time, x, y, z, ...], oldest
+## first, about a second of them): the steps' ground distance over their time, leaving out teleport steps (faster
+## than TELEPORT_SPEED, e.g. a tour or an elevator hop) instead of reading them as a sprint, then capped at 12 m/s.
+static func snap_speed(snaps: Array) -> float:
+	var dist := 0.0
+	var time := 0.0
+	for i in range(1, snaps.size()):
+		var a: Array = snaps[i - 1]
+		var b: Array = snaps[i]
+		var dt: float = b[0] - a[0]
+		if dt <= 0.0:
+			continue
+		var step := Vector3(b[1] - a[1], b[2] - a[2], b[3] - a[3])
+		if step.length() / dt > TELEPORT_SPEED:
+			continue
+		dist += Vector2(step.x, step.z).length()
+		time += dt
+	return minf(dist / time, 12.0) if time > 0.05 else 0.0
 
 
 # ---- test scenes ----------------------------------------------------------------------------------------------

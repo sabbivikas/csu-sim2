@@ -385,11 +385,26 @@ func _hole_rails(hole: PackedVector2Array, pieces: Array, y: float, below: float
 		var runs := []
 		var start := -1.0
 		var last := 0.0
+		var prev := a
 		for s in steps + 1:
 			var t := minf(s * 0.25, len)
 			var m := a + u * t
 			var on := false
-			for p in pieces:
+			# not across the facade (a step in it can leave both sides inside the footprint)
+			var crosses := false
+			for j in foot.size():
+				if s > 0 and Geometry2D.segment_intersects_segment(prev, m, foot[j], foot[(j + 1) % foot.size()]) != null:
+					crosses = true
+					break
+			prev = m
+			# stop short of the facade (its walls run along foot)
+			var in_foot := Geometry2D.is_point_in_polygon(m, foot)
+			if in_foot:
+				for j in foot.size():
+					if Geometry2D.get_closest_point_to_segment(m, foot[j], foot[(j + 1) % foot.size()]).distance_to(m) < 0.1:
+						in_foot = false
+						break
+			for p in (pieces if in_foot and not crosses else []):
 				if Geometry2D.is_point_in_polygon(m + nrm, p) or Geometry2D.is_point_in_polygon(m - nrm, p):
 					on = true
 					break
@@ -443,7 +458,7 @@ func _level1() -> void:
 		_downlights(p, SOUTH_CEIL - 0.01, 4.5)
 	# Floor-2 slab edge over the south band and the neck (fascia from 4.4 down to the band's ceiling side).
 	_zone_pieces(north_part, y - 0.5, FY[1] - 0.45, "Student Center floor 1: the atrium and its lounges. Layout from CSU's floor plan and the architects' 2010 plan (verified names, approximate positions). Wood floor, white walls, galleries above: from the architects' photos (SC-F1..F3).", true)
-	_zone_pieces(south_band, y - 0.5, FY[1] - 0.45, "Student Center floor 1: the entry atrium and cafe atrium along the Euclid Avenue glass (plans SC-P1/P4: verified names; positions approximate). Tall curtain wall, round white columns, lime chairs: from photos SC-F5/F6. The cafe counter's use today: not found.", true)
+	_zone_pieces(south_band, y - 0.5, SOUTH_CEIL, "Student Center floor 1: the entry atrium and cafe atrium along the Euclid Avenue glass (plans SC-P1/P4: verified names; positions approximate). Tall curtain wall, round white columns, lime chairs: from photos SC-F5/F6. The cafe counter's use today: not found.", true)
 	_facade(0, func(m: Vector2) -> bool: return m.x < 21.5 and m.y < 12.5, {"p": Vector2(30.0, 64.4), "w": 2.8})
 	# Back of house (north-west): a wall with a shut staff door. No reference inside.
 	wl(Vector2(28.5, -0.6), Vector2(28.5, 14.0), y, CEIL[0], C_WALL, [Kit.opening(9.0, 0.91, y, 2.13)])
@@ -487,7 +502,8 @@ func _level1() -> void:
 			K.wall_finish(W(a), W(b), y, W(Vector2(40, 25)), {"skip": [[len * 0.5 - 0.6, len * 0.5 + 0.6]]})
 		else:
 			wl(a, b, y, CEIL[0], C_WALL)
-			K.wall_finish(W(a), W(b), y, W(Vector2(40, 25)))
+			# the last piece runs into the facade: its skirting stops short of it
+			K.wall_finish(W(a), W(b), y, W(Vector2(40, 25)), {"skip": [[len - 0.5, len]] if i == edge.size() - 2 else []})
 	# The info desk (SC-F4): round, light wood, a ring of wood fins above (its LED ticker and the floor seal are not
 	# modelled). Where it stands: approximate.
 	var dc := Vector2(33.0, 49.0)
@@ -503,7 +519,13 @@ func _level1() -> void:
 	for i in 28:
 		var t := TAU * i / 28.0
 		var p := dc + Vector2(cos(t), sin(t)) * 2.1
-		K.box(xf(p.x, p.y, y, (p - dc).normalized()), Vector3(-0.03, 3.0, -0.12), Vector3(0.03, 4.2, 0.12), 0xc9a978)
+		K.box(xf(p.x, p.y, y, (p - dc).normalized()), Vector3(-0.03, 3.0, -0.12), Vector3(0.03, CEIL[0] - y, 0.12), 0xc9a978)
+	# A hoop along the fins' tops ties them into one ring (part of it is under the open south band, no ceiling there).
+	for i in 28:
+		var q0 := dc + Vector2(cos(TAU * i / 28.0), sin(TAU * i / 28.0)) * 2.1
+		var q1 := dc + Vector2(cos(TAU * (i + 1) / 28.0), sin(TAU * (i + 1) / 28.0)) * 2.1
+		var hat := Kit.on_wall(W(q0), W(q1), q0.distance_to(q1) / 2.0, y, W(dc))
+		K.box(hat, Vector3(-q0.distance_to(q1) / 2.0, CEIL[0] - y - 0.08, -0.03), Vector3(q0.distance_to(q1) / 2.0, CEIL[0] - y, 0.03), 0xc9a978)
 	put("desk_instructor", dc.x - 0.6, dc.y + 0.4, y, Vector2(1, 0), false)
 	# Atrium furniture (SC-F1/F2): rings of round black ottomans, a big round column clad in light wood.
 	for c in [Vector2(41.0, 24.0), Vector2(40.0, 33.0), Vector2(30.5, 31.0)]:
@@ -520,7 +542,7 @@ func _level1() -> void:
 		K._box_faces(Transform3D(Basis(), Vector3(w.x, y, w.y)), Vector3(-0.3, 0, -0.3), Vector3(0.3, SOUTH_CEIL, 0.3))
 	# Cafe atrium seating (SC-F5/F6): white tables and lime chairs along the glass.
 	var cafe_seats := 0
-	for p in [Vector2(3.5, 48.5), Vector2(8.0, 51.5), Vector2(12.5, 53.2), Vector2(17.0, 54.6), Vector2(21.5, 55.4), Vector2(9.5, 47.3), Vector2(14.5, 49.2), Vector2(19.0, 50.3)]:
+	for p in [Vector2(5.0, 48.0), Vector2(8.0, 51.5), Vector2(12.5, 53.2), Vector2(17.0, 54.6), Vector2(21.5, 55.4), Vector2(9.5, 47.3), Vector2(14.5, 49.2), Vector2(19.0, 50.3)]:
 		put("table_round", p.x, p.y, y)
 		for k in 3:
 			var d := Vector2(cos(TAU * k / 3.0), sin(TAU * k / 3.0))
@@ -550,7 +572,7 @@ func _level1() -> void:
 	put("bin", 30.0, 42.0, y)
 	put("bin_recycle", 30.8, 42.0, y)
 	put("bin", 47.0, 9.5, y)
-	K.wall_sign(xf(33.6, 18.2, y, Vector2(1, 0)), ["Elevators", "Innerlink: floor 2"], {"y": 2.6, "w": 1.1, "hang": true})
+	K.wall_sign(xf(33.6, 18.2, y, Vector2(1, 0)), ["Elevators", "Innerlink: floor 2"], {"y": 2.6, "w": 1.1, "hang": true, "to": CEIL[0] - y})
 	loose.append_array([["bin", Vector2(43.0, 27.8)], ["bin", Vector2(31.5, 36.5)], ["chair", Vector2(42.6, 20.4)],
 		["chair", Vector2(43.4, 21.4)], ["chair", Vector2(37.8, 36.0)]])
 
@@ -794,8 +816,9 @@ func _marketplace() -> void:
 	var n0 := Vector2(0.2, 14.0)
 	var n1 := Vector2(22.0, 14.0)
 	wl(n0, n1, y, CEIL[1], Kit.WALL_PAINT, [Kit.opening(15.0, 4.0, y, 2.6)])
-	K.wall_finish(W(n0), W(n1), y, W(Vector2(10, 20)), {"skip": [[12.9, 17.1]]})
-	K.wall_finish(W(n0), W(n1), y, W(Vector2(10, 12)), {"skip": [[12.9, 17.1]]})
+	# (skirting starts 0.45 m in: the west facade leans across the a = 0.2 line)
+	K.wall_finish(W(n0), W(n1), y, W(Vector2(10, 20)), {"skip": [[0.0, 0.45], [12.9, 17.1]]})
+	K.wall_finish(W(n0), W(n1), y, W(Vector2(10, 12)), {"skip": [[0.0, 0.45], [12.9, 17.1]]})
 	K.wall_sign(onw(n0, n1, 15.0, y, Vector2(15, 12)), ["Viking Marketplace"], {"y": 2.65, "w": 2.2})
 	var mkt := _service("viking_marketplace", "Viking Marketplace", Vector2(15.0, 14.0), 1, [[Vector2(13.0, 14.0), Vector2(17.0, 14.0)]], true)
 	mkt.boards.append(_board(onw(n0, n1, 15.0, y, Vector2(15, 12)), 2.45, 0.035))
@@ -808,7 +831,7 @@ func _marketplace() -> void:
 	put_own("tray_stack", 19.4, 16.2, y, Vector2(-1, 0), true)
 	K.box(FR, Vector3(9.0, y, 14.05), Vector3(12.0, y + 0.9, 14.8), C_STEEL, 1.0, 0.0, true)       # tray return
 	K.box(FR, Vector3(9.0, y + 0.9, 14.05), Vector3(12.0, y + 2.0, 14.1), C_DARK)
-	K.wall_sign(xf(10.5, 14.12, y, Vector2(0, 1)), ["Tray return"], {"y": 2.05, "w": 0.9})
+	K.wall_sign(xf(10.5, 14.1, y, Vector2(0, 1)), ["Tray return"], {"y": 1.62, "w": 0.9})
 	# Kitchen (back of house, shut) and the four serving stations along its west face.
 	var k0 := Vector2(15.0, 22.0)
 	var k1 := Vector2(15.0, 42.0)
@@ -825,6 +848,9 @@ func _marketplace() -> void:
 		K.box(at, Vector3(-2.15, 0.92, 0.55), Vector3(2.15, 0.96, 1.45), C_STEEL)
 		K.box(at, Vector3(-1.9, 0.96, 0.75), Vector3(1.9, 1.0, 1.25), 0xd8a060, 1.0, 1.2)                # warm wells
 		K.box(at, Vector3(-2.0, 1.35, 1.25), Vector3(2.0, 1.37, 1.45), 0xc8dde6)                       # sneeze guard
+		for e: float in [-1.0, 1.0]:
+			K.box(at, Vector3(e * 1.985 - 0.015, 0.96, 1.33), Vector3(e * 1.985 + 0.015, 1.35, 1.37), C_STEEL)
+			K.box(at, Vector3(e * 1.985 - 0.015, 1.75, 0.0), Vector3(e * 1.985 + 0.015, 1.8, 0.6), C_STEEL)   # lamp arm to the wall
 		K.box(at, Vector3(-2.0, 1.75, 0.6), Vector3(2.0, 1.8, 1.0), 0x3a3c3e, 1.0, 0.0)                 # heat lamp bar
 		K.box(at, Vector3(-1.9, 1.74, 0.65), Vector3(1.9, 1.75, 0.95), 0xffb060, 1.0, 1.8)
 		K.box(at, Vector3(-2.1, 0.0, 0.0), Vector3(2.1, 0.92, 0.6), C_STEEL)                           # back counter
@@ -962,7 +988,7 @@ func _level3() -> void:
 	opens.append(Kit.opening(34.0 - c0.x, 1.8, y, 2.2))
 	opens.append(Kit.opening(8.0 - c0.x, 1.8, y, 2.2))
 	wl(c0, c1, y, CEIL[2], Kit.WALL_PAINT, opens)
-	var skip := []
+	var skip := [[0.0, 0.45]]
 	for o in opens:
 		skip.append([o[0] - 0.1, o[1] + 0.1])
 	K.wall_finish(W(c0), W(c1), y, W(Vector2(30, 12)), {"skip": skip, "rail": 0.9})
@@ -1011,7 +1037,7 @@ func _level3() -> void:
 	wl(Vector2(0.2, 40.0), Vector2(22.0, 40.0), y, CEIL[2], Kit.WALL_PAINT, [Kit.opening(11.0, 1.8, y, 2.2)])
 	wl(Vector2(22.0, 13.0), Vector2(22.0, 14.0), y, CEIL[2], Kit.WALL_PAINT)
 	K.door(onw(Vector2(0.2, 40.0), Vector2(22.0, 40.0), 11.0, y, Vector2(10, 43)), {"w": 1.8, "double": true})
-	K.wall_finish(W(b0), W(b1), y, W(Vector2(10, 20)), {"skip": [[4.9, 7.1], [14.9, 17.1]], "rail": 0.95})
+	K.wall_finish(W(b0), W(b1), y, W(Vector2(10, 20)), {"skip": [[0.0, 0.45], [4.9, 7.1], [14.9, 17.1]], "rail": 0.95})
 	var bs := 0
 	for i in 3:
 		for j in 4:
@@ -1083,7 +1109,7 @@ func _level3() -> void:
 	_room("SC Lounge 3", "Lounge (floor 3)", lg, 2, lseats, "lounge")
 	put("bin", 45.0, 11.0, y)
 	put("bin", 30.0, 44.0, y)
-	K.wall_sign(xf(33.0, 11.3, y, Vector2(0, 1)), ["Ballroom  ←", "Student Life  ↑", "SC 343  →"], {"y": 2.15, "w": 1.6, "hang": true})
+	K.wall_sign(xf(33.0, 11.3, y, Vector2(0, 1)), ["Ballroom  ←", "Student Life  ↑", "SC 343  →"], {"y": 2.15, "w": 1.6, "hang": true, "to": CEIL[2] - y})
 
 
 # --- the atrium above floor 3: clerestory and roof (SC-F1: clerestory band, round skylight discs) -------------------
@@ -1128,23 +1154,28 @@ func _stair() -> void:
 		floor_l(R(a0, bs, a1, b1), fy + 0.004, "rubber", Kit.RUBBER_FLOOR)
 		K.box(FR, Vector3(a0, fy - 0.25, bs), Vector3(a1, fy, b1), col)
 		floor_l(R(a1 - 0.05, 19.4, a1 + 0.3, 20.6), fy + 0.004, "rubber", Kit.RUBBER_FLOOR)
-		K.box(FR, Vector3(am - 0.3, CEIL[f] - 0.03, bs + 0.7), Vector3(am + 0.3, CEIL[f] - 0.01, bs + 1.3), 0xffffff, 1.0, 1.9)
+		var ly: float = (FY[f + 1] - 0.25) if f < 2 else CEIL[2] + 0.3      # under the landing slab above / the top ceiling
+		K.box(FR, Vector3(am - 0.3, ly - 0.02, bs + 0.7), Vector3(am + 0.3, ly, bs + 1.3), 0xffffff, 1.0, 1.9)
 		if f == 2:
 			break
 		var h: float = FY[f + 1] - fy
 		var rise := h / 2.0 / nr
 		var tread := (bs - be) / (nr - 1)
+		K.tread = true
 		for i in nr - 1:
 			var ty := fy + (i + 1) * rise
 			K.box(FR, Vector3(am + 0.02, ty - rise - 0.12, bs - (i + 1) * tread), Vector3(a1, ty, bs - i * tread), col)
-		_ramp(am, a1, bs, fy, be, fy + h / 2.0)
+		K.tread = false
+		_ramp(am, a1, bs + tread, fy, be, fy + h / 2.0)       # through the noses
 		var my := fy + h / 2.0
 		floor_l(R(a0, b0, a1, be), my + 0.004, "rubber", Kit.RUBBER_FLOOR)
 		K.box(FR, Vector3(a0, my - 0.25, b0), Vector3(a1, my, be), col)
+		K.tread = true
 		for i in nr - 1:
 			var ty := my + (i + 1) * rise
 			K.box(FR, Vector3(a0, ty - rise - 0.12, be + i * tread), Vector3(am - 0.02, ty, be + (i + 1) * tread), col)
-		_ramp(a0, am, be, my, bs, my + h / 2.0)
+		K.tread = false
+		_ramp(a0, am, be - tread, my, bs, my + h / 2.0)
 		for s: float in [-1.0, 1.0]:
 			var ar := am + s * 0.07
 			var ya := fy + 0.9 if s > 0 else my + 0.9
@@ -1152,14 +1183,14 @@ func _stair() -> void:
 			var za := bs if s > 0 else be
 			var zb := be if s > 0 else bs
 			K.k.add_cyl(W3(ar, ya, za), W3(ar, yb, zb), 0.025, 0.025, 0x6a6a66, 6)
-		K.box(FR, Vector3(am - 0.3, my + 2.6, b0 + 0.3), Vector3(am + 0.3, my + 2.62, b0 + 0.9), 0xffffff, 1.0, 1.9)
+		K.box(FR, Vector3(a0, my + 2.3, b0 + 0.3), Vector3(a0 + 0.06, my + 2.4, b0 + 0.9), 0xffffff, 1.0, 1.9)    # on the end wall
 	ceil_l(R(a0, b0, a1, b1), CEIL[2] + 0.3, "plain")
 	_zone(R(a0, b0, a1, b1), -0.5, CEIL[2] + 0.5, "Student Center stair (one of the five stairs on the plans; this one by the core, SC-P2/P3: position approximate). Built as a plain switchback, floors 1 to 3: no reference for its form.", false)
 
 
 func _ramp(x0: float, x1: float, z0: float, y0: float, z1: float, y1: float) -> void:
 	var p := [W3(x0, y0, z0), W3(x1, y0, z0), W3(x1, y1, z1), W3(x0, y1, z1)]
-	K.faces.append_array([p[0], p[1], p[2], p[0], p[2], p[3]])
+	K.ramp(p[0], p[1], p[2], p[3])          # the invisible stair ramp (Kit.RAMP_LAYER)
 
 
 # --- the atrium elevators (SC-P1..P3 draw an oval pair at the void's north-west corner; built square, no reference) -
@@ -1272,10 +1303,10 @@ func _euclid() -> void:
 	for bb in [vb0 + 0.1, wb - 0.3]:
 		for s: float in [-1.0, 1.0]:
 			var p := Vector2(am + s * 1.3, bb)
-			K.box(xf(p.x, p.y, y, Vector2(-s, 0)), Vector3(-0.02, 0, -0.45), Vector3(0.02, 2.3, 0.45), 0x88a0aa)
+			K.box(xf(p.x, p.y, y, Vector2(-s, 0)), Vector3(-0.45, 0, -0.02), Vector3(0.45, 2.3, 0.02), 0x88a0aa)    # leaves open flat to the sides
 	K.box(FR, Vector3(am - 0.3, 2.97, (vb0 + wb) / 2.0 - 0.3), Vector3(am + 0.3, 2.99, (vb0 + wb) / 2.0 + 0.3), 0xfff6e8, 1.0, 1.6)
-	K.exit_sign(xf(am, vb0 + 0.05, y, Vector2(0, -1)), {"y": 2.6})
-	K.wall_sign(xf(am, vb0 - 1.2, y, Vector2(0, -1)), ["Innerlink: floor 2, by the elevators", "Open 6 am to midnight"], {"y": 2.45, "w": 2.2, "hang": true})
+	K.exit_sign(xf(am, vb0 + 0.05, y, Vector2(0, -1)), {"y": 2.6, "hang": true, "to": 3.0 - y})
+	K.wall_sign(xf(am, vb0 - 1.2, y, Vector2(0, -1)), ["Innerlink: floor 2, by the elevators", "Open 6 am to midnight"], {"y": 2.45, "w": 2.2, "hang": true, "to": SOUTH_CEIL - y})
 	# The apron outside (interior collision at street level).
 	var ap := R(a0 - 1.0, wb, a1 + 1.0, wb + 3.0)
 	var ww := WP(ap)

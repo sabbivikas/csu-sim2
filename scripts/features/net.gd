@@ -45,6 +45,7 @@ const Overlay := preload("res://scripts/net/overlay.gd")
 const ChatUI := preload("res://scripts/net/chat_ui.gd")
 const Look := preload("res://scripts/people/look.gd")
 const Person := preload("res://scripts/people/person.gd")
+const AvatarF := preload("res://scripts/features/avatar.gd")
 const Bike := preload("res://scripts/player/bike.gd")
 const Body := preload("res://scripts/player/body.gd")
 const C := preload("res://scripts/ui/common.gd")
@@ -687,9 +688,8 @@ func _update_peers(dt: float) -> void:
 		shown += 1
 		# Speed over the whole buffer (about a second), not frame to frame: the relay samples positions every
 		# 100 ms on its own clock, so single steps alternate between none and double and the legs would flicker.
-		var f: Array = s[0]
-		var span: float = b[0] - f[0]
-		var spd := minf(Vector2(b[1] - f[1], b[3] - f[3]).length() / span, 12.0) if span > 0.05 else 0.0
+		# Teleport steps (a tour, an elevator hop) are left out, so they neither read as a sprint nor hide one.
+		var spd := AvatarF.snap_speed(s)
 		p.spd = lerpf(p.spd, spd, 1.0 - exp(-6.0 * dt))
 		var anim := "idle"
 		if p.riding:

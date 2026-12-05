@@ -44,11 +44,12 @@ const PLANS := {
 #   peninsula); cab/top/appl: cabinets, counter, appliances; win: window style on the unit's far wall; corr: the
 #   floor-2 corridor; seen / approx: what the unit zone text says is from photos and what is still approximate.
 const LOOK := {
-	"fenn": {"wall": 0xe9e1d0, "accent": 0x00674b, "floor": "terrazzo", "floor_col": 0xcfc6b2, "apt_floor": "wood", "apt_col": 0xcfc3ad,
-		"door": 0x9a7a58, "desk": 0xd2b483, "desk_leg": 0x2e2e30, "beds": "raised", "sofa": 0x5a4a40, "win": "single", "shade": 0xf2f0ea,
-		"corr": {"floor": "wood", "col": 0xa8a49c, "ceil": "lay_in"}, "src": "FT-2, FT-3",
-		"seen": "cream walls, light beige vinyl plank (vinyl, not carpet: CSU News, Jul 2026), twin beds raised on light-maple drawer bases with grey metal end frames, maple desks on dark metal legs, a dark brown faux-leather sofa in the quad living room. These are from CSU's renderings (Nov 2025), not photos of a finished room",
-		"approx": "sizes, furniture positions, the bath"},
+	"fenn": {"wall": 0xe9e4da, "accent": 0x00674b, "floor": "plain", "floor_col": 0x4a4a48, "apt_floor": "wood", "apt_col": 0x9a9a98,
+		"door": 0x9a7a58, "desk": 0xc9a87a, "desk_leg": 0x1e1e20, "beds": "raised", "bed_frame": 0x1e1e20, "drawer": 0xc9a87a,
+		"sofa": 0x3a3a3c, "win": "single", "shade": 0x1e1e20,
+		"corr": {"floor": "wood", "col": 0xa8a49c, "ceil": "lay_in"}, "src": "FT-6, FT-2, FT-3",
+		"seen": "cream-white walls, grey vinyl plank (vinyl, not carpet: CSU News, Jul 2026), a round flush LED ceiling light, the two bed nooks of a double either side of a half-height partition, twin beds raised on black metal frames over light maple drawer units, maple-top desks on black frames, black roller shades, a charcoal armchair in the suite living area (frames of CSU's own tour videos, Oct-Nov 2026; FT-2 renderings for the rest)",
+		"approx": "sizes, furniture positions, the bath (not seen)"},
 	"ec": {"wall": 0xe6e0d2, "accent": 0x00674b, "floor": "vct", "floor_col": 0xd4cfc2, "apt_floor": "wood", "apt_col": 0xb89468,
 		"bed_floor": "carpet", "bed_col": 0x8e8a84, "door": 0x3a3c40, "kit": "run", "cab": 0x8a4a2a, "top": 0xa8907a, "appl": 0x1c1c1e,
 		"desk": 0x8a4a2a, "desk_leg": 0x6a3a22, "sofa": 0x4e4440, "win": "double", "shade": 0xf2f0ea,
@@ -74,14 +75,14 @@ const LOOK := {
 		"outer": 0x9a5a40, "outer_fin": 9.18, "door": 0x3a3c40, "kit": "l_bar", "cab": 0xf0eee8, "top": 0x1e1e20, "appl": 0xd9dadb,
 		"stools": 2, "duct": true, "win": "arched", "frame": 0x1e2a40,
 		"corr": {"floor": "plain", "col": 0x8a8680, "wall": 0x9a5a40, "fin": 9.18}, "src": "TP-1",
-		"seen": "polished grey concrete floors, exposed red brick walls, exposed silver spiral ducts, tall arched windows with dark navy frames, white shaker cabinets with a black granite L and bar, stainless appliances; the corridor in exposed brick and polished concrete (Tower Press Development photos, undated)",
+		"seen": "polished grey concrete floors, exposed red brick walls, exposed silver spiral ducts, tall arched windows with dark navy frames, white shaker cabinets with a black granite L and bar, stainless appliances; the common halls in exposed brick and polished concrete (Tower Press Development photos, undated)",
 		"approx": "the plan and sizes (no plan), furniture positions, the ceiling height (the real lofts are much taller)"},
 	"grand": {"wall": 0xeeede8, "accent": 0x7a4a2a, "floor": "terrazzo", "floor_col": 0xe4e2de, "apt_floor": "wood", "apt_col": 0xa09484,
 		"door": 0x4a4a4c, "kit": "island", "cab": 0x4a4a4c, "top": 0xeeece8, "appl": 0xd9dadb, "stools": 2, "shelves": true, "win": "tall",
 		"shade": 0xf2f0ea, "src": "EG-1, EG-2",
 		"seen": "charcoal wood-grain slab cabinets, a white quartz counter and island, stainless appliances, open shelves, light grey-tan wood-look plank, white walls, tall windows (ForRent listing photos, undated)",
 		"approx": "the plan and sizes, furniture positions"},
-	"ustudios": {"wall": 0x8c8c8a, "accent": 0x4a5a4a, "floor": "vct", "floor_col": 0xc9c4b6, "apt_floor": "wood", "apt_col": 0x6e6c6a,
+	"ustudios": {"wall": 0x8c8c8a, "accent": 0x4a5a4a, "floor": "vct", "floor_col": 0xd8c9ac, "apt_floor": "wood", "apt_col": 0x6e6c6a,
 		"door": 0xf2f0ea, "kit": "peninsula", "cab": 0xf0eee8, "top": 0xeeece8, "pen_base": 0x8c8c8a, "appl": 0x1c1c1e, "stools": 2, "pend": true,
 		"base": 0xf4f3ef, "heater": true, "win": "strip", "shade": 0xf2f0ea, "slide": true, "src": "US-1",
 		"seen": "mid-grey walls with white trim and tall white baseboards, grey wood-look plank, white shaker cabinets, a white quartz peninsula on a grey base with glass pendants, a black fridge, wide strip windows over baseboard heaters, white sliding closet doors (ForRent photos of the renovated 1-bedroom plans, undated)",
@@ -265,7 +266,7 @@ func _ramp(u0: float, u1: float, va: float, ya: float, vb: float, yb: float) -> 
 	var b := W3(u1, ya, va)
 	var c := W3(u1, yb, vb)
 	var d := W3(u0, yb, vb)
-	K.faces.append_array(PackedVector3Array([a, b, c, a, c, d]))
+	K.ramp(a, b, c, d)          # the invisible stair ramp (Kit.RAMP_LAYER)
 
 
 func _inside(u: float, v: float) -> bool:
@@ -451,9 +452,9 @@ func _lobby(b: Dictionary, look: Dictionary) -> void:
 	var east := 8.4 if b.id == "ec" else 4.2
 	# Lobby walls: Tower Press in the exposed brick of its common corridor (TP-1); University Studios' grey is its
 	# units' (US-1), not the lobby's, so the lobby keeps house style.
-	var lw: int = look.get("outer", 0xe2ded4 if b.id == "ustudios" else look.wall)
+	var lw: int = look.get("outer", 0xe6d6b8 if b.id == "ustudios" else look.wall)
 	var lf: float = look.get("outer_fin", 1.0)
-	K.flooring(rect(-4.1, 4.1, 0.25, LOBBY_D), 0.02, look.floor, look.floor_col, true, 0.5 if b.id != "lumen" else 0.15)
+	K.flooring(rect(-4.1, 4.1, 0.25, LOBBY_D), 0.02, look.floor, look.floor_col, true, {"lumen": 0.15, "ustudios": 0.12, "fenn": 0.1}.get(b.id, 0.5))
 	K.ceiling(rect(-4.1, 4.1, 0.25, LOBBY_D), yc, "plain", 0xf1efe8)
 	var ap := rect(-2.2, 2.2, -3.2, 0.25)                 # the doorstep apron: collision only
 	K.faces.append_array(PackedVector3Array([_v3(ap[0], 0.02), _v3(ap[1], 0.02), _v3(ap[2], 0.02), _v3(ap[0], 0.02), _v3(ap[2], 0.02), _v3(ap[3], 0.02)]))
@@ -464,16 +465,16 @@ func _lobby(b: Dictionary, look: Dictionary) -> void:
 		for wu in [-2.5, 2.5]:
 			K.window(at(wu, 0.0, 0.35, 0, 1), 2.6, {"sill": 0.1, "h": yc - 0.25, "mullions": 1, "frame": 0x1a1a1a})
 	K.wall(P(-4.2, 0.35), P(4.2, 0.35), 0.0, yc, lw, street_ops, true, lf)
-	K.door(at(0.0, 0.0, 0.35, 0, 1), {"w": 2.0, "h": 2.5, "double": true, "glass_door": true, "open": 90.0, "swing_in": true, "leaf": 0x2b2b2b, "frame": 0x2b2b2b})
+	K.door(at(0.0, 0.0, 0.35, 0, 1), {"frame_solid": false, "w": 2.0, "h": 2.5, "double": true, "glass_door": true, "open": 90.0, "swing_in": true, "leaf": 0x2b2b2b, "frame": 0x2b2b2b})
 	K.exit_sign(at(0.0, 0.0, 0.36, 0, 1), {"y": 2.62})
 	# West: the stair door. East: Residence Life 198 (Euclid Commons) or a plain wall. Back: elevator and staff door.
 	K.wall(P(-4.1, 0.3), P(-4.1, LOBBY_D + 0.1), 0.0, yc, lw, [[0.45, 1.75, 0.0, 2.2]], true, lf)
-	K.door(at(-4.1, 0.0, 1.4, 1, 0), {"w": 1.3, "h": 2.2, "open": 100.0, "swing_in": true, "hinge": "right" if SD > 0.0 else "left", "leaf": WOOD, "vision": false})
+	K.door(at(-4.1, 0.0, 1.4, 1, 0), {"frame_solid": false, "w": 1.3, "h": 2.2, "open": 100.0, "swing_in": true, "hinge": "right" if SD > 0.0 else "left", "leaf": WOOD, "vision": false})
 	K.box(at(-4.1, 0.0, 1.4, 1, 0), Vector3(-0.4, 2.3, 0.0), Vector3(0.4, 2.5, 0.012), look.accent)
 	_label(at(-4.1, 0.0, 1.4, 1, 0), Vector3(0, 2.4, 0.014), "STAIRS", 0.06)
 	if b.id == "ec":
 		K.wall(P(4.1, 0.3), P(4.1, LOBBY_D + 0.1), 0.0, yc, lw, [[2.0, 3.0, 0.0, 2.15]], true, lf)
-		K.door(at(4.1, 0.0, 2.8, -1, 0), {"w": 1.0, "h": 2.15, "open": 95.0, "swing_in": true, "number": "EC 198"})
+		K.door(at(4.1, 0.0, 2.8, -1, 0), {"frame_solid": false, "w": 1.0, "h": 2.15, "open": 95.0, "swing_in": true, "number": "EC 198"})
 		var ws := at(4.1, 0.0, 5.0, -1, 0)
 		K.box(ws, Vector3(-0.9, 1.6, 0.0), Vector3(0.9, 2.2, 0.03), look.accent)
 		_label(ws, Vector3(0, 2.0, 0.032), "RESIDENCE LIFE", 0.08)
@@ -482,7 +483,7 @@ func _lobby(b: Dictionary, look: Dictionary) -> void:
 	else:
 		K.wall(P(4.1, 0.3), P(4.1, LOBBY_D + 0.1), 0.0, yc, lw, [], true, lf)
 	K.wall(P(-4.2, LOBBY_D), P(4.2, LOBBY_D), 0.0, yc, lw, [[1.4, 2.4, 0.0, 2.15]], true, lf)
-	K.door(at(-2.3, 0.0, LOBBY_D, 0, -1), {"w": 1.0, "h": 2.15, "leaf": WOOD, "vision": false})
+	K.door(at(-2.3, 0.0, LOBBY_D, 0, -1), {"frame_solid": false, "w": 1.0, "h": 2.15, "leaf": WOOD, "vision": false})
 	_label(at(-2.3, 0.0, LOBBY_D, 0, -1), Vector3(0, 2.3, 0.0), "STAFF ONLY", 0.05, Color(0.3, 0.3, 0.3))
 	if int(b.floors) > 3:
 		# Elevator doors (closed: the stair is the walkable way to floor 2; the car is not built).
@@ -505,19 +506,30 @@ func _lobby(b: Dictionary, look: Dictionary) -> void:
 		offices.append({"name": b.name + " leasing", "kind": b.id, "at": _a(W3(-0.15, 0.0, 4.4))})
 	else:
 		# Flush with the west wall: a 0.55 m slot between them wedged the player (fuzz test, 4 Dec 2026).
-		B(-4.05, -1.2, 0.0, 1.05, 3.2, 4.0, WOOD if b.id != "lumen" else 0x1a1a1c, true)
-		B(-4.05, -1.12, 1.05, 1.1, 3.12, 4.08, COUNTER if b.id != "lumen" else 0xeeece8)
-		K.place("chair_class", Transform3D(F.basis.rotated(Vector3.UP, PI), W3(-2.4, 0.0, 4.6)))
+		var dfr: int = {"lumen": 0xf0eeea, "fenn": 0xeeedea, "ustudios": 0x6b2a1e}.get(b.id, WOOD)
+		var dtop: int = {"lumen": 0x111111, "fenn": 0xeeedea, "ustudios": 0x2a2a28}.get(b.id, COUNTER)
+		# A reception desk, not a block: a front panel to the counter ledge (1.1 m) on the visitors' side, a work
+		# surface at 0.76 m behind it with an end panel, a chair behind (owner, 4 Dec 2026: the solid block read as a
+		# desk on its side). On the lobby floor (0.02).
+		var dfin: float = Kit.FINISH.terrazzo if b.id == "lumen" else 1.0
+		B(-4.05, -1.2, 0.02, 1.05, 3.2, 3.32, dfr, true, dfin)                    # front panel
+		B(-4.05, -1.12, 1.05, 1.1, 3.12, 3.55, dtop)                              # counter ledge
+		B(-1.32, -1.2, 0.02, 0.72, 3.32, 4.0, dfr, true, dfin)                    # end panel
+		B(-4.05, -1.2, 0.72, 0.76, 3.32, 4.0, dtop if b.id != "lumen" else 0xe8e6e2) # work surface
+		B(-3.0, -2.55, 0.76, 1.06, 3.62, 3.66, 0x1a1a1c)                          # a monitor on its stand
+		B(-2.8, -2.75, 0.76, 0.86, 3.62, 3.75, 0x2a2a2c)
+		_lobby_desk_dress(b, yc)
+		K.place("chair_class", Transform3D(F.basis.rotated(Vector3.UP, PI), W3(-2.4, 0.02, 4.45)))
 		var dt := at(-2.4, 0.0, 4.02, 0, -1)
 		_label(dt, Vector3(0, 0.75, 0.0), ("FRONT DESK" if b.campus else "LEASING OFFICE"), 0.07, Color(0.92, 0.9, 0.85))
 		if not b.campus:
 			offices.append({"name": b.name + " leasing", "kind": b.id, "at": _a(W3(-2.4, 0.0, 2.6))})
 	var mt := at(-4.1, 0.0, 5.05, 1, 0)
-	K.box(mt, Vector3(-1.0, 0.85, 0.0), Vector3(1.0, 1.75, 0.03), 0x6f6a5a)
+	K.box(mt, Vector3(-1.0, 0.85, 0.0), Vector3(1.0, 1.75, 0.03), 0x6f6a5a if b.id != "lumen" else 0x1a1614)
 	for i in 24:
 		var mx := -0.95 + (i % 8) * 0.24
 		var my := 0.9 + int(i / 8) * 0.28
-		K.box(mt, Vector3(mx, my, 0.03), Vector3(mx + 0.22, my + 0.24, 0.04), 0xa9a58f)
+		K.box(mt, Vector3(mx, my, 0.03), Vector3(mx + 0.22, my + 0.24, 0.04), 0xa9a58f if b.id != "lumen" else 0x2a2522)
 	_label(mt, Vector3(0, 1.85, 0.01), "MAIL", 0.06)
 	var nb := at(0.0, 0.0, LOBBY_D, 0, -1)
 	K.box(nb, Vector3(-1.0, 2.4, 0.0), Vector3(1.0, 2.85, 0.03), look.accent)
@@ -536,12 +548,12 @@ func _lobby(b: Dictionary, look: Dictionary) -> void:
 	elif b.id == "grand":
 		# Euclid Grand (EG-1): an orange leather sofa (flush with the east wall) and blue armchairs on a rug.
 		K.flooring(rect(1.2, 3.9, 3.3, 5.9), 0.026, "carpet", 0x8a7a6a, false, 0.6)
-		B(3.2, 4.08, 0.0, 0.45, 3.5, 5.7, 0xc06a30, true)
+		B(3.2, 4.08, 0.026, 0.45, 3.5, 5.7, 0xc06a30, true)                    # on the rug
 		B(3.75, 4.08, 0.45, 0.9, 3.5, 5.7, 0xc06a30)
 		for cv in [3.8, 5.0]:
-			B(1.5, 2.2, 0.0, 0.42, cv - 0.35, cv + 0.35, 0x2a5a9a)
+			B(1.5, 2.2, 0.026, 0.42, cv - 0.35, cv + 0.35, 0x2a5a9a)               # on the rug (0.026)
 			B(1.5, 1.65, 0.42, 0.85, cv - 0.35, cv + 0.35, 0x2a5a9a)
-	else:
+	elif b.id != "fenn":
 		K.place("bench", Transform3D(F.basis.rotated(Vector3.UP, -SD * PI / 2.0), W3(3.55, 0.0, 4.6)))
 	K.notice_board(at(4.1, 0.0, 1.6, -1, 0) if b.id != "ec" else at(-4.1, 0.0, 6.6, 1, 0), {"w": 1.0, "h": 0.7, "y": 1.1, "papers": 5, "seed": int(b.floors)})
 	for v in [2.2, 5.2]:
@@ -550,9 +562,15 @@ func _lobby(b: Dictionary, look: Dictionary) -> void:
 	var lobby_txt := "%s lobby by the street door (%s). Built plain: no photo of this lobby was found (%s); size, colours, desk and mailboxes are approximate (house style). Sources for the building: %s, viewed 4 Dec 2026." % [b.name, b.address, RESEARCH, src]
 	match b.id:
 		"lumen":
-			lobby_txt = "The Lumen lobby (%s): white large-format floor with black inlaid bands, black glass-clad columns, cove lighting, a red upholstered bench, a glass curtain wall with double glass doors, from the RentCafe lobby photo (LU-1, undated; %s). Still approximate: the room's size and shape, the desk and mailboxes (not in the photo's frame), which street face the door is on." % [b.address, RESEARCH]
+			lobby_txt = "The Lumen lobby (%s): white large-format floor with black inlaid bands, black glass-clad columns, cove lighting, a red upholstered bench, a glass curtain wall with double glass doors, from the RentCafe lobby photo (LU-1, undated) and Yelp photos (LU-2, LU-3; %s): the concierge desk with a white marble front and a raised glossy black ledge, in front of a dark feature wall in a red frame (its mosaic is an artwork: not modelled), dark bronze mailboxes and black parcel lockers (the real ones are in a separate mail room). Still approximate: the room's size and shape, the desk's place (free-standing in the real lobby), which street face the door is on." % [b.address, RESEARCH]
 		"grand":
 			lobby_txt = "Euclid Grand lobby (%s): a walnut-panelled wall with the reception desk at the back, a light tile floor, an orange sofa and blue armchairs on a rug, stainless elevator doors (ForRent photos EG-1, undated; the desk's place from the architect's 2019-20 rendering EG-2; %s). Still approximate: the size (the real lobby is double height, with an open stair to a mezzanine: not built), which Euclid Ave door is used." % [b.address, RESEARCH]
+		"fenn":
+			lobby_txt = "Fenn Tower lobby (%s): the 24-hour community desk, from frames of CSU's own tour videos (YouTube, Oct-Nov 2026; FT-6 in %s): a white solid-surface desk, a wall TV with a welcome screen, dark walnut wall panels, a dark green ceiling with round wood-rimmed coffers and white globe pendants, a dark grey floor, a long communal table with tan barrel chairs. Packages are handed over at the desk (no mailroom photo found: the mailboxes are approximate). Still approximate: the lobby's size and shape, where the desk stands, the entrance face (FT-7)." % [b.address, RESEARCH]
+		"ustudios":
+			lobby_txt = "University Studios lobby (%s): the front desk from the building's own photos on Yelp (posted Jan 2018; US-2 in %s): a cherry-wood desk with thin light inlay lines and a dark granite top, the name in plain brushed-metal letters on the beige wall over it, two wall sconces, a cherry beam grid over the desk, beige tile on the diagonal, sage-green wainscot with a cherry chair rail and base. The real desk is curved and free-standing (built straight here); old photos: it may have changed. Size and mailboxes approximate." % [b.address, RESEARCH]
+		"edge":
+			lobby_txt = "The Edge lobby (%s): no photo of the residents' lobby or a desk was found; an orange wood-veneer feature wall with a TV and a bank of charcoal parcel lockers are from the building's 2020 virtual tour video (ED-3, %s). Size, desk and mailboxes approximate." % [b.address, RESEARCH]
 		"towerpress":
 			lobby_txt = "Tower Press lobby (%s): no photo of the lobby was found; its exposed red brick and polished concrete follow the photos of the common corridor (TP-1, %s). Size, desk and mailboxes approximate; which street face the residents' door is on is not known." % [b.address, RESEARCH]
 	zone_poly(rect(-4.1, 4.1, 0.25, 3.0), -0.5, yc, lobby_txt, true)
@@ -564,6 +582,89 @@ func _lobby(b: Dictionary, look: Dictionary) -> void:
 	entrances.append({"name": b.name, "near": near, "far": far, "hours": "", "at": W3(0.0, 0.05, -1.6),
 		"portal": Vector4(F.origin.x, F.origin.z, out.x, out.z), "portal_y": Vector3(0.0, 2.55, 1.05)})
 	doors.append({"building": b.id, "street": _a(W3(0.0, 0.0, -1.6)), "lobby": _a(W3(0.0, 0.0, 3.0))})
+
+
+## Lobby dressing from photos found in the gap search (research/interiors-photos-2026-12-04.md, 4 Dec 2026).
+## The desk is the shared one (flush with the west wall, u -4.05..-1.2, v 3.2..4.0); the stair door is on the west
+## wall at v 0.45..1.75, the mailboxes at v 4.05..6.05, the staff door and elevator on the back wall.
+func _lobby_desk_dress(b: Dictionary, yc: float) -> void:
+	match b.id:
+		"fenn":
+			# FT-6 (CSU tour video frames, Oct-Nov 2026): a wall TV with a welcome screen over the white desk, dark
+			# walnut panels on the back wall, a dark green ceiling with round light-wood-rimmed coffers and white
+			# globe pendants, a long dark communal table with tan barrel chairs.
+			var tv := at(-4.1, 0.0, 3.6, 1, 0)
+			K.box(tv, Vector3(-0.62, 1.55, 0.0), Vector3(0.62, 2.27, 0.05), 0x101012)
+			K.panel(tv, -0.58, 1.59, 0.58, 2.23, 0.052, 0x1a6a5a, 1.0, 0.5)
+			_label(tv, Vector3(0, 1.95, 0.054), "WELCOME TO\nFENN TOWER", 0.07, Color(0.95, 0.97, 0.95))
+			B(-4.1, -2.85, 0.0, yc, LOBBY_D - 0.06, LOBBY_D - 0.02, 0x4b3a2e, false, Kit.FINISH.wood_panel)
+			B(-1.75, 1.3, 0.0, yc, LOBBY_D - 0.06, LOBBY_D - 0.02, 0x4b3a2e, false, Kit.FINISH.wood_panel)
+			B(-4.1, 4.1, yc - 0.012, yc - 0.004, 0.3, LOBBY_D - 0.05, 0x1f4a35)
+			for c in [[-1.6, 1.9, 1.0], [1.9, 2.3, 1.1], [0.4, 5.4, 1.2]]:
+				var n := 12
+				for i in n:
+					var a0 := TAU * i / n
+					var a1 := TAU * (i + 1) / n
+					var pa := Vector2(c[0] + cos(a0) * c[2], c[1] + sin(a0) * c[2])
+					var pb := Vector2(c[0] + cos(a1) * c[2], c[1] + sin(a1) * c[2])
+					var m := (pa + pb) / 2.0
+					var half := pa.distance_to(pb) / 2.0 + 0.02
+					var bas := F.basis * Basis(Vector3.UP, -atan2(pb.y - pa.y, SD * (pb.x - pa.x)))
+					K.box(Transform3D(bas, W3(m.x, yc - 0.16, m.y)), Vector3(-half, 0.0, -0.06), Vector3(half, 0.15, 0.06), 0xb08a5a)
+				var g := W3(c[0], yc - 0.75 - 0.1 * c[2], c[1])
+				K.k.add_cyl(g + Vector3(0, 0.17, 0), W3(c[0], yc, c[1]), 0.006, 0.006, 0x1a1a1a, 4)       # its rod, to the ceiling
+				K.k.add_cyl(g - Vector3(0, 0.17, 0), g + Vector3(0, 0.17, 0), 0.17, 0.17, 0xfff6e4, 10, 1.6)
+			B(1.3, 2.3, 0.72, 0.77, 2.6, 5.8, 0x3a2a20, true, Kit.FINISH.wood_panel)
+			for lv in [2.9, 5.5]:
+				B(1.7, 1.9, 0.0, 0.72, lv - 0.1, lv + 0.1, 0x1a1a1a, true)
+			for cv in [3.1, 4.2, 5.3]:
+				for cu in [0.75, 2.85]:
+					B(cu - 0.27, cu + 0.27, 0.0, 0.45, cv - 0.27, cv + 0.27, 0xc9a576)
+					var back: float = cu - 0.27 if cu < 1.8 else cu + 0.17
+					B(back, back + 0.1, 0.45, 0.8, cv - 0.27, cv + 0.27, 0xc9a576)
+		"ustudios":
+			# US-2 (Yelp, Jan 2018): plain brushed-metal letters on the beige wall over the desk, two sconces, a cherry
+			# beam grid over it, sage wainscot with a cherry rail and base on the other walls.
+			var nw := at(-4.1, 0.0, 3.6, 1, 0)
+			_label(nw, Vector3(0, 2.05, 0.03), "UNIVERSITY\nSTUDIOS", 0.16, Color(0.78, 0.78, 0.76))
+			for sv in [2.5, 4.7]:
+				var sc := at(-4.1, 0.0, sv, 1, 0)
+				K.box(sc, Vector3(-0.08, 1.75, 0.0), Vector3(0.08, 2.15, 0.08), 0xfff0d0, 1.0, 1.4)
+			for gv in [3.0, 3.6, 4.2]:
+				B(-4.05, -1.0, yc - 0.15, yc, gv - 0.05, gv + 0.05, 0x6b2a1e)
+			for gu in [-3.3, -2.4, -1.5]:
+				B(gu - 0.05, gu + 0.05, yc - 0.15, yc, 2.7, 4.5, 0x6b2a1e)
+			B(-4.05, -1.0, yc - 0.03, yc, 2.7, 4.5, 0xfff0d0, false, 1.0, 1.3)
+			B(-1.2, -1.19, 0.3, 0.31, 3.2, 4.0, 0xd8c8a0)                     # inlay lines on the desk front
+			B(-1.2, -1.19, 0.75, 0.76, 3.2, 4.0, 0xd8c8a0)
+			K.wall_finish(P(4.1, 0.4), P(4.1, LOBBY_D - 0.05), 0.0, P(0.0, 3.6), {"base": 0.15, "base_colour": 0x6b2a1e, "rail": 0.9, "rail_colour": 0x6b2a1e, "wainscot": 0xb9bfa4})
+		"lumen":
+			# LU-2 (Yelp, Oct 2020): a dark feature wall in a red frame behind the desk (the mosaic on it is an
+			# artwork: not modelled). LU-3: black parcel lockers with a small screen ("PACKAGE CONCIERGE").
+			# Floor to ceiling, behind the desk (it read as a big screen floating over it when it stopped short).
+			var fw := at(-4.1, 0.0, 3.15, 1, 0)
+			K.box(fw, Vector3(-0.85, 0.02, 0.0), Vector3(0.85, yc, 0.06), 0xb0281e)
+			K.box(fw, Vector3(-0.73, 0.14, 0.0), Vector3(0.73, yc - 0.12, 0.07), 0x1a1a1c)
+			_lockers(at(3.6, 0.0, LOBBY_D, 0, -1), 0.9, 0x151517, "PACKAGE CONCIERGE")
+		"edge":
+			# ED-3 (the building's 2020 virtual tour video): an orange wood-veneer feature wall with a TV, and a bank
+			# of charcoal parcel lockers.
+			B(4.04, 4.08, 0.0, yc, 1.0, 3.4, 0xb5652e, false, Kit.FINISH.wood_panel)
+			var tv := at(4.04, 0.0, 2.2, -1, 0)
+			K.box(tv, Vector3(-0.6, 1.4, 0.0), Vector3(0.6, 2.1, 0.05), 0x101012)
+			K.panel(tv, -0.56, 1.44, 0.56, 2.06, 0.052, 0x203048, 1.0, 0.4)
+			_lockers(at(3.6, 0.0, LOBBY_D, 0, -1), 0.9, 0x2e3033, "PARCEL LOCKERS")
+
+
+## A bank of parcel lockers on a wall frame (at: on the wall, +z into the room), w wide, with a small screen.
+func _lockers(at_: Transform3D, w: float, col: int, title: String) -> void:
+	K.box(at_, Vector3(-w / 2.0, 0.0, 0.0), Vector3(w / 2.0, 2.1, 0.45), col, 1.0, 0.0, true)
+	for r in 6:
+		for c in 2:
+			var x0 := -w / 2.0 + 0.04 + c * (w - 0.08) / 2.0
+			K.box(at_, Vector3(x0, 0.1 + r * 0.33, 0.45), Vector3(x0 + (w - 0.08) / 2.0 - 0.02, 0.4 + r * 0.33, 0.455), col + 0x0a0a0a)
+	K.box(at_, Vector3(-0.12, 1.15, 0.455), Vector3(0.12, 1.32, 0.46), 0x2a4a6a, 1.0, 0.8)
+	_label(at_, Vector3(0, 2.2, 0.0), title, 0.05)
 
 
 func _res_life(look: Dictionary, yc: float) -> void:
@@ -613,6 +714,7 @@ func _stair(b: Dictionary, look: Dictionary) -> void:
 		# (tools/bake_collision.gd) would leave 16 cm risers the player can't climb, so they stay out of the bake.
 		var was: bool = K.k.collide
 		K.k.collide = false
+		K.tread = true              # the treads' own collision (Kit.TREAD_LAYER): the feet land on them
 		for i in 10:
 			var a: float = ST.door + i * run / 10.0
 			var col := 0xdedad0 if i % 2 else 0xd2cdc2
@@ -620,11 +722,17 @@ func _stair(b: Dictionary, look: Dictionary) -> void:
 			var bb: float = ST.far - (i + 1) * run / 10.0
 			B(ST.u0, ST.mid - 0.05, yh + i * rise - 0.15, yh + (i + 1) * rise, bb, bb + run / 10.0, col)
 		K.k.collide = was
-		_ramp(ST.mid + 0.05, ST.u1, ST.door, y0, ST.far, yh)
-		_ramp(ST.u0, ST.mid - 0.05, ST.far, yh, ST.door, y0 + H)
+		K.tread = false
+		# through the steps' noses (from a tread out at the floor), then level over the top tread to the landing
+		var t1: float = run / 10.0
+		_ramp(ST.mid + 0.05, ST.u1, ST.door - t1, y0, ST.far - t1, yh)
+		_ramp(ST.mid + 0.05, ST.u1, ST.far - t1, yh, ST.far, yh)
+		_ramp(ST.u0, ST.mid - 0.05, ST.far + t1, yh, ST.door + t1, y0 + H)
+		_ramp(ST.u0, ST.mid - 0.05, ST.door + t1, y0 + H, ST.door, y0 + H)
 		K.wall(P(ST.mid, ST.door + 0.3), P(ST.mid, ST.far), y0, y0 + H, 0xe9e2d2, [], true)
 		B(ST.mid - 0.05, ST.mid + 0.05, y0 + H, y0 + H + 0.06, ST.door + 0.3, ST.far, WOOD)
-		B(ST.u0 + 0.6, ST.u0 + 1.2, y0 + 2.6, y0 + 2.63, 3.6, 4.2, 0xfff0cf, false, 1.0, 1.6)
+		# the light over the stair: on the stairwell's ceiling (at 2.6 m it hung in the upper flight's headroom)
+		B(ST.u0 + 0.6, ST.u0 + 1.2, top - 0.33, top - 0.3, 3.6, 4.2, 0xfff0cf, false, 1.0, 1.6)
 	K.ceiling(rect(ST.u0, ST.u1, ST.v0, ST.v1), top - 0.3, "plain", 0xf1efe8)
 	zone_poly(rect(ST.u0, ST.u1, ST.v0 - 0.1, ST.v1), -0.5, top, "%s stair, ground floor to floor 2 (the floors above are not built). Switchback stair: approximate (no stair plan found); %s." % [b.name, "the building has %d floors and elevators" % int(b.floors) if int(b.floors) > 3 else "a low-rise building"])
 
@@ -638,7 +746,7 @@ func _upper(b: Dictionary, look: Dictionary, cu0: float, cu1: float) -> void:
 	K.ceiling(rect(-4.1, 4.1, 0.25, LOBBY_D), yc, "plain", 0xf1efe8)
 	K.wall(P(-4.2, 0.35), P(4.2, 0.35), y0, yc, look.wall, [], true)
 	K.wall(P(-4.1, 0.3), P(-4.1, LOBBY_D), y0, yc, look.wall, [[0.45, 1.75, 0.0 + y0, 2.2 + y0]], true)
-	K.door(at(-4.1, y0, 1.4, 1, 0), {"w": 1.3, "h": 2.2, "open": 100.0, "swing_in": true, "hinge": "right" if SD > 0.0 else "left", "leaf": WOOD, "vision": false})
+	K.door(at(-4.1, y0, 1.4, 1, 0), {"frame_solid": false, "w": 1.3, "h": 2.2, "open": 100.0, "swing_in": true, "hinge": "right" if SD > 0.0 else "left", "leaf": WOOD, "vision": false})
 	K.wall(P(4.1, 0.3), P(4.1, LOBBY_D), y0, yc, look.wall, [], true)
 	K.notice_board(at(4.1, y0, 3.5, -1, 0), {"w": 1.0, "h": 0.7, "y": 1.15, "papers": 4, "seed": 7})
 	K.exit_sign(at(-4.1, y0, 1.4, 1, 0), {"y": 2.62})
@@ -708,7 +816,7 @@ func _unit(b: Dictionary, t: Dictionary, pl: Dictionary, look: Dictionary, key: 
 	# Outer walls: the corridor wall with the entry, the far wall, the two sides.
 	WLL(0.0, 0.0, w, 0.0, 0.0, yc, oc, [[door_x - 0.5, door_x + 0.5, 0.0, 2.15]], of)
 	var dt := atl(door_x, 0.0, 0.0, 0, -1)                # corridor side
-	K.door(dt, {"w": 1.0, "h": 2.15, "open": 95.0, "swing_in": true, "leaf": look.get("door", WOOD), "vision": false})
+	K.door(dt, {"frame_solid": false, "w": 1.0, "h": 2.15, "open": 95.0, "swing_in": true, "leaf": look.get("door", WOOD), "vision": false})
 	WLL(0.0, d, w, d, 0.0, yc, oc, [], of)
 	WLL(0.0, -0.05, 0.0, d + 0.05, 0.0, yc, oc, [], of)
 	WLL(w, -0.05, w, d + 0.05, 0.0, yc, oc, [], of)
@@ -772,7 +880,8 @@ func _unit(b: Dictionary, t: Dictionary, pl: Dictionary, look: Dictionary, key: 
 		_sofa(sx, fr - 0.55, look.get("sofa", 0x6a6660))
 		BL(sx - 0.45, sx + 0.45, 0.0, 0.42, fr - 1.75, fr - 1.25, look.get("desk", WOOD), true)
 		if not pl.kitchen:
-			K.place("chair_lounge", Transform3D(F.basis, W3(L(sx - 1.6, fr - 1.5).x, Y0, L(sx - 1.6, fr - 1.5).y)))
+			var cx := maxf(sx - 1.6, free0 + 0.5)                  # clear of the wall (Fenn: it stood 2 cm into it)
+			K.place("chair_lounge", Transform3D(F.basis, W3(L(cx, fr - 1.5).x, Y0, L(cx, fr - 1.5).y)))
 	if pl.wd:
 		var wx := free1 - 0.75 if not baths_front.size() == 2 else free1 - 0.75
 		BL(wx, wx + 0.65, 0.0, 0.9, 0.08, 0.72, WHITE, true)
@@ -824,7 +933,7 @@ func _ec_unit(b: Dictionary, t: Dictionary, pl: Dictionary, look: Dictionary, ke
 	for r in [[0.0, lv0], [lv1, w]]:
 		K.flooring(rect_l(r[0] + 0.02, r[1] - 0.02, hz1 + 0.02, d - 0.02), Y0 + 0.006, look.bed_floor, look.bed_col, false)
 	WLL(0.0, 0.0, w, 0.0, 0.0, yc, wall_c, [[door_x - 0.5, door_x + 0.5, 0.0, 2.15]])
-	K.door(atl(door_x, 0.0, 0.0, 0, -1), {"w": 1.0, "h": 2.15, "open": 95.0, "swing_in": true, "leaf": look.door, "vision": false})
+	K.door(atl(door_x, 0.0, 0.0, 0, -1), {"frame_solid": false, "w": 1.0, "h": 2.15, "open": 95.0, "swing_in": true, "leaf": look.door, "vision": false})
 	WLL(0.0, d, w, d, 0.0, yc, wall_c)
 	WLL(0.0, -0.05, 0.0, d + 0.05, 0.0, yc, wall_c)
 	WLL(w, -0.05, w, d + 0.05, 0.0, yc, wall_c)
@@ -853,7 +962,7 @@ func _ec_unit(b: Dictionary, t: Dictionary, pl: Dictionary, look: Dictionary, ke
 		BL(xo + s * 0.08, xo + s * 1.77, 0.86, 0.9, 1.7, 2.27, look.top)
 		for sk in [0.5, 1.3]:
 			BL(xo + s * (sk - 0.2), xo + s * (sk + 0.2), 0.9, 0.91, 1.8, 2.1, WHITE)
-		BL(xo + s * 0.15, xo + s * 1.7, 1.15, 1.95, 1.72, 1.73, 0xc8d4da)
+		BL(xo + s * 0.15, xo + s * 1.7, 1.15, 1.95, 1.702, 1.712, 0xc8d4da)                # mirror, on the wall (z 1.7)
 	# Bedroom wall, partitions; the living bay is open to the hall. Each pair's doors sit either side of the
 	# partition between them (0.75 m doors). [x0, x1, door start, door near x1]
 	var rooms_x := [[0.0, bw, bw - 0.9, true], [bw, lv0, bw + 0.15, false], [lv1, w - bw, w - bw - 0.9, true], [w - bw, w, w - bw + 0.15, false]]
@@ -933,7 +1042,7 @@ func _chair_ply(x: float, z: float, dx: int, dz: int) -> void:
 
 
 func _bedroom(x0: float, x1: float, z0: float, z1: float, beds: int, ens: bool, _i: int) -> void:
-	var yc := H - 0.3
+	var yc := H - 0.3 if _unit_yc <= 0.0 else _unit_yc
 	if LK.has("bed_floor"):
 		var bz0 := z0 + 2.0 if ens else z0
 		K.flooring(rect_l(x0 + 0.02, x1 - 0.02, bz0 + 0.02, z1 - 0.02), Y0 + 0.006, LK.bed_floor, LK.bed_col, false)
@@ -948,8 +1057,9 @@ func _bedroom(x0: float, x1: float, z0: float, z1: float, beds: int, ens: bool, 
 		_bed(x0 + 0.12, z1 - 2.08, false, 1.0)
 		_bed(x1 - 1.1, z1 - 2.08, false, 1.0)
 		if LK.get("beds", "") == "raised":
-			# Fenn Tower (FT-2 rendering): a short partition pier between the two halves of a double.
-			BL((x0 + x1) / 2.0 - 0.06, (x0 + x1) / 2.0 + 0.06, 0.0, yc, z1 - 1.2, z1 - 0.02, LK.wall, true)
+			# Fenn Tower (CSU tour video frames, Oct 2026; FT-2 rendering): a half-height partition between the two
+			# bed nooks of a double, from the far wall the length of a bed.
+			BL((x0 + x1) / 2.0 - 0.06, (x0 + x1) / 2.0 + 0.06, 0.0, 1.35, z1 - 2.1, z1 - 0.02, LK.wall, true)
 		if ens:
 			_desk(x1 - 1.35, z0 + 2.2, 0, 1)
 			_wardrobe(x0 + 0.1, z0 + 2.1, 0, 1)
@@ -975,12 +1085,13 @@ func _bed(x0: float, z0: float, _along_x: bool, _h: float) -> void:
 	var y := 0.32
 	if LK.get("beds", "") == "raised":
 		y = 0.72
-		BL(x0 + 0.04, x0 + 0.94, 0.0, y, z0 + 0.05, z0 + 1.95, 0xd2b483, true)
+		var dc: int = LK.get("drawer", 0xd2b483)
+		BL(x0 + 0.04, x0 + 0.94, 0.0, y, z0 + 0.05, z0 + 1.95, dc, true)
 		for dz in [0.3, 0.98, 1.66]:                                  # drawer fronts on the room side
-			BL(x0 + 0.03, x0 + 0.04, 0.12, 0.6, z0 + dz - 0.3, z0 + dz + 0.3, 0xb89868)
-			BL(x0 + 0.94, x0 + 0.95, 0.12, 0.6, z0 + dz - 0.3, z0 + dz + 0.3, 0xb89868)
+			BL(x0 + 0.03, x0 + 0.04, 0.12, 0.6, z0 + dz - 0.3, z0 + dz + 0.3, Color.hex((dc << 8) | 0xff).darkened(0.12).to_rgba32() >> 8)
+			BL(x0 + 0.94, x0 + 0.95, 0.12, 0.6, z0 + dz - 0.3, z0 + dz + 0.3, Color.hex((dc << 8) | 0xff).darkened(0.12).to_rgba32() >> 8)
 		for ez in [z0, z0 + 1.96]:
-			BL(x0, x0 + 0.98, 0.0, y + 0.35, ez, ez + 0.04, 0x8a8c8e)
+			BL(x0, x0 + 0.98, 0.0, y + 0.35, ez, ez + 0.04, LK.get("bed_frame", 0x8a8c8e))
 	else:
 		BL(x0, x0 + 0.98, 0.0, y, z0, z0 + 2.0, WOOD, true)
 	BL(x0 + 0.03, x0 + 0.95, y, y + 0.18, z0 + 0.03, z0 + 1.97, 0xeeeae0)
@@ -1092,7 +1203,7 @@ func _kitchen(x0: float, x1: float, sgn := 1.0, unit_w := 0.0) -> void:
 	elif LK.get("shelves", false):
 		BL(X.call(0.8), X.call(1.8), 1.45, 2.15, 0.08, 0.42, cab)
 		for sy in [1.5, 1.85]:
-			BL(X.call(1.9), X.call(lk), sy, sy + 0.04, 0.08, 0.36, 0x9a7a58)                  # open shelves (EG-1)
+			BL(X.call(1.9), X.call(lk), sy, sy + 0.04, 0.0, 0.36, 0x9a7a58)                   # open shelves (EG-1), on the wall
 	else:
 		BL(X.call(0.8), X.call(lk), 1.45, 2.15, 0.08, 0.42, cab)
 	if LK.get("splash", false):
@@ -1165,7 +1276,7 @@ func _bath(x0: float, x1: float, z0: float, z1: float, _dir: float) -> void:
 	BL(x1 - 0.55, x1 - 0.1, 0.0, 0.42, z1 - 0.75, z1 - 0.3, WHITE, true)     # toilet
 	BL(x1 - 0.5, x1 - 0.1, 0.42, 0.8, z1 - 0.3, z1 - 0.12, WHITE)
 	BL(x0 + 0.05, x0 + 0.6, 0.0, 0.85, z1 - 0.65, z1 - 0.1, WHITE, true)     # vanity
-	BL(x0 + 0.05, x0 + 0.06, 1.1, 1.8, z1 - 0.6, z1 - 0.15, 0xc8d4da)
+	BL(x0 + 0.002, x0 + 0.012, 1.1, 1.8, z1 - 0.6, z1 - 0.15, 0xc8d4da)        # mirror, on the wall
 
 
 # --- 1900 Euclid Lofts: the rentable 2-bedroom units on floors 4-8 ---------------------------------------------------
@@ -1227,11 +1338,15 @@ func _lofts(b: Dictionary, types: Array) -> void:
 	Y0 = 0.0
 
 
+var _unit_yc := 0.0                # a unit's own ceiling height for _bedroom (the Lofts' storeys are taller)
+
+
 func _lofts_unit(b: Dictionary, t: Dictionary, pl: Dictionary, look: Dictionary, num: int, LH: float) -> void:
 	var w: float = pl.w
 	var d: float = pl.d
 	var fr: float = pl.front
 	var yc := LH - 0.3
+	_unit_yc = yc
 	var wall_c: int = look.wall
 	K.flooring(rect_l(0.0, w, 0.0, d), Y0, look.apt_floor, look.apt_col)
 	K.ceiling(rect_l(0.0, w, 0.0, d), Y0 + yc, "plain", 0xf3f1ea)
@@ -1242,8 +1357,13 @@ func _lofts_unit(b: Dictionary, t: Dictionary, pl: Dictionary, look: Dictionary,
 	WLL(w, -0.05, w, d + 0.05, 0.0, yc, wall_c)
 	WLL(0.0, -0.05, 0.0, d + 0.05, 0.0, yc, wall_c)
 	# Street-side windows (the Lofts' Euclid front: tall windows, ForRent photos): frames only, see-through glass.
+	var nb: int = (pl.rooms as Array).size()
 	for i in 3:
 		var wx := 1.6 + i * 3.4
+		if nb > 0:                        # one per bedroom, centred: they straddled the partitions (furniture check)
+			if i >= nb:
+				break
+			wx = (i + 0.5) * w / nb - 0.7
 		BL(wx, wx + 1.4, 0.8, 0.85, d - 0.12, d - 0.02, 0x2b2b2b)
 	var key := "lofts:2br"
 	var hp := atl(1.35, 0.0, 1.2, 0, 1)
@@ -1262,6 +1382,7 @@ func _lofts_unit(b: Dictionary, t: Dictionary, pl: Dictionary, look: Dictionary,
 		if i > 0:
 			WLL(i * bw, fr, i * bw, d, 0.0, yc, wall_c)
 		_bedroom(i * bw, (i + 1) * bw, fr, d, int(rooms[i]), true, i)
+	_unit_yc = 0.0
 	_kitchen(2.4, 5.6, -1.0)
 	var so := L(7.4, fr - 0.55)
 	K.place("sofa", Transform3D(F.basis, W3(so.x, Y0, so.y)))

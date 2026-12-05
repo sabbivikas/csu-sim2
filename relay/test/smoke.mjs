@@ -10,7 +10,7 @@ try {
   const B = await new Client(URL_, 'B godot').open();
   B.send({ t: 'acct' });
   const ac = await B.wait('acct', 10000);
-  ok(/^g[0-9A-Z]{12}$/.test(ac.id) && ac.key && ac.code && ac.st?.money === 200000, 'acct create (id, key, recovery code, $2,000)');
+  ok(/^g[0-9A-Z]{12}$/.test(ac.id) && ac.key && ac.code && ac.st?.money === 500000, 'acct create (id, key, recovery code, $5,000)');
   A.send({ t: 'hello', look: { ...LOOK, name: 'Smoke A' } });
   B.send({ t: 'hello', look: { ...LOOK, top: 'coat', name: 'Smoke B' } });
   const wa = await A.wait('welcome', 5000, true), wb = await B.wait('welcome', 5000, true);
@@ -30,7 +30,7 @@ try {
   ok((await C.wait((m) => m.t === 'emote' && m.id === wb.id, 5000)).e === 'wave', 'emote reaches a player nearby');
   B.send({ t: 'act', rid: 1, a: 'housing.set_origin', p: { origin: 'domestic' } });
   const r = await B.wait((m) => m.t === 'res' && m.rid === 1, 10000);
-  ok(r.ok && r.st.origin === 'domestic' && r.st.money === 200000, 'economy action housing.set_origin', r.err);
+  ok(r.ok && r.st.origin === 'domestic' && r.st.money === 500000, 'economy action housing.set_origin', r.err);
   C.close(); B.close();
   await A.wait((m) => m.t === 'leave' && m.id === wb.id, 5000);
   ok(true, 'leave on disconnect');

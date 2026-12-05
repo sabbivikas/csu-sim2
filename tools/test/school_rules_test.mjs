@@ -31,7 +31,7 @@ function same(a, b) {
 
 for (const c of J('tests/econ/school_cases.json')) {
   const before = JSON.stringify(c.world);
-  const r = apply(c.world, c.pid, c.action, c.params || {}, c.now, data);
+  const r = apply(c.world, c.pid, c.action, c.params || {}, c.now, c.data ? { ...data, ...c.data } : data);   // a case's data laid over
   const ex = c.expect || {}, why = [];
   if ('ok' in ex && ex.ok !== r.ok) why.push(`ok ${r.ok}, expected ${ex.ok} (error '${r.error}')`);
   if ('error' in ex && ex.error !== r.error) why.push(`error '${r.error}', expected '${ex.error}'`);

@@ -47,6 +47,7 @@ func _run() -> void:
 		var done := root.has_meta("collision_pass")
 		if not done:
 			_solids(root, IN_LAYER)
+			_furniture_rec(id, root)
 		var info := {"root": root, "zones": [], "basement": [], "doors": [], "ents": root.get_meta("entrances", []), "done": done}
 		var zs: Array = root.get_meta("zones", [])
 		for i in zs.size():
@@ -116,6 +117,35 @@ func _run() -> void:
 		interiors[id].erase("root")
 	print("collision pass: %s in %.1f s" % [str(_stats), (Time.get_ticks_msec() - t0) / 1000.0])
 	quit()
+
+
+## The kits' record of what they built (tools/interiors/kit.gd "kit_rec" metas, one per attach() root) goes to
+## world/furniture/<id>.bin for tools/test/furniture_check.gd (not exported: not a resource, not in include_filter),
+## and is stripped from the chunk. Each record is tagged with the node path it was attached under.
+func _furniture_rec(id: String, root: Node) -> void:
+	var recs := []
+	var stack: Array = [root]
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		if n.has_meta("kit_rec"):
+			var r: Dictionary = n.get_meta("kit_rec")
+			r["node"] = str(root.get_path_to(n))
+			var xf := Transform3D()        # the node's frame in the chunk (restaurants, garages: under "Frame")
+			var m: Node = n
+			while m != root:
+				if m is Node3D:
+					xf = (m as Node3D).transform * xf
+				m = m.get_parent()
+			r["xf"] = xf
+			recs.append(r)
+			n.remove_meta("kit_rec")
+		stack.append_array(n.get_children())
+	if recs.is_empty():
+		return
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://world/furniture"))
+	var f := FileAccess.open_compressed("res://world/furniture/%s.bin" % id, FileAccess.WRITE, FileAccess.COMPRESSION_ZSTD)
+	f.store_var({"id": id, "zones": root.get_meta("zones", []), "recs": recs})
+	f.close()
 
 
 # --- basement slabs ------------------------------------------------------------------------------------------------
@@ -219,7 +249,7 @@ func _box_walls(root: Node3D, cuts: Array) -> void:
 		var a: Node = cs
 		while a != null and a != root:
 			var nm := String(a.name)
-			if nm.begins_with("Lift") or nm.begins_with("Door") or nm.begins_with("Gate") or nm.begins_with("Loose") or a is AnimatableBody3D:
+			if nm.begins_with("Lift") or nm.begins_with("Door") or nm.begins_with("Gate") or nm.begins_with("Loose") or nm.begins_with("Stair") or a is AnimatableBody3D:
 				skip = true
 			a = a.get_parent()
 		if skip:

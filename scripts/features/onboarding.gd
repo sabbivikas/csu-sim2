@@ -1,7 +1,7 @@
 extends Node
 ## New player flow (overnight build, 4 Dec 2026; docs/overnight/housing.md): once play starts and the economy knows
-## the player, a first-time player picks domestic or international (F-1) (action housing.set_origin, once), then is
-## told to find housing first: the listings open, with the way to Residence Life (Euclid Commons room 198) for the CSU
+## the player, a first-time player is told to find housing first (no domestic/international choice since 4 Dec 2026:
+## it changed nothing in the rules; an origin in an old save is kept and ignored): the listings open, with the way to Residence Life (Euclid Commons room 198) for the CSU
 ## halls or a building's front desk off campus. Until a lease is signed a small "Find housing first" chip stays on the
 ## HUD (it opens the listings). Classes and jobs check main.features.housing.has_lease().
 ## Skipped in test runs (C.test_run) unless --onboarding is given.
@@ -13,7 +13,7 @@ var econ: Node
 var housing: Node
 var _panel: PanelContainer
 var _chip: Button
-var _step := ""                  # "", "origin", "find", "done"
+var _step := ""                  # "", "find", "done"
 var _shown_find := false
 var _t := 0.0
 
@@ -62,12 +62,8 @@ func _process(dt: float) -> void:
 	if me.is_empty():
 		return
 	var leased := str(me.get("lease", "")) != ""
-	_chip.visible = not leased and str(me.get("origin", "")) != ""
-	if str(me.get("origin", "")) == "":
-		if _step != "origin":
-			_step = "origin"
-			_show_origin()
-	elif not leased:
+	_chip.visible = not leased
+	if not leased:
 		if _step != "find" and not _shown_find:
 			_step = "find"
 			_shown_find = true
@@ -101,20 +97,9 @@ func _fill(title: String, text: String, buttons: Array) -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
-func _show_origin() -> void:
-	_fill("Welcome to Cleveland State",
-		"You start with $2,000. Are you a domestic student, or an international student on an F-1 visa? (F-1 students may only work on campus, at most 20 hours a week during the semester.) You choose once.",
-		[["Domestic", func(): _origin("domestic")], ["International (F-1)", func(): _origin("international")]])
-
-
-func _origin(o: String) -> void:
-	_panel.visible = false
-	econ.request("housing.set_origin", {"origin": o})
-
-
 func _show_find() -> void:
-	_fill("Find housing first",
-		"Classes and jobs open once you have signed a lease. CSU halls (Fenn Tower, Euclid Commons, The Edge, The Langston): Residence Life, Euclid Commons room 198, 2450 Euclid Ave. Off-campus apartments: the building's front desk. You pay a deposit and the first month when you sign; rent is due every 4 real days (one college month).",
+	_fill("Welcome to Cleveland State",
+		"You start with $5,000. Find housing first: classes and jobs open once you have signed a lease. CSU halls (Fenn Tower, Euclid Commons, The Edge, The Langston): Residence Life, Euclid Commons room 198, 2450 Euclid Ave. Off-campus apartments: the building's front desk. You pay a deposit and the first month when you sign; rent is due every 4 real days (one college month). While you are enrolled in good standing, CSU financial aid is paid every college month.",
 		[["See the listings", _open_listings], ["Later", func(): _panel.visible = false]])
 
 

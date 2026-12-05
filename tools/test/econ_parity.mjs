@@ -29,9 +29,13 @@ const CC = DATA.exams.courses.c, SS = DATA.exams.courses.s;
 const CODES = Object.keys(CC).filter((c) => (SS[c] || []).length);
 const EXAMS = Object.keys(school.WEEK);
 
+// Every other scenario runs with an exam secret, as the relay does with EXAM_SECRET set (the GDScript replay lays the
+// scenario's "secret" over its data the same way).
+let SECRET = '';
+const dataNow = () => (SECRET ? { ...DATA, exam_secret: SECRET } : DATA);
 function run(world, pid, a, p, now) {
   const m = MODS[a.split('.')[0]];
-  return m.apply(structuredClone(world), pid, a, structuredClone(p), now, DATA);
+  return m.apply(structuredClone(world), pid, a, structuredClone(p), now, dataNow());
 }
 // The next time >= now at which college (dow 0 = Monday, hour h) happens.
 function nextAt(now, dow, h) {
@@ -71,7 +75,7 @@ function params(world, pid, now) {
   if (w < 0.27) {
     const job = pick(JOBS), slots = jobs.slotsOf(job);
     const want = []; for (let i = 0, n = 1 + ri(3); i < n; i++) want.push(pick(slots).id);
-    return ['jobs.apply', { job: job.id, slots: [...new Set(want)] }, t];
+    return ['jobs.apply', { job: job.id, slots: rnd() < 0.3 ? [] : [...new Set(want)] }, t];
   }
   const held = Object.keys(me.jobs?.list || {});
   const sh = me.jobs?.shift || {};
@@ -82,7 +86,8 @@ function params(world, pid, now) {
   if (held.length && w < 0.45) {
     const id = pick(held), rec = me.jobs.list[id];
     const s = pick(jobs.slotsOf(jobs.findJob(DATA.jobs, id)).filter((x) => (rec.slots || []).includes(x.id)).concat([{ dow: 0, start: 12 }]));
-    return ['jobs.shift_start', { job: id }, Math.max(now, nextAt(now, s.dow, s.start - 0.6) + ri(Math.round(2 * HOUR)))];
+    if (rnd() < 0.4) return ['jobs.shift_start', rnd() < 0.9 ? { job: id, drop_in: true } : { job: id, drop_in: 1 }, now + ri(Math.round(30 * HOUR))];
+    return ['jobs.shift_start', rnd() < 0.2 ? { job: id, drop_in: true } : { job: id }, Math.max(now, nextAt(now, s.dow, s.start - 0.6) + ri(Math.round(2 * HOUR)))];
   }
   if (w < 0.5) return [pick(['jobs.quit', 'jobs.set_food', 'jobs.buy_food']), { job: pick(held.concat(['x'])), plan: pick(['groceries', 'weekly14', 'caviar']), kind: 'swipe' }, t];
   const sch = me.school || {};
@@ -115,11 +120,11 @@ function params(world, pid, now) {
     if (tt < now) tt = now + ri(600);
     const op = sch.open || {};
     if (op.code === it.code && op.exam && rnd() < 0.8) {
-      const e = school.makeExam(DATA.exams, it.code, op.exam, sch.sem);
+      const e = school.makeExam(DATA.exams, it.code, op.exam, sch.sem, op.salted === 1 ? SECRET : '');
       const ans = (e.key || []).map((k) => (rnd() < 0.7 ? k : ri(4)));
       return ['school.exam', { code: it.code, exam: op.exam, answers: ans }, now + ri(rnd() < 0.9 ? 900 : 4000)];
     }
-    return ['school.exam', { code: it.code, exam }, tt];
+    return [rnd() < 0.5 ? 'school.paper' : 'school.exam', { code: it.code, exam }, tt];
   }
   return ['school.graduate', {}, nextAt(now, 5, 13)];
 }
@@ -127,6 +132,7 @@ function params(world, pid, now) {
 const scen = [];
 let bad = 0;
 for (let s = 0; s < Number(NS); s++) {
+  SECRET = s % 2 ? `fuzz-secret-${s}` : '';
   const n = 2 + ri(3), t0 = EPOCH + ri(2 * SEM);
   const world = { players: {}, units: {}, groups: {} };
   for (let i = 0; i < n; i++) {
@@ -150,7 +156,7 @@ for (let s = 0; s < Number(NS); s++) {
     }
     now = t;
   }
-  scen.push({ steps });
+  scen.push({ secret: SECRET, steps });
 }
 writeFileSync(OUT, JSON.stringify({ seed: Number(SEED), scenarios: scen }));
 const count = {};

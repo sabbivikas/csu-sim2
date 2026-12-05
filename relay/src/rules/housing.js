@@ -4,12 +4,15 @@
 // data.housing = data/housing.json, data.college = data/college.json. Money in integer cents, time in unix seconds.
 //
 // Actions:
-//   housing.set_origin {origin: 'domestic'|'international'}   once
+//   housing.set_origin {origin: 'domestic'|'international'}   once; kept for old clients and saves: since 4 Dec 2026
+//                      (owner) origin changes no rule and the game no longer asks
 //   housing.listings   {building?}                 writes players[pid].housing.vacancy (free beds per listing)
 //   housing.sign       {building, type, unit?, group?: true}  alone (matched into the fullest unit with a free bed)
 //                      or the whole group (leader only); pays deposit + first month
 //   housing.group_create {} / group_invite {name | who} / group_join {code | group} / group_leave {}
 //   housing.pay {} / housing.renew {} / housing.move_out {} / housing.tick {}
+// Rent falls due every college month; at the due date it is paid automatically when the player's money covers all
+// they owe (else it stays owed: pay within the grace period, then a late fee, then eviction).
 // Player.housing: {status, unit, building, type, signed, lease_end, next_due, owed, owed_since, late_fee, deposit,
 //   reminded, end_reminded, group, invites: [{group, code, from}], vacancy, last_unit}
 // Unit row (world.units[id]): {id, building, type, occupants: [pid, ...in move-in order]}
@@ -206,7 +209,12 @@ function catchUp(world, p, now, data, events) {
       h.owed += s;
       h.next_due += k.month;
       h.status = h.late_fee > 0 ? 'late' : 'due';
-      ev(events, p.id, `Rent for ${name} is due: ${money(s)}. Pay within 2 days (grace period) to avoid a late fee of ${money(lateFee(data, t, s))}.`);
+      if (Math.trunc(Number(p.money)) >= h.owed) {   // paid automatically when the money is there (review 4 Dec 2026, finding 10)
+        const paid = h.owed;
+        charge(p, paid, 'rent ' + name + ' (paid automatically)' + (h.late_fee > 0 ? ' (with late fee)' : ''), at);
+        h.owed = 0; h.owed_since = 0; h.late_fee = 0; h.status = 'leased';
+        ev(events, p.id, `Rent for ${name} was paid automatically: ${money(paid)}.`);
+      } else ev(events, p.id, `Rent for ${name} is due: ${money(s)}. You have ${money(Math.max(0, Math.trunc(Number(p.money))))}, not enough to pay it automatically. Pay within 2 days (grace period) to avoid a late fee of ${money(lateFee(data, t, s))}.`);
     } else if (what === 1) {
       const fee = lateFee(data, t, shareOf(t, occupants(world, p.lease), p.id));
       h.late_fee = fee;
@@ -231,7 +239,7 @@ function catchUp(world, p, now, data, events) {
   const name = unitLabel(data, p.lease);
   if (h.owed === 0 && h.next_due < h.lease_end && now >= h.next_due - rint(data, 'remind_before_s', 86400) && h.reminded !== h.next_due) {
     h.reminded = h.next_due;
-    ev(events, p.id, `Reminder: rent for ${name} (${money(shareOf(t, occupants(world, p.lease), p.id))}) is due in less than a day.`);
+    ev(events, p.id, `Reminder: rent for ${name} (${money(shareOf(t, occupants(world, p.lease), p.id))}) is due in less than a day. It is paid automatically if you have the money then.`);
   }
   if (now >= h.lease_end - rint(data, 'lease_end_remind_s', 172800) && h.end_reminded !== h.lease_end) {
     h.end_reminded = h.lease_end;
@@ -248,7 +256,6 @@ function groupOf(world, p) {
 function sign(world, pid, params, now, data, events) {
   const me = world.players[pid];
   const k = clock(data);
-  if (!me.origin) return 'choose domestic or international first';
   if (me.lease) return 'you already have a lease';
   const t = findType(data, String(params.building ?? ''), String(params.type ?? ''));
   if (!t) return 'no such listing';
@@ -263,7 +270,6 @@ function sign(world, pid, params, now, data, events) {
       const q = world.players[m];
       if (!q) return 'group member not found';
       if (q.lease) return `${q.name} already has a lease`;
-      if (!q.origin) return `${q.name} has not chosen domestic or international yet`;
     }
   }
   const beds = Math.min(Math.trunc(Number(t.beds)), rint(data, 'beds_max', 4));

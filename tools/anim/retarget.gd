@@ -1,111 +1,107 @@
 extends RefCounted
-## Offline retargeting of Mixamo clips onto the shared eleven-bone rig (scripts/people/anim.gd).
+## Mixamo clips onto our people's skeleton (scripts/people/rig.gd), bone for bone (4 Dec 2026).
 ##
-## Why offline: our people are procedural meshes skinned to eleven bones (pelvis, torso, head, upper arm, forearm,
-## thigh, shin) with no hands, feet or spine chain, and the crowd draws them from a baked bone texture, not from
-## Skeleton3D. So instead of a humanoid Skeleton3D per person we read each clip once, map its bones through
-## Godot's BoneMap + SkeletonProfileHumanoid (the same profile names Godot's importer retargets to), and bake the
-## motion onto our bone names: Animation resources with one rotation track per bone and a pelvis position track.
-##
-## Method (world-space delta retargeting):
-##   M      = 180 degrees about +Y (Mixamo faces +Z, our rig faces -Z; the source's right side becomes our +X)
-##   D_b(t) = M * G_src(t) * G_src_rest^-1 * M^-1         the source bone's motion away from its T-pose
-##   G_b(t) = D_b(t) * A_b                                 A_b turns our rest segment onto the source's rest segment
-##                                                         (arms: hanging down -> T-pose out to the side)
-##   L_b(t) = G_parent(t)^-1 * G_b(t)                      our local pose rotation (our rest rotations are identity)
-##   pelvis offset = k * M * (hips(t) - hips_rest), k = our hip height / source hip height, root motion removed.
-## Runs from FBX through FBXDocument at bake time only (assets/anim_src/ has a .gdignore: never imported, never
-## exported, never committed).
+## Our skeleton IS the Mixamo skeleton (the same 22 mixamorig bones and hierarchy), sized to our bodies, with its
+## rest in our bind pose (arms down, every rest rotation the identity). So nothing is collapsed or invented: each of
+## our bones takes the world rotation its Mixamo bone makes away from Mixamo's T-pose,
+##   D_b(t) = M * G_src(t) * G_src_rest^-1 * M^-1        M = 180 degrees about +Y (Mixamo faces +Z, we face -Z)
+##   G_b(t) = D_b(t) * A_b                                A_b turns our rest segment onto Mixamo's rest segment
+## A_b is the identity except on the arms (hanging down in our rest, straight out in Mixamo's T-pose) and the legs
+## (Mixamo's stand a few degrees apart): there it is the smallest rotation from our segment to theirs, so each arm
+## and leg segment points exactly where Mixamo's points. Feet, toes, spine, neck, head and shoulders take Mixamo's
+## rotations unchanged (our rest foot is flat when theirs is). Local rotation L_b = G_parent^-1 * G_b.
+## The Hips move by Mixamo's hips motion scaled by leg length (ours / theirs: Mixamo's Ch09 character, used by most
+## of the owner's downloads, has short legs and a big head), so feet keep their contacts and strides scale with the
+## legs. Root motion is taken out in bake.gd.
+## Mixamo files are in centimetres; Godot's FBX reader returns metres, so only the leg-length ratio is applied.
 
-const Anim := preload("res://scripts/people/anim.gd")
-
-## Our bone -> SkeletonProfileHumanoid bone, and the profile bone at the far end of its segment (for A_b).
-const MAP := {
-	"pelvis": ["Hips", ""], "torso": ["UpperChest", ""], "head": ["Head", ""],
-	"armR": ["RightUpperArm", "RightLowerArm"], "elbowR": ["RightLowerArm", "RightHand"],
-	"armL": ["LeftUpperArm", "LeftLowerArm"], "elbowL": ["LeftLowerArm", "LeftHand"],
-	"legR": ["RightUpperLeg", "RightLowerLeg"], "kneeR": ["RightLowerLeg", "RightFoot"],
-	"legL": ["LeftUpperLeg", "LeftLowerLeg"], "kneeL": ["LeftLowerLeg", "LeftFoot"],
-}
-## Our segment ends at rest (model space) for the limb bones.
-const OUR_END := {"armR": Vector3(0.209, 1.16, 0), "elbowR": Vector3(0.209, 0.86, 0), "armL": Vector3(-0.209, 1.16, 0),
-	"elbowL": Vector3(-0.209, 0.86, 0), "legR": Vector3(0.094, 0.51, 0), "kneeR": Vector3(0.094, 0.08, -0.03),
-	"legL": Vector3(-0.094, 0.51, 0), "kneeL": Vector3(-0.094, 0.08, -0.03)}
-## Mixamo bone names for the profile (BoneMap: profile name -> skeleton bone name).
-const MIXAMO := {
-	"Hips": "Hips", "Spine": "Spine", "Chest": "Spine1", "UpperChest": "Spine2", "Neck": "Neck", "Head": "Head",
-	"LeftShoulder": "LeftShoulder", "LeftUpperArm": "LeftArm", "LeftLowerArm": "LeftForeArm", "LeftHand": "LeftHand",
-	"RightShoulder": "RightShoulder", "RightUpperArm": "RightArm", "RightLowerArm": "RightForeArm", "RightHand": "RightHand",
-	"LeftUpperLeg": "LeftUpLeg", "LeftLowerLeg": "LeftLeg", "LeftFoot": "LeftFoot", "LeftToes": "LeftToeBase",
-	"RightUpperLeg": "RightUpLeg", "RightLowerLeg": "RightLeg", "RightFoot": "RightFoot", "RightToes": "RightToeBase",
-}
+const Rig := preload("res://scripts/people/rig.gd")
 
 const M := Basis(Vector3(-1, 0, 0), Vector3(0, 1, 0), Vector3(0, 0, -1))      # 180 degrees about +Y
+## Bones aimed (A_b): bone -> Mixamo bone at the far end of its segment.
+const AIM := {Rig.L_ARM: "LeftForeArm", Rig.L_FOREARM: "LeftHand", Rig.L_HAND: "LeftHandMiddle1",
+	Rig.R_ARM: "RightForeArm", Rig.R_FOREARM: "RightHand", Rig.R_HAND: "RightHandMiddle1",
+	Rig.L_UPLEG: "LeftLeg", Rig.L_LEG: "LeftFoot", Rig.R_UPLEG: "RightLeg", Rig.R_LEG: "RightFoot"}
 
 
 class Source:
 	var skel: Skeleton3D
 	var anim: Animation
 	var root: Node
-	var bone_map: BoneMap
-	var idx := {}               # profile name -> source bone index
-	var rest_global: Array = []  # Transform3D per source bone
-	var tracks: Array = []       # [bone, type, track]
+	var idx := PackedInt32Array()     # rig bone -> source bone
+	var rest_global: Array = []       # Transform3D per source bone
+	var tracks: Array = []            # [bone, type, track]
+	var a := []                       # A_b per rig bone (Basis)
+	var k := 1.0                      # leg length ratio, ours / source
 
 	func free_all() -> void:
 		if root:
 			root.free()
 
 
+## Our rest segment end for an aimed bone.
+static func _our_end(b: int) -> Vector3:
+	match b:
+		Rig.L_HAND: return Rig.HAND_END[0]
+		Rig.R_HAND: return Rig.HAND_END[1]
+	return Rig.POS[b + 1]
+
+
 static func load_fbx(path: String) -> Source:
 	var doc := FBXDocument.new()
 	var st := FBXState.new()
-	var err := doc.append_from_file(ProjectSettings.globalize_path(path), st)
-	if err != OK:
-		push_error("cannot read %s (%d)" % [path, err])
+	var p := path if path.begins_with("/") else ProjectSettings.globalize_path(path)
+	if doc.append_from_file(p, st) != OK:
+		push_error("cannot read " + path)
 		return null
 	var s := Source.new()
 	s.root = doc.generate_scene(st, 30.0)
 	s.skel = s.root.find_children("*", "Skeleton3D", true, false)[0]
 	var ap: AnimationPlayer = s.root.find_children("*", "AnimationPlayer", true, false)[0]
-	# "With Skin" downloads carry an empty "Take 001" next to the real "mixamo_com" take: use the take with the
-	# most tracks (ties: the first, as Without Skin files have just one).
 	var best := StringName()
 	var most := -1
-	for an in ap.get_animation_list():
+	for an in ap.get_animation_list():         # the take with the most tracks
 		var c := ap.get_animation(an).get_track_count()
 		if c > most:
 			most = c
 			best = an
 	s.anim = ap.get_animation(best)
-	# Bone prefix: "mixamorig_" / "mixamorig:" (Without Skin) or "mixamorig6_" and the like (With Skin).
-	var prefix := "mixamorig_"
-	for b in s.skel.get_bone_count():
+	var prefix := ""
+	for b in s.skel.get_bone_count():           # "mixamorig_", "mixamorig6_", ...
 		var bn := s.skel.get_bone_name(b)
 		if bn.ends_with("Hips"):
 			prefix = bn.substr(0, bn.length() - 4)
 			break
-	# BoneMap over Godot's humanoid profile: the mapping a Godot import retarget would use.
-	s.bone_map = BoneMap.new()
-	s.bone_map.profile = SkeletonProfileHumanoid.new()
-	for prof in MIXAMO:
-		s.bone_map.set_skeleton_bone_name(prof, prefix + String(MIXAMO[prof]))
-	for prof in MIXAMO:
-		s.idx[prof] = s.skel.find_bone(s.bone_map.get_skeleton_bone_name(prof))
-		assert(s.idx[prof] >= 0, "missing bone " + prof)
 	var n := s.skel.get_bone_count()
 	s.rest_global.resize(n)
 	for b in n:
 		s.rest_global[b] = s.skel.get_bone_global_rest(b)
+	s.idx.resize(Rig.N)
+	for b in Rig.N:
+		var nm: String = Rig.BONES[b].trim_prefix("mixamorig_")
+		s.idx[b] = s.skel.find_bone(prefix + nm)
+		assert(s.idx[b] >= 0, "missing bone " + nm)
+	s.a.resize(Rig.N)
+	for b in Rig.N:
+		s.a[b] = Basis()
+		if AIM.has(b):
+			var e := s.skel.find_bone(prefix + String(AIM[b]))
+			assert(e >= 0, "missing bone " + String(AIM[b]))
+			var src_dir: Vector3 = M * ((s.rest_global[e] as Transform3D).origin - (s.rest_global[s.idx[b]] as Transform3D).origin)
+			var our_dir: Vector3 = _our_end(b) - Rig.POS[b]
+			s.a[b] = Basis(Quaternion(our_dir.normalized(), src_dir.normalized()))
 	for t in s.anim.get_track_count():
-		var p := String(s.anim.track_get_path(t).get_concatenated_subnames())
-		var b := s.skel.find_bone(p)
+		var tp := String(s.anim.track_get_path(t).get_concatenated_subnames())
+		var b := s.skel.find_bone(tp)
 		if b >= 0:
 			s.tracks.append([b, s.anim.track_get_type(t), t])
+	var src_leg: float = (s.rest_global[s.idx[Rig.L_UPLEG]] as Transform3D).origin.y - (s.rest_global[s.idx[Rig.L_FOOT]] as Transform3D).origin.y
+	var our_leg: float = Rig.POS[Rig.L_UPLEG].y - Rig.POS[Rig.L_FOOT].y
+	s.k = our_leg / src_leg
 	return s
 
 
-## Global transforms of every source bone at time t (manual forward kinematics; no scene tree needed).
+## Global transforms of every source bone at time t (forward kinematics, no scene tree).
 static func source_globals(s: Source, t: float) -> Array:
 	var n := s.skel.get_bone_count()
 	var pos: Array = []
@@ -134,59 +130,42 @@ static func source_globals(s: Source, t: float) -> Array:
 	return g
 
 
-## One retargeted frame: [quats (11), pelvis offset Vector3 (root motion not yet removed)].
-static func frame(s: Source, t: float, k: float) -> Array:
+## One frame on our rig: [quats (Rig.N local rotations), hips offset Vector3 (root motion still in)].
+static func frame(s: Source, t: float) -> Array:
 	var g := source_globals(s, t)
 	var glob: Array = []
-	glob.resize(Anim.N)
+	glob.resize(Rig.N)
 	var quats: Array = []
-	quats.resize(Anim.N)
-	for b in Anim.N:
-		var name: String = Anim.BONES[b]
-		var sb: int = s.idx[MAP[name][0]]
+	quats.resize(Rig.N)
+	for b in Rig.N:
+		var sb: int = s.idx[b]
 		var gs: Basis = (g[sb] as Transform3D).basis.orthonormalized()
 		var gr: Basis = (s.rest_global[sb] as Transform3D).basis.orthonormalized()
-		var d := M * gs * gr.inverse() * M.inverse()
-		var a := Basis()
-		if OUR_END.has(name):
-			var se: int = s.idx[MAP[name][1]]
-			var src_dir: Vector3 = M * ((s.rest_global[se] as Transform3D).origin - (s.rest_global[sb] as Transform3D).origin)
-			var our_dir: Vector3 = OUR_END[name] - Anim.REST[b]
-			a = Basis(Quaternion(our_dir.normalized(), src_dir.normalized()))
-		glob[b] = (d * a).orthonormalized()
-		var p: int = Anim.PARENT[b]
+		glob[b] = (M * gs * gr.inverse() * M.inverse() * (s.a[b] as Basis)).orthonormalized()
+		var p: int = Rig.PARENT[b]
 		var local: Basis = glob[b] if p < 0 else (glob[p] as Basis).inverse() * glob[b]
 		quats[b] = local.get_rotation_quaternion().normalized()
-	var hips: int = s.idx["Hips"]
-	var off: Vector3 = M * ((g[hips] as Transform3D).origin - (s.rest_global[hips] as Transform3D).origin) * k
+	var hips: int = s.idx[Rig.HIPS]
+	var off: Vector3 = M * ((g[hips] as Transform3D).origin - (s.rest_global[hips] as Transform3D).origin) * s.k
 	return [quats, off]
 
 
-## Hip height ratio (ours / source), from the thighs' rest heights.
-static func hip_scale(s: Source) -> float:
-	var src: float = (s.rest_global[s.idx["RightUpperLeg"]] as Transform3D).origin.y
-	return Anim.REST[Anim.LEG_R].y / src
+## A frame as a quat pose (Rig layout).
+static func to_pose(f: Array) -> PackedFloat32Array:
+	var p := Rig.new_pose()
+	for b in Rig.N:
+		Rig.set_q(p, b, f[0][b])
+	Rig.set_off(p, f[1])
+	return p
 
 
-## Model-space transforms of our bones for a frame (quats + pelvis offset): for analysis (feet).
-static func our_globals(quats: Array, off: Vector3) -> Array:
-	var glob: Array = []
-	glob.resize(Anim.N)
-	for b in Anim.N:
-		var local_pos: Vector3 = Anim.REST[b] - (Anim.REST[Anim.PARENT[b]] if Anim.PARENT[b] >= 0 else Vector3.ZERO)
-		if b == Anim.PELVIS:
-			local_pos += off
-		var tr := Transform3D(Basis(quats[b] as Quaternion), local_pos)
-		glob[b] = (glob[Anim.PARENT[b]] * tr) if Anim.PARENT[b] >= 0 else tr
-	return glob
-
-
-## Our foot point (sole under the ankle) in model space: index 0 = right, 1 = left.
-static func feet(glob: Array) -> Array:
+## Source joint positions at time t, in our frame (turned by M, scaled by k about the floor point under the hips at
+## rest): for comparing against our rig's joints (tests, the Blender comparison).
+static func source_joints(s: Source, t: float) -> Array:
+	var g := source_globals(s, t)
+	var h0: Vector3 = (s.rest_global[s.idx[Rig.HIPS]] as Transform3D).origin
 	var out := []
-	for side in 2:
-		var kb := Anim.KNEE_R if side == 0 else Anim.KNEE_L
-		var x := 0.094 if side == 0 else -0.094
-		var rest_pt := Vector3(x, 0.03, -0.04)
-		out.append((glob[kb] as Transform3D) * (rest_pt - Anim.REST[kb]))
+	for b in Rig.N:
+		var p: Vector3 = (g[s.idx[b]] as Transform3D).origin - Vector3(h0.x, 0, h0.z)
+		out.append(M * p * s.k)
 	return out

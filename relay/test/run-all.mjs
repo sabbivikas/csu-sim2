@@ -17,7 +17,8 @@ async function relay(mode, port) {
   const dir = `.wrangler/test-${mode}`;
   rmSync(here + dir, { recursive: true, force: true });
   spawnSync('npx', ['-y', 'wrangler@4', 'd1', 'migrations', 'apply', 'csu-game', '--local', '--persist-to', dir], { cwd: here, stdio: 'ignore' });
-  const p = spawn('npx', ['-y', 'wrangler@4', 'dev', '--port', String(port), '--var', `SHARDS:${mode}`, '--var', `PUBLIC_WS:ws://127.0.0.1:${port}`, '--persist-to', dir],
+  const p = spawn('npx', ['-y', 'wrangler@4', 'dev', '--port', String(port), '--var', `SHARDS:${mode}`, '--var', `PUBLIC_WS:ws://127.0.0.1:${port}`, '--persist-to', dir,
+    ...(mode === 'zones' ? ['--var', 'EXAM_SECRET:protocol-test'] : [])],   // one relay with an exam secret, one without
     { cwd: here, stdio: ['ignore', 'pipe', 'pipe'], detached: true });
   let log = '';
   await new Promise((res, rej) => {

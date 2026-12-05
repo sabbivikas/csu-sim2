@@ -329,11 +329,6 @@ func _render() -> void:
 		_l(_msg, 13, C.ACCENT)
 	if econ == null:
 		_l("The economy part is not running in this build: listings only.", 13, C.DIM)
-	elif str(_st.get("origin", "")) == "":
-		_l("First: are you a domestic student or an international (F-1) student? It decides which jobs you can take.", 14)
-		var r := _row()
-		_b(r, "Domestic", func(): _req("housing.set_origin", {"origin": "domestic"}))
-		_b(r, "International (F-1)", func(): _req("housing.set_origin", {"origin": "international"}))
 	_render_lease()
 	if not has_lease():
 		_render_group()
@@ -364,11 +359,11 @@ func _render_lease() -> void:
 	var owed := int(h.get("owed", 0))
 	if owed > 0:
 		var late := int(h.get("late_fee", 0)) > 0
-		_l(("LATE: you owe %s (late fee included). Pay now or you will be evicted." if late else "Rent due: you owe %s. 2-day grace period, then a late fee.") % _money(owed), 15, Color(1, 0.75, 0.4))
+		_l(("LATE: you owe %s (late fee included). Pay now or you will be evicted." if late else "Rent due: you owe %s. There was not enough money to pay it automatically. Pay within the 2-day grace period, or a late fee is added.") % _money(owed), 15, Color(1, 0.75, 0.4))
 		var r := _row()
 		_b(r, "Pay %s" % _money(owed), func(): _req("housing.pay"), int(_st.get("money", 0)) >= owed)
 	elif int(h.get("next_due", 0)) < int(h.get("lease_end", 0)):
-		_l("Next rent due in %s (every 4 real days = one college month)." % _span(int(h.next_due) - now), 13, C.DIM)
+		_l("Next rent due in %s (every 4 real days = one college month). It is paid automatically on the day if you have the money; if not, pay it here within 2 days." % _span(int(h.next_due) - now), 13, C.DIM)
 	var end := int(h.get("lease_end", 0))
 	_l("Lease ends with the semester, in %s. You can renew in its last month (4 real days)." % _span(end - now), 13, C.DIM)
 	var r2 := _row()
@@ -456,7 +451,7 @@ func _render_listings() -> void:
 			if not v.is_empty():
 				_l("%d free beds in %d units (%d partly taken)." % [v.get("free_beds", 0), v.get("units", 0), v.get("partial", 0)], 12, C.DIM)
 			var r := _row()
-			var ok := _can_sign(t) and str(_st.get("origin", "")) != "" and not has_lease()
+			var ok := _can_sign(t) and not has_lease()
 			var bid := str(t.building)
 			var tid := str(t.id)
 			_b(r, "Sign alone", func(): _req("housing.sign", {"building": bid, "type": tid}), ok)

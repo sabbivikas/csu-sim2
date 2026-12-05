@@ -29,9 +29,13 @@ func _init() -> void:
 	var shown := {}
 	var by_action := {}
 	for sc in j.data.scenarios:
+		var d := data
+		if str(sc.get("secret", "")) != "":           # the relay's EXAM_SECRET, as the JS side ran it
+			d = data.duplicate()
+			d["exam_secret"] = str(sc.secret)
 		for st in sc.steps:
 			steps += 1
-			var r := Econ.apply(st.w, str(st.pid), str(st.a), _ints(st.p), int(st.now), data)
+			var r := Econ.apply(st.w, str(st.pid), str(st.a), _ints(st.p), int(st.now), d)
 			var why := []
 			if r.ok != bool(st.ok):
 				why.append("ok %s (error '%s'), JS %s (error '%s')" % [r.ok, r.error, st.ok, st.error])

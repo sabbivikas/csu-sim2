@@ -24,7 +24,7 @@ func _run() -> void:
 	interiors = main.interiors
 	while main._playable_ms < 0 or not main.streamer.loaded.has("in_BH"):
 		await get_tree().process_frame
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://" + out_dir))
+	DirAccess.make_dir_recursive_absolute(_od())
 	var bh: Node3D = main.streamer.loaded["in_BH"]
 	var e: Dictionary = bh.get_meta("entrances")[0]
 	var lift: Node3D = bh.get_node("Lift_N")
@@ -93,7 +93,7 @@ func _run() -> void:
 	cam.queue_free()
 	player.cam.current = true
 	print("TOUR done, %d checks failed" % _fails)
-	var f := FileAccess.open(ProjectSettings.globalize_path("res://%s/tour_log.txt" % out_dir), FileAccess.WRITE)
+	var f := FileAccess.open(_od().path_join("tour_log.txt"), FileAccess.WRITE)
 	f.store_string("\n".join(_log) + "\n")
 	f.close()
 	get_tree().quit()
@@ -148,7 +148,13 @@ func _snap(name: String) -> void:
 	await _wait(0.4)
 	await RenderingServer.frame_post_draw
 	var img := get_viewport().get_texture().get_image()
-	var path := ProjectSettings.globalize_path("res://%s/%s.png" % [out_dir, name])
+	var path := _od().path_join(name + ".png")
 	img.save_png(path)
 	_log.append("SHOT %s" % path)
 	print("SHOT ", path)
+
+
+## An absolute --tour-out stays where it is; a relative one is under the project (an absolute path once got "res://"
+## put in front, so shots landed in the project and went into the web build as textures).
+func _od() -> String:
+	return out_dir if out_dir.is_absolute_path() else ProjectSettings.globalize_path("res://" + out_dir)

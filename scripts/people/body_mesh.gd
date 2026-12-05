@@ -1,8 +1,16 @@
 extends RefCounted
 ## Builds a person's low-poly skinned mesh from a look, procedurally, after the old game's Blender script
-## (three.js tools/blender/campus_people.py): bodies are stacks of rings and small ovals, each weighted to one or
-## two of the eleven bones in anim.gd. Shapes and sizes are the old ones (metres), turned to face -Z; segment counts
-## are lower so a whole person is about 1.2k-3k triangles (lod 0) or 0.4k-0.9k (lod 1).
+## (three.js tools/blender/campus_people.py): bodies are stacks of rings and small ovals. Shapes and sizes are the
+## old ones (metres), turned to face -Z; segment counts are lower so a whole person is about 1.2k-3k triangles
+## (lod 0) or 0.4k-0.9k (lod 1).
+##
+## Skinning (4 Dec 2026): the 22-bone Mixamo skeleton of rig.gd, up to 4 weights per vertex. Each part is built
+## for a body region (named by the old eleven-bone index in anim.gd: pelvis, torso, head, upper arm, forearm,
+## thigh, shin with the shoe) and weigh() turns region + rest position into weights: along each limb and up the
+## spine the weight passes from one bone to the next over a blend zone round each joint, the shoulders and hips
+## blend sideways into the arms and thighs, the shoe splits into foot and toes at the ball. The zone widths (W) are
+## fitted to Blender's automatic (bone heat) weights on reference bodies (tools/people/weights_blender.py,
+## tools/people/test_weights.gd).
 ##
 ## Each vertex carries a colour slot (SLOT_*), filled from the look's colours: baked into COLOR for a Person
 ## (person_mesh), or looked up per instance in the crowd shader (crowd_mesh). Props held in the right hand are
@@ -10,6 +18,8 @@ extends RefCounted
 
 const Look := preload("res://scripts/people/look.gd")
 const Anim := preload("res://scripts/people/anim.gd")
+const Rig := preload("res://scripts/people/rig.gd")
+const BodyWeights := preload("res://scripts/people/body_weights.gd")
 
 enum { SLOT_SKIN, SLOT_HAIR, SLOT_TOP, SLOT_TRIM, SLOT_PANTS, SLOT_SHOES, SLOT_HAT, SLOT_DARK, SLOT_WHITE,
 	SLOT_BAG, SLOT_LIP, SLOT_BADGE, SLOT_IRIS, SLOT_SOLE, SLOT_TRAY, SLOT_FOOD }
@@ -20,7 +30,7 @@ const PROPS := ["", "tray", "phone", "book", "cup", "pencil", "laptop", "fork"] 
 static var _cache := {}       # shape key|lod -> raw arrays
 
 
-## Raw geometry for a look: {pos, nrm, ba, bb, wa, slot, prop, idx}. Cached by shape (colours do not matter).
+## Raw geometry for a look: {pos, nrm, bi, bw (4 bones and weights per vertex), region, slot, prop, idx}. Cached by shape (colours do not matter).
 static func raw(look: Dictionary, lod: int, with_props := false) -> Dictionary:
 	var key := Look.shape_key(look) + "|%d|%s" % [lod, with_props]
 	if _cache.has(key):
@@ -70,10 +80,12 @@ static func person_mesh(look: Dictionary, lod := 0) -> ArrayMesh:
 	return _skinned(raw(look, lod), palette(look))
 
 
-## A held prop ("tray", "phone", "book", "cup", "pencil", "fork") as a skinned mesh on the same skeleton.
-static func prop_mesh(kind: String) -> ArrayMesh:
+## A held prop ("tray", "phone", "book", "cup", "pencil", "fork", "laptop") as a skinned mesh on the same skeleton.
+## pose: the quat pose it is held in (a clip frame: the tray in Box Idle, the laptop under Typing's hands); empty for
+## anim.gd's procedural pose (PROP_POSE).
+static func prop_mesh(kind: String, pose := PackedFloat32Array()) -> ArrayMesh:
 	var b := Builder.new()
-	_prop(b, kind, 0)
+	_prop(b, kind, 0, pose)
 	var pal := palette(Look.defaults())
 	return _skinned(b.result(), pal)
 
@@ -82,30 +94,30 @@ static func _skinned(r: Dictionary, pal: PackedColorArray) -> ArrayMesh:
 	var n: int = r.pos.size()
 	var col := PackedColorArray()
 	col.resize(n)
-	var bones := PackedInt32Array()
-	bones.resize(n * 4)
-	var w := PackedFloat32Array()
-	w.resize(n * 4)
 	for i in n:
 		col[i] = pal[r.slot[i]]
-		bones[i * 4] = r.ba[i]
-		bones[i * 4 + 1] = r.bb[i]
-		w[i * 4] = r.wa[i]
-		w[i * 4 + 1] = 1.0 - r.wa[i]
 	var a := []
 	a.resize(Mesh.ARRAY_MAX)
 	a[Mesh.ARRAY_VERTEX] = r.pos
 	a[Mesh.ARRAY_NORMAL] = r.nrm
 	a[Mesh.ARRAY_COLOR] = col
-	a[Mesh.ARRAY_BONES] = bones
-	a[Mesh.ARRAY_WEIGHTS] = w
+	a[Mesh.ARRAY_BONES] = r.bi
+	a[Mesh.ARRAY_WEIGHTS] = r.bw
 	a[Mesh.ARRAY_INDEX] = r.idx
 	var m := ArrayMesh.new()
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
 	return m
 
 
-## For the crowd shader: UV = (bone a, bone b), UV2 = (weight a, slot + 32 * prop id). No skin, no colours.
+## Bones per vertex in the crowd's far meshes (lod 1): the two largest weights, renormalised. Near crowd meshes
+## (lod 0) keep all four (DESIGN.md "Mixamo rig": the shader skips zero weights).
+const CROWD_FAR_WEIGHTS := 2
+
+
+## For the crowd shader: UV = (bone 0 + 32 * bone 1, bone 2 + 32 * bone 3), UV2 = (weights 1..3 in 1/255 steps packed
+## w1 + 256 * w2 + 65536 * w3 (weight 0 = 1 - their sum), slot + 32 * prop id). No skin. (Not COLOR: the
+## compatibility renderer turns vertex colours from sRGB to linear, which shrank shared weights and pulled the
+## crowd's legs and arms into spikes at the feet.)
 static func crowd_mesh(look: Dictionary, lod := 0) -> ArrayMesh:
 	var r := raw(look, lod, lod == 0)
 	var n: int = r.pos.size()
@@ -113,9 +125,20 @@ static func crowd_mesh(look: Dictionary, lod := 0) -> ArrayMesh:
 	uv.resize(n)
 	var uv2 := PackedVector2Array()
 	uv2.resize(n)
+	var bi: PackedInt32Array = r.bi
+	var bw: PackedFloat32Array = r.bw
+	var keep := 4 if lod == 0 else CROWD_FAR_WEIGHTS
 	for i in n:
-		uv[i] = Vector2(r.ba[i], r.bb[i])
-		uv2[i] = Vector2(r.wa[i], r.slot[i] + 32 * r.prop[i])
+		var o := i * 4
+		uv[i] = Vector2(bi[o] + 32 * bi[o + 1], bi[o + 2] + 32 * bi[o + 3])
+		var w := [bw[o], bw[o + 1], bw[o + 2], bw[o + 3]]
+		var sum := 0.0
+		for k in 4:                       # weights come sorted, largest first
+			if k >= keep:
+				w[k] = 0.0
+			sum += w[k]
+		var q := [0, roundi(w[1] / sum * 255.0), roundi(w[2] / sum * 255.0), roundi(w[3] / sum * 255.0)]
+		uv2[i] = Vector2(q[1] + 256 * q[2] + 65536 * q[3], r.slot[i] + 32 * r.prop[i])
 	var a := []
 	a.resize(Mesh.ARRAY_MAX)
 	a[Mesh.ARRAY_VERTEX] = r.pos
@@ -157,11 +180,11 @@ static func _body(b: Builder, l: Dictionary) -> void:
 		_scarf(b)
 
 
-static func _robe(b: Builder, bone: int, slot: int, spec: Array, n := 12) -> void:
+static func _robe(b: Builder, bone: int, slot: int, spec: Array, n := 12, all_rows := false) -> void:
 	var rows := []
 	for r in spec:
 		rows.append([0.0, r[0], 0.0, r[1], r[2]])
-	b.rings(bone, slot, rows, n)
+	b.rings(bone, slot, rows, n, all_rows)
 
 
 static func _sides() -> Array:
@@ -181,8 +204,16 @@ static func _top(b: Builder, l: Dictionary) -> void:
 	var hem := 0.94
 	if coat:
 		hem = 0.79 if style != "puffer" else 0.84
-	_robe(b, Anim.TORSO, SLOT_TOP, [[hem, 0.165 * j, 0.109 * (1.08 if style == "puffer" else 1.0)], [1.06, 0.159 * j * narrow, 0.107],
-		[1.27, 0.176 * j * narrow, 0.119], [1.42, 0.204 * j * narrow, 0.121], [1.48, 0.158, 0.098], [1.50, 0.071, 0.063]])
+	b.tag = "top"
+	# Coats get a ring at the hips between the hem and the waist, and every top keeps all its rings far away too: the
+	# hem moves with the thighs, and a straight panel from it up to the chest would cut through what is under it.
+	var spec := [[hem, 0.165 * j, 0.109 * (1.08 if style == "puffer" else 1.0)]]
+	if coat:
+		spec.append([0.92, lerpf(0.165 * j, 0.159 * j * narrow, 0.5), 0.112 * (1.04 if style == "puffer" else 1.0)])
+	spec.append_array([[1.06, 0.159 * j * narrow, 0.107], [1.27, 0.176 * j * narrow, 0.119], [1.42, 0.204 * j * narrow, 0.121],
+		[1.48, 0.158, 0.098], [1.50, 0.071, 0.063]])
+	_robe(b, Anim.TORSO, SLOT_TOP, spec, 12, true)
+	b.tag = ""
 	for s in _sides():
 		var armx: float = 0.209 * s[4]
 		var sb: int = s[0]
@@ -199,8 +230,10 @@ static func _top(b: Builder, l: Dictionary) -> void:
 		if style == "longcoat":                       # the skirt of the coat round each thigh
 			var lb: int = s[2]
 			var lx: float = 0.094 * s[4]
+			b.tag = "coat_leg"
 			b.rings(lb, SLOT_TOP, [[lx * 1.15, 0.52, 0.0, 0.1, 0.105], [lx * 1.1, 0.66, 0.0, 0.103, 0.108],
-				[lx, 0.84, 0.0, 0.104, 0.11, {lb: 0.7, Anim.PELVIS: 0.3}]], 8)
+				[lx, 0.84, 0.0, 0.104, 0.11]], 8)
+			b.tag = ""
 			b.rings(lb, SLOT_TRIM, [[lx * 1.15, 0.515, 0.0, 0.101, 0.106], [lx * 1.15, 0.53, 0.0, 0.102, 0.107]], 8)
 	if style == "hoodie":
 		b.oval(Anim.TORSO, SLOT_TRIM, 0.0, 1.442, -0.073, 0.133, 0.089, 0.095)
@@ -213,7 +246,7 @@ static func _top(b: Builder, l: Dictionary) -> void:
 	if style == "longcoat":                          # belt
 		b.rings(Anim.TORSO, SLOT_TRIM, [[0.0, 1.02, 0.0, 0.172, 0.116], [0.0, 1.05, 0.0, 0.172, 0.116]], 10)
 	if style == "sweater":                           # ribbed hem and crew neck
-		b.rings(Anim.TORSO, SLOT_TRIM, [[0.0, 0.93, 0.0, 0.168, 0.112], [0.0, 0.98, 0.0, 0.166, 0.111]], 10)
+		b.rings(Anim.TORSO, SLOT_TRIM, [[0.0, 0.93, 0.0, 0.174, 0.117], [0.0, 0.98, 0.0, 0.172, 0.116]], 12)
 		b.rings(Anim.TORSO, SLOT_TRIM, [[0.0, 1.47, 0.005, 0.085, 0.07], [0.0, 1.5, 0.008, 0.075, 0.065]], 10)
 	if style == "shirt":                             # collar points and button placket
 		for k in [-1.0, 1.0]:
@@ -224,23 +257,51 @@ static func _top(b: Builder, l: Dictionary) -> void:
 		b.oval(Anim.TORSO, SLOT_SKIN, 0.0, 1.475, 0.05, 0.05, 0.025, 0.04, 6)     # the neckline
 
 
+## Under a coat (hem at 0.79 / 0.84) or a skirt the hips and the tops of the thighs are hidden: there they are
+## built smaller (or not at all), so no inner layer shows through the outer one when the legs swing or sit
+## (tools/people/test_skin.gd checks every top x bottom).
 static func _bottom(b: Builder, l: Dictionary) -> void:
 	var kind: String = l.bottom
 	var leg_slot := SLOT_PANTS if l.get("tights", "no") == "yes" else SLOT_SKIN
 	var hip := 1.04 if l.body == "f" else 1.0
-	_robe(b, Anim.PELVIS, SLOT_PANTS, [[0.84, 0.147 * hip, 0.10], [0.93, 0.158 * hip, 0.108], [1.01, 0.15, 0.098]])
-	if kind == "skirt":
-		_robe(b, Anim.PELVIS, SLOT_PANTS, [[0.62, 0.22, 0.145], [0.80, 0.181, 0.116], [0.95, 0.151, 0.105]])
+	var coat: bool = l.top in Look.COATS
+	var skirt := kind == "skirt"
+	var hidden_skirt: bool = skirt and l.top == "longcoat"      # the long coat's legs cover it to below the hem
+	if not coat and not skirt:
+		b.tag = "hips"
+		_robe(b, Anim.PELVIS, SLOT_PANTS, [[0.84, 0.147 * hip, 0.10], [0.93, 0.158 * hip, 0.108], [0.965, 0.142, 0.092]])
+	elif not skirt:              # under the coat: only the waist above the thighs, well inside it
+		b.tag = "hips"
+		_robe(b, Anim.PELVIS, SLOT_PANTS, [[0.9, 0.12, 0.085], [0.96, 0.115, 0.08]])
+	if skirt and not hidden_skirt:
+		b.tag = "skirt"
+		if coat:
+			_robe(b, BodyWeights.SKIRT, SLOT_PANTS, [[0.62, 0.22, 0.145], [0.76, 0.18, 0.112], [0.88, 0.125, 0.085]], 12, true)
+		else:
+			_robe(b, BodyWeights.SKIRT, SLOT_PANTS, [[0.62, 0.22, 0.145], [0.80, 0.181, 0.116], [0.965, 0.128, 0.084]], 12, true)
 	for s in _sides():
 		var x: float = 0.094 * s[4]
 		var lb: int = s[2]
 		var kb: int = s[3]
-		b.rings(lb, SLOT_PANTS if kind != "skirt" else leg_slot, [[x, 0.505, 0.0, 0.061, 0.062], [x, 0.62, 0.0, 0.069, 0.073],
-			[x, 0.8, 0.0, 0.086, 0.092], [x, 0.925, 0.0, 0.085, 0.091]], 8)
+		b.tag = "thigh"
+		var thigh := [[x, 0.505, 0.0, 0.061, 0.062], [x, 0.62, 0.0, 0.069, 0.073]]
+		if skirt:                # hidden above the hem: slimmer, ending inside the hips
+			thigh.append_array([[x * 1.12, 0.76, -0.008, 0.062, 0.058], [x * 0.75, 0.88, 0.0, 0.055, 0.06]])
+		elif coat:               # visible to the hem, then inside the coat
+			thigh.append_array([[x, 0.8, 0.0, 0.086, 0.092], [x * 0.75, 0.88, 0.0, 0.05, 0.055]])
+		else:
+			thigh.append_array([[x, 0.8, 0.0, 0.086, 0.092], [x, 0.925, 0.0, 0.085, 0.091]])
+		b.rings(lb, SLOT_PANTS if kind != "skirt" else leg_slot, thigh, 8)
+		b.tag = "shin"
+		# Under the long coat the knee's top ring is slimmer: the sprint's deep knee bend swings it out through the coat's legs.
+		var kt := 0.7 if l.top == "longcoat" else 1.0
 		b.rings(kb, SLOT_PANTS if kind == "trousers" else leg_slot, [[x, 0.115, -0.006, 0.042, 0.043], [x, 0.22, -0.005, 0.047, 0.05],
-			[x, 0.37, -0.017, 0.066, 0.072], [x, 0.5, 0.0, 0.062, 0.064], [x, 0.55, 0.0, 0.061, 0.064, {kb: 0.55, lb: 0.45}]], 8)
+			[x, 0.37, -0.017, 0.066, 0.072], [x, 0.5, 0.0, 0.062, 0.064], [x, 0.55, 0.0, 0.058 * kt, 0.06 * kt, {kb: 0.55, lb: 0.45}]], 8)
 		if kind == "shorts":
-			b.rings(lb, SLOT_PANTS, [[x, 0.62, 0.001, 0.074, 0.078], [x, 0.80, 0.0, 0.089, 0.095]], 8)
+			b.tag = "shorts"
+			b.rings(lb, SLOT_PANTS, [[x, 0.62, 0.001, 0.074, 0.078], [x, 0.80, 0.0, 0.089, 0.095]] if not coat else
+				[[x, 0.62, 0.001, 0.074, 0.078], [x, 0.80, 0.0, 0.089, 0.095], [x * 0.82, 0.88, 0.0, 0.058, 0.062]], 8)
+		b.tag = ""
 
 
 static func _shoes(b: Builder, l: Dictionary) -> void:
@@ -410,17 +471,42 @@ const PROP_POSE := {"tray": "carry_tray", "phone": "phone", "book": "read", "cup
 	"laptop": "sit_type"}
 
 
-static func _prop(b: Builder, kind: String, prop_id: int) -> void:
-	var pose := PackedFloat32Array()
-	pose.resize(Anim.N * 3 + 3)
-	Anim.pose(PROP_POSE.get(kind, "idle"), 0.0, 0.0, 0.0, pose)
-	var mats: Array = Anim.skin_matrices(pose)
-	var s: Transform3D = mats[Anim.ELBOW_R]
+static func _prop(b: Builder, kind: String, prop_id: int, held := PackedFloat32Array()) -> void:
+	var qp := held
+	if qp.is_empty():
+		var pose := PackedFloat32Array()
+		pose.resize(Anim.N * 3 + 3)
+		Anim.pose(PROP_POSE.get(kind, "idle"), 0.0, 0.0, 0.0, pose)
+		qp = Rig.new_pose()
+		Rig.from_legacy_euler(pose, qp)
+	var mats: Array = Rig.skin_matrices(qp)
+	var s: Transform3D = mats[Rig.R_HAND]
 	var hand: Vector3 = s * Vector3(0.209, 0.86, -0.01)
-	var inv := s.affine_inverse()
+	var hand_l: Vector3 = (mats[Rig.L_HAND] as Transform3D) * Vector3(-0.209, 0.86, -0.01)
+	# The laptop rests on the desk: carried by the Hips (still while seated), not by a typing hand.
+	var bone := Rig.HIPS if kind == "laptop" else Rig.R_HAND
+	var inv := (mats[bone] as Transform3D).affine_inverse()
 	b.prop = prop_id
 	b.xform = inv
-	b.weight_bone = Anim.ELBOW_R
+	b.weight_bone = bone
+	if not held.is_empty() and kind in ["tray", "laptop"]:     # a clip's pose: centred between both hands
+		var mid := (hand + hand_l) * 0.5
+		if kind == "tray":
+			var c := Vector3(mid.x, mid.y + 0.03, mid.z - 0.02)
+			b.box(c, Vector3(0.40, 0.024, 0.30), SLOT_TRAY)
+			b.box(c + Vector3(0.05, 0.02, 0.0), Vector3(0.2, 0.014, 0.16), SLOT_WHITE)
+			b.box(c + Vector3(0.05, 0.04, 0.0), Vector3(0.1, 0.03, 0.08), SLOT_FOOD)
+			b.cyl(c + Vector3(-0.12, 0.06, 0.06), 0.034, 0.09, SLOT_WHITE)
+		else:
+			var lo := minf(hand.y, hand_l.y)
+			var c3 := Vector3(mid.x, lo - 0.03, mid.z - 0.04)
+			b.box(c3, Vector3(0.33, 0.018, 0.23), SLOT_DARK)
+			b.box(c3 + Vector3(0.0, 0.11, -0.12), Vector3(0.33, 0.22, 0.012), SLOT_DARK)
+			b.box(c3 + Vector3(0.0, 0.11, -0.112), Vector3(0.3, 0.19, 0.004), SLOT_TRAY)
+		b.prop = 0
+		b.xform = Transform3D()
+		b.weight_bone = -1
+		return
 	match kind:
 		"tray":
 			var c := Vector3(0.0, hand.y + 0.03, hand.z - 0.05)
@@ -454,31 +540,41 @@ class Builder:
 	var lod := 0
 	var prop := 0
 	var xform := Transform3D()
-	var weight_bone := -1
+	var weight_bone := -1          # a rig bone: props are rigid in the hand
 	var pos := PackedVector3Array()
 	var nrm := PackedVector3Array()
-	var ba := PackedInt32Array()
-	var bb := PackedInt32Array()
-	var wa := PackedFloat32Array()
+	var bi := PackedInt32Array()
+	var bw := PackedFloat32Array()
+	var region := PackedInt32Array()
 	var slot := PackedInt32Array()
 	var props := PackedInt32Array()
 	var idx := PackedInt32Array()
+	## Garment layers (for the clipping check, tools/people/test_skin.gd): each rings() call is a part; `tag` names
+	## what it is ("thigh", "shin", "hips", "shorts", "skirt", "top", "coat_leg"; "" for details).
+	var tag := ""
+	var part := PackedInt32Array()
+	var ring := PackedInt32Array()        # ring row of each vertex within its part (caps join one row)
+	var tags: Array = []
 
 	static func flip(x: float, y: float, z: float) -> Vector3:
 		return Vector3(-x, y, -z)
 
+	## w: {region: share} (old eleven-bone indices, see weigh()); props pass {-1: 1} and use weight_bone.
 	func _vert(p: Vector3, n: Vector3, w: Dictionary, s: int) -> void:
 		pos.append(p)
 		nrm.append(n)
-		var keys := w.keys()
-		var a: int = keys[0]
-		var wa_v: float = w[a]
-		var b2: int = keys[1] if keys.size() > 1 else a
-		if keys.size() == 1:
-			wa_v = 1.0
-		ba.append(a)
-		bb.append(b2)
-		wa.append(wa_v)
+		var acc := {}
+		if weight_bone >= 0:
+			acc[weight_bone] = 1.0
+			region.append(-1)
+		else:
+			region.append(w.keys()[0])
+			for reg in w:
+				var share: float = w[reg]
+				var ww := BodyWeights.weigh(reg, p)
+				for bone in ww:
+					acc[bone] = acc.get(bone, 0.0) + ww[bone] * share
+		BodyWeights.top4(acc, bi, bw)
 		slot.append(s)
 		props.append(prop)
 
@@ -491,18 +587,24 @@ class Builder:
 			idx.append_array([a, b2, c])
 
 	## Stacked rings (old Part.rings): rows of [x, y, z, rx, rz, (weights)], n points round each, capped.
-	func rings(bone: int, s: int, rows: Array, n: int) -> void:
+	func rings(bone: int, s: int, rows: Array, n: int, all_rows := false) -> void:
 		if lod > 0:
 			n = maxi(4, n / 2)
-			if rows.size() > 3:        # far: every other inner ring
+			if rows.size() > 3 and not all_rows:        # far: every other inner ring
 				var kept := [rows[0]]
 				for i in range(2, rows.size() - 1, 2):
 					kept.append(rows[i])
 				kept.append(rows[rows.size() - 1])
 				rows = kept
 		var base := pos.size()
+		while part.size() < base:
+			part.append(-1)
+		var pid := tags.size()
+		tags.append(tag)
 		var centres: Array = []
 		for r in rows:
+			while ring.size() < pos.size():
+				ring.append(maxi(0, centres.size() - 1) if ring.size() >= base else -1)
 			var c := flip(r[0], r[1], r[2])
 			centres.append(c)
 			var w: Dictionary = r[5] if r.size() > 5 else {bone: 1.0}
@@ -510,6 +612,10 @@ class Builder:
 				var a := j * TAU / n
 				var p := flip(r[0] + r[3] * cos(a), r[1], r[2] + r[4] * sin(a))
 				_vert(p, (p - c).normalized() if (p - c).length() > 1e-5 else Vector3.UP, w, s)
+		while part.size() < pos.size():
+			part.append(pid)
+		while ring.size() < pos.size():
+			ring.append(centres.size() - 1)
 		var rn := rows.size()
 		for i in rn - 1:
 			for j in n:
@@ -595,4 +701,9 @@ class Builder:
 			_tri(base + n, base + n + j, base + n + j + 1, xform.basis * Vector3.UP)
 
 	func result() -> Dictionary:
-		return {"pos": pos, "nrm": nrm, "ba": ba, "bb": bb, "wa": wa, "slot": slot, "prop": props, "idx": idx}
+		while part.size() < pos.size():
+			part.append(-1)
+		while ring.size() < pos.size():
+			ring.append(-1)
+		return {"pos": pos, "nrm": nrm, "bi": bi, "bw": bw, "region": region, "slot": slot, "prop": props, "idx": idx,
+			"part": part, "ring": ring, "tags": tags}

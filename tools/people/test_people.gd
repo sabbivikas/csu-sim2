@@ -68,7 +68,7 @@ func _run() -> void:
 	for req in ["walk", "run", "idle", "sit", "sit_eat", "carry_tray", "queue_idle", "jump", "wave"]:
 		check("animation " + req, Anim.ANIMS.has(req))
 	var tex := CrowdMM.bone_texture()
-	check("bone texture %dx%d" % [tex.get_width(), tex.get_height()], tex.get_width() == 33 and tex.get_height() == Anim.BAKED.size() * 32)
+	check("bone texture %dx%d" % [tex.get_width(), tex.get_height()], tex.get_width() == preload("res://scripts/people/rig.gd").N * 3 and tex.get_height() == Anim.BAKED.size() * 32 + CrowdMM.emote_rows())
 	# Triangle budget.
 	for lod in 2:
 		var hi := 0

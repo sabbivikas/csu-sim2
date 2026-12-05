@@ -1,0 +1,442 @@
+[
+	{
+		"at": [
+			-358.51,
+			-4.1,
+			35.14,
+			1.92
+		],
+		"id": "in_CB_BU",
+		"name": "in_CB_BU"
+	},
+	{
+		"at": [
+			2.4,
+			0.1,
+			171.77,
+			0.17
+		],
+		"id": "in_CB_CH",
+		"name": "in_CB_CH"
+	},
+	{
+		"at": [
+			267.32,
+			0.1,
+			-325.1,
+			-3.05
+		],
+		"id": "in_CB_CM",
+		"name": "in_CB_CM"
+	},
+	{
+		"at": [
+			191.78,
+			-4.1,
+			-73.61,
+			0.04
+		],
+		"id": "in_CB_FH",
+		"name": "in_CB_FH"
+	},
+	{
+		"at": [
+			-564.76,
+			0.1,
+			93.81,
+			0.17
+		],
+		"id": "in_CB_FM",
+		"name": "in_CB_FM"
+	},
+	{
+		"at": [
+			328.5,
+			-3.9,
+			-49.0,
+			1.66
+		],
+		"id": "in_CB_HS",
+		"name": "in_CB_HS"
+	},
+	{
+		"at": [
+			319.34,
+			0.1,
+			-8.13,
+			-1.86
+		],
+		"id": "in_CB_JH",
+		"name": "in_CB_JH"
+	},
+	{
+		"at": [
+			-283.76,
+			0.1,
+			34.49,
+			1.67
+		],
+		"id": "in_CB_LAW",
+		"name": "in_CB_LAW"
+	},
+	{
+		"at": [
+			-132.81,
+			0.1,
+			19.67,
+			-1.34
+		],
+		"id": "in_CB_MU",
+		"name": "in_CB_MU"
+	},
+	{
+		"at": [
+			262.2,
+			-3.9,
+			-79.26,
+			-1.49
+		],
+		"id": "in_CB_PE",
+		"name": "in_CB_PE"
+	},
+	{
+		"at": [
+			-28.89,
+			38.1,
+			-68.83,
+			-0.23
+		],
+		"id": "in_CB_RT",
+		"name": "in_CB_RT"
+	},
+	{
+		"at": [
+			149.34,
+			0.1,
+			-12.61,
+			1.19
+		],
+		"id": "in_CB_SR",
+		"name": "in_CB_SR"
+	},
+	{
+		"at": [
+			-625.6,
+			0.1,
+			62.74,
+			1.78
+		],
+		"id": "in_CB_TA",
+		"name": "in_CB_TA"
+	},
+	{
+		"at": [
+			-366.02,
+			-4.1,
+			93.94,
+			-2.95
+		],
+		"id": "in_CB_UR",
+		"name": "in_CB_UR"
+	},
+	{
+		"at": [
+			152.46,
+			0.1,
+			-121.13,
+			1.67
+		],
+		"id": "in_CB_WH",
+		"name": "in_CB_WH"
+	},
+	{
+		"at": [
+			373.29,
+			0.1,
+			-142.34,
+			-2.48
+		],
+		"id": "in_G_EG",
+		"name": "in_G_EG"
+	},
+	{
+		"at": [
+			373.29,
+			9.1,
+			-142.34,
+			-2.48
+		],
+		"id": "in_G_EG",
+		"name": "in_G_EG_roof"
+	},
+	{
+		"at": [
+			-395.28,
+			0.1,
+			-27.45,
+			-2.63
+		],
+		"id": "in_G_WG",
+		"name": "in_G_WG"
+	},
+	{
+		"at": [
+			-395.28,
+			11.1,
+			-27.45,
+			-2.63
+		],
+		"id": "in_G_WG",
+		"name": "in_G_WG_roof"
+	},
+	{
+		"at": [
+			275.88,
+			3.3,
+			143.36,
+			-2.51
+		],
+		"id": "in_HOUSING_EC",
+		"name": "in_HOUSING_EC"
+	},
+	{
+		"at": [
+			-330.69,
+			3.3,
+			171.79,
+			1.16
+		],
+		"id": "in_HOUSING_EDGE",
+		"name": "in_HOUSING_EDGE"
+	},
+	{
+		"at": [
+			256.56,
+			3.3,
+			36.76,
+			2.42
+		],
+		"id": "in_HOUSING_FENN",
+		"name": "in_HOUSING_FENN"
+	},
+	{
+		"at": [
+			-849.7,
+			3.3,
+			199.83,
+			-0.63
+		],
+		"id": "in_HOUSING_GRAND",
+		"name": "in_HOUSING_GRAND"
+	},
+	{
+		"at": [
+			33.31,
+			3.3,
+			-218.02,
+			1.1
+		],
+		"id": "in_HOUSING_LANGSTON",
+		"name": "in_HOUSING_LANGSTON"
+	},
+	{
+		"at": [
+			-197.08,
+			11.46,
+			146.53,
+			0.95
+		],
+		"id": "in_HOUSING_LOFTS",
+		"name": "in_HOUSING_LOFTS"
+	},
+	{
+		"at": [
+			-439.68,
+			3.3,
+			186.77,
+			-2.01
+		],
+		"id": "in_HOUSING_LUMEN",
+		"name": "in_HOUSING_LUMEN"
+	},
+	{
+		"at": [
+			-325.96,
+			3.3,
+			-465.32,
+			1.52
+		],
+		"id": "in_HOUSING_TOWERPRESS",
+		"name": "in_HOUSING_TOWERPRESS"
+	},
+	{
+		"at": [
+			574.88,
+			3.3,
+			-12.44,
+			-0.73
+		],
+		"id": "in_HOUSING_USTUDIOS",
+		"name": "in_HOUSING_USTUDIOS"
+	},
+	{
+		"at": [
+			-35.86,
+			0.1,
+			-75.17,
+			2.15
+		],
+		"id": "in_LB_MSL",
+		"name": "in_LB_MSL"
+	},
+	{
+		"at": [
+			-186.48,
+			0.1,
+			145.41,
+			-2.32
+		],
+		"id": "in_LOFTS_1900",
+		"name": "in_LOFTS_1900"
+	},
+	{
+		"at": [
+			117.1,
+			0.1,
+			99.44,
+			0.87
+		],
+		"id": "in_R_ahroma",
+		"name": "in_R_ahroma"
+	},
+	{
+		"at": [
+			-54.73,
+			0.1,
+			121.25,
+			-2.26
+		],
+		"id": "in_R_bombay",
+		"name": "in_R_bombay"
+	},
+	{
+		"at": [
+			-311.47,
+			0.1,
+			159.2,
+			-0.67
+		],
+		"id": "in_R_dunkin",
+		"name": "in_R_dunkin"
+	},
+	{
+		"at": [
+			56.18,
+			0.1,
+			-174.28,
+			-2.34
+		],
+		"id": "in_R_pizzahut",
+		"name": "in_R_pizzahut"
+	},
+	{
+		"at": [
+			-228.85,
+			0.1,
+			147.63,
+			2.54
+		],
+		"id": "in_R_rascal",
+		"name": "in_R_rascal"
+	},
+	{
+		"at": [
+			-415.57,
+			0.1,
+			135.03,
+			0.89
+		],
+		"id": "in_R_sittoos",
+		"name": "in_R_sittoos"
+	},
+	{
+		"at": [
+			133.09,
+			0.1,
+			95.8,
+			-0.62
+		],
+		"id": "in_R_subway",
+		"name": "in_R_subway"
+	},
+	{
+		"at": [
+			-718.28,
+			0.1,
+			225.3,
+			-2.22
+		],
+		"id": "in_R_yourstruly",
+		"name": "in_R_yourstruly"
+	},
+	{
+		"at": [
+			65.67,
+			0.1,
+			-174.18,
+			2.67
+		],
+		"id": "in_R_yum",
+		"name": "in_R_yum"
+	},
+	{
+		"at": [
+			-9.89,
+			9.35,
+			10.15,
+			2.15
+		],
+		"id": "in_SC_hall",
+		"name": "in_SC_hall"
+	},
+	{
+		"at": [
+			-152.5,
+			0.1,
+			361.0,
+			2.19
+		],
+		"id": "in_WC_arena",
+		"name": "in_WC_arena"
+	},
+	{
+		"at": [
+			-439.989990234375,
+			0.1,
+			179.029998779297,
+			3.93
+		],
+		"id": "in_HOUSING_lumen",
+		"name": "lumen_leasing"
+	},
+	{
+		"at": [
+			-49.63,
+			0.15,
+			117.89,
+			2.52
+		],
+		"id": "in_R_bombay",
+		"name": "bombay_chaat"
+	},
+	{
+		"at": [
+			0.86,
+			9.35,
+			32.29,
+			1.57
+		],
+		"id": "in_SC_hall",
+		"name": "sc_atrium_floor3"
+	}
+]

@@ -23,7 +23,7 @@ extends Node
 ## "card access" times only where a CSU page says students' cards open that door (hours.gd student_card: the
 ## Innerlink's access points 6 am to midnight, the library). Without the module, Berkman's posted hours are built in.
 
-const PLAYER_MASK := 1 | 4 | 16 | 32      # outdoors, interiors, loose things (sc_physics.gd), people (crowds)
+const PLAYER_MASK := 1 | 4 | 16 | 32 | 64 # outdoors, interiors, loose things (sc_physics.gd), people (crowds), stair ramps
 const CAMERA_MASK := 1 | 4
 const GATE_TICK := 0.2
 const SHOW_NEAR := 20.0          # interiors drawn (and the shell opened at the door) within this of an entrance
@@ -37,9 +37,12 @@ var zone_label: Label
 var lift_bar: HBoxContainer
 var inside := false
 var outdoor_on := true
+var outdoor_near := false   # an open zone: outdoors drawn, but only OPEN_ZONE_DRAW m of it and no sun shadows
+const OPEN_ZONE_DRAW := 160.0
 var labels := false             # ?labels: show what each space is built from (hidden by default, owner 3 Dec)
 var show_all := false            # --inside: show every loaded interior (screenshots with a fixed camera)
 var _shadows := true
+var _near_at := Vector3.ZERO
 var _lift: Node3D                # the elevator whose landing or car the player is at
 var _lift_floor := -1            # the landing floor, or -1 inside the car
 var _closed := false
@@ -210,7 +213,7 @@ func _tick() -> void:
 	# Where we are: the zone decides whether the outdoor world is drawn.
 	var zone := _zone(p) if inside else {}
 	if inside and not zone.is_empty():
-		_set_outdoor(bool(zone.get("open", false)))
+		_set_outdoor(bool(zone.get("open", false)), true, p)
 	elif not inside:
 		_set_outdoor(true)
 	if not show_all:
@@ -296,18 +299,25 @@ func set_inside(into: bool) -> void:
 
 
 ## Hide or show the outdoor world: streamed outdoor chunks, the ground plane, sun shadows.
-func _set_outdoor(on: bool) -> void:
-	if on == outdoor_on:
+## Open zones (near = true): the outdoors is seen through glass, so only the near city is drawn and the sun casts no
+## shadows; that keeps the Student Center atrium and the garage decks at 60 fps in Chrome.
+func _set_outdoor(on: bool, near := false, at := Vector3.ZERO) -> void:
+	near = near and on
+	if on == outdoor_on and near == outdoor_near and (not near or at.distance_to(_near_at) < 20.0):
 		return
+	var shadows_were := outdoor_on and not outdoor_near
 	outdoor_on = on
-	streamer.set_outdoor(on)
+	outdoor_near = near
+	_near_at = at
+	streamer.set_outdoor(on, OPEN_ZONE_DRAW if near else 0.0, at)
 	if ground:
 		ground.visible = on
 	if sun:
-		if not on:
+		var shadows_now := on and not near
+		if shadows_were and not shadows_now:
 			_shadows = sun.shadow_enabled
 			sun.shadow_enabled = false
-		else:
+		elif shadows_now and not shadows_were:
 			sun.shadow_enabled = _shadows
 
 

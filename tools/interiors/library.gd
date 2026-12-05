@@ -326,7 +326,7 @@ func _f1(y: float) -> void:
 	_carpet_squares(-29.0, N + 6.0, -11.0, N + 9.0, y)
 	_keep.append(Rect2(-29.0, N + 6.0, 18.0, 3.0))
 	var gs := Transform3D(Basis(), Vector3(-20.0, y, N + 7.6))
-	P.K.wall_sign(gs, ["Group Study Center · RT 100A-E"], {"y": 2.75, "hang": true, "w": 2.4})
+	P.K.wall_sign(gs, ["Group Study Center · RT 100A-E"], {"y": 2.75, "hang": true, "w": 2.4, "to": _to_ceil(y)})
 	var lz := Parts.rect(-10.6, N, -3.2, N + 8.8)
 	_carpet_squares(-10.6, N, -3.2, N + 8.8, y)
 	_cafe_tables(-10.6, N + 0.8, -3.2, N + 8.8, y)
@@ -344,7 +344,7 @@ func _f1(y: float) -> void:
 	for i in 3:
 		_print_station(Vector2(-8.0 + i * 1.3, -12.4), y)
 	var ps := Kit.on_wall(Vector2(-9, -12.4), Vector2(-3, -12.4), 3.0, y, Vector2(-5, 0))
-	P.K.wall_sign(ps * Transform3D(Basis(), Vector3(0, 0, -0.04)), ["Print stations"], {"y": 2.3, "hang": true, "w": 1.3})
+	P.K.wall_sign(ps * Transform3D(Basis(), Vector3(0, 0, -0.04)), ["Print stations"], {"y": 2.3, "hang": true, "w": 1.3, "to": _to_ceil(y)})
 	_keep.append(Rect2(-9.0, -13.2, 5.6, 1.6))
 	# RT 102 (staff office) and RT 103 Assistive Technology Learning Center.
 	_room(Parts.rect(6.0, N, 10.0, N + 5.6), y, "s", 2.0, "RT 102", "staff", 0, "solid", "office",
@@ -370,7 +370,7 @@ func _f1(y: float) -> void:
 	for i in 3:
 		var p := Vector3(6.5 + i * 1.6, y, -5.0)
 		P.box(p + Vector3(-0.3, 0, -0.25), p + Vector3(0.3, 1.0, 0.25), 0x4a4c4e, true)
-		_multi("computer", p + Vector3(0, 0.3, 0.05), 0.0)
+		_multi("computer", p + Vector3(0, 0.26, 0.05), 0.0)       # on the 1.0 m stand (the prop's top is at 0.74)
 	_keep.append(Rect2(5.6, -5.6, 5.0, 1.2))
 	P.zone(Parts.rect(5.0, -6.0, 11.5, -4.0), y - 0.5, y + 4.0, "Quick look-up terminals (floor 1 plan, L3: verified that they are here); the stands placed by rule.", OPEN_FLOORS)
 	# South-east: the second Library Connection Lounge (carpet squares) with lounge seating, staff offices 110A to G.
@@ -768,7 +768,12 @@ func _room(rc: PackedVector2Array, y: float, side: String, t: float, num: String
 			P.K.place("desk_instructor", Transform3D(Basis(), Vector3(ctr.x, y, ctr.y)))
 			if bw != "":
 				P.K.box(board, Vector3(-1.2, 0.9, 0), Vector3(1.2, 2.3, 0.03), 0x1a1c1e)
-			P.K.rows("chair_class", Transform3D(Basis(Vector3.UP, PI / 2.0), Vector3(x0 + 2.0, y, ctr.y - 1.6)), 4, 2, 0.8, 1.4)
+			# Rows of chairs, only those inside the room (two stood outside it in a small room: furniture check).
+			for i in 4:
+				for j in 2:
+					var cp := Vector3(x0 + 2.0 + j * 1.4, y, ctr.y - 1.6 - i * 0.8)
+					if cp.x > x0 + 0.4 and cp.x < x1 - 0.4 and cp.z > z0 + 0.4 and cp.z < z1 - 0.4:
+						P.K.place("chair_class", Transform3D(Basis(Vector3.UP, PI / 2.0), cp))
 		"lounge":
 			for i in 2:
 				P.K.place("chair_lounge", Transform3D(Basis(Vector3.UP, PI * i), Vector3(ctr.x, y, ctr.y + (1.0 if i == 0 else -1.0) * -1.0)))
@@ -825,7 +830,7 @@ func _counter(c: Vector2, w: float, d: float, y: float, name: String) -> void:
 	P.box(Vector3(c.x - w / 2 - 0.05, y + 1.05, c.y - d / 2 - 0.05), Vector3(c.x + w / 2 + 0.05, y + 1.1, c.y + d / 2 + 0.1), 0xe0dcd2)
 	P.box(Vector3(c.x - w / 2, y + 0.1, c.y + d / 2), Vector3(c.x + w / 2, y + 0.9, c.y + d / 2 + 0.01), 0x8a5a38)
 	var at := Transform3D(Basis(), Vector3(c.x, y, c.y + d / 2 + 0.5))
-	P.K.wall_sign(at, [name], {"y": 2.5, "hang": true, "w": maxf(1.4, name.length() * 0.065 + 0.3)})
+	P.K.wall_sign(at, [name], {"y": 2.5, "hang": true, "w": maxf(1.4, name.length() * 0.065 + 0.3), "to": _to_ceil(y)})
 	for x in [c.x - w / 4, c.x + w / 4]:
 		_multi("chair_b", Vector3(x, y, c.y - d / 2 - 0.6), 0.0)
 
@@ -891,7 +896,7 @@ func _cubicle(c: Vector2, y: float) -> void:
 func _whiteboard(p: Vector3, yaw: float) -> void:
 	var xf := Transform3D(Basis(Vector3.UP, yaw), p)
 	P.K.box(xf, Vector3(-0.9, 0.8, -0.02), Vector3(0.9, 1.95, 0.02), 0xf6f6f4)
-	for x in [-0.95, 0.95]:
+	for x in [-0.92, 0.92]:                  # the uprights hold the board's edges (they stood 3 cm off them)
 		P.K.box(xf, Vector3(x - 0.02, 0, -0.02), Vector3(x + 0.02, 2.0, 0.02), Kit.METAL)
 		P.K.box(xf, Vector3(x - 0.03, 0, -0.3), Vector3(x + 0.03, 0.04, 0.3), Kit.METAL)
 	P.K._box_faces(xf, Vector3(-1.0, 0, -0.3), Vector3(1.0, 2.0, 0.3))
@@ -1007,11 +1012,23 @@ func _slice(calls: Array, i: int, n: int) -> String:
 	return calls[a] if a == b else "%s - %s" % [calls[a], calls[b]]
 
 
+## The floor (index into LV) at height y, and the hung signs' top there: the ceiling grid (LV[f + 1] - 0.6), local to y.
+func _level_of(y: float) -> int:
+	for k in LV.size():
+		if absf(float(LV[k]) - y) < 0.05:
+			return k
+	return 0
+
+
+func _to_ceil(y: float) -> float:
+	return float(LV[_level_of(y) + 1]) - 0.6 - y
+
+
 ## A hanging green sign over a stack aisle, readable both ways.
 func _bank_sign(p: Vector3, lines: Array, yaw: float) -> void:
-	var f := LV.find(p.y)
+	var f := _level_of(p.y)        # (not LV.find: p.y is a 32-bit float, 8.6 is not found and it hung under floor 1)
 	var at := Transform3D(Basis(Vector3.UP, yaw), p)
-	P.K.wall_sign(at, lines, {"y": LV[f + 1] - 0.6 - 0.42 - 0.62 - p.y, "hang": true, "w": 3.6})
+	P.K.wall_sign(at, lines, {"y": LV[f + 1] - 0.6 - 0.42 - 0.62 - p.y, "hang": true, "w": 3.6, "to": LV[f + 1] - 0.6 - p.y})
 
 
 ## A lounge corner: lounge chairs round low tables, in rows.
@@ -1107,7 +1124,7 @@ func _fixtures(f: int) -> void:
 	P.K.clock(Kit.on_wall(Vector2(STAIR[0], STAIR[3]), Vector2(STAIR[2], STAIR[3]), 2.3, y, Vector2(15, 20)), {"y": 2.5, "live": true})
 	# Exit signs hung over the main aisles towards the stair.
 	for x in [-30.0, 0.0, 25.0]:
-		P.K.exit_sign(Transform3D(Basis(Vector3.UP, PI / 2.0), Vector3(x, y, 8.0)), {"y": LV[f + 1] - LV[f] - 0.6 - 0.25 - 0.42, "hang": true})
+		P.K.exit_sign(Transform3D(Basis(Vector3.UP, PI / 2.0), Vector3(x, y, 8.0)), {"y": LV[f + 1] - LV[f] - 0.6 - 0.25 - 0.42, "hang": true, "to": LV[f + 1] - LV[f] - 0.6})
 
 
 # --- multimesh props of this chunk -----------------------------------------------------------------------------------

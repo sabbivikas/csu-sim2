@@ -38,6 +38,12 @@ const BIKE_REACH := 4.0
 const NET_DROP := 3.0           # the safety net: this far below the last floor stood on puts the player back there
 const WORLD_BOTTOM := -30.0     # or below this (the deepest basement floor is at -4.2 m)
 const WALL_MASK := 1 | 4        # what the wall, ledge and camera rays see (not people or loose things)
+## Stairs (owner, 4 Dec 2026): the player walks the invisible ramp under every drawn flight (layer 64), never the
+## steps' edges; the treads' own collision (layer 128) is for the feet (animation foot rays), not the capsule.
+const STAIR_RAMP_LAYER := 64
+const MASK := 1 | 4 | 16 | 32 | STAIR_RAMP_LAYER    # outdoors, interiors, loose things, people, stair ramps
+const SNAP := 0.5               # floor snap: stays on a ramp going down it at a sprint (no airborne hop)
+const MAX_SLOPE := 45.0         # degrees: the steepest stair ramp is 36.9 (Berkman stage steps, 22.5 cm up each 30 cm)
 
 ## action -> physical keycode (old settings.js ACTIONS defaults; web codes KeyW... map to these).
 const DEFAULT_KEYS := {"forward": KEY_W, "back": KEY_S, "left": KEY_A, "right": KEY_D, "sprint": KEY_SHIFT,
@@ -48,6 +54,7 @@ const EXTRAS := ["doubleJump", "glider", "swing", "wallRun", "ledgeGrab", "charg
 
 var yaw := 0.0
 var pitch := -0.25
+var _cam_y := 0.0               # the camera's smoothed height (world y of the feet it follows)
 var cam: Camera3D
 var arm: SpringArm3D
 var stick := Vector2.ZERO       # touch stick: x right, y down (back); length past 1.15 runs
@@ -95,6 +102,7 @@ var _rope_min := 0.0
 var _sv := Vector3.ZERO         # swing velocity
 var _rope: MeshInstance3D
 var _driven := false
+var _launched := false          # a jump this step: the one upward speed kept on the floor
 var _last_out := Vector3.ZERO   # last place outdoors on the ground (the bike is left here when you walk in)
 var _stick_id := -1
 var _stick_origin := Vector2.ZERO
@@ -132,7 +140,7 @@ func _ready() -> void:
 	arm.shape = probe
 	arm.add_excluded_object(get_rid())
 	collision_layer = 2                # the player's own layer (nothing else needs to hit it)
-	collision_mask = 1 | 4 | 16 | 32   # one collision world: outdoors, interiors, loose things, people
+	collision_mask = MASK              # one collision world: outdoors, interiors, loose things, people, stair ramps
 	arm.collision_mask = WALL_MASK
 	_pivot.add_child(arm)
 	cam = Camera3D.new()
@@ -140,8 +148,11 @@ func _ready() -> void:
 	cam.far = 16000.0
 	cam.fov = 70.0
 	arm.add_child(cam)
-	floor_snap_length = 0.45
-	floor_max_angle = deg_to_rad(45.0)
+	floor_snap_length = SNAP
+	floor_max_angle = deg_to_rad(MAX_SLOPE)
+	floor_constant_speed = true        # the same speed up and down a ramp
+	floor_stop_on_slope = true
+	floor_block_on_wall = true
 	_ray.exclude = [get_rid()]
 	# The bike: parked beside the spawn as in the old game (spawn + 1.6 m), leaning on its stand.
 	bike = Bike.new()
@@ -289,6 +300,7 @@ func jump() -> void:
 			return
 	if is_on_floor():
 		velocity.y = JUMP
+		_launched = true
 		_air_jumps = again
 	elif _air_jumps > 0:                # the Extras double jump
 		velocity.y = AIR_JUMP
@@ -514,6 +526,7 @@ func _move(dt: float, f: float, s: float, moving: bool, sprint: bool, want: floa
 	elif charge > 0.0:
 		if on_floor and not riding:
 			velocity.y = JUMP + charge * 13.0
+			_launched = true
 			on_floor = false
 			_air_jumps = 1 if extras.doubleJump else 0
 		charge = 0.0
@@ -562,7 +575,9 @@ func _move(dt: float, f: float, s: float, moving: bool, sprint: bool, want: floa
 			speed = 0.0
 			return
 	gliding = false
-	if on_floor and velocity.y <= 0.0:
+	# On the floor and not jumping: no vertical speed of our own. Walking up a ramp (the stairs) the slide leaves an
+	# upward speed in velocity; kept, it carried the body on over the top landing's edge (a bounce at a sprint).
+	if on_floor and (velocity.y <= 0.0 or not _launched):
 		velocity.y = 0.0
 	else:
 		if toy == "wallrun":
@@ -574,6 +589,12 @@ func _move(dt: float, f: float, s: float, moving: bool, sprint: bool, want: floa
 			gliding = true
 	var was_floor := on_floor
 	move_and_slide()
+	# Over the top of a ramp (a flight's head) the step's motion carries on along the slope for the rest of the
+	# frame, up into the air by a few mm, and the next frame's snap pulled it down: a bounce. Snap at once.
+	if was_floor and not _launched and is_on_floor() and test_move(global_transform, Vector3(0, -SNAP, 0), _col) \
+			and _col.get_normal().y >= cos(floor_max_angle) and _col.get_travel().y < -0.001:
+		global_position += _col.get_travel()
+	_launched = false
 	if is_on_wall() and was_floor and hv.length() > 0.1:
 		if not _step_up(hv * dt) and riding:
 			speed *= 0.6                                       # a bike that hits a wall loses its speed
@@ -699,12 +720,21 @@ func _ledge_ahead() -> float:
 
 func _camera(dt: float) -> void:
 	_pivot.rotation = Vector3(pitch, yaw, 0)
+	# The camera's height follows the body smoothly: a step-up or a landing moves the body at once, the view eases
+	# after it (never more than 0.35 m behind; a teleport snaps).
+	var gy := global_position.y
+	if absf(gy - _cam_y) > 1.0:
+		_cam_y = gy
+	else:
+		_cam_y += (gy - _cam_y) * minf(1.0, dt * 14.0)
+		_cam_y = clampf(_cam_y, gy - 0.35, gy + 0.35)
+	var lag := _cam_y - gy
 	if first_person:
-		_pivot.position.y = EYE_BIKE if riding else EYE
+		_pivot.position.y = (EYE_BIKE if riding else EYE) + lag
 		arm.position = Vector3.ZERO
 		arm.spring_length = 0.0
 	else:
-		_pivot.position.y = CAM_TARGET
+		_pivot.position.y = CAM_TARGET + lag
 		var want := (CAM_DIST_BIKE if riding else CAM_DIST) + (0.9 if _portrait else 0.0)
 		if indoor:
 			want = minf(want, CAM_DIST_INDOOR)

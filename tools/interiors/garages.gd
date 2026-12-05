@@ -107,7 +107,9 @@ func _build(code: String) -> Dictionary:
 			if i < ys.size() - 1:
 				P.K.ceiling(r, ys[i + 1] - 0.36, "plain", SOFFIT)
 		var lc := Vector2((c[0] + lf[0]) / 2.0, (lf[1] + lf[3]) / 2.0)
-		P.box(Vector3(lc.x - 0.3, y + 2.55, lc.y - 0.3), Vector3(lc.x + 0.3, y + 2.57, lc.y + 0.3), 0xffffff, false, 1.8)
+		if i < ys.size() - 1:          # on the core's ceiling (it hung under it); none on the roof level
+			var cy: float = ys[i + 1] - 0.36
+			P.box(Vector3(lc.x - 0.3, cy - 0.02, lc.y - 0.3), Vector3(lc.x + 0.3, cy, lc.y + 0.3), 0xffffff, false, 1.8)
 		var at := Kit.on_wall(Vector2(lf[0], lf[1]), Vector2(lf[0], lf[3]), (lf[3] - lf[1]) / 2.0, y, -1)
 		P.K.wall_sign(at * Transform3D(Basis(), Vector3(0, 0, 0.0)), ["Level %d%s" % [i + 1, " · Innerlink" if i == g.access else ""]],
 			{"y": 2.62, "w": 0.9})
@@ -202,21 +204,24 @@ func _level(code: String, i: int) -> void:
 	if not top:
 		var yc: float = ys[i + 1] - 0.42
 		var z := z0 + 1.2
-		var stub_v: bool = code == "WG" and i == g.access
+		# Stems and girders stop at the core's and the access vestibule's walls (they ran on through them into the
+		# stair and the vestibule: furniture check, 4 Dec 2026).
+		var obst := _beam_obstacles(code, i)
 		while z < z1:
 			for span in [[x0, b[3]], [b[4], x1]]:
-				if stub_v and z > stub.y - 0.8 and span[0] == b[4]:     # not through the access vestibule
-					P.box(Vector3(span[0], yc - 0.5, z - 0.1), Vector3(stub.x - 1.9, yc, z + 0.1), SOFFIT)
-					P.box(Vector3(stub.x + 1.9, yc - 0.5, z - 0.1), Vector3(span[1], yc, z + 0.1), SOFFIT)
-					continue
-				P.box(Vector3(span[0], yc - 0.5, z - 0.1), Vector3(span[1], yc, z + 0.1), SOFFIT)
+				for seg in _clip(span[0], span[1], obst, func(r: Rect2) -> bool: return z + 0.1 > r.position.y and z - 0.1 < r.end.y, true):
+					for sg in _in_outline(Vector2(seg[0], z), Vector2(seg[1], z), 0.25):
+						P.box(Vector3(sg[0].x, yc - 0.5, z - 0.1), Vector3(sg[1].x, yc, z + 0.1), SOFFIT)
 			z += 2.4
 		for xg in [b[2], b[5]]:
-			P.box(Vector3(xg - 0.3, yc - 0.75, z0), Vector3(xg + 0.3, yc, z1), SOFFIT)
+			for seg in _clip(z0, z1, obst, func(r: Rect2) -> bool: return xg + 0.3 > r.position.x and xg - 0.3 < r.end.x, false):
+				for sg in _in_outline(Vector2(xg, seg[0]), Vector2(xg, seg[1]), 0.45):
+					P.box(Vector3(xg - 0.3, yc - 0.75, sg[0].y), Vector3(xg + 0.3, yc, sg[1].y), SOFFIT)
 		for xa in [(b[1] + b[2]) / 2.0, (b[4] + b[5]) / 2.0]:
 			var zl := z0 + 4.0
 			while zl < z1 - 2.0:
-				P.box(Vector3(xa - 0.12, yc - 0.62, zl - 0.6), Vector3(xa + 0.12, yc - 0.55, zl + 0.6), 0xfff8ea, false, 1.9)
+				# On the soffit between the tees (they hung in the air 0.55 m under it).
+				P.box(Vector3(xa - 0.12, yc - 0.07, zl - 0.6), Vector3(xa + 0.12, yc, zl + 0.6), 0xfff8ea, false, 1.9)
 				zl += 8.1
 	# The ramp up to the next level, walled from the aisles (rule: a straight ramp in the middle strip).
 	if not top:
@@ -225,10 +230,10 @@ func _level(code: String, i: int) -> void:
 		P.ramp(b[3], b[4], rz1 - 0.001, y - 0.42 + 0.0, rz0 - 0.001, y1 - 0.42, SOFFIT, 1.0, false)
 		for xw in [b[3], b[4]]:
 			P.K.wall(Vector2(xw, rz0), Vector2(xw, rz1), y, y1 - 0.42, SPANDREL, [], true)
-		# Arrows painted on the ramp.
-		for zz in [rz1 - 4.0, (rz0 + rz1) / 2.0]:
-			var t: float = (rz1 - zz) / (rz1 - rz0)
-			var yy: float = lerpf(y, y1, t) + 0.02
+		# An arrow painted on the deck at the ramp's foot (they were flat boxes over the sloping ramp, in the air at one
+		# end: furniture check, 4 Dec 2026).
+		for zz in [rz1 + 2.2]:
+			var yy: float = y + 0.01
 			var xm: float = (b[3] + b[4]) / 2.0
 			P.box(Vector3(xm - 0.12, yy - 0.01, zz - 1.2), Vector3(xm + 0.12, yy, zz + 0.4), LINE)
 			P.K.k.add_tri(Vector3(xm - 0.45, yy, zz - 1.2), Vector3(xm + 0.45, yy, zz - 1.2), Vector3(xm, yy, zz - 2.0), LINE, 0.0, 1.0, Vector3.UP)
@@ -237,16 +242,18 @@ func _level(code: String, i: int) -> void:
 		for xw in [b[3], b[4]]:
 			P.K.wall(Vector2(xw, rz0 + 1.5), Vector2(xw, rz1), y, y + 1.07, SPANDREL)
 		P.K.wall(Vector2(b[3], rz1), Vector2(b[4], rz1), y, y + 1.07, SPANDREL)
+		P.K.note = " [roof lamp]"       # 7.5 m poles in the open air over the roof (the roof zone is lower)
 		for zp in [z0 + 10.0, 0.0, z1 - 10.0]:
 			for xp in [b[1] + 0.4, b[5] - 0.4]:
 				P.K.k.add_cyl(Vector3(xp, y, zp), Vector3(xp, y + 7.5, zp), 0.09, 0.07, 0x7a7c7e, 6)
 				P.box(Vector3(xp - 0.35, y + 7.5, zp - 0.2), Vector3(xp + 0.35, y + 7.7, zp + 0.2), 0x55585a)
 				P.box(Vector3(xp - 0.3, y + 7.48, zp - 0.15), Vector3(xp + 0.3, y + 7.5, zp + 0.15), 0xfff4dc, false, 1.9)
+		P.K.note = ""
 	# Perimeter: spandrel wall 1.07 m on every level, brick piers at the corners, the top rail on the roof.
 	var gaps := []
 	if i == 0:
 		gaps.append([g.mouth, 3.1])
-		gaps.append([g.ped, 0.95])
+		gaps.append([g.ped, 1.7])      # the brick door wall (_ped_door) is 3.2 m wide: the cap ran into it
 	if i == g.access and code == "WG":
 		gaps.append([stub + Vector2(0, 1.3), 1.85])
 	if code == "EG" and i == 2:
@@ -284,6 +291,28 @@ func _level(code: String, i: int) -> void:
 		for sp in spans:
 			if sp[1] - sp[0] > 0.01:
 				P.K.box(cap_at, Vector3(sp[0], 1.07, -0.12), Vector3(sp[1], 1.12, 0.12), g.top_rail if top else SPANDREL)
+			if top and sp[1] - sp[0] > 0.3:
+				# The roof: a metal pipe rail on the parapet (G5-2 shows a thin rail above the roof band; its height,
+				# 0.4 m over the cap, is by eye: approximate). Its collision is a plain sheet 1.1-1.55 m: the 1.12 m cap
+				# alone was jumped onto and walked off (fuzz, East Garage roof by the Innerlink stub, 4 Dec 2026).
+				var ta: float = maxf(sp[0], 0.0)
+				var tb: float = minf(sp[1], L)
+				var yr := y + 1.52
+				var n_post := maxi(1, int(ceil((tb - ta) / 1.8)))
+				for k in n_post + 1:
+					var pp: Vector2 = a + dir * lerpf(ta + 0.05, tb - 0.05, float(k) / n_post)
+					P.K.k.add_cyl(Vector3(pp.x, y + 1.12, pp.y), Vector3(pp.x, yr, pp.y), 0.025, 0.025, Kit.METAL, 6)
+				var q0: Vector2 = a + dir * ta
+				var q1: Vector2 = a + dir * tb
+				for yy in [yr, y + 1.33]:
+					P.K.k.add_cyl(Vector3(q0.x, yy, q0.y), Vector3(q1.x, yy, q1.y), 0.024, 0.024, Kit.METAL, 6)
+				P.K.faces.append_array(PackedVector3Array([Vector3(q0.x, y + 1.1, q0.y), Vector3(q1.x, y + 1.1, q1.y), Vector3(q1.x, y + 1.55, q1.y),
+					Vector3(q0.x, y + 1.1, q0.y), Vector3(q1.x, y + 1.55, q1.y), Vector3(q0.x, y + 1.55, q0.y)]))
+				# Above it, to 3.6 m, a sheet for the player only (layer 64, Kit.RAMP_LAYER: not the camera's or the
+				# ledge rays' 1|4): a double jump (0.97 + 0.82 m) or a hop off the 1.4 m corner block landed on the
+				# 1.55 m sheet's top edge and walked off the roof (fuzz, East Garage roof, 4 Dec 2026, night).
+				P.K.ramp_faces.append_array(PackedVector3Array([Vector3(q0.x, y + 1.55, q0.y), Vector3(q1.x, y + 1.55, q1.y), Vector3(q1.x, y + 3.6, q1.y),
+					Vector3(q0.x, y + 1.55, q0.y), Vector3(q1.x, y + 3.6, q1.y), Vector3(q0.x, y + 3.6, q0.y)]))
 		if i == 0 and opens.is_empty():
 			# Level 1: grey ribbed panels part way up between the columns (G4), open above.
 			var n := int(L / 8.1)
@@ -294,10 +323,10 @@ func _level(code: String, i: int) -> void:
 				var tb := (k + 0.85) * L / maxf(n, 1)
 				var pa := a.lerp(c, ta / L)
 				var pb := a.lerp(c, tb / L)
-				P.K.wall(pa, pb, y + 1.07, y + 2.6, 0x8e9092, [], true, 1.0)
+				P.K.wall(pa, pb, y + 1.12, y + 2.6, 0x8e9092, [], true, 1.0)      # on the cap
 	var cen := Vector2((x0 + x1) / 2.0, (z0 + z1) / 2.0)
 	for a in [Vector2(x0, z0), Vector2(x1, z0), Vector2(x1, z1), Vector2(x0, z1)]:
-		var q: Vector2 = a + (cen - a).sign() * 1.0
+		var q: Vector2 = a + (cen - a).sign() * 1.1      # 10 cm in: the outline's corners are not square
 		if _in_core(q) or not Geometry2D.is_point_in_polygon(q, outline):
 			continue
 		var h: float = (ys[i + 1] - y) if not top else 1.4
@@ -312,7 +341,10 @@ func _level(code: String, i: int) -> void:
 			var zc := z0 + 8.5
 			var n := 0
 			while zc < z1 - 7.5:
-				if not _in_core(Vector2(cx, zc)) and Geometry2D.is_point_in_polygon(Vector2(cx, zc), outline):
+				var inside := true             # the whole column with its band inside the outline (one stood 4 cm out)
+				for dq in [Vector2(-0.4, -0.4), Vector2(0.4, -0.4), Vector2(0.4, 0.4), Vector2(-0.4, 0.4)]:
+					inside = inside and Geometry2D.is_point_in_polygon(Vector2(cx, zc) + dq, outline)
+				if not _in_core(Vector2(cx, zc)) and inside:
 					P.box(Vector3(cx - 0.3, y, zc - 0.3), Vector3(cx + 0.3, y + hcol, zc + 0.3), COLUMN, true)
 					P.box(Vector3(cx - 0.31, y + 1.55, zc - 0.31), Vector3(cx + 0.31, y + 2.25, zc + 0.31), TEAL)
 					if n % 4 == 1 and ci in [1, 2]:
@@ -364,27 +396,86 @@ func _level(code: String, i: int) -> void:
 		var a3 := Vector3(pc.x - side.x * 3.0, yb, pc.y - side.y * 3.0)
 		var b3 := Vector3(pc.x + side.x * 3.0, yb, pc.y + side.y * 3.0)
 		var bas := Basis(Vector3(side.x, 0, side.y), Vector3.UP, Vector3(o.x, 0, o.y))
+		# The bar hangs from the deck over level 1 (its soffit, ys[1] - 0.42): as deep as the room under it allows (East
+		# Garage: 8 cm; it ran up into the slab, and a second plate hung in the air: furniture check, 4 Dec 2026).
+		var ceil_y: float = ys[1] - 0.42
+		var bh := clampf(ceil_y - yb, 0.06, 0.2)
 		var n := 8
 		for k in n:
 			var pa := a3.lerp(b3, float(k) / n)
 			var pb := a3.lerp(b3, float(k + 1) / n)
-			P.K.k.add_box((pa + pb) / 2.0 + Vector3(0, 0.1, 0), Vector3(6.0 / n / 2.0, 0.1, 0.05), 0xe8c020 if k % 2 == 0 else 0x1e1e1e, bas)
-		for s in [-2.6, 2.6]:
-			var pp := Vector3(pc.x + side.x * s, 0, pc.y + side.y * s)
-			P.K.k.add_cyl(pp + Vector3(0, yb + 0.2, 0), pp + Vector3(0, float(g.mouth_h) - 0.1, 0), 0.012, 0.012, 0x555555, 4)
+			var hw := 6.0 / n / 2.0
+			P.K.box(Transform3D(bas, (pa + pb) / 2.0), Vector3(-hw, 0.0, -0.05), Vector3(hw, bh, 0.05), 0xe8c020 if k % 2 == 0 else 0x1e1e1e)
+		if ceil_y - yb - bh > 0.02:
+			for s in [-2.6, 2.6]:
+				var pp := Vector3(pc.x + side.x * s, 0, pc.y + side.y * s)
+				P.K.k.add_cyl(pp + Vector3(0, yb + bh, 0), pp + Vector3(0, ceil_y, 0), 0.012, 0.012, 0x555555, 4)
 		for f in [1.0, -1.0]:
-			var l: Label3D = P.K.text(Transform3D(), Vector3.ZERO, "CLEARANCE %s" % g.clear.to_upper(), 0.13, Color(0.05, 0.05, 0.05))
-			l.position = Vector3(pc.x, yb + 0.1, pc.y) + Vector3(o.x, 0, o.y) * 0.06 * f
+			var l: Label3D = P.K.text(Transform3D(), Vector3.ZERO, "CLEARANCE %s" % g.clear.to_upper(), minf(0.13, bh * 0.8), Color(0.05, 0.05, 0.05))
+			l.position = Vector3(pc.x, yb + bh / 2.0, pc.y) + Vector3(o.x, 0, o.y) * 0.055 * f
 			l.rotation.y = atan2(o.x * f, o.y * f)
-		# A second sign over the lane, readable from the street (yellow plate).
-		var ps := m - o * 0.6
-		P.K.k.add_box(Vector3(ps.x, yb + 0.45, ps.y), Vector3(1.3, 0.22, 0.03), 0xe8c020, bas)
-		var l2: Label3D = P.K.text(Transform3D(), Vector3.ZERO, "CLEARANCE %s" % g.clear.to_upper(), 0.17, Color(0.05, 0.05, 0.05))
-		l2.position = Vector3(ps.x, yb + 0.45, ps.y) + Vector3(o.x, 0, o.y) * 0.035
-		l2.rotation.y = atan2(o.x, o.y)
 		P.zone(Parts.rect(minf(m.x, pc.x) - 3.2, minf(m.y, pc.y) - 3.2, maxf(m.x, pc.x) + 3.2, maxf(m.y, pc.y) + 3.2), -0.5, 3.5,
 			"%s vehicle entrance. Posted clearance %s: verified (CSU parking facilities table, G1). Where the entrance is: %s. The bar and sign: house style (no photo of the real sign)." % [
 			g.name, g.clear, "the E 17th St entrance under the canopy (G4b photo); its place along the face approximate" if code == "WG" else "the Chester Ave entrance (CSU East Garage page: permit holders only, G2); its place along the face approximate"], true, {"garage": code, "level": 1})
+
+
+## The parts of the segment p..q inside the garage's outline, each end pulled in by `inset` (a beam's half-width:
+## the outline's walls are not square to the beams). Endpoints as Vector2 pairs.
+func _in_outline(p: Vector2, q: Vector2, inset: float) -> Array:
+	var out := []
+	for pl in Geometry2D.intersect_polyline_with_polygon(PackedVector2Array([p, q]), outline):
+		var a: Vector2 = pl[0]
+		var b: Vector2 = pl[pl.size() - 1]
+		if (b - a).dot(q - p) < 0.0:
+			var t := a
+			a = b
+			b = t
+		var L := a.distance_to(b)
+		if L <= 2.0 * inset + 0.1:
+			continue
+		var u := (b - a) / L
+		# only pull in where the end is on the outline (not where the span itself ended inside)
+		if a.distance_to(p) > 0.01:
+			a += u * inset
+		if b.distance_to(q) > 0.01:
+			b -= u * inset
+		out.append([a, b])
+	return out
+
+
+## What the beams under the deck over level i stop at: the core, and the Innerlink access vestibule's walls (x/z
+## rectangles).
+func _beam_obstacles(code: String, i: int) -> Array:
+	var c: Array = g.core
+	var out := [Rect2(c[0], c[1], c[2] - c[0], c[3] - c[1])]
+	var s: Vector2 = g.stub
+	if code == "WG" and i == g.access:
+		out.append(Rect2(s.x - 1.8, s.y - 0.3, 3.6, 50.0))
+	if code == "EG" and i in [g.access - 1, g.access]:
+		var xa: float = minf(s.x, g.x[0]) - 0.1
+		out.append(Rect2(xa, s.y - 1.8, float(g.bands[1]) - xa, 3.6))
+	return out
+
+
+## The parts of [a, b] (along x if along_x, else z) outside every obstacle the filter says the beam meets.
+func _clip(a: float, b: float, obst: Array, meets: Callable, along_x: bool) -> Array:
+	var segs := [[a, b]]
+	for r: Rect2 in obst:
+		if not meets.call(r):
+			continue
+		var lo: float = (r.position.x if along_x else r.position.y) - 0.02
+		var hi: float = (r.end.x if along_x else r.end.y) + 0.02
+		var nx := []
+		for sg in segs:
+			if hi <= sg[0] or lo >= sg[1]:
+				nx.append(sg)
+				continue
+			if lo > sg[0] + 0.05:
+				nx.append([sg[0], lo])
+			if hi < sg[1] - 0.05:
+				nx.append([hi, sg[1]])
+		segs = nx
+	return segs
 
 
 func _in_core(p: Vector2) -> bool:
@@ -459,9 +550,12 @@ func _access(code: String) -> void:
 		P.K.flooring(Parts.rect(xa - 0.05, z0, xs, z1), yl + 0.003, "rubber", Kit.RUBBER_FLOOR)
 		P.box(Vector3(xa - 0.05, yl - 0.3, z0), Vector3(xs, yl, z1), SOFFIT)
 		var rise := (y - yl) / nr
+		P.K.tread = true
 		for k in nr:
 			P.box(Vector3(xs + k * tread, yl, z0), Vector3(xs + (k + 1) * tread, yl + (k + 1) * rise, z1), 0x6a6c70)
-		P.ramp_x(z0, z1, xs, yl, xe, y, 0x6a6c70, 1.0, true)
+		P.K.tread = false
+		P.ramp_x(z0, z1, xs - tread, yl, xs + (nr - 1) * tread, y, 0x6a6c70, 1.0, true, true)     # through the noses,
+		P.ramp_x(z0, z1, xs + (nr - 1) * tread, y, xe, y, 0x6a6c70, 1.0, true, true)                   # then level over the top step
 		P.K.flooring(Parts.rect(xe, z0, xd, z1), y + 0.003, "rubber", Kit.RUBBER_FLOOR)
 		P.box(Vector3(xe, yl - 0.3, z0), Vector3(xd, y, z1), SOFFIT)
 		for zz in [z0, z1]:
@@ -469,7 +563,9 @@ func _access(code: String) -> void:
 			P.K.k.add_cyl(Vector3(xs, yl + 0.9, zz + signf(s.y - zz) * 0.08), Vector3(xe, y + 0.9, zz + signf(s.y - zz) * 0.08), 0.025, 0.025, Kit.METAL, 6)
 		P.K.ceiling(Parts.rect(xa, z0, xd, z1), y + 2.7, "plain")
 		P.box(Vector3((xa + xd) / 2.0 - 0.3, y + 2.67, s.y - 0.3), Vector3((xa + xd) / 2.0 + 0.3, y + 2.69, s.y + 0.3), 0xffffff, false, 1.9)
-		P.K.wall(Vector2(xa, z0), Vector2(xa, z1), y + 0.0, y + 2.7, Kit.WALL_PAINT)     # above the bridge's ceiling
+		# above the bridge's ceiling (the Innerlink corridors are 3.0 m high: tools/build_interiors.gd CEIL). It
+		# started at the deck's 6.0 m, 1.4 m over the bridge's floor, and closed the way in from the bridge.
+		P.K.wall(Vector2(xa, z0), Vector2(xa, z1), yl + 3.0, y + 2.7, Kit.WALL_PAINT)
 		var a := Vector2(xd, z0)
 		var b := Vector2(xd, z1)
 		P.K.wall(a, b, y, y + 2.7, Kit.WALL_PAINT, [Kit.opening(1.8, 1.8, y, 2.3)])

@@ -52,6 +52,9 @@ var mat: ShaderMaterial
 # Per chunk being built.
 var kit: PropKit
 var faces: PackedVector3Array
+var ramp_faces: PackedVector3Array   # stair ramps (Kit.RAMP_LAYER): what the player walks on over drawn steps
+var tread_faces: PackedVector3Array  # the drawn treads' collision (Kit.TREAD_LAYER): the feet's rays land on them
+var tread := false                   # set while drawing steps: _box() adds them to tread_faces
 var zones: Array
 var doors: Array
 var labels: Array          # [Node3D]
@@ -120,6 +123,9 @@ func _init() -> void:
 func _begin() -> void:
 	kit = PropKit.new()
 	faces = PackedVector3Array()
+	ramp_faces = PackedVector3Array()
+	tread_faces = PackedVector3Array()
+	tread = false
 	zones = []
 	doors = []
 	labels = []
@@ -211,7 +217,15 @@ static func rect(x0: float, z0: float, x1: float, z1: float) -> PackedVector2Arr
 
 ## An axis-aligned box (visual), optional collision.
 func _box(p0: Vector3, p1: Vector3, colour, collide := false, glow := 0.0) -> void:
+	# A drawn step is never solid to the player (the kit's own "solid" list would bake it in): its collision is
+	# the tread box (Kit.TREAD_LAYER), for the feet.
+	var kc: bool = kit.collide
+	if tread:
+		kit.collide = false
 	kit.add_aabb(p0, p1, colour, glow, 1.0)
+	kit.collide = kc
+	if tread:
+		_tread_box(p0, p1)
 	if collide:
 		var c := (p0 + p1) / 2.0
 		var h := (p1 - p0).abs() / 2.0
@@ -227,10 +241,25 @@ func _box(p0: Vector3, p1: Vector3, colour, collide := false, glow := 0.0) -> vo
 				faces.append_array([f - u - w, f + u - w, f + u + w, f - u - w, f + u + w, f - u + w])
 
 
-## A slope for walking (collision only): a quad from edge (a0, a1) at height ya to edge (b0, b1) at yb.
+## A slope for walking over drawn steps (collision only, Kit.RAMP_LAYER): from z0 at height y0 to z1 at y1.
 func _ramp(x0: float, x1: float, z0: float, y0: float, z1: float, y1: float) -> void:
-	var p := [Vector3(x0, y0, z0), Vector3(x1, y0, z0), Vector3(x1, y1, z1), Vector3(x0, y1, z1)]
-	faces.append_array([p[0], p[1], p[2], p[0], p[2], p[3]])
+	ramp_faces.append_array(_ramp_faces(x0, x1, z0, y0, z1, y1))
+
+
+## A drawn tread's collision box (Kit.TREAD_LAYER only: the player does not collide with it).
+func _tread_box(p0: Vector3, p1: Vector3) -> void:
+	var c := (p0 + p1) / 2.0
+	var h := (p1 - p0).abs() / 2.0
+	for s in [-1.0, 1.0]:
+		for ax in 3:
+			var n := Vector3.ZERO
+			n[ax] = s
+			var u := Vector3.ZERO
+			u[(ax + 1) % 3] = h[(ax + 1) % 3]
+			var w := Vector3.ZERO
+			w[(ax + 2) % 3] = h[(ax + 2) % 3]
+			var f := c + n * h[ax]
+			tread_faces.append_array([f - u - w, f + u - w, f + u + w, f - u - w, f + u + w, f - u + w])
 
 
 func _zone(poly: PackedVector2Array, y0: float, y1: float, text: String, open := false, hours := "") -> void:
@@ -657,9 +686,13 @@ func _auditorium() -> void:
 		_box(Vector3(m.x - 0.05, 0.4, m.y - 0.02), Vector3(m.x + 0.05, 0.48, m.y + 0.06), 0xfff0d0, false, 1.6)
 	for s: float in [-1.0, 1.0]:                        # stairs to the stage at both ends (B1)
 		var x := 54.0 + s * 6.6
+		tread = true
 		for st in 4:                                    # step st: top 0.225 (st + 1), reaching 0.3 (4 - st) out
 			_box(Vector3(x - 0.8, 0.0, STAGE_FRONT - 0.1), Vector3(x + 0.8, 0.225 * (st + 1), STAGE_FRONT + 0.3 * (4 - st)), 0xd8b77e)
-		_ramp(x - 0.8, x + 0.8, STAGE_FRONT + 1.2, 0.0, STAGE_FRONT - 0.1, 0.9)
+		tread = false
+		# the ramp through the steps' noses (0.225 up each 0.3 m), then level over the top step to the stage
+		_ramp(x - 0.8, x + 0.8, STAGE_FRONT + 1.5, 0.0, STAGE_FRONT + 0.3, 0.9)
+		_ramp(x - 0.8, x + 0.8, STAGE_FRONT + 0.3, 0.9, STAGE_FRONT - 0.1, 0.9)
 	# Proscenium (black), the screen and the rear curtain (its colour is uncertain under stage light: #4a1418 as seen).
 	_wall(Vector2(AUD_X0, PROSC), Vector2(AUD_X1, PROSC), 0.0, top, 0x151515, [[sx0 - AUD_X0, sx1 - AUD_X0, 0.9, 7.5]])
 	_wall(Vector2(sx0 + 0.6, STAGE_BACK + 1.0), Vector2(sx1 - 0.6, STAGE_BACK + 1.0), 2.0, 7.0, 0xf2f2ee, [], false)
@@ -708,12 +741,17 @@ func _auditorium() -> void:
 				var xf := Transform3D(Basis(), Vector3(start + (s + 0.5) * SEAT_W, y, z0 + 0.45))
 				_seat(seat_rear if r[3] else seat_front, xf)
 				count += 1
+		for ax in aisles + [[AUD_X0, xs[0]], [xs[2] + 5 * SEAT_W, AUD_X1]]:     # the aisles' drawn steps: treads
+			_tread_box(Vector3(ax[0], y - 0.1, z0), Vector3(ax[1], y, z0 + PITCH))
 		var tag_x: float = aisles[0][0] + 0.15
 		_text(Vector3(tag_x, y + 0.35, z0 + 0.02), PI, r[0], 22, Color(0.9, 0.85, 0.7))
 	# Aisle and side-walkway ramps (collision) up to the cross-aisle and on to row V.
 	for ax in aisles + [[AUD_X0, xs[0]], [xs[2] + 5 * SEAT_W, AUD_X1]]:
-		_ramp(ax[0], ax[1], ROW_A, 0.0, cz0, Y)
-		_ramp(ax[0], ax[1], cz1, Y, cz1 + UPPER_ROWS.size() * PITCH, vy)
+		# through the rows' front edges (the aisle steps' noses), from a row's depth out, then level over the last row
+		_ramp(ax[0], ax[1], ROW_A - PITCH, 0.0, cz0 - PITCH, Y)
+		_ramp(ax[0], ax[1], cz0 - PITCH, Y, cz0, Y)
+		_ramp(ax[0], ax[1], cz1 - PITCH, Y, cz1 + (UPPER_ROWS.size() - 1) * PITCH, vy)
+		_ramp(ax[0], ax[1], cz1 + (UPPER_ROWS.size() - 1) * PITCH, vy, cz1 + UPPER_ROWS.size() * PITCH, vy)
 	# Cross-aisle at the Innerlink floor, wood-capped partition along its front edge, gaps at the aisles (P3, B1).
 	_flat(rect(AUD_X0, cz0, AUD_X1, cz1), Y, CARPET, true, true)
 	var gaps := []
@@ -889,6 +927,8 @@ func _hall(num: String, r: Array, back_dir: float) -> void:
 		var zb := za + dir * PITCH
 		_box(Vector3(x0, front_y, minf(za, zb)), Vector3(x1, y, maxf(za, zb)), 0x7f7a70, false)
 		_box(Vector3(x0 + 1.0, front_y, minf(za, zb)), Vector3(x1 - 1.0, y, maxf(za, zb)), 0x7f7a70, true)
+		for sx in [[x0, x0 + 1.0], [x1 - 1.0, x1]]:      # the side aisles' drawn steps: treads
+			_tread_box(Vector3(sx[0], y - 0.1, minf(za, zb)), Vector3(sx[1], y, maxf(za, zb)))
 		for s in 19:
 			var x := x0 + 1.0 + (s + 0.5) * (x1 - x0 - 2.0) / 19.0
 			var yaw := 0.0 if dir > 0 else PI
@@ -899,7 +939,10 @@ func _hall(num: String, r: Array, back_dir: float) -> void:
 	var fz := back_z + dir * (1.2 + rows * PITCH)
 	_flat(rect(x0, minf(fz, front_z), x1, maxf(fz, front_z)), front_y, 0x6d6a62, true, true)
 	for sx in [[x0, x0 + 1.0], [x1 - 1.0, x1]]:          # side aisles: stepped look, ramps to walk
-		faces.append_array(_ramp_faces(sx[0], sx[1], back_z + dir * 1.2, Y, fz, front_y))
+		# level over row 0 (at the corridor's height), then down through the rows' front edges (the steps' noses) to
+		# a row's depth out on the front floor
+		ramp_faces.append_array(_ramp_faces(sx[0], sx[1], back_z + dir * 1.2, Y, back_z + dir * (1.2 + PITCH), Y))
+		ramp_faces.append_array(_ramp_faces(sx[0], sx[1], back_z + dir * (1.2 + PITCH), Y, fz + dir * PITCH, front_y))
 	# Walls: checker acoustic block at the back and upper sides, white glazed block at the front, black boards (P4).
 	var door_x := (62.5 if num == "201" else 78.0) - x0
 	_wall(Vector2(x0, back_z), Vector2(x1, back_z), front_y, h, 0xd6cdb8, [[door_x - 0.9, door_x + 0.9, Y, Y + 2.2]])
@@ -1024,6 +1067,12 @@ func _save(k: String) -> Dictionary:
 		for n in p.nodes:
 			node.add_child(n)
 	faces.append_array(K.faces)
+	ramp_faces.append_array(K.ramp_faces)
+	tread_faces.append_array(K.tread_faces)
+	if not ramp_faces.is_empty():
+		root.add_child(Kit.stair_body("StairRamps", Kit.RAMP_LAYER, ramp_faces))
+	if not tread_faces.is_empty():
+		root.add_child(Kit.stair_body("StairTreads", Kit.TREAD_LAYER, tread_faces))
 	if not faces.is_empty():
 		var body := StaticBody3D.new()
 		body.name = "Collision"
@@ -1521,22 +1570,26 @@ func _bh_stair(st: Dictionary) -> void:
 			break
 		var h := _fy(f + 1) - fy
 		var rise := h / 2.0 / nr
-		var tread := (zs - ze) / (nr - 1)
+		var td := (zs - ze) / (nr - 1)          # one tread's depth (not `tread`: that is the member flag)
 		# Flight 1: east half, north (towards -z), up to the mid landing.
+		tread = true
 		for i in nr - 1:
 			var ty := fy + (i + 1) * rise
-			_box(Vector3(xm + 0.02, ty - rise - 0.12, zs - (i + 1) * tread), Vector3(x1, ty, zs - i * tread), col)
-			_box(Vector3(xm + 0.02, ty - 0.004, zs - i * tread - 0.05), Vector3(x1, ty + 0.006, zs - i * tread + 0.005), NOSING)
-		_ramp(xm, x1, zs, fy, ze, fy + h / 2.0)
+			_box(Vector3(xm + 0.02, ty - rise - 0.12, zs - (i + 1) * td), Vector3(x1, ty, zs - i * td), col)
+			_box(Vector3(xm + 0.02, ty - 0.004, zs - i * td - 0.05), Vector3(x1, ty + 0.006, zs - i * td + 0.005), NOSING)
+		tread = false
+		_ramp(xm, x1, zs + td, fy, ze, fy + h / 2.0)       # through the noses: from a tread out on the landing
 		var my := fy + h / 2.0
 		_flat(rect(x0, z0, x1, ze), my + 0.004, STAIR_FLOOR, true, true, 0.0, Kit.FINISH.rubber)   # mid landing
 		_box(Vector3(x0, my - 0.25, z0), Vector3(x1, my, ze), col)
 		# Flight 2: west half, back south, up to the next floor's landing.
+		tread = true
 		for i in nr - 1:
 			var ty := my + (i + 1) * rise
-			_box(Vector3(x0, ty - rise - 0.12, ze + i * tread), Vector3(xm - 0.02, ty, ze + (i + 1) * tread), col)
-			_box(Vector3(x0, ty - 0.004, ze + i * tread - 0.005), Vector3(xm - 0.02, ty + 0.006, ze + i * tread + 0.05), NOSING)
-		_ramp(x0, xm, ze, my, zs, my + h / 2.0)
+			_box(Vector3(x0, ty - rise - 0.12, ze + i * td), Vector3(xm - 0.02, ty, ze + (i + 1) * td), col)
+			_box(Vector3(x0, ty - 0.004, ze + i * td - 0.005), Vector3(xm - 0.02, ty + 0.006, ze + i * td + 0.05), NOSING)
+		tread = false
+		_ramp(x0, xm, ze - td, my, zs, my + h / 2.0)
 		# Handrails on the divider.
 		for s: float in [-1.0, 1.0]:
 			var xr := xm + s * 0.07

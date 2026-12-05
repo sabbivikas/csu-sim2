@@ -8,7 +8,13 @@ gd() {  # name, script
   gtimeout $T godot --headless --path . --script res://$2 > $out/$1.log 2>&1; local rc=$?
   local errs=$(grep -cE "SCRIPT ERROR|Parse Error" $out/$1.log)
   if [ $rc -ne 0 ] || [ $errs -gt 0 ]; then fails=$((fails+1)); echo "FAIL $1 (exit $rc, $errs script errors): $(grep -E 'FAIL|ERROR' $out/$1.log | head -3 | tr '\n' ' ')"
-  else echo "ok   $1: $(grep -E 'RESULT|checks|FAILS|fails:|passed|PASS.*of|TEST' $out/$1.log | tail -1)"; fi
+  else echo "ok   $1: $(grep -E 'RESULT|checks|FAILS|fails:|passed|PASS.*of|TEST|FURNITURE CHECK' $out/$1.log | tail -1)"; fi
+}
+tour() {  # name, tour script, --tour= value: in the combined game, headless at a fixed 60 fps
+  gtimeout $T godot --headless --fixed-fps 60 --path . -- --notitle --server=off --time=2026-12-03T14:00 --tour=$3 --tour-script=res://$2 --tour-out=$out/$1 > $out/$1.log 2>&1; local rc=$?
+  local errs=$(grep -cE "SCRIPT ERROR|Parse Error" $out/$1.log)
+  if [ $rc -ne 0 ] || [ $errs -gt 0 ]; then fails=$((fails+1)); echo "FAIL $1 (exit $rc, $errs script errors): $(grep -E 'FAIL|ERROR' $out/$1.log | head -3 | tr '\n' ' ')"
+  else echo "ok   $1: $(grep -E 'TEST' $out/$1.log | tail -1)"; fi
 }
 js() {  # name, command...
   local n=$1; shift
@@ -25,9 +31,12 @@ gd school tools/test/school_test.gd
 gd school_exam tools/test/school_exam_test.gd
 gd school_flow tools/test/school_flow_test.gd
 gd housing_flow tools/test/housing_flow.gd
+gd furniture tools/test/furniture_check.gd       # every interior's furniture on a floor, upright, in its room, not through walls
+tour stairs tools/test/stair_test.gd stairs       # every staircase up and down at walk and sprint: on the floor, upright, no bounce
 gd jobs_flow scripts/jobs/test_flow.gd
 gd economy_semester tools/test/economy_semester_test.gd
 gd people tools/people/test_people.gd
+gd skin tools/people/test_skin.gd
 gd player tools/player/test_player.gd
 gd anim tools/anim/test_anim.gd
 js relay_unit sh -c "cd relay && npm run -s test:unit"

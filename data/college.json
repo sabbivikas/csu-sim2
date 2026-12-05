@@ -5,5 +5,8 @@
   "_epoch": "2026-12-04 00:00 Cleveland (EST) = 2026-12-04T05:00:00Z: semester 1, week 1, Monday 00:00",
   "weeks_per_semester": 15,
   "weeks_per_month": 4,
-  "start_money_cents": 200000
+  "start_money_cents": 500000,
+  "_start_money": "$5,000 to start (owner's game rule, 4 Dec 2026). Read by the relay's new accounts (relay/src/shard.js) and scripts/econ/econ.gd.",
+  "aid_cents_month": 130000,
+  "_aid": "CSU financial aid: a game rule, approximate, not a real CSU aid figure (owner, 4 Dec 2026). Paid each college month while enrolled in good standing (scripts/econ/school_rules.gd, relay/src/rules/school.js). Set from a third of the cheapest single-room CSU rent (The Edge or Langston, 4 bedrooms 4 baths, private bedroom: $1,186.25 a month, a third $395.42 = $395). That fell short of the owner's hard check (tools/test/economy_semester_test.gd: enrolled, alone in a Euclid Commons 4 bedrooms 2 baths bed, $1,326.50 a month, 20 h a week at $11.00, groceries, phone and books, breaks even every college month), which needs at least $1,287.50 (the first month, with the semester's $500 of books), so it was raised to the next round $100: $1,300 a month."
 }

@@ -18,6 +18,7 @@ extends RefCounted
 ## Free-standing props (place()) are built with their front towards local +z, origin on the floor at their centre
 ## (a chair: the sitter faces +z; shelves: back at z = 0, the shelves open towards +z).
 const PropKit := preload("res://tools/outdoor/prop_kit.gd")
+const RecKit := preload("res://tools/interiors/rec_kit.gd")
 const INSTANCES := preload("res://scripts/world/instances.gd")
 const CLOCK := preload("res://scripts/world/kit_clock.gd")
 const LAYER := 4                 # interior collision layer (scripts/world/interiors.gd)
@@ -64,9 +65,27 @@ const FINISH := {"plain": 1.0, "carpet": 2.35, "vct": 3.12, "terrazzo": 4.25, "l
 var k: PropKit                    # opaque geometry (material(): shaders/interior_kit.gdshader)
 var g: PropKit                    # glass (glass_material(): shaders/interior_glass.gdshader)
 var faces := PackedVector3Array() # collision triangles (world), for a ConcavePolygonShape3D on layer 4
+## Stairs (owner, 4 Dec 2026): the player walks a smooth invisible ramp under every drawn flight (layer RAMP_LAYER,
+## in the player's mask), never the step edges; the drawn treads get their own collision on TREAD_LAYER, which the
+## player does not collide with: the animation's foot rays (mask 1|4|16|128) land the feet on them.
+const RAMP_LAYER := 64
+const TREAD_LAYER := 128
+var ramp_faces := PackedVector3Array()   # stair ramps (world triangles): attach() makes the "StairRamps" body
+var tread_faces := PackedVector3Array()  # drawn treads' boxes while `tread` is set: the "StairTreads" body
+var tread := false                # set while drawing a flight's steps: box() also adds them to tread_faces
 var labels: Array = []            # Label3D nodes made (room numbers, signs): attach() parents them
 var nodes: Array = []             # other nodes made (live clocks): attach() parents them
 var multi := {}                   # place(): name -> [ArrayMesh, [Transform3D]]
+## What was built, for the furniture check (tools/test/furniture_check.gd): attach() stores it as the meta "kit_rec"
+## on its root; tools/bake_collision.gd moves it to world/furniture/<chunk>.json and strips it from the chunk.
+## items [kind "b"|"p", tag, Transform3D, lo, hi]; walls [a, b, y0, y1, openings]; floors/ceils [poly, y].
+var rec_items: Array = []
+var rec_walls: Array = []
+var rec_floors: Array = []
+var rec_ceils: Array = []
+static var recording := true
+var note := ""                    # appended to what is recorded while set, e.g. " [vault]": the check allows by it
+const WRAPPERS := ["B", "BL", "bx", "box", "_box", "R", "BX"]
 
 static var _mat: ShaderMaterial
 static var _glass_mat: ShaderMaterial
@@ -75,8 +94,12 @@ static var _meshes := {}
 
 ## kit: an existing PropKit to append opaque geometry to (else a new one). Mesh it with Kit.material().
 func _init(kit: PropKit = null) -> void:
-	k = kit if kit else PropKit.new()
+	k = kit if kit else RecKit.new()
 	g = PropKit.new()
+	if k.get("on_round") != null:
+		k.on_round = func(kind: String, xf: Transform3D, lo: Vector3, hi: Vector3) -> void:
+			if recording:
+				rec_items.append([kind, _src() + note, xf, lo, hi])
 
 
 static func material() -> ShaderMaterial:
@@ -127,10 +150,42 @@ static func opening(t: float, w: float, y0: float, h: float) -> Array:
 
 ## A box given in at's local space (p0..p1), into the opaque kit; finish: a FINISH value; collide: add faces.
 func box(at: Transform3D, p0: Vector3, p1: Vector3, colour, finish := 1.0, glow := 0.0, collide := false) -> void:
+	if recording:
+		rec_items.append(["b", _src() + note, at, p0, p1])
 	var c := (p0 + p1) * 0.5
+	# A drawn step is never solid to the player (the PropKit "solid" list would bake it in): its collision is the
+	# tread box below (TREAD_LAYER), for the feet; the player walks the ramp (RAMP_LAYER).
+	var kc: bool = k.collide
+	if tread:
+		k.collide = false
 	k.add_box(at * c, (p1 - p0).abs() * 0.5, colour, at.basis, glow, finish)
-	if collide:
+	k.collide = kc
+	if collide and not tread:
 		_box_faces(at, p0, p1)
+	if tread:
+		var keep := faces.size()
+		_box_faces(at, p0, p1)
+		tread_faces.append_array(faces.slice(keep))
+		faces.resize(keep)
+
+
+## Where a recorded thing was made: "<generator>.gd:<line> <function>", with the kit helper that made it if any
+## ("kit.door < housing_buildings.gd:468 _lobby"). The furniture check prints it and allows by it.
+static func _src() -> String:
+	var st := get_stack()
+	var helper := ""
+	for f in st:
+		var src := String(f.source).get_file()
+		if src in ["rec_kit.gd", "prop_kit.gd"]:
+			continue
+		if src == "kit.gd":
+			if f.function not in ["box", "_src", "place", "rows", "<anonymous lambda>", "_init"]:
+				helper = "kit." + String(f.function)
+			continue
+		if f.function in WRAPPERS:
+			continue           # a one-line box helper in a generator (B, BL, bx): name its caller instead
+		return ("%s < " % helper if helper != "" else "") + "%s:%d %s" % [src, f.line, f.function]
+	return helper
 
 
 func _box_faces(at: Transform3D, p0: Vector3, p1: Vector3) -> void:
@@ -176,6 +231,8 @@ func wall(a: Vector2, b: Vector2, y0: float, y1: float, colour, openings := [], 
 	var L := a.distance_to(b)
 	if L < 0.01:
 		return
+	if recording:
+		rec_walls.append([a, b, y0, y1, openings.duplicate(true)])
 	var u := (b - a) / L
 	var n := Vector3(-u.y, 0, u.x)
 	var P := func(t: float, y: float) -> Vector3:
@@ -260,6 +317,8 @@ static func _fin(finish: String, contrast: float) -> float:
 
 
 func _flat(poly: PackedVector2Array, y: float, colour, finish: float, up: bool, collide: bool) -> void:
+	if recording:
+		(rec_floors if up else rec_ceils).append([poly, y])
 	var idx := Geometry2D.triangulate_polygon(poly)
 	for i in range(0, idx.size(), 3):
 		var a := Vector3(poly[idx[i]].x, y, poly[idx[i]].y)
@@ -285,9 +344,16 @@ func door(at: Transform3D, opts := {}) -> Label3D:
 	var fr = opts.get("frame", DOOR_FRAME)
 	var f := 0.05
 	var d := 0.075                      # frame half depth (wall thickness reads ~15 cm)
+	# frame_solid false: the frame is drawn but not baked solid; the wall's own opening edges stop the player. Kit
+	# walls have no thickness, so a solid 15 cm deep frame stands 7.5 cm proud of the wall either side and makes a
+	# pocket beside the door that wedged the player walking in off-centre (housing walk tour flake, 4 Dec 2026).
+	var kc: bool = k.collide
+	if not opts.get("frame_solid", true):
+		k.collide = false
 	box(at, Vector3(-w / 2 - f, 0, -d), Vector3(-w / 2, h, d), fr)
 	box(at, Vector3(w / 2, 0, -d), Vector3(w / 2 + f, h, d), fr)
 	box(at, Vector3(-w / 2 - f, h, -d), Vector3(w / 2 + f, h + f, d), fr)
+	k.collide = kc
 	# jamb returns (the wall's thickness inside the opening) read through the frame faces above
 	var leaves := [[-w / 2, w / 2 if not dbl else 0.0, opts.get("hinge", "left") == "left"]]
 	if dbl:
@@ -434,6 +500,8 @@ func clock(at: Transform3D, opts := {}) -> void:
 	k.add_cyl(c, c + zf * 0.04, r + 0.012, r + 0.012, 0x1e1e20, 16)       # rim
 	k.add_cyl(c + zf * 0.002, c + zf * 0.041, r, r, 0xf6f6f2, 16, 0.0, 1.0, true)
 	var face := Transform3D(at.basis, c + zf * 0.042)
+	if recording:            # the round body (cylinders are not recorded) as one thing: the ticks sit on it
+		rec_items.append(["b", "kit.clock < " + _src(), at, Vector3(-r - 0.012, y - r - 0.012, 0.0), Vector3(r + 0.012, y + r + 0.012, 0.042)])
 	for i in 12:
 		var a := TAU * i / 12.0
 		var big := i % 3 == 0
@@ -476,8 +544,10 @@ func wall_sign(at: Transform3D, lines: Array, opts := {}) -> Array:
 	var z0 := -0.015 if hang else 0.0
 	box(at, Vector3(-w / 2, y, z0), Vector3(w / 2, y + h, 0.015), SIGN_GREEN)
 	if hang:
-		box(at, Vector3(-w / 2 + 0.08, y + h, -0.004), Vector3(-w / 2 + 0.09, y + h + 0.4, 0.004), METAL)
-		box(at, Vector3(w / 2 - 0.09, y + h, -0.004), Vector3(w / 2 - 0.08, y + h + 0.4, 0.004), METAL)
+		# Rods up to "to" (the ceiling or beam over it, in at's local y) if given, else 0.4 m.
+		var rt: float = maxf(float(opts.get("to", y + h + 0.4)), y + h + 0.01)
+		box(at, Vector3(-w / 2 + 0.08, y + h, -0.004), Vector3(-w / 2 + 0.09, rt, 0.004), METAL)
+		box(at, Vector3(w / 2 - 0.09, y + h, -0.004), Vector3(w / 2 - 0.08, rt, 0.004), METAL)
 	var out := []
 	var faces_to := [at]
 	if hang:
@@ -500,12 +570,16 @@ func wall_sign(at: Transform3D, lines: Array, opts := {}) -> Array:
 
 
 ## An exit sign (red letters on white, lit; Ohio practice, house style). at: on_wall() frame, centred on x = 0.
-## opts: y 2.25 (bottom), hang false (both faces, from the ceiling: set y to just under it).
+## opts: y 2.25 (bottom), hang false (both faces, from the ceiling: set y to just under it), to (hung: rods up to
+## this local y, the ceiling or a beam).
 func exit_sign(at: Transform3D, opts := {}) -> void:
 	var y: float = opts.get("y", 2.25)
 	var hang: bool = opts.get("hang", false)
 	box(at, Vector3(-0.18, y - 0.01, -0.028 if hang else 0.0), Vector3(0.18, y + 0.21, 0.028 if hang else 0.058), 0x707274)
 	box(at, Vector3(-0.17, y, -0.03 if hang else 0.0), Vector3(0.17, y + 0.2, 0.03 if hang else 0.06), 0xf2f2ee, 1.0, 1.9)
+	if hang and opts.has("to") and float(opts.to) > y + 0.22:
+		for rx in [-0.12, 0.12]:
+			box(at, Vector3(rx - 0.004, y + 0.21, -0.004), Vector3(rx + 0.004, float(opts.to), 0.004), METAL)
 	var fs := [at]
 	if hang:
 		fs.append(at * Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO))
@@ -541,6 +615,9 @@ func place(name: String, xf: Transform3D, collide = null) -> void:
 	if not multi.has(name):
 		multi[name] = [m, []]
 	multi[name][1].append(xf)
+	if recording:
+		var bb0 := m.get_aabb()
+		rec_items.append(["p", name + " < " + _src(), xf, bb0.position, bb0.end])
 	var c: bool = COLLIDES.get(name, false) if collide == null else collide
 	if c:
 		var bb := m.get_aabb()
@@ -690,6 +767,26 @@ func attach(root: Node, own_mesh := true, collide := true) -> void:
 		add.call(l)
 	for n in nodes:
 		add.call(n)
+	if recording:
+		# Copies a generator put straight into `multi` (library tables and stack ranges, Student Center props):
+		# place() recorded its own.
+		for name in multi:
+			if name in PROPS:
+				continue
+			var mb: AABB = (multi[name][0] as ArrayMesh).get_aabb()
+			for x in multi[name][1]:
+				rec_items.append(["p", "%s < (multi)" % name, x, mb.position, mb.end])
+		var labs := []
+		for l in labels:
+			labs.append([l.transform, l.text])
+		var prev: Dictionary = root.get_meta("kit_rec", {})
+		var r := {"items": rec_items, "walls": rec_walls, "floors": rec_floors, "ceils": rec_ceils, "labels": labs, "faces": faces}
+		for key in prev:
+			r[key] = prev[key] + r[key]
+		root.set_meta("kit_rec", r)
+	for st in [["StairRamps", RAMP_LAYER, ramp_faces], ["StairTreads", TREAD_LAYER, tread_faces]]:
+		if collide and not (st[2] as PackedVector3Array).is_empty():
+			add.call(stair_body(st[0], st[1], st[2]))
 	if collide and not faces.is_empty():
 		var body := StaticBody3D.new()
 		body.name = "KitCollision"
@@ -702,6 +799,26 @@ func attach(root: Node, own_mesh := true, collide := true) -> void:
 		cs.shape = shape
 		body.add_child(cs)
 		add.call(body)
+
+
+## A stair collision body (ramps or treads): its own layer, no mask; tools/bake_collision.gd leaves "Stair*" bodies be.
+static func stair_body(name: String, layer: int, f: PackedVector3Array) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.name = name
+	body.collision_layer = layer
+	body.collision_mask = 0
+	var cs := CollisionShape3D.new()
+	var shape := ConcavePolygonShape3D.new()
+	shape.backface_collision = true
+	shape.set_faces(f)
+	cs.shape = shape
+	body.add_child(cs)
+	return body
+
+
+## A stair ramp quad (collision only, on RAMP_LAYER): corners in order round the quad.
+func ramp(a: Vector3, b: Vector3, c: Vector3, d: Vector3) -> void:
+	ramp_faces.append_array(PackedVector3Array([a, b, c, a, c, d]))
 
 
 static func _own(n: Node, root: Node) -> void:

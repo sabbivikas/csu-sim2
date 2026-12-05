@@ -1,8 +1,12 @@
 extends Node3D
 ## Massed people for crowds, diners, classrooms and distant players: MultiMeshes skinned in the vertex shader
 ## (shaders/people_crowd.gdshader) from bone matrices baked once at start from the same poses as person.gd
-## (anim.gd BAKED: 16 animations x 32 frames). One MultiMesh per body shape and level of detail, so the draw calls
-## grow with the number of shapes in view, not the number of people; colours vary per instance for free.
+## (anim.gd BAKED: 20 animations x 32 frames, then the emote rows EMOTE_SEGS). One MultiMesh per body shape and
+## level of detail, so the draw calls grow with the number of shapes in view, not the number of people; colours
+## vary per instance for free.
+##   crowd.set_emote(id, "dance1")   # dance1-3, wave, yawn, sad, warm_up: plays once over (loops: until stopped
+##                                   # or the dur given), then back to its animation; stops when it walks off
+## Standing idle crowd people now and then sigh (Sad Idle), stretch (Warming Up) or yawn by themselves (variety).
 ##
 ##   var crowd = preload("res://scripts/people/crowd_mm.gd").new(); add_child(crowd)
 ##   var id = crowd.add(CrowdMM.wardrobe_look(seed), Transform3D(Basis(), pos), "walk", 1.4)
@@ -16,10 +20,21 @@ const Look := preload("res://scripts/people/look.gd")
 const Anim := preload("res://scripts/people/anim.gd")
 const BodyMesh := preload("res://scripts/people/body_mesh.gd")
 const Clips := preload("res://scripts/people/clips.gd")
+const Rig := preload("res://scripts/people/rig.gd")
 
 const FRAMES := 32
 const SHAPES := 24
 const STRIDE := 16          # floats per instance: 12 transform + 4 custom
+## Emote rows after the BAKED ones: [name, frames, loops]. A row covers the clip's length (Clips.emote_seconds), so
+## dances are ~15 frames a second and the slow idles ~10. 488 rows of 33 RGBA float texels = 258 KB of texture
+## (the base rows are 338 KB); the shader's row index stays under 2048, exact in the half floats some renderers
+## keep INSTANCE_CUSTOM in.
+const EMOTE_SEGS := [["dance1", 112, true], ["dance2", 128, true], ["dance3", 32, true], ["wave", 40, false],
+	["yawn", 80, false], ["sad", 32, true], ["warm_up", 64, true]]
+## What a standing idle crowd person does now and then by itself (seconds it plays: 0 = the clip's length).
+const VARIETY := [["sad", 5.6], ["warm_up", 0.0], ["yawn", 0.0], ["sad", 8.4]]
+## Standing idle people do VARIETY now and then (every 25-70 s each).
+var variety := true
 
 var view_distance := 150.0
 var lod_distance := 25.0
@@ -40,6 +55,8 @@ var _people := {}            # id -> {look, xf, anim, speed, phase, t, shape, ro
 var _shapes := {}            # shape key -> {look, near: MultiMeshInstance3D, far: MultiMeshInstance3D, members: Array, buf_n, buf_f}
 var _next := 1
 var _mat: ShaderMaterial
+var _vrng := RandomNumberGenerator.new()
+var _clock := 0.0            # seconds this crowd has run (emote start/end and variety times are on it)
 
 static var _bone_tex: ImageTexture
 
@@ -74,7 +91,8 @@ static func release() -> void:
 	_clips_baked = false
 
 
-## The baked bone matrices: one row per (animation, frame), three RGBA float texels (a 3x4 matrix) per bone.
+## The baked bone matrices: one row per (animation, frame), three RGBA float texels (a 3x4 matrix) per bone of
+## the 22-bone rig (rig.gd): 66 texels a row.
 ## Procedural poses at first; when the motion-capture clips arrive (clips.gd) the same texture is re-baked from
 ## them in place, so every crowd material picks them up.
 static func bone_texture() -> ImageTexture:
@@ -97,25 +115,58 @@ static func _rebake() -> void:
 		_bone_tex.update(_bake())
 
 
+## Per EMOTE_SEGS entry: first texture row, seconds covered (set by _bake, so they match the texture), and name -> index.
+static var _seg_base := PackedInt32Array()
+static var _seg_len := PackedFloat32Array()
+static var _seg_index := {}
+
+
+static func emote_rows() -> int:
+	var n := 0
+	for s in EMOTE_SEGS:
+		n += int(s[1])
+	return n
+
+
 static func _bake() -> Image:
-	var rows := Anim.BAKED.size() * FRAMES
+	var rows := Anim.BAKED.size() * FRAMES + emote_rows()
 	var data := PackedFloat32Array()
-	data.resize(Anim.N * 3 * 4 * rows)
+	data.resize(Rig.N * 3 * 4 * rows)
 	var pose := Clips.new_pose()
 	var i := 0
 	for a in Anim.BAKED.size():
 		for f in FRAMES:
 			Clips.baked_pose(a, f, FRAMES, pose)
-			var mats: Array = Clips.skin_matrices(pose)
-			for b in Anim.N:
-				var t: Transform3D = mats[b]
-				for r in 3:
-					data[i] = t.basis.x[r]
-					data[i + 1] = t.basis.y[r]
-					data[i + 2] = t.basis.z[r]
-					data[i + 3] = t.origin[r]
-					i += 4
-	return Image.create_from_data(Anim.N * 3, rows, false, Image.FORMAT_RGBAF, data.to_byte_array())
+			i = _put_row(data, i, pose)
+	_seg_base.resize(EMOTE_SEGS.size())
+	_seg_len.resize(EMOTE_SEGS.size())
+	var row := Anim.BAKED.size() * FRAMES
+	for s in EMOTE_SEGS.size():
+		var name: String = EMOTE_SEGS[s][0]
+		var n: int = EMOTE_SEGS[s][1]
+		var L := Clips.emote_seconds(name)
+		_seg_base[s] = row
+		_seg_len[s] = L
+		_seg_index[name] = s
+		for f in n:
+			# loops: n frames over the length (the last one runs into the first); once: first to last frame
+			Clips.emote_frame(name, L * f / (n if EMOTE_SEGS[s][2] else n - 1), pose)
+			i = _put_row(data, i, pose)
+		row += n
+	return Image.create_from_data(Rig.N * 3, rows, false, Image.FORMAT_RGBAF, data.to_byte_array())
+
+
+static func _put_row(data: PackedFloat32Array, i: int, pose: PackedFloat32Array) -> int:
+	var mats: Array = Rig.skin_matrices(pose)
+	for b in Rig.N:
+		var t: Transform3D = mats[b]
+		for r in 3:
+			data[i] = t.basis.x[r]
+			data[i + 1] = t.basis.y[r]
+			data[i + 2] = t.basis.z[r]
+			data[i + 3] = t.origin[r]
+			i += 4
+	return i
 
 
 ## A random look whose shape is one of SHAPES shared shapes (so a crowd batches well), with free colours.
@@ -160,10 +211,42 @@ func add(look: Dictionary, xf: Transform3D, anim := "walk", speed := 0.0) -> int
 	var r := RandomNumberGenerator.new()
 	r.seed = id * 7919
 	_people[id] = {"look": _clean(look), "xf": xf, "anim": anim, "speed": speed, "phase": r.randf() * TAU,
-		"t": r.randf() * Anim.LOOP, "shape": "", "scale": Vector3.ONE}
+		"t": r.randf() * Anim.LOOP, "shape": "", "scale": Vector3.ONE, "em": -1, "brow": 0, "row": 0, "e0": 0.0, "eend": 0.0,
+		"vt": _clock + r.randf_range(8.0, 60.0)}
 	_assign(id)
 	_cache_row(_people[id])
 	return id
+
+
+## Play an emote (EMOTE_SEGS name; "dance" = dance1) from t seconds in, until dur seconds from its start (0: once
+## through a one-shot; a loop until stop_emote or walking off). "" stops. Unknown names play the wave, as person.gd.
+func set_emote(id: int, e: String, t := 0.0, dur := 0.0) -> void:
+	if not _people.has(id):
+		return
+	var p: Dictionary = _people[id]
+	if e == "":
+		p.em = -1
+		p.row = p.brow
+		return
+	if e == "dance":
+		e = "dance1"
+	if _seg_base.is_empty():
+		bone_texture()
+	var s: int = _seg_index.get(e, _seg_index["wave"])
+	p.em = s
+	p.row = -1 - s
+	p.e0 = _clock - t                        # start and end on the crowd's clock: nothing written per frame
+	p.eend = p.e0 + (dur if dur > 0.0 else (_seg_len[s] if not EMOTE_SEGS[s][2] else 1e9))
+
+
+func stop_emote(id: int) -> void:
+	set_emote(id, "")
+
+
+## The emote a person is showing ("" none).
+func emote(id: int) -> String:
+	var s: int = _people[id].em if _people.has(id) else -1
+	return EMOTE_SEGS[s][0] if s >= 0 else ""
 
 
 func remove(id: int) -> void:
@@ -199,7 +282,9 @@ func set_speed(id: int, speed: float) -> void:
 ## speed band changes rather than every frame.
 func _cache_row(p: Dictionary) -> void:
 	var row := _row(p)
-	p.row = row
+	p.brow = row
+	if p.em < 0:
+		p.row = row                # while emoting, row stays -1 - the emote's index (see _process)
 	p.stride = row in [1, 2, 5]
 	var g: String = Anim.ANIMS.get(Anim.BAKED[row].trim_suffix("_walk"), ["", ""])[1]
 	p.prop = maxi(BodyMesh.PROPS.find(Anim.PROP.get(g, "x")), 0)
@@ -306,6 +391,8 @@ func _process(dt: float) -> void:
 	draw_calls = 0
 	drawn = 0
 	_tick += 1
+	_clock += dt
+	var vary := variety and _tick % 15 == 0       # variety is looked at 4 times a second, not every frame
 	var skip_far := _tick % 2 == 1 and not _changed
 	_changed = false
 	for key in _shapes:
@@ -333,19 +420,51 @@ func _process(dt: float) -> void:
 			var near := d2 < ld2
 			if not near and skip_far:
 				continue         # far people are redrawn from last frame's upload: they update at half rate
+			# row: the baked animation, or -1 - the emote's EMOTE_SEGS index while one plays (one read for both)
 			var row: int = p.row
-			var cyc: float = p.phase / TAU if p.stride else p.t / Anim.LOOP
-			var frame := int(cyc * FRAMES) % FRAMES
+			var em := -1
+			if row < 0:
+				em = -1 - row
+				if _clock >= p.eend or spd > 0.6:
+					p.em = -1
+					row = p.brow
+					p.row = row
+					em = -1
+			elif vary and row == 0 and _clock > p.vt:   # standing idle: now and then something else (VARIETY)
+				var v: Array = VARIETY[_vrng.randi() % VARIETY.size()]
+				em = _seg_index.get(v[0], -1)
+				if em >= 0:
+					p.em = em
+					p.row = -1 - em
+					p.e0 = _clock
+					p.eend = _clock + (v[1] if v[1] > 0.0 else _seg_len[em])
+				p.vt = _clock + _vrng.randf_range(25.0, 70.0)
+			var tex_row: int
+			var prop: int = p.prop
+			if em >= 0:
+				var sn: int = EMOTE_SEGS[em][1]
+				var L: float = _seg_len[em]
+				var et: float = _clock - p.e0
+				var f: int
+				if EMOTE_SEGS[em][2]:
+					f = int(fposmod(et, L) / L * sn) % sn
+				else:
+					f = mini(int(et / L * (sn - 1) + 0.5), sn - 1)
+				tex_row = _seg_base[em] + f
+				prop = 0
+			else:
+				var cyc: float = p.phase / TAU if p.stride else p.t / Anim.LOOP
+				tex_row = row * FRAMES + int(cyc * FRAMES) % FRAMES
 			var buf := bn if near else bf
 			var o := (nn if near else nf) * STRIDE
 			var b := xf.basis.scaled_local(p.scale) if p.scale != Vector3.ONE else xf.basis
 			buf[o] = b.x.x; buf[o + 1] = b.y.x; buf[o + 2] = b.z.x; buf[o + 3] = xf.origin.x
 			buf[o + 4] = b.x.y; buf[o + 5] = b.y.y; buf[o + 6] = b.z.y; buf[o + 7] = xf.origin.y
 			buf[o + 8] = b.x.z; buf[o + 9] = b.y.z; buf[o + 10] = b.z.z; buf[o + 11] = xf.origin.z
-			buf[o + 12] = float(row * FRAMES + frame)
+			buf[o + 12] = float(tex_row)
 			buf[o + 13] = p.pal_g
 			buf[o + 14] = p.pal_b
-			buf[o + 15] = float(p.prop + 8 * int(p.eye))
+			buf[o + 15] = float(prop + 8 * int(p.eye))
 			if near:
 				nn += 1
 			else:
