@@ -250,15 +250,15 @@ func tick(dt: float, outside: bool) -> void:
 			c.set_look(rec.id, dressed)
 			if _close_actors.has(i):
 				_close_actors[i].set_look(dressed)
+		var d2 := pp.distance_squared_to(pos)
+		if d2 > 25 and rec.get("settled_bucket") == bucket:
+			continue
+		rec.settled_bucket = bucket if d2 > 25 and s.pace == 0.0 and s.motion == Vector3.ZERO else -1
 		var yaw: float = s.yaw
 		if s.activity in ["meet friends", "walk to class together"] and String(s.target).begins_with("lawn"):
 			var center: Vector3 = routes.places[s.target].slots[0].leg[0]
 			yaw = atan2(center.x - pos.x, center.z - pos.z) # wardrobe2: face the group
 		var anim := BodyLanguage.pose(day.cast[i], s, now) # wardrobe2
-		var d2 := pp.distance_squared_to(pos)
-		if d2 > 25 and rec.get("settled_bucket") == bucket:
-			continue
-		rec.settled_bucket = bucket if d2 > 25 and s.pace == 0.0 and s.motion == Vector3.ZERO else -1
 		if d2 < 12 * 12 and s.pace > 0:
 			var n = _neighbors.get(i)
 			if not n:

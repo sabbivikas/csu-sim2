@@ -303,7 +303,11 @@ func set_drawn(id: int, drawn: bool) -> void:
 
 
 func set_xform(id: int, xf: Transform3D) -> void:
-	_people[id].xf = xf
+	var person: Dictionary = _people[id]
+	if person.xf != xf:
+		person.xf = xf
+		_transform_revision += 1
+		person.transform_revision = _transform_revision
 
 
 func set_anim(id: int, anim: String) -> void:
@@ -352,6 +356,10 @@ var draw_calls := 0
 var drawn := 0
 
 
+var _last_projection := Projection()
+var _last_ranges := Vector2.ZERO
+var _visibility_revision := -1
+var _transform_revision := 0 # wardrobe2: unique across members and both LOD buffers.
 var _near_batches: Array[Dictionary] = [] # wardrobe2: only these batches need a foreground pose upload.
 var _changed := true       # someone joined, left or changed shape: write every entry this frame
 
@@ -392,6 +400,8 @@ func _assign(id: int) -> void:
 		"broad": w = 1.16; d = 1.1
 		"f": w = 0.91
 		"slim": w = 0.84
+	_transform_revision += 1
+	p.transform_revision = _transform_revision
 	p.scale = Vector3(w, 1.075 if l.height == "tall" else (0.92 if l.height == "short" else 1.0), d)
 
 
@@ -412,6 +422,7 @@ func _new_shape(l: Dictionary) -> Dictionary:
 	var s := {"look": l, "members": [], "near_ids": [], "far_ids": [], "buf_n": PackedFloat32Array(), "buf_f": PackedFloat32Array()}
 	var dyed := preload("res://scripts/wardrobe2/colour.gd").crowd_material(_mat,l) # wardrobe2
 	for which in ["near", "far"]:
+		s["buf_" + ("n" if which == "near" else "f") + "_revisions"] = []
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.use_custom_data = true
@@ -442,7 +453,8 @@ func _advance_pose(p: Dictionary) -> void:
 	var elapsed: float = _clock - p.last_pose
 	if elapsed > 0.0:
 		var speed: float = p.speed
-		p.phase = fmod(p.phase + speed * elapsed * Anim.stride_rate(speed), TAU)
+		if speed != 0.0:
+			p.phase = fmod(p.phase + speed * elapsed * Anim.stride_rate(speed), TAU)
 		p.t = fmod(p.t + elapsed, Anim.LOOP)
 		p.last_pose = _clock
 
@@ -474,24 +486,31 @@ func _process(dt: float) -> void:
 	var refresh := _changed or _background_elapsed + 0.000001 >= BACKGROUND_INTERVAL or camera_id != _camera_id
 	if not refresh:
 		refresh = xf.origin.distance_squared_to(_last_camera.origin) > 4.0 or xf.basis.z.dot(_last_camera.basis.z) < 0.996
-	var planes: Array[Plane] = []
-	if refresh:
-		if cam:
-			planes = cam.get_frustum()
-		_last_camera = xf
-		_camera_id = camera_id
-		_background_elapsed = 0.0
-		_changed = false
 	if not refresh: # wardrobe2: distant buffers and their visibility counts are still current.
 		for batch in _near_batches:
 			_upload_people(batch.near, batch, "buf_n", batch.near_ids)
 		return
+	var classify := _changed or camera_id != _camera_id or xf != _last_camera or _visibility_revision != _transform_revision
+	var projection := cam.get_camera_projection() if cam else Projection()
+	var ranges := Vector2(lod_distance, view_distance)
+	classify = classify or projection != _last_projection or ranges != _last_ranges
+	_last_projection = projection
+	_last_ranges = ranges
+	var planes: Array[Plane] = []
+	if classify and cam:
+		planes = cam.get_frustum()
+	_last_camera = xf
+	_camera_id = camera_id
+	_visibility_revision = _transform_revision
+	_background_elapsed = 0.0
+	_changed = false
 	_near_batches.clear()
 	draw_calls = 0
 	drawn = 0
 	for key in _shapes:
 		var s: Dictionary = _shapes[key]
-		_classify(s, xf.origin, planes)
+		if classify:
+			_classify(s, xf.origin, planes)
 		_upload_people(s.far, s, "buf_f", s.far_ids)
 		_upload_people(s.near, s, "buf_n", s.near_ids)
 		if not s.near_ids.is_empty():
@@ -574,28 +593,34 @@ func _upload_people(mi: MultiMeshInstance3D, s: Dictionary, key: String, ids: Ar
 		return
 	var mm := mi.multimesh
 	var buf: PackedFloat32Array = s[key]
+	var revisions: Array = s[key + "_revisions"]
 	s[key] = PackedFloat32Array()
 	if mm.instance_count < count:
 		mm.instance_count = nearest_po2(count)
 		buf.resize(mm.instance_count * STRIDE)
+		revisions.resize(mm.instance_count)
 	for i in count:
 		var person: Dictionary = _people[ids[i]]
 		_advance_pose(person)
-		var xf: Transform3D = person.xf
-		var basis := xf.basis.scaled_local(person.scale)
 		var offset := i * STRIDE
-		buf[offset] = basis.x.x
-		buf[offset + 1] = basis.y.x
-		buf[offset + 2] = basis.z.x
-		buf[offset + 3] = xf.origin.x
-		buf[offset + 4] = basis.x.y
-		buf[offset + 5] = basis.y.y
-		buf[offset + 6] = basis.z.y
-		buf[offset + 7] = xf.origin.y
-		buf[offset + 8] = basis.x.z
-		buf[offset + 9] = basis.y.z
-		buf[offset + 10] = basis.z.z
-		buf[offset + 11] = xf.origin.z
+		# wardrobe2: a stationary member retains its twelve affine values. A moved
+		# actor, a new occupant of this slot, or a changed build has a new revision.
+		if revisions[i] != person.transform_revision:
+			revisions[i] = person.transform_revision
+			var xf: Transform3D = person.xf
+			var basis := xf.basis.scaled_local(person.scale)
+			buf[offset] = basis.x.x
+			buf[offset + 1] = basis.y.x
+			buf[offset + 2] = basis.z.x
+			buf[offset + 3] = xf.origin.x
+			buf[offset + 4] = basis.x.y
+			buf[offset + 5] = basis.y.y
+			buf[offset + 6] = basis.z.y
+			buf[offset + 7] = xf.origin.y
+			buf[offset + 8] = basis.x.z
+			buf[offset + 9] = basis.y.z
+			buf[offset + 10] = basis.z.z
+			buf[offset + 11] = xf.origin.z
 		buf[offset + 12] = _texture_row(person)
 		buf[offset + 13] = person.pal_g
 		buf[offset + 14] = person.pal_b
