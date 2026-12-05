@@ -36,8 +36,19 @@ func _init() -> void:
 	var origin := Vector3(-50.7,4.6,7.3)
 	for i in 4:
 		locations["market_%d" % i] = [origin + u*14.0 + v*(24.5+5*i) + Vector3.UP, -u, "in_SC_hall",false]
-	locations["starbucks"] = [origin+u*52.8+v*34.5+Vector3.UP*1.09,-u,"in_SC_hall",false]
-	locations["chick_fil_a"] = [origin+u*52.8+v*27+Vector3.UP*1.09,-u,"in_SC_hall",false]
+	# Ground-floor cafe pickups follow the same baked fixture transforms as the mesh and shutters.
+	var hall := (load("res://world/chunks/in_SC_hall.scn") as PackedScene).instantiate()
+	var services: Array = hall.get_meta("dining")
+	for key in ["starbucks", "chick_fil_a"]:
+		var matches := services.filter(func(d): return d.key == key)
+		if matches.size() != 1 or not matches[0].has_all(["countertop", "guest_normal"]) or matches[0].floor != 0:
+			printerr("Rebake the Student Center: expected one ground-floor fixture for ", key)
+			hall.free()
+			quit(1)
+			return
+		var d: Dictionary = matches[0]
+		locations[key] = [d.countertop, d.guest_normal, "in_SC_hall", false]
+	hall.free()
 	locations["viking_express"] = [origin+u*25.25+v*9.4+Vector3.UP,v,"in_SC_hall",false]
 	locations["Barrio"] = preload("res://scripts/food/barrio.gd").ANCHOR
 	var output := FileAccess.open("res://data/food/locations.gd", FileAccess.WRITE)

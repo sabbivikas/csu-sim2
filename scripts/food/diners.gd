@@ -35,7 +35,7 @@ func sync(crowd: Crowd, sites: Dictionary, walkers: Array, dt: float) -> void:
 				var p: Dictionary = crowd._people[id]
 				var remaining: float = room.eat[i]
 				var table := PLATE
-				if room.num == "SC Retail Dining":
+				if room.num == "SC Cafe Atrium":
 					table.y += 0.01
 				if remaining < 8.0:
 					crowd.set_anim(id, "sit_talk")

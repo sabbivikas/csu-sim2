@@ -23,8 +23,8 @@ const ALL := {
 	"market_1": [Vector3(-33.10393, 5.6, 34.806877), Vector3(-0.992073, 0, 0.12566258), "in_SC_hall", false],
 	"market_2": [Vector3(-32.47562, 5.6, 39.767242), Vector3(-0.992073, 0, 0.12566258), "in_SC_hall", false],
 	"market_3": [Vector3(-31.847305, 5.6, 44.727608), Vector3(-0.992073, 0, 0.12566258), "in_SC_hall", false],
-	"starbucks": [Vector3(6.016813, 5.69, 34.891533), Vector3(-0.992073, 0, 0.12566258), "in_SC_hall", false],
-	"chick_fil_a": [Vector3(5.0743437, 5.69, 27.450987), Vector3(-0.992073, 0, 0.12566258), "in_SC_hall", false],
+	"starbucks": [Vector3(-28.099524, 1.09, 50.441948), Vector3(0.12566258, 0, 0.99207306), "in_SC_hall", false],
+	"chick_fil_a": [Vector3(-21.15501, 1.09, 49.562313), Vector3(0.12566258, 0, 0.99207306), "in_SC_hall", false],
 	"viking_express": [Vector3(-24.46893, 5.6, 13.452506), Vector3(0.12566258, 0, 0.992073), "in_SC_hall", false],
 	"Barrio": [Vector3(34.56, 1.055, -82.55), Vector3(1, 0, 0), "in_BH", false],
 }
