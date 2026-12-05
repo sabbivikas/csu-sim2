@@ -3,6 +3,7 @@ extends RefCounted
 ## Catalog kinds include plated meals, drinks, baked goods and takeaway packaging.
 ## meal_<dish> includes the plate; tray_<dish> includes the plate, tray and drink.
 
+const Signatures = preload("res://scripts/food/signatures.gd")
 const DISHES := ["burger", "pizza", "salad"]
 const RETAIL_DISHES := ["chicken_sandwich", "nuggets", "croissant", "breakfast_sandwich"]
 const MATERIAL := preload("res://world/materials/interior_kit.tres")
@@ -22,6 +23,20 @@ static func drink_for(dish: String) -> String:
 
 static func mesh(kind: String) -> Mesh:
 	if _cache.has(kind):
+		return _cache[kind]
+	if Signatures.signature(kind):
+		if OS.has_feature("web"):
+			var path := Signatures.mesh_path(kind)
+			if not ResourceLoader.exists(path): return null
+			_cache[kind] = load(path)
+		else:
+			var recipe: Script = load("res://scripts/food/dishes/group_%s.gd" % kind[0])
+			var builder := Builder.new()
+			builder.surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+			if not recipe or not recipe.build(kind, builder): return null
+			builder.surface.index()
+			builder.surface.set_material(MATERIAL)
+			_cache[kind] = builder.surface.commit()
 		return _cache[kind]
 	var b := Builder.new()
 	b.surface.begin(Mesh.PRIMITIVE_TRIANGLES)

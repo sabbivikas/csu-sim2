@@ -17,6 +17,8 @@ mkdir -p build/web && rm -rf build/web/chunks
 godot --headless --path . --export-release "Web" build/web/index.html
 mkdir -p build/web/data && cp data/courses.json build/web/data/courses.json   # fetched after play starts (school)
 godot --headless --path . --script res://tools/pack_chunks.gd -- build/web/chunks
+# codex/food: stream compressed serving meshes beside the existing campus packs.
+godot --headless --path . --script res://tools/food/pack_dishes.gd -- build/web/chunks
 tools/compress.sh build/web/index.wasm build/web/index.js build/web/index.pck build/web/index.html build/web/chunks/*.pck build/web/data/courses.json
 python3 - <<'EOF'
 import os, glob

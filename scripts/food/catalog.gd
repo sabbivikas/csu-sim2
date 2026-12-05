@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Signatures = preload("res://scripts/food/signatures.gd")
 const Locations = preload("res://data/food/locations.gd")
 const Retail = preload("res://data/food/retail.gd")
 const Campus = preload("res://data/food/campus.gd")
@@ -7,7 +8,8 @@ const Campus = preload("res://data/food/campus.gd")
 static func items(venue: String) -> Array:
 	if not Locations.ALL.has(venue):
 		return []
-	return Campus.ITEMS.get(venue, Retail.ITEMS.get(venue, []))
+	var servings := Signatures.items(venue)
+	return Campus.ITEMS.get(venue, Retail.ITEMS.get(venue, [])) if servings.is_empty() else servings
 
 static func title(venue: String) -> String:
 	if venue.begins_with("market_"):
