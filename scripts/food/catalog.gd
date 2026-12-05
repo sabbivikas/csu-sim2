@@ -13,7 +13,8 @@ static func items(venue: String) -> Array:
 
 static func title(venue: String) -> String:
 	if venue.begins_with("market_"):
-		return "Viking Marketplace · Station %d" % (venue.right(1).to_int()+1)
+		var concepts := ["Home & Grill", "Pizza & Pasta", "Choolaah, Vegan & Soup", "Deli, Salad, Fruit & Dessert"]
+		return "Viking Marketplace · " + concepts[venue.right(1).to_int()]
 	return {"starbucks":"Starbucks", "chick_fil_a":"Chick-fil-A", "viking_express":"Viking Express"}.get(venue,venue)
 
 static func lookup(venue: String, item_name: String) -> Array:

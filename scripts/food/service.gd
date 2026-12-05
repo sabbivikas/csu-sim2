@@ -1,6 +1,7 @@
 extends Node
 const Catalog = preload("res://scripts/food/catalog.gd")
 const Display = preload("res://scripts/food/displays.gd")
+const Barrio = preload("res://scripts/food/barrio.gd")
 const Props = preload("res://scripts/food/props.gd")
 const UI = preload("res://scripts/ui/common.gd")
 var main: Node
@@ -62,6 +63,7 @@ func _process(dt: float) -> void:
 	if main._playable_ms < 0: return
 	var pos: Vector3 = main.player.global_position
 	var best := 3.4
+	var period := _meal_period()
 	nearby = ""
 	for venue in Catalog.Locations.ALL:
 		var a: Array = Catalog.Locations.ALL[venue]
@@ -69,6 +71,9 @@ func _process(dt: float) -> void:
 		var distance := Vector2(delta.x,delta.z).length()
 		var chunk: String = a[2]
 		var parent: Node3D = main if chunk == "" else main.streamer.loaded.get(chunk)
+		if venue == Barrio.VENUE and parent != null:
+			parent = parent.get_node_or_null("F1")
+			if parent != null and distance <= 42.0: Barrio.install(parent)
 		var exists := is_instance_valid(displays.get(venue))
 		if parent == null or distance > 42.0:
 			if exists:
@@ -81,8 +86,12 @@ func _process(dt: float) -> void:
 			guests.erase(venue)
 			continue
 		if not Catalog.Signatures.ready_for(venue, main): continue
+		var station_period := period if venue.begins_with("market_") else ""
+		if exists and displays[venue].get_meta("serving_period", "") != station_period:
+			displays[venue].queue_free()
+			exists = false
 		if not exists and not Catalog.items(venue).is_empty():
-			displays[venue] = Display.make(parent,venue,a)
+			displays[venue] = Display.make(parent,venue,a,station_period)
 			if a[3] or venue == "Pizza Hut":
 				guests[venue] = preload("res://scripts/food/pickup_guest.gd").make(displays[venue], venue, Catalog.items(venue))
 			elif chunk.begins_with("in_R_"):
@@ -162,6 +171,8 @@ func _read_hours() -> void:
 
 func _open(venue: String) -> bool:
 	var h = main.features.get("hours")
+	if venue == Barrio.VENUE:
+		return h != null and h.has(Barrio.HOURS_KEY) and h.is_open(Barrio.HOURS_KEY)
 	if h == null: return true
 	var key := venue
 	if key.begins_with("market_"): key = "viking_marketplace"
@@ -178,17 +189,20 @@ func _open(venue: String) -> bool:
 	return false
 
 # Pickup orders follow the counter's hours. Door-rate meals follow the Cleveland meal schedule.
-func _serving(venue: String, item_name: String) -> bool:
-	if not venue.begins_with("market_") or not item_name.ends_with("entry"):
-		return true
+func _meal_period() -> String:
 	var clock := Clock.local_dict()
 	var minutes := int(clock.hour) * 60 + int(clock.minute)
 	var schedule: Dictionary = marketplace_periods.get(int(clock.weekday), {})
 	for period in schedule:
-		if not item_name.to_lower().contains(period): continue
 		for span in schedule[period]:
-			if minutes >= span.x and minutes < span.y: return true
-	return false
+			if minutes >= span.x and minutes < span.y: return period
+	return ""
+
+func _serving(venue: String, item_name: String) -> bool:
+	if not venue.begins_with("market_") or not item_name.ends_with("entry"):
+		return true
+	var period := _meal_period()
+	return period != "" and item_name.to_lower().contains(period)
 
 func _interact() -> void:
 	if pending != "" or bite_time > 0: return
@@ -225,7 +239,8 @@ func _interact() -> void:
 		choices.add_child(pick)
 	var note := Label.new()
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	if not _open(browsing): note.text = "Closed"
+	if browsing == Barrio.VENUE and not _open(browsing): note.text = "Historical menu · no current service listed."
+	elif not _open(browsing): note.text = "Closed"
 	elif economy.mode == "": note.text = "Connecting to your account"
 	elif economy.mode == "online" and not swipe: note.text = "Retail checkout is available in offline play."
 	else: note.text = "≈ indicates an estimated price."

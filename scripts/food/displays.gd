@@ -24,23 +24,32 @@ const BOARD := 0x203531
 static var _fixtures := {}
 static var _glass: Mesh
 
-static func make(parent: Node3D, venue: String, anchor: Array) -> Node3D:
+static func make(parent: Node3D, venue: String, anchor: Array, period := "") -> Node3D:
 	var root := Node3D.new()
 	parent.add_child(root)
 	root.global_position = anchor[0]
 	root.global_basis = Basis.looking_at(-Vector3(anchor[1]), Vector3.UP)
 	var style: Style = STYLES.get(venue, Style.COUNTER)
 	var menu := Catalog.items(venue)
+	if venue.begins_with("market_") and period != "":
+		menu = menu.filter(func(row): return not str(row[0]).ends_with("entry") or str(row[0]).to_lower().contains(period))
+	root.set_meta("serving_period", period)
 	var rows := menu.slice(0, 3)
 	if style != Style.COUNTER:
 		rows = menu.filter(func(row): return Catalog.Signatures.category(row[2]) in STOCK[style]).slice(0, 3)
+	if style == Style.PASTRY and not rows.is_empty() and rows.size() < 3:
+		for row in menu:
+			if row not in rows and Catalog.Signatures.category(row[2]) in ["sandwich", "coffee", "cup"]:
+				rows.append(row)
+				if rows.size() == 3: break
 	if rows.is_empty():
 		style = Style.COUNTER
 		rows = menu.slice(0, 3)
 
 	# Anchors and menus are static. Reuse the baked fixture when the venue streams back in.
-	if not _fixtures.has(venue):
+	if not _fixtures.has(venue) or _fixtures[venue].period != period:
 		_fixtures[venue] = _bake(rows, style, anchor[3])
+		_fixtures[venue].period = period
 	var fixture: Dictionary = _fixtures[venue]
 	_instance(root, fixture.frame)
 	for id in fixture.stock:
@@ -65,7 +74,7 @@ static func make(parent: Node3D, venue: String, anchor: Array) -> Node3D:
 			_glass = _case_glass()
 		_instance(root, _glass)
 
-	var lines := PackedStringArray()
+	var lines := PackedStringArray([Catalog.title(venue)])
 	for row in rows:
 		lines.append("%s   %s%s" % [row[0], "~" if row[3] else "", Catalog.dollars(row[1])])
 	var label := Label3D.new()
