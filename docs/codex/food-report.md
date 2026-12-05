@@ -98,7 +98,7 @@ At normal CPU speed 28/28 views averaged at least 60 FPS. 28/28 also held 60 acr
 | Viking Express | 120.0 | 120 | 63.8 | 61 |
 | Barrio | 83.6 | 82 | 29.3 | 28 |
 
-The counter and plated close-ups are in `shots/codex/food/gallery-final/<view>/`. Each venue has `view-1x.jpg`, `view-4x.jpg` and `signature.jpg`. The two additional room views have the normal and throttled screenshots. The detailed frame data and SHA-256 values are in `shots/codex/food/gallery-final/results.json`. The local gallery includes the food-photo comparisons.
+Open `shots/codex/food/gallery-final/index.html` for a visual directory of every counter and its signature dish. The full-size captures are in `shots/codex/food/gallery-final/<view>/`. Each venue has `view-1x.jpg`, `view-4x.jpg` and `signature.jpg`. The two additional room views have the normal and throttled screenshots. The detailed frame data and SHA-256 values are in `shots/codex/food/gallery-final/results.json`. The local gallery includes the food-photo comparisons.
 
 To repeat the measurements, export with `tools/export_web.sh`, serve the build locally with `python3 tools/serve_web.py 8060`, then run `node tools/food/chrome-bench.mjs http://127.0.0.1:8060/ gallery-final --paired` with Playwright Core and local Chrome installed. Verify the results and screenshots with `node tools/food/bench-report.mjs shots/codex/food/gallery-final/results.json`.
 
