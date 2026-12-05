@@ -23,9 +23,15 @@ var channel := "counter"
 var seller := {}
 var receipt_shown := false
 var active_order := ""
-var scale_ui := 1.0
+var display_scale := 1.0
+var close := Button.new()
+var surface := PanelContainer.new()
+var body := HBoxContainer.new()
+var context_scroll := ScrollContainer.new()
+var context := VBoxContainer.new()
+var column := VBoxContainer.new()
 var layout := VBoxContainer.new()
-var panel := PopupPanel.new()
+var panel := ColorRect.new()
 var choices := VBoxContainer.new()
 var games := OptionButton.new()
 var balance := Label.new()
@@ -51,57 +57,72 @@ func setup(game: Node, service: Node) -> void:
 	Rules.position = Callable(main.player, "get_global_position")
 	economy.result.connect(_result)
 	economy.changed.connect(_state_changed)
+	panel.hide()
+	panel.color = Color(0.02, 0.06, 0.05, 0.45)
 	main._hud_layer.add_child(panel)
-	panel.title = "Tickets"
-	panel.popup_hide.connect(_closed)
-	scale_ui = float(main._hud_scale)
+	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	UI.modal(main, panel)
+	panel.visibility_changed.connect(_visibility_changed)
+	panel.resized.connect(_fit_panel)
+	panel.gui_input.connect(_backdrop_input)
+	panel.add_child(surface)
 	phone.text = "Phone"
 	phone.tooltip_text = "Open ticket wallet (P)"
-	phone.custom_minimum_size = Vector2(75, 54) * scale_ui
+	phone.custom_minimum_size = Vector2(75, 54) * float(main._hud_scale)
 	phone.size_flags_horizontal = Control.SIZE_SHRINK_END
 	UI.add_to_column(main, phone, 6)
 	phone.pressed.connect(open_phone)
-	panel.theme = UI.theme(scale_ui)
-	panel.theme.default_font_size = roundi(17 * scale_ui)
-	var surface := UI.panel_box(scale_ui, 18)
-	surface.bg_color = Color("#102a24")
-	panel.add_theme_stylebox_override("panel", surface)
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.follow_focus = true
-	panel.add_child(layout)
-	layout.add_theme_constant_override("separation", roundi(8 * scale_ui))
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	layout.add_child(scroll)
-	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", roundi(8 * scale_ui))
+	surface.add_child(layout)
+	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	layout.add_child(body)
+	for scroller in [context_scroll, scroll]:
+		scroller.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		scroller.follow_focus = true
+		scroller.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		body.add_child(scroller)
+	context_scroll.hide()
+	context_scroll.size_flags_stretch_ratio = 0.85
+	scroll.size_flags_stretch_ratio = 1.15
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(column)
+	context.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	column.add_child(context)
 	for label in [heading, greeting, balance, notice]:
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	heading.add_theme_font_size_override("font_size", roundi(23 * scale_ui))
 	heading.add_theme_color_override("font_color", UI.ACCENT)
-	column.add_child(heading)
-	column.add_child(greeting)
-	column.add_child(balance)
-	column.add_child(games)
+	context.add_child(heading)
+	context.add_child(greeting)
+	context.add_child(balance)
+	context.add_child(games)
 	games.fit_to_longest_item = false
-	games.custom_minimum_size.y = 54 * scale_ui
+	games.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	games.item_selected.connect(_select_game)
-	column.add_child(notice)
+	context.add_child(notice)
 	column.add_child(choices)
 	nav.text = "Back to phone"
-	nav.custom_minimum_size.y = 54 * scale_ui
 	var footer := HBoxContainer.new()
 	layout.add_child(footer)
 	nav.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	footer.add_child(nav)
 	nav.pressed.connect(_phone_home)
-	var close := Button.new()
 	close.text = "Close"
-	close.custom_minimum_size.y = 54 * scale_ui
 	close.pressed.connect(panel.hide)
 	close.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	footer.add_child(close)
+
+func _visibility_changed() -> void:
+	if not panel.visible:
+		_closed()
+
+func _input(event: InputEvent) -> void:
+	if panel.visible and event.is_action_pressed("ui_cancel") and not games.get_popup().visible:
+		get_viewport().set_input_as_handled()
+		panel.hide()
+
+func _backdrop_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		panel.accept_event()
+		panel.hide()
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_P:
@@ -218,8 +239,46 @@ func _show() -> void:
 	previous_mouse = Input.mouse_mode
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	UI.hold(main, "life_checkout", true)
-	var size := get_viewport().get_visible_rect().size
-	panel.popup_centered(Vector2i(minf(size.x-20, 490 * scale_ui), minf(size.y-24, (355 if screen == "gate" else 540) * scale_ui)))
+	panel.show()
+	_fit_panel()
+
+func _fit_panel() -> void:
+	if not panel.visible or panel.size.y <= 0:
+		return
+	# Layout in display pixels. The stretched game viewport can be 720 units
+	# high even when the mobile browser only has 292 CSS pixels for the canvas.
+	var display_height := float(get_window().size.y)
+	if OS.has_feature("web"):
+		var css_height = JavaScriptBridge.eval("document.querySelector('canvas')?.getBoundingClientRect().height", true)
+		if css_height is float and css_height > 0:
+			display_height = css_height
+	var factor := panel.size.y / maxf(1, display_height)
+	if surface.theme == null or not is_equal_approx(factor, display_scale):
+		display_scale = factor
+		surface.theme = UI.theme(factor)
+		surface.theme.default_font_size = roundi(16 * factor)
+		var background := UI.panel_box(factor, 14)
+		background.bg_color = Color("#102a24")
+		surface.add_theme_stylebox_override("panel", background)
+		heading.add_theme_font_size_override("font_size", roundi(22 * factor))
+		layout.add_theme_constant_override("separation", roundi(6 * factor))
+		column.add_theme_constant_override("separation", roundi(6 * factor))
+		body.add_theme_constant_override("separation", roundi(16 * factor))
+		for button in [games, close, nav]:
+			button.custom_minimum_size.y = 44 * factor
+		_render()
+	var available := panel.size / factor
+	var wide := available.y < 440 and available.x >= 600
+	if wide != context_scroll.visible:
+		context_scroll.visible = wide
+		context.reparent(context_scroll if wide else column, false)
+		if not wide:
+			column.move_child(context, 0)
+		scroll.scroll_vertical = 0
+		context_scroll.scroll_vertical = 0
+	var limit := Vector2(850 if wide else 500, 355 if screen == "gate" else 556)
+	surface.size = (available - Vector2(16, 12)).min(limit) * factor
+	surface.position = ((panel.size - surface.size) * 0.5).round()
 
 func _closed() -> void:
 	active_order = ""
@@ -249,7 +308,7 @@ func _compatible() -> bool:
 func _choice(caption: String, callback: Callable) -> void:
 	var button := Button.new()
 	button.text = caption
-	button.custom_minimum_size.y = 54 * scale_ui
+	button.custom_minimum_size.y = 44 * display_scale
 	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	button.pressed.connect(callback)
 	choices.add_child(button)
@@ -271,7 +330,7 @@ func _ticket_card(id: String, event_id: String) -> void:
 				break
 	var held: Dictionary = economy.me().get("life_tickets", {}).get(event_id, {})
 	var card := PanelContainer.new()
-	var paper := UI.panel_box(scale_ui, 14)
+	var paper := UI.panel_box(display_scale, 14)
 	paper.bg_color = Color("#eaf5e9")
 	paper.border_color = Color("#9bcfb1")
 	card.add_theme_stylebox_override("panel", paper)
@@ -380,7 +439,7 @@ func _render() -> void:
 			if ticket and row.get("min_cents") != null and row.get("max_cents") != null and row.min_cents != row.max_cents:
 				text += "  (range %s–%s)" % [_usd(int(row.min_cents)), _usd(int(row.max_cents))]
 		btn.text = text
-		btn.custom_minimum_size.y = 54 * scale_ui
+		btn.custom_minimum_size.y = 44 * display_scale
 		btn.tooltip_text = str(row.get("basis", ""))
 		btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		btn.disabled = status != "" or cents == null or int(cents) > economy.money()

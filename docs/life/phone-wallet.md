@@ -36,3 +36,11 @@ The last command starts a loopback-only WebSocket worker with disposable D1 stor
 | Dated Guardians presale | The raw WebSocket client bought the April 1 home date for $22.02. A reconnect recovered the same receipt, a duplicate produced no second debit, and the untimed fixture kept concessions closed. |
 
 The images show a 402 × 800 native desktop window in phone mode connected to the local worker. [Advance purchase](screens/phone/01-advance.jpg) · [Receipt](screens/phone/02-receipt.jpg) · [Restored wallet](screens/phone/03-wallet.jpg) · [Gate presentation](screens/phone/04-scanner.jpg)
+
+## Short landscape displays
+
+At 874 × 292 CSS pixels, the seller and game selector appear on the left, the section prices on the right, and **Close** below both. All four Browns prices fit at this size. At 1180 × 688, the conversation and offers share one vertical list. The first $70 Upper endzone offer is visible immediately at both sizes.
+
+For the `browns_inside` Simulator tour, read the current control centers after **Talk to Drew Ellis** opens. The existing price selector and click sequence work without a scroll. For longer menus, swipe within the section list and read the centers again after the scroll settles.
+
+To replay just the checkout regression, serve a fresh Web export on a separate loopback port. Pass its URL to `node tools/life/test_short_checkout.cjs` with Playwright Core available to Node. The test starts each player at the Browns ticket office, joins the queue, opens Drew’s conversation, purchases Upper endzone, verifies a single $70 debit, and closes the receipt. It uses the Simulator harness’s mouse-event sequence at both sizes and a browser touchscreen tap at 874 × 292. [874 × 292 prices](screens/phone/browns-874x292-prices.jpg) · [1180 × 688 prices](screens/phone/browns-1180x688-prices.jpg)
