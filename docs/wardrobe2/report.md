@@ -10,6 +10,20 @@ The white bands came from white dye assignments on individual torso vertices. As
 
 Distant tops and bottoms now preserve more of their shoulder, hip and hem outlines. Eight coordinated layer palettes supplement the existing colours in both crowd detail levels. The floor-sitting pose previously put the lowest leg vertex 44.4 cm below ground. The seated heels now land on either side of the body. Across 96 combinations of build, clothing and detail level, the lowest outsole sat 9.6–24.6 mm above the ground plane in the short grass. The trouser waistband follows the pelvis, the shoes have closed outsoles behind the tread, and long hems drape on the ground. Residents keep this pose through their seated conversations. The turf is mown short around the five seating circles. [Seated resident at ground level](characters/lawn-seat.webp) · [Lawn at path level](characters/lawn-close.jpg) · [Wide lawn](characters/lawn.jpg) · [Marketplace at lunch](characters/lunch.jpg)
 
+### Chrome on the review build
+
+Foreground Chrome 158 ran at 1280 × 720 on an Apple M4 Pro with 48 GiB. DevTools’ 4× CPU throttle provided the slower-device comparison. Each window covered ten seconds. The lawn count comes from visible pixels for each dressed person. Lunch used the regular Viking Marketplace room at 12:15 p.m. Cleveland time on December 2. [Frame samples and build hashes](characters/grooming-performance.json) · [200 students on the lawn](characters/lawn-200.webp)
+
+| Scene | CPU throttle | Average FPS | Lowest one-second engine FPS |
+| --- | ---: | ---: | ---: |
+| 200 students, distant clothing | 1× | 121.00 | 111 |
+| 200 students, distant clothing | 4× | 41.75 | 41 |
+| 200 students, 13 in the nearer tier | 4× | 39.76 | 36 |
+| Marketplace lunch | 1× | 123.53 | 121 |
+| Marketplace lunch | 4× | 34.45 | 32 |
+
+The first run overlapped native fit tests. At 4× it measured 28.77 FPS on the distant lawn, 30.78 FPS on the mixed lawn and 32.84 FPS at lunch, with respective one-second lows of 27, 27 and 29. The table shows the same export after the fit workers stopped. Both runs and their screenshot hashes are in the linked data. On the native animation check the 30-person test measured 432 µs per person per frame under concurrent load and 82 µs in the repeat, against a 150 µs limit.
+
 ## Previous wardrobe round
 
 The wardrobe has 115 selectable modeled pieces and hairstyles fitted to the game's 22-joint Mixamo rig. The six looks below use the same clothes, dyes and hairstyles players can select. Campus references include a yellow graphic tee with washed denim at Penn, UCLA's dark green crewneck with wide trousers, and a pale jacket with a short dark hem at Princeton. The visual study covers 17 photographs from four US student publications and a dated student-style survey. [Research and photo credits](../../research/wardrobe2-2026-12-05.md)
