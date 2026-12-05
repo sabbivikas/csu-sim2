@@ -154,6 +154,15 @@ class Reports(unittest.TestCase):
         self.assertEqual(rows[0]['renderedFps'],50)
         self.assertEqual(rows[0]['attempts'][1]['status'],'alsoPassed')
 
+    def test_device_runs_can_be_sequential(self):
+        for scene in qa.SCENES:
+            self.mobile(self.retry,'ipad',scene)
+        # An iPhone-only run followed by an iPad-only run is one attempt per row.
+        import shutil
+        shutil.rmtree(self.base/'ipad')
+        rows = qa.mobile_matrix([self.base,self.retry],self.sha,4)
+        self.assertTrue(all(len(r['attempts'])==1 for r in rows))
+
     def test_settled_sample_history_and_navigation_sidecars(self):
         for path in self.base.glob('*/*.json'):
             row = qa.read(path)

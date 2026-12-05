@@ -288,7 +288,7 @@ def verify_settled(raw, result):
 def mobile_matrix(folders, package, seconds, require_settled=False):
     catalog = profiles()
     require(set(catalog) == set(SCENES), "Expected three exterior and four purchased-seat profiles")
-    selected, attempts, agreement = {}, {}, {}
+    selected, attempts, agreement, first_device_run = {}, {}, {}, {}
     for index, folder in enumerate(folders):
         # The simulator also uses per-view navigation and acknowledgement files.
         files = sorted(p for p in folder.glob("*/*.json")
@@ -297,6 +297,7 @@ def mobile_matrix(folders, package, seconds, require_settled=False):
         for path in files:
             kind, scene = path.parent.name, path.stem
             require(kind in DEVICES and scene in SCENES, f"Unexpected capture {path}")
+            first_device_run.setdefault(kind, index)
             raw = read(path)
             try:
                 require((raw["device"], raw["view"], raw["run"]) == (kind, scene, folder.name), "Wrong capture identity")
@@ -356,8 +357,9 @@ def mobile_matrix(folders, package, seconds, require_settled=False):
     rows = []
     for key, row in sorted(selected.items(), key=lambda pair: (DEVICES.index(pair[0][0]), SCENES.index(pair[0][1]))):
         history = attempts[key]
-        if history[0]["input"] != 0:
-            history.insert(0, {"input":0, "run":folders[0].name, "status":"notRecorded"})
+        first = first_device_run[key[0]]
+        if history[0]["input"] != first:
+            history.insert(0, {"input":first, "run":folders[first].name, "status":"notRecorded"})
         row["attempts"] = history
         rows.append(row)
     return rows
