@@ -37,7 +37,7 @@ const VARIETY := [["sad", 5.6], ["warm_up", 0.0], ["yawn", 0.0], ["sad", 8.4]]
 var variety := true
 
 var view_distance := 150.0
-var lod_distance := 25.0
+var lod_distance := 18.0 # wardrobe2: use the silhouette mesh beyond close outfit-viewing distance.
 var shadow_distance := 45.0
 # codex/food: street crowds seen through windows may also decimate nearby poses.
 # Physics/avoidance always read live _people transforms, independent of these render lists.

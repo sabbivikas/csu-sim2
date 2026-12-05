@@ -11,6 +11,9 @@ var proof_callback: JavaScriptObject
 
 func setup(place: String) -> void:
 	var rec := place == "rec"
+	# wardrobe2: retain the previous 25 m threshold as a mixed-detail stress case.
+	if place == "lawn-mixed":
+		crowd.lod_distance = 25.0
 	crowd.indoor = rec
 	crowd.winter = not rec
 	add_child(crowd)
@@ -63,7 +66,10 @@ func _process(_dt: float) -> void:
 	measured = true
 	print("Wardrobe study ready: ", visible_count)
 	if OS.has_feature("web"):
-		JavaScriptBridge.eval("window.stylesVisible = %d" % visible_count)
+		var near := 0 # wardrobe2: record the actual batch membership.
+		for shape in crowd._shapes.values():
+			near += shape.near_ids.size()
+		JavaScriptBridge.eval("window.stylesNear = %d; window.stylesVisible = %d" % [near, visible_count])
 
 		proof_callback = JavaScriptBridge.create_callback(_request_proof)
 		JavaScriptBridge.get_interface("window").stylesProof = proof_callback
