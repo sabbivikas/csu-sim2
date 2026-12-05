@@ -2,7 +2,8 @@
 """Build local comparison JPGs from the native gallery and the four approved photo maps.
 
 Run after signature_gallery.gd with python3 tools/food/comparisons.py (requires Pillow).
-Optional --labels JSON maps model IDs to reviewed photo descriptions, e.g. "Partial: side only".
+Local review-labels.json supplies captions. Each current photos/<group>-labels.json takes precedence.
+Optional --labels JSON overrides those captions by model ID, e.g. "Partial: side only".
 Unreviewed mappings are identified as such. The source images are never modified or cropped.
 """
 import argparse
@@ -147,16 +148,22 @@ def build(folder, labels, sheet_models, venue_sheets=False):
     output = folder / "comparisons"
     output.mkdir(parents=True, exist_ok=True)
     catalog = read_json(models / "index.json")
+    local_labels = folder / "review-labels.json"
+    captions = read_json(local_labels) if local_labels.is_file() else {}
     references = {}
     for group in "abcd":
         path = photos / (group + ".json")
         if not path.is_file():
             print(f"Photo map pending: {path.name}")
             continue
+        group_labels = photos / (group + "-labels.json")
+        if group_labels.is_file():
+            captions.update(read_json(group_labels))
         for model, filename in read_json(path).items():
             if model in references:
                 raise ValueError(f"Duplicate photo mapping for {model}")
             references[model] = filename
+    captions.update(labels)
     records = {}
     errors = 0
     for model in sorted(catalog.keys() | references.keys()):
@@ -180,7 +187,7 @@ def build(folder, labels, sheet_models, venue_sheets=False):
         has_photo = panel(canvas, photo, (MARGIN, 120), "Source photo unavailable")
         model_path = models / (model + ".png") if dish.get("rendered", bool(dish)) else None
         has_model = panel(canvas, model_path, (right, 120), "Model capture unavailable")
-        evidence = labels.get(model, "Mapped photo · item match unverified")
+        evidence = captions.get(model, "Mapped photo · item match unverified")
         if not has_photo:
             evidence = "Missing source photograph" if not filename else "Mapped photograph is missing or unreadable"
         draw.text((MARGIN, PANEL+128), evidence, fill=INK, font=fit_text(draw, evidence, 16, PANEL))
