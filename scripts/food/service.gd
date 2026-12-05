@@ -8,6 +8,7 @@ var economy: Node
 var nearby := ""
 var browsing := ""
 var displays := {}
+var guests := {}
 var button := Button.new()
 var panel := PopupPanel.new()
 var choices := VBoxContainer.new()
@@ -50,6 +51,8 @@ func setup(m: Node) -> void:
 
 func _process(dt: float) -> void:
 	bite_time = maxf(0.0,bite_time-dt)
+	if carried_kind != "" and is_instance_valid(carried):
+		_follow_hand()
 	timer -= dt
 	if timer > 0: return
 	timer = 0.2
@@ -68,9 +71,15 @@ func _process(dt: float) -> void:
 			if exists:
 				displays[venue].queue_free()
 			displays.erase(venue)
+			if is_instance_valid(guests.get(venue)): guests[venue].queue_free()
+			guests.erase(venue)
 			continue
 		if not exists and not Catalog.items(venue).is_empty():
 			displays[venue] = Display.make(parent,venue,a)
+			if chunk.begins_with("in_R_"):
+				guests[venue] = preload("res://scripts/food/table_guest.gd").at_counter(parent,venue,Catalog.items(venue))
+		if is_instance_valid(guests.get(venue)):
+			guests[venue].visible = _open(venue)
 		if absf(delta.y + 1.0) > 1.6 or distance >= best or not parent.is_visible_in_tree():
 			continue
 		if delta.dot(Vector3(a[1])) < -0.45 or Catalog.items(venue).is_empty(): continue
@@ -101,8 +110,17 @@ func _update_prop(held: Dictionary) -> void:
 	if kind != carried_kind and kind != "":
 		carried.mesh = Props.mesh(kind)
 	carried_kind = kind
-	var lift := sin(PI * clampf(bite_time/1.8,0.0,1.0))
-	carried.position = Vector3(0.15,1.03+lift*0.35,-0.32+lift*0.08)
+	if carried.visible:
+		avatar.person.set_meta("food_in_hand",true)
+		_follow_hand()
+	elif avatar.person.has_meta("food_in_hand"):
+		avatar.person.remove_meta("food_in_hand")
+
+func _follow_hand() -> void:
+	var person = carried.get_parent()
+	var skeleton: Skeleton3D = person.skeleton
+	var wrist := skeleton.get_bone_global_pose(4) * Vector3(0,-0.30,-0.01)
+	carried.global_position = skeleton.to_global(wrist)
 
 func pose(base: String) -> String:
 	if base not in ["idle","sit","walk"]: return base

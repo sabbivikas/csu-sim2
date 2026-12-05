@@ -272,6 +272,8 @@ func _rebuild() -> void:
 func _set_prop() -> void:
 	var g: String = Anim.ANIMS[anim][1]
 	var kind: String = Anim.PROP.get(g, "")
+	if has_meta("food_in_hand") and kind in ["tray", "cup", "fork"]: # codex/food: the purchased mesh occupies this hand.
+		kind = ""
 	if _variant in ["text", "phone_call"] and _variant_w > 0.3:
 		kind = "phone"
 	# The tray and the laptop are placed for the clip that holds them (Box Idle, Typing) once the clips are in.
