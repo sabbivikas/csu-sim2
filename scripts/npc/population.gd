@@ -25,6 +25,9 @@ var gates := []
 var _bucket := -1
 var _day_key := -1
 var _visible_cast_size := 0
+const Density := preload("res://scripts/npc/density.gd")
+var density: Density
+var _density_stats := false
 var _active := []
 var _snapshot := []
 var _next := []
@@ -61,9 +64,15 @@ func setup(m: Node, c: Node3D, phone: bool) -> void:
 		_hours.set_process(false)
 	if _hours.places.is_empty():
 		_hours.load_data()
-	var n := int(main._args.get("crowds-walkers", 24 if phone else 40))
+	var cores := OS.get_processor_count()
+	var memory_gb := 0
+	if OS.has_feature("web"):
+		cores = int(JavaScriptBridge.eval("navigator.hardwareConcurrency || 0", true))
+		memory_gb = int(JavaScriptBridge.eval("navigator.deviceMemory || 0", true))
+	_density_stats = OS.has_feature("web") and main._args.has("npc-density-stats")
+	density = Density.new(phone, cores, memory_gb, main._args.get("crowds-walkers"))
 	day = Day.new(routes, _hours)
-	_visible_cast_size = day.identities.size() + clampi(n, 0, Day.BACKGROUND_COUNT)
+	_visible_cast_size = day.identities.size() + density.visitors
 	var saved = Saves.load_json(_encounter_key)
 	if saved is Dictionary:
 		memory = saved
@@ -93,16 +102,11 @@ func _states(t: float) -> Array:
 	var samples := []
 	for i in day.built:
 		samples.append(day.sample(i, t))
-	var players := PackedVector3Array([main.player.global_position])
-	var net = main.features.get("net")
-	if net and net.online():
-		for peer in net.peers.values():
-			players.append(peer.pos)
-	Space.resolve(samples, players)
+	Space.resolve(samples)
 	return samples
 
 
-func tick(_dt: float, outside: bool) -> void:
+func tick(dt: float, outside: bool) -> void:
 	var now := Clock.unix()
 	if force_hour >= 0:
 		if is_inf(_preview_offset):
@@ -123,6 +127,11 @@ func tick(_dt: float, outside: bool) -> void:
 		day.advance(3)
 		if day.built < day.cast.size():
 			return  # publish a complete calendar with its service reservations
+	density.observe(dt)
+	var count: int = day.identities.size() + density.visitors
+	if count != _visible_cast_size:
+		_visible_cast_size = count
+		_view_tick = -1
 	var bucket := floori(now * 5)
 	if bucket != _bucket or building:
 		_snapshot = _next if bucket == _bucket + 1 and not building else _states(bucket / 5.0)
@@ -144,7 +153,11 @@ func tick(_dt: float, outside: bool) -> void:
 	var blend := clampf(now * 5 - bucket, 0, 1)
 	var pp: Vector3 = main.player.global_position
 	var cp := cam.global_position
-	if building or _view_changed(cp, outside, bucket):
+	if _view_changed(cam, outside, bucket) or building:
+		var planes := cam.get_frustum()
+		for i in _active:
+			if i >= _visible_cast_size:
+				_remove(i)
 		_active.clear()
 		for i in _visible_cast_size:
 			var s: Dictionary = _snapshot[i]
@@ -157,10 +170,18 @@ func tick(_dt: float, outside: bool) -> void:
 				(visible_out or visible_in)
 				and cp.distance_squared_to(s.p) <= range_squared
 				and (visible_out or absf(cp.y - s.p.y) < 5.0)
+				and (pp.distance_squared_to(s.p) < 400.0 or _in_view(s.p, planes))
 			):
 				_active.append(i)
-			else:
+			elif records.has(i):
 				_remove(i)
+		if _density_stats:
+			var visible_named := 0
+			for index in _active:
+				visible_named += int(index < day.identities.size())
+			var counts := {"budget": density.visitors, "ceiling": density.ceiling, "named": day.identities.size(),
+				"drawn_named": visible_named, "drawn_visitors": _active.size() - visible_named}
+			JavaScriptBridge.eval("window.csuNpcDensity=" + JSON.stringify(counts), true)
 	for i in _active:
 		var s: Dictionary = _snapshot[i]
 		var z: String = s.zone
@@ -177,6 +198,9 @@ func tick(_dt: float, outside: bool) -> void:
 		var yaw: float = s.yaw
 		var anim: String = s.anim
 		var d2 := pp.distance_squared_to(pos)
+		if d2 > 25 and rec.get("settled_bucket") == bucket:
+			continue
+		rec.settled_bucket = bucket if d2 > 25 and s.pace == 0.0 and s.motion == Vector3.ZERO else -1
 		if d2 < 12 * 12 and s.pace > 0:
 			var n = _neighbors.get(i)
 			if not n:
@@ -187,8 +211,8 @@ func tick(_dt: float, outside: bool) -> void:
 			var want := Vector3(sin(yaw), 0, cos(yaw)) * float(s.pace)
 			n.agent.velocity = want
 			# The clock determines the route. RVO sets the visible stride and heading under
-			# pressure; the shared nearby player positions reserve space in the position sampler.
-			if s.get("yielding", false) and n.safe.length() > .05:
+			# pressure; the existing player collision bodies keep authoritative paths consistent.
+			if (s.get("yielding", false) or d2 < 4.0) and n.safe.length() > .05:
 				var steering := atan2(n.safe.x, n.safe.z)
 				yaw += clampf(wrapf(steering - yaw, -PI, PI), -.4, .4)
 		else:
@@ -251,15 +275,27 @@ func _physics_process(_dt: float) -> void:
 
 
 var _view_key := Vector4i()
+var _view_forward := Vector3.ZERO
 var _view_tick := -1
 
 
-func _view_changed(p: Vector3, outside: bool, bucket: int) -> bool:
+func _view_changed(camera: Camera3D, outside: bool, bucket: int) -> bool:
+	var p := camera.global_position
+	var forward := -camera.global_basis.z
 	var key := Vector4i(floori(p.x / 4), floori(p.y), floori(p.z / 4), int(outside) + 2 * int(main.interiors.inside))
-	if key == _view_key and _view_tick == bucket:
+	if key == _view_key and _view_tick == bucket and forward.dot(_view_forward) > 0.999:
 		return false
 	_view_key = key
+	_view_forward = forward
 	_view_tick = bucket
+	return true
+
+
+## Keep a margin for bodies and their shadows when a walker approaches the screen edge.
+func _in_view(feet: Vector3, planes: Array[Plane]) -> bool:
+	for plane in planes:
+		if plane.distance_to(feet + Vector3.UP) > 8.0:
+			return false
 	return true
 
 

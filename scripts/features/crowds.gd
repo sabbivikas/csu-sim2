@@ -15,7 +15,7 @@ extends Node
 ##   counts() -> Dictionary                    outdoor/indoor numbers now (tests, HUD with --crowds-debug)
 ## Args (desktop --x=y, web ?x=y):
 ##   crowds=off               no crowds (same as nofeature=crowds)
-##   crowds-walkers=N         npc visible background visitors (0–40, default 40 desktop, 24 phone)
+##   crowds-walkers=N         npc fixed background visitor count (0–40). Default adapts to device and frame time.
 ##   crowds-floor=Y           indoors with a fixed camera: the floor height to fill (screenshots)
 ##   crowds-debug             a HUD line with the counts, nav build prints
 
@@ -24,7 +24,7 @@ const Look := preload("res://scripts/people/look.gd")
 const Outdoor := preload("res://scripts/npc/population.gd") # npc scheduled residents and visitors
 const Indoor := preload("res://scripts/npc/indoor.gd") # npc reserved seats and purposeful departures
 const Bodies := preload("res://scripts/crowds/bodies.gd")
-const Crowd := CrowdMM            # the row-encoding fix landed in crowd_mm.gd; scripts/crowds/crowd.gd is no longer used
+const Crowd := preload("res://scripts/npc/crowd_renderer.gd") # npc skips idle empty pools
 
 var main: Node
 var outdoor: Node

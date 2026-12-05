@@ -1,22 +1,236 @@
 [
   {
     "rate": 1,
-    "raf_fps": 60.059809907905404,
-    "p95_ms": 16.700000000000728,
+    "chrome": "158.0.8127.108",
+    "initial": {
+      "budget": 40,
+      "ceiling": 40,
+      "drawn_named": 9,
+      "drawn_visitors": 0,
+      "named": 64
+    },
+    "raf_fps": 60.076324428876326,
+    "p95_ms": 16.700000000004366,
     "worst_ms": 16.80000000000291,
     "game_fps": 60,
-    "game_p95_ms": 17.7999992370605,
+    "game_min": 60,
+    "samples": [
+      {
+        "fps": 60,
+        "budget": 36,
+        "ceiling": 40,
+        "drawn_named": 9,
+        "drawn_visitors": 0,
+        "named": 64
+      },
+      {
+        "fps": 60,
+        "budget": 36,
+        "ceiling": 40,
+        "drawn_named": 9,
+        "drawn_visitors": 0,
+        "named": 64
+      },
+      {
+        "fps": 60,
+        "budget": 36,
+        "ceiling": 40,
+        "drawn_named": 9,
+        "drawn_visitors": 0,
+        "named": 64
+      },
+      {
+        "fps": 60,
+        "budget": 36,
+        "ceiling": 40,
+        "drawn_named": 8,
+        "drawn_visitors": 0,
+        "named": 64
+      },
+      {
+        "fps": 60,
+        "budget": 36,
+        "ceiling": 40,
+        "drawn_named": 8,
+        "drawn_visitors": 0,
+        "named": 64
+      },
+      {
+        "fps": 60,
+        "budget": 36,
+        "ceiling": 40,
+        "drawn_named": 8,
+        "drawn_visitors": 0,
+        "named": 64
+      },
+      {
+        "fps": 60,
+        "budget": 36,
+        "ceiling": 40,
+        "drawn_named": 8,
+        "drawn_visitors": 0,
+        "named": 64
+      },
+      {
+        "fps": 60,
+        "budget": 36,
+        "ceiling": 40,
+        "drawn_named": 8,
+        "drawn_visitors": 0,
+        "named": 64
+      },
+      {
+        "fps": 60,
+        "budget": 36,
+        "ceiling": 40,
+        "drawn_named": 8,
+        "drawn_visitors": 0,
+        "named": 64
+      },
+      {
+        "fps": 60,
+        "budget": 36,
+        "ceiling": 40,
+        "drawn_named": 8,
+        "drawn_visitors": 0,
+        "named": 64
+      },
+      {
+        "fps": 60,
+        "budget": 36,
+        "ceiling": 40,
+        "drawn_named": 8,
+        "drawn_visitors": 0,
+        "named": 64
+      },
+      {
+        "fps": 60,
+        "budget": 36,
+        "ceiling": 40,
+        "drawn_named": 8,
+        "drawn_visitors": 0,
+        "named": 64
+      }
+    ],
+    "game_p95_ms": 18,
     "chunks": 87,
-    "draw_calls": 875
+    "draw_calls": 877
   },
   {
     "rate": 4,
-    "raf_fps": 50.99277602329539,
-    "p95_ms": 33.399999999999636,
+    "chrome": "158.0.8127.108",
+    "initial": {
+      "budget": 40,
+      "ceiling": 40,
+      "drawn_named": 9,
+      "drawn_visitors": 0,
+      "named": 64
+    },
+    "raf_fps": 51.29144531975743,
+    "p95_ms": 33.400000000001455,
     "worst_ms": 33.5,
-    "game_fps": 51,
-    "game_p95_ms": 26.2000007629395,
+    "game_fps": 50,
+    "game_min": 49,
+    "samples": [
+      {
+        "fps": 53,
+        "budget": 0,
+        "ceiling": 40,
+        "drawn_named": 9,
+        "drawn_visitors": 0,
+        "named": 64
+      },
+      {
+        "fps": 53,
+        "budget": 0,
+        "ceiling": 40,
+        "drawn_named": 9,
+        "drawn_visitors": 0,
+        "named": 64
+      },
+      {
+        "fps": 50,
+        "budget": 0,
+        "ceiling": 40,
+        "drawn_named": 8,
+        "drawn_visitors": 0,
+        "named": 64
+      },
+      {
+        "fps": 50,
+        "budget": 0,
+        "ceiling": 40,
+        "drawn_named": 8,
+        "drawn_visitors": 0,
+        "named": 64
+      },
+      {
+        "fps": 52,
+        "budget": 0,
+        "ceiling": 40,
+        "drawn_named": 8,
+        "drawn_visitors": 0,
+        "named": 64
+      },
+      {
+        "fps": 50,
+        "budget": 0,
+        "ceiling": 40,
+        "drawn_named": 8,
+        "drawn_visitors": 0,
+        "named": 64
+      },
+      {
+        "fps": 50,
+        "budget": 0,
+        "ceiling": 40,
+        "drawn_named": 8,
+        "drawn_visitors": 0,
+        "named": 64
+      },
+      {
+        "fps": 52,
+        "budget": 0,
+        "ceiling": 40,
+        "drawn_named": 8,
+        "drawn_visitors": 0,
+        "named": 64
+      },
+      {
+        "fps": 49,
+        "budget": 0,
+        "ceiling": 40,
+        "drawn_named": 8,
+        "drawn_visitors": 0,
+        "named": 64
+      },
+      {
+        "fps": 54,
+        "budget": 0,
+        "ceiling": 40,
+        "drawn_named": 8,
+        "drawn_visitors": 0,
+        "named": 64
+      },
+      {
+        "fps": 54,
+        "budget": 0,
+        "ceiling": 40,
+        "drawn_named": 8,
+        "drawn_visitors": 0,
+        "named": 64
+      },
+      {
+        "fps": 50,
+        "budget": 0,
+        "ceiling": 40,
+        "drawn_named": 8,
+        "drawn_visitors": 0,
+        "named": 64
+      }
+    ],
+    "game_p95_ms": 25.5,
     "chunks": 87,
-    "draw_calls": 875
+    "draw_calls": 877
   }
 ]
