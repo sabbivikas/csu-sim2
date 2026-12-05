@@ -1,33 +1,261 @@
-<!doctype html><html lang="en"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Downtown life simulator check</title>
-<style>html,body,iframe{width:100%;height:100%;margin:0;border:0;background:#111;display:block}</style>
-<iframe title="Downtown Cleveland" allow="autoplay; fullscreen" allowfullscreen></iframe>
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Downtown simulator profiles</title>
+<style>
+html,body,iframe { width:100%; height:100%; margin:0; border:0; background:#111; color:#eee; }
+iframe { display:block }
+[hidden] { display:none }
+main { max-width:32rem; padding:1.5rem; font:1rem system-ui }
+label { display:block; margin-bottom:1em }
+</style>
+<main hidden>
+  <h1>Downtown simulator profiles</h1>
+  <form>
+    <label>Simulator <select name="device"><option>iphone</option><option>ipad</option></select></label>
+    <label>View <select name="view"></select></label>
+    <label><input type="checkbox" name="quick" value="1"> Quick sample (four seconds)</label>
+    <button>Run profile</button>
+  </form>
+</main>
+<iframe hidden title="Downtown Cleveland" allow="autoplay; fullscreen" allowfullscreen></iframe>
 <script type="module">
 const args = new URLSearchParams(location.search);
-const device = args.get('device'); args.delete('device');
-args.set('server','off'); args.set('notitle',''); args.set('life-inspect','');
-const frame = document.querySelector('iframe'); frame.src = '/index.html?' + args;
+const device = args.get('device');
+const view = args.get('view');
+const pickerRun = !!view && !args.has('run');
+const run = args.get('run') ?? (view ? crypto.randomUUID().replaceAll('-', '') : null);
+const quick = args.get('quick') === '1';
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
-const result = {device,query:String(args),userAgent:navigator.userAgent,touchPoints:navigator.maxTouchPoints};
-try {
-  const deadline = performance.now()+120000;
-  while(!frame.contentWindow.csuPlayableAt && performance.now()<deadline) await sleep(250);
-  const game=frame.contentWindow;
-  if(!game.csuPlayableAt) throw new Error('Game did not report playable');
-  await sleep(4500);
-  game.csuLifeRequest=true;
-  for(let i=0;i<80 && game.csuLifeRequest;i++) await sleep(100);
-  if(!game.csuLife || game.csuLifeRequest) throw new Error('Missing venue inspection');
-  result.viewport=[game.innerWidth,game.innerHeight]; result.playableMs=game.csuPlayableAt;
-  result.player=game.csuLife.player; result.clock=game.csuLife.clock; result.components=game.csuLife.components;
-  result.controls=game.csuLife.controls.filter(c=>c.text);
-  result.frames=await new Promise(resolve=>{
-    let first; const gaps=[]; let prev;
-    function tick(t){if(first===undefined) first=t;else gaps.push(t-prev);prev=t;
-      if(t-first<8000) game.requestAnimationFrame(tick);
-      else {const sorted=[...gaps].sort((a,b)=>a-b);resolve({count:gaps.length,fps:gaps.length*1000/(t-first),p95ms:sorted[Math.floor(sorted.length*.95)]});}}
+const frame = document.querySelector('iframe');
+const result = {device, view, run, userAgent:navigator.userAgent, touchPoints:navigator.maxTouchPoints};
+let game, canvas, state;
+
+function requireState(ok, message) {
+  if (!ok) throw new Error(message);
+}
+
+async function inspect() {
+  game.csuLifeRequest = true;
+  const until = performance.now() + 15000;
+  while (game.csuLifeRequest && performance.now() < until) await sleep(60);
+  requireState(!game.csuLifeRequest && game.csuLife, 'Game did not answer the offline inspector');
+  state = game.csuLife;
+  return state;
+}
+
+async function untilState(predicate, label) {
+  const deadline = performance.now() + 10000;
+  do {
+    await inspect();
+    if (predicate(state)) return;
+  } while (performance.now() < deadline);
+  throw new Error('Timed out waiting for ' + label + '. Visible controls: ' + state.controls.map(c => c.text).join(', '));
+}
+
+async function click(pattern) {
+  await untilState(s => s.controls.some(c => pattern.test(c.text)), String(pattern));
+  const button = state.controls.find(c => pattern.test(c.text));
+  const rect = canvas.getBoundingClientRect();
+  const opts = {bubbles:true, cancelable:true, view:game, button:0,
+    clientX:rect.left + rect.width * button.x / state.viewport[0],
+    clientY:rect.top + rect.height * button.y / state.viewport[1]};
+  canvas.focus();
+  canvas.dispatchEvent(new game.MouseEvent('mousedown', {...opts, buttons:1}));
+  await sleep(100);
+  canvas.dispatchEvent(new game.MouseEvent('mouseup', {...opts, buttons:0}));
+  return button.text;
+}
+
+async function press(key, ms) {
+  const code = /^[a-z]$/i.test(key) ? 'Key' + key.toUpperCase() : key;
+  const event = {code, key, bubbles:true, cancelable:true};
+  canvas.focus();
+  canvas.dispatchEvent(new game.KeyboardEvent('keydown', event));
+  try { await sleep(ms); }
+  finally { canvas.dispatchEvent(new game.KeyboardEvent('keyup', event)); }
+}
+
+async function walkTo(goal) {
+  const deadline = performance.now() + 90000;
+  while (performance.now() < deadline) {
+    await inspect();
+    const target = Array.isArray(goal) ? goal : state.components.arenas.positions[goal];
+    requireState(target, 'No walking target ' + goal);
+    const dx = target[0] - state.player[0], dz = target[2] - state.player[2];
+    if (Math.hypot(dx,dz) < 1.25) return;
+    const c = Math.cos(state.yaw), s = Math.sin(state.yaw);
+    const right = dx*c - dz*s, forward = -dx*s - dz*c;
+    const key = Math.abs(right) > Math.abs(forward) ? (right > 0 ? 'ArrowRight' : 'ArrowLeft')
+      : (forward > 0 ? 'ArrowUp' : 'ArrowDown');
+    await press(key, Math.min(1500, Math.max(140, Math.max(Math.abs(right),Math.abs(forward))*360)));
+    await sleep(150);
+  }
+  throw new Error('Could not walk to ' + JSON.stringify(goal));
+}
+
+async function enterBowl(profile) {
+  const arena = state.components.arenas;
+  requireState(arena.venue === profile.venue && arena.team === profile.team && arena.event_id &&
+    arena.room === 'street' && !arena.admitted && !arena.has_ticket,
+    'Expected an unticketed exterior start. CLI bowl runs use fresh local origins.');
+  const completed = state.components.purchases.completed;
+  result.ticket = {completedBefore:completed};
+  result.steps = [];
+  for (const step of profile.steps) {
+    const [kind, value] = Object.entries(step)[0];
+    switch (kind) {
+      case 'click': await click(new RegExp(value,'i')); break;
+      case 'walkTo': await walkTo(value); break;
+      case 'walk': await press(value, step.ms); break;
+      case 'key': await press(value, 100); break;
+      case 'wait': await sleep(value); break;
+      case 'assert': {
+        const rx = 'matches' in value ? new RegExp(value.matches) : null;
+        await untilState(s => {
+          const field = value.path.split('.').reduce((obj,k) => obj?.[k], s);
+          return ('equals' in value && field === value.equals) || (rx && rx.test(String(field))) ||
+            ('min' in value && field >= value.min);
+        }, JSON.stringify(value));
+        break;
+      }
+      case 'shot':
+        await inspect();
+        result.steps.push({checkpoint:value, room:state.components.arenas.room,
+          event:state.components.arenas.event_id, ticket:state.components.arenas.has_ticket,
+          completed:state.components.purchases.completed});
+        break;
+      case 'fps': break;
+      default: throw new Error('Unsupported home-game tour step ' + kind);
+    }
+  }
+  await inspect();
+  const end = state.components.arenas;
+  requireState(end.has_ticket && end.event_id === arena.event_id && state.components.purchases.completed > completed, 'Missing completed ticket purchase');
+  Object.assign(result.ticket, {event:end.event_id, section:end.section, completedAfter:state.components.purchases.completed});
+}
+
+function validateScene(profile, snapshot) {
+  if (!profile) return; // Original direct game-query mode.
+  const a = snapshot.components.arenas;
+  requireState(a.venue === profile.venue && a.team === profile.team && a.room === profile.room && a.event_id,
+    'Unexpected game view: ' + [a.venue,a.team,a.room,a.event_id].join(' '));
+  if (profile.room === 'seat') {
+    requireState(a.admitted && a.has_ticket && a.event_id === result.ticket.event && a.section === result.ticket.section
+      && a.players > 0 && a.fans > 0, 'Missing ticket, active players or spectators in purchased section');
+  } else {
+    requireState(!a.admitted && a.action === 'gate', 'Exterior ticket scanner unavailable');
+  }
+}
+
+function remember(s) {
+  Object.assign(result, {clock:s.clock, player:s.player, components:s.components, controls:s.controls.filter(c=>c.text)});
+}
+
+async function measure(profile) {
+  const before = await inspect();
+  validateScene(profile, before);
+  result.frames = await new Promise(resolve => {
+    let first, previous;
+    const gaps = [];
+    function tick(t) {
+      if (first === undefined) first = t;
+      else gaps.push(t - previous);
+      previous = t;
+      const elapsedMs = t - first;
+      if (elapsedMs < (quick ? 4000 : 8000)) return game.requestAnimationFrame(tick);
+      gaps.sort((a,b)=>a-b);
+      resolve({count:gaps.length, elapsedMs, fps:1000*gaps.length/elapsedMs,
+        p95ms:gaps[Math.ceil(gaps.length*0.95)-1]});
+    }
     game.requestAnimationFrame(tick);
   });
-  result.drawCalls=game.csuStats.draw_calls;
-} catch(e){result.error=String(e)}
-await fetch('/capture',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(result)});
-</script></html>
+  const after = await inspect();
+  validateScene(profile, after);
+  remember(after);
+  const elapsedUs = after.ticks_us - before.ticks_us, drawn = after.frame - before.frame;
+  requireState(drawn > 0 && elapsedUs > 0, 'Invalid engine drawn-frame delta');
+  result.engine = {firstFrame:before.frame, lastFrame:after.frame, elapsedUs, drawn};
+  result.renderedFps = drawn * 1e6 / elapsedUs;
+  const stats = game.csuStats ?? {};
+  requireState(Number.isFinite(stats.draw_calls) && stats.draw_calls > 0, 'Missing engine draw calls');
+  result.drawCalls = stats.draw_calls;
+  // Keep published render/quality counters, including fields added by newer exports.
+  const {load_log, net, ...renderStats} = stats;
+  result.engineStats = renderStats;
+  result.quality = after.quality ?? null;
+  result.qualityBefore = before.quality ?? null;
+  const rect = canvas.getBoundingClientRect();
+  result.canvas = {width:canvas.width, height:canvas.height, cssWidth:rect.width, cssHeight:rect.height,
+    devicePixelRatio:game.devicePixelRatio, viewport:after.viewport};
+  const gl = canvas.getContext('webgl2') ?? canvas.getContext('webgl');
+  if (gl) result.canvas.drawingBuffer = [gl.drawingBufferWidth, gl.drawingBufferHeight];
+  requireState(canvas.width > 0 && canvas.height > 0 && rect.width > 0 && rect.height > 0, 'Game canvas has no visible area');
+}
+
+async function profileGame(profiles) {
+  const profile = view ? profiles[view] : null;
+  requireState(!view || profile, 'Unknown profile ' + view);
+  for (const key of ['device','view','run','quick']) args.delete(key);
+  if (profile) {
+    for (const key of ['at','time','yaw']) if (!args.has(key)) args.set(key, profile[key]);
+    requireState(!args.has('inside-at'), 'Profile must start on the street');
+  }
+  args.set('server','off'); args.set('notitle',''); args.set('life-inspect','');
+  result.query = String(args);
+  frame.hidden = false;
+  frame.src = '/index.html?' + args;
+  const deadline = performance.now() + 120000;
+  while (!frame.contentWindow.csuPlayableAt && performance.now() < deadline) await sleep(200);
+  game = frame.contentWindow;
+  requireState(game.csuPlayableAt > 0, 'Game did not report playable');
+  canvas = game.document.querySelector('canvas');
+  result.viewport = [game.innerWidth, game.innerHeight];
+  result.playableMs = game.csuPlayableAt;
+  await sleep(quick ? 1500 : 4500);
+  await inspect();
+  if (profile?.room === 'seat') {
+    await enterBowl(profile);
+    await sleep(quick ? 1500 : 4500);
+  }
+  requireState(!document.hidden, 'Safari was backgrounded');
+  const hidden = () => { if (document.hidden) result.backgrounded = true; };
+  document.addEventListener('visibilitychange', hidden);
+  try { await measure(profile); } finally { document.removeEventListener('visibilitychange', hidden); }
+  requireState(!result.backgrounded, 'Safari was backgrounded during measurement');
+}
+
+async function loadProfiles() {
+  const response = await fetch('/profiles.json');
+  requireState(response.ok, 'Profile catalog unavailable');
+  return response.json();
+}
+
+if (!device) {
+  const profiles = await loadProfiles();
+  const select = document.querySelector('[name=view]');
+  for (const name of Object.keys(profiles)) select.add(new Option(name.replace('_', ' '), name));
+  document.querySelector('main').hidden = false;
+} else {
+  try { await profileGame(view ? await loadProfiles() : {}); }
+  catch (e) {
+    result.error = String(e);
+    if (state) remember(state);
+  }
+  const response = await fetch('/capture',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(result)});
+  if (!response.ok || result.error) {
+    const panel = document.querySelector('main');
+    panel.textContent = result.error ?? ('Capture failed (HTTP ' + response.status + ')');
+    panel.hidden = false;
+    frame.hidden = true;
+  } else if (pickerRun) {
+    const link = document.createElement('a');
+    link.href = '/mobile.html';
+    link.textContent = result.renderedFps.toFixed(1) + ' drawn FPS · Choose another view';
+    link.style.cssText = 'position:fixed;bottom:0;right:0;padding:.4rem;background:#111;color:white;font:14px system-ui';
+    document.body.append(link);
+  }
+}
+</script>
+</html>
