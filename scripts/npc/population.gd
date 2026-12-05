@@ -295,6 +295,16 @@ func tick(dt: float, outside: bool) -> void:
 				if memory[id] > 2 and s.pace > 0:
 					anim = "wave"
 		var facing := Basis(Vector3.UP, yaw + PI).rotated(Vector3(cos(yaw), 0, -sin(yaw)), pitch)
+		# wardrobe2: the shared clock can advance a walker between physics
+		# frames. Resolve that contact on the local player without moving the
+		# resident off the shared route. Swept player motion respects walls.
+		if s.pace > 0.0 and d2 < .60 * .60 and main.player.sit_anim == "" and not main.player.riding:
+			var away: Vector3 = main.player.global_position - pos
+			away.y = 0.0
+			var normal := away.normalized() if away.length_squared() > .000001 else Vector3(sin(yaw), 0, cos(yaw))
+			var correction := normal * maxf(0.0, .60 - away.length())
+			main.player.move_and_collide(correction)
+			pp = main.player.global_position
 		c.set_xform(rec.id, Transform3D(facing, pos))
 		var stride: float = s.pace
 		if _neighbors.has(i) and s.get("yielding", false):

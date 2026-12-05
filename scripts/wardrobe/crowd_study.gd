@@ -21,7 +21,7 @@ func setup(place: String) -> void:
 	camera.fov = 52
 	if rec:
 		# The modelled Rec interior is a corridor on level two.
-		camera.look_at_from_position(Vector3(297, 6.44, -109.4), Vector3(281, 5.65, -111.5))
+		camera.look_at_from_position(Vector3(297, 7.12, -109.4), Vector3(281, 5.65, -111.5))
 	else:
 		camera.look_at_from_position(Vector3(-11, 23, -11), Vector3(-11, 0.95, -26))
 	camera.current = true
@@ -31,9 +31,11 @@ func setup(place: String) -> void:
 		var p: Vector3
 		if rec:
 			var x := 291.0 - (i / 2) * 1.15
-			if i == 8: # wardrobe2: separate the two central silhouettes along the corridor.
-				x += .75
-			p = Vector3(x, 4.60, -118.8 + (x - 223.0) * 0.131 + (i % 2 - 0.5) * 1.05)
+			# wardrobe2: spread pairs across the real corridor width so back rows
+			# remain visible between foreground walkers as the walking pose cycles.
+			var half_width: float = [.46, 1.18, .80, 1.48][int(i / 2) % 4]
+			var lane := -half_width if i % 2 == 0 else half_width
+			p = Vector3(x, 4.60, -118.8 + (x - 223.0) * 0.131 + lane)
 		else:
 			p = Vector3(-24.2 + (i % 20) * 1.38 + rng.randf_range(-0.16, 0.16), 0.05, -35.0 + (i / 20) * 1.8)
 			if i == 16: # Step clear of the tree trunk in the back row.
