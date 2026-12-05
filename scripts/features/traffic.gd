@@ -204,8 +204,10 @@ func _update_clock() -> void:
 	sim.dow = d.weekday
 
 
+const SIGNAL_LAMPS := preload("res://world/materials/streets_signal.tres") # npc shared clock for the baked lamp meshes
+
 func light(sig: int, axis: int) -> int:
-	return Signals.phase(main.sky._wind_t, signals[sig].offset, axis)
+	return Signals.phase(sim.clock, signals[sig].offset, axis)
 
 
 ## May people walk across crossing i now? Its street has a red light.
@@ -281,7 +283,8 @@ func _process(delta: float) -> void:
 	if _clock_t <= 0.0:
 		_clock_t = 1.0
 		_update_clock()
-	sim.clock = main.sky._wind_t
+	sim.clock = fposmod(Clock.unix(), Signals.CYCLE) # npc same walk phase for late joiners
+	SIGNAL_LAMPS.set_shader_parameter("npc_signal_time", sim.clock)
 	var cam := main.get_viewport().get_camera_3d()
 	if cam == null:
 		return

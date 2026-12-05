@@ -1,0 +1,318 @@
+extends Node
+## Replaces the camera-centred outdoor wander pool. Named residents and generated visitors share one clock.
+const Routes := preload("res://scripts/npc/routes.gd")
+const Day := preload("res://scripts/npc/day.gd")
+const Space := preload("res://scripts/npc/space.gd")
+const Neighbor := preload("res://scripts/npc/neighbor.gd")
+const College := preload("res://scripts/world/college.gd")
+const CrowdMM := preload("res://scripts/people/crowd_mm.gd")
+const Saves := preload("res://scripts/ui/common.gd")
+
+var main: Node
+var crowd: Node3D
+var indoor: Node3D
+var routes: Routes
+var day: Day
+var records := {}
+var memory := {}
+var state := {"busy": 0.0, "cc": 0.0, "walkers": 0, "still": 0, "waiting": 0}
+var force_hour := -1.0
+var _preview_offset := INF
+var _name_tag := Label3D.new()
+var _label_tick := -1
+var walkers := []  # existing crossing tour reads straight from the outdoor simulation
+var gates := []
+var _bucket := -1
+var _day_key := -1
+var _visible_cast_size := 0
+var _active := []
+var _snapshot := []
+var _next := []
+var _road := PackedVector2Array()
+var _neighbors := {}
+var _hours: Node
+var _band := ""
+var _last_encounter := {}
+var _in_reach := {}
+var _encounter_key := "csu.npc.encounters.v1"
+
+
+func setup(m: Node, c: Node3D, phone: bool) -> void:
+	main = m
+	crowd = c
+	_name_tag.visible = false
+	_name_tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_name_tag.font_size = 22
+	_name_tag.pixel_size = .0018
+	_name_tag.outline_size = 5
+	add_child(_name_tag)
+	indoor = main.features.crowds.in_crowd
+	routes = Routes.new()
+	for row in routes.signals.values():
+		var spans := PackedFloat32Array()
+		for gate in row:
+			spans.append_array(PackedFloat32Array([gate[0], gate[1], gate[4], gate[5]]))
+		gates.append(spans)
+	_hours = main.features.get("hours")
+	if not _hours:
+		# Feature setup order is alphabetical. The planner also works in a nofeature=hours tour.
+		_hours = preload("res://scripts/features/hours.gd").new()
+		add_child(_hours)
+		_hours.set_process(false)
+	if _hours.places.is_empty():
+		_hours.load_data()
+	var n := int(main._args.get("crowds-walkers", 24 if phone else 40))
+	day = Day.new(routes, _hours)
+	_visible_cast_size = day.identities.size() + clampi(n, 0, Day.BACKGROUND_COUNT)
+	var saved = Saves.load_json(_encounter_key)
+	if saved is Dictionary:
+		memory = saved
+
+
+## Read-only integration point for a future interaction. Empty for an unnamed visitor.
+func person_context(id: String) -> Dictionary:
+	for p in day.cast:
+		if p.id == id and not p.name.is_empty():
+			return {"person": p.duplicate(true), "encounters": int(memory.get(id, 0))}
+	return {}
+
+
+func road_people() -> PackedVector2Array:
+	return _road
+
+
+func _weather_band() -> String:
+	var w: Dictionary = main.features.weather.current if main.features.has("weather") else main.sky.weather
+	if float(w.get("rain", 0)) + float(w.get("snowfall", 0)) > .06:
+		return "wet"
+	var temp = w.get("temp_f")
+	return "warm" if temp != null and float(temp) >= 62 else "cool"
+
+
+func _states(t: float) -> Array:
+	var samples := []
+	for i in day.built:
+		samples.append(day.sample(i, t))
+	var players := PackedVector3Array([main.player.global_position])
+	var net = main.features.get("net")
+	if net and net.online():
+		for peer in net.peers.values():
+			players.append(peer.pos)
+	Space.resolve(samples, players)
+	return samples
+
+
+func tick(_dt: float, outside: bool) -> void:
+	var now := Clock.unix()
+	if force_hour >= 0:
+		if is_inf(_preview_offset):
+			var local_s := fposmod(now + Clock.utc_offset_h(now) * 3600.0, 86400.0)
+			_preview_offset = fposmod(force_hour, 24.0) * 3600.0 - local_s
+		now += _preview_offset
+	var key := floori((now - float(College.cfg().epoch_utc)) / College.day_s())
+	if now < float(College.cfg().epoch_utc):
+		key = floori((now + Clock.utc_offset_h(now) * 3600.0) / 86400.0)
+	var band := _weather_band()
+	if key != _day_key or band != _band:
+		day.begin(now, band)
+		_day_key = key
+		_band = band
+		_bucket = -1
+	var building := day.built < day.cast.size()
+	if building:
+		day.advance(3)
+		if day.built < day.cast.size():
+			return  # publish a complete calendar with its service reservations
+	var bucket := floori(now * 5)
+	if bucket != _bucket or building:
+		_snapshot = _next if bucket == _bucket + 1 and not building else _states(bucket / 5.0)
+		_next = _states((bucket + 1) / 5.0)
+		Space.prepare_motion(_snapshot, _next)
+		_bucket = bucket
+		_counts()
+		if OS.has_feature("web") and main._args.has("npc-debug") and day.built == day.cast.size():
+			var trace := []
+			for i in 64:
+				var s: Dictionary = _snapshot[i]
+				trace.append([day.cast[i].id, s.p.x, s.p.y, s.p.z, s.activity, s.target])
+			JavaScriptBridge.eval(
+				"window.csuNpc=" + JSON.stringify({"tick": bucket, "named": trace, "counts": state}), true
+			)
+	var cam := get_viewport().get_camera_3d()
+	if not cam:
+		return
+	var blend := clampf(now * 5 - bucket, 0, 1)
+	var pp: Vector3 = main.player.global_position
+	var cp := cam.global_position
+	if building or _view_changed(cp, outside, bucket):
+		_active.clear()
+		for i in _visible_cast_size:
+			var s: Dictionary = _snapshot[i]
+			var visible_out: bool = s.zone == "outside" and outside
+			var visible_in: bool = (
+				s.zone != "outside" and s.zone != "private" and (main.interiors.inside or main.interiors.show_all)
+			)
+			var range_squared := 145.0 * 145.0 if visible_out else 52.0 * 52.0
+			if (
+				(visible_out or visible_in)
+				and cp.distance_squared_to(s.p) <= range_squared
+				and (visible_out or absf(cp.y - s.p.y) < 5.0)
+			):
+				_active.append(i)
+			else:
+				_remove(i)
+	for i in _active:
+		var s: Dictionary = _snapshot[i]
+		var z: String = s.zone
+		var pos: Vector3 = s.p + s.motion * blend
+		var c := crowd if z == "outside" else indoor
+		if records.has(i) and records[i].crowd != c:
+			_remove(i)
+		if not records.has(i):
+			var id: int = c.add(
+				CrowdMM.wardrobe_look(day.cast[i].look_seed), Transform3D(Basis.IDENTITY, pos), s.anim, s.pace
+			)
+			records[i] = {"crowd": c, "id": id}
+		var rec: Dictionary = records[i]
+		var yaw: float = s.yaw
+		var anim: String = s.anim
+		var d2 := pp.distance_squared_to(pos)
+		if d2 < 12 * 12 and s.pace > 0:
+			var n = _neighbors.get(i)
+			if not n:
+				n = Neighbor.new()
+				add_child(n)
+				_neighbors[i] = n
+			n.global_position = pos
+			var want := Vector3(sin(yaw), 0, cos(yaw)) * float(s.pace)
+			n.agent.velocity = want
+			# The clock determines the route. RVO sets the visible stride and heading under
+			# pressure; the shared nearby player positions reserve space in the position sampler.
+			if s.get("yielding", false) and n.safe.length() > .05:
+				var steering := atan2(n.safe.x, n.safe.z)
+				yaw += clampf(wrapf(steering - yaw, -PI, PI), -.4, .4)
+		else:
+			_drop_neighbor(i)
+		var pitch := 0.0
+		var id: String = day.cast[i].id
+		if d2 > 25:
+			_in_reach.erase(id)
+		elif d2 < 9 and not day.cast[i].name.is_empty():
+			if not _in_reach.has(id):
+				_in_reach[id] = true
+				if now - float(_last_encounter.get(id, -1e12)) > 45:
+					_last_encounter[id] = now
+					memory[id] = mini(99, int(memory.get(id, 0)) + 1)
+					Saves.save_json(_encounter_key, memory)
+			var age := now - float(_last_encounter.get(id, -1e12))
+			if age >= 0 and age < 1.6:
+				var glance := atan2(pp.x - pos.x, pp.z - pos.z)
+				yaw += clampf(wrapf(glance - yaw, -PI, PI), -.48, .48)
+				if memory[id] > 1:
+					pitch = .10 * sin(PI * clampf(age / .7, 0, 1))
+				if memory[id] > 2 and s.pace > 0:
+					anim = "wave"
+		var facing := Basis(Vector3.UP, yaw + PI).rotated(Vector3(cos(yaw), 0, -sin(yaw)), pitch)
+		c.set_xform(rec.id, Transform3D(facing, pos))
+		var stride: float = s.pace
+		if _neighbors.has(i) and s.get("yielding", false):
+			stride = clampf(_neighbors[i].safe.length(), .35, s.pace)
+		c.set_speed(rec.id, stride)
+		c.set_anim(rec.id, anim)
+	for i in records.keys():
+		if i >= day.built:
+			_remove(i)
+
+
+func _physics_process(_dt: float) -> void:
+	if not main or not main._hud_layer:
+		return
+	if not main._hud_layer.visible:
+		_name_tag.visible = false
+		return
+	if _label_tick == _bucket:
+		return
+	_label_tick = _bucket
+	_name_tag.visible = false
+	var settings = main.features.get("settings")
+	if settings and not settings.values.get("tags", true):
+		return
+	var camera := get_viewport().get_camera_3d()
+	if not camera:
+		return
+	var person := nearby_person(camera.global_position, -camera.global_basis.z)
+	if person.is_empty():
+		return
+	var i: int = day.identities[person.person.id]
+	var record: Dictionary = records[i]
+	_name_tag.text = person.person.name
+	_name_tag.global_position = record.crowd._people[record.id].xf.origin + Vector3.UP * 2.0
+	_name_tag.visible = true
+
+
+var _view_key := Vector4i()
+var _view_tick := -1
+
+
+func _view_changed(p: Vector3, outside: bool, bucket: int) -> bool:
+	var key := Vector4i(floori(p.x / 4), floori(p.y), floori(p.z / 4), int(outside) + 2 * int(main.interiors.inside))
+	if key == _view_key and _view_tick == bucket:
+		return false
+	_view_key = key
+	_view_tick = bucket
+	return true
+
+
+func _drop_neighbor(i: int) -> void:
+	if _neighbors.has(i):
+		_neighbors[i].queue_free()
+		_neighbors.erase(i)
+
+
+func _remove(i: int) -> void:
+	_in_reach.erase(day.cast[i].id)
+	if records.has(i):
+		records[i].crowd.remove(records[i].id)
+		records.erase(i)
+	_drop_neighbor(i)
+
+
+func _counts() -> void:
+	_road.clear()
+	walkers.clear()
+	state.walkers = 0
+	state.still = 0
+	state.waiting = 0
+	for s in _snapshot:
+		if s.zone == "outside":
+			var waiting: bool = s.activity == "crossing"
+			walkers.append({"on": true, "waiting": waiting, "x": s.p.x, "z": s.p.z})
+			state.waiting += int(waiting)
+			if s.get("road", false):
+				_road.append(Vector2(s.p.x, s.p.z))
+			if s.pace > 0:
+				state.walkers += 1
+			else:
+				state.still += 1
+	state.busy = float(state.walkers + state.still) / maxi(1, day.built)
+	state.cc = float(state.walkers) / maxi(1, day.built)
+
+
+## Future interaction hit-test. It uses the visible rendered person and refuses targets behind walls.
+func nearby_person(eye: Vector3, forward: Vector3, radius := 3.2) -> Dictionary:
+	var closest := radius
+	var picked := ""
+	for i in records:
+		if day.cast[i].name.is_empty():
+			continue
+		var r: Dictionary = records[i]
+		var target: Vector3 = r.crowd._people[r.id].xf.origin + Vector3.UP
+		var delta := target - eye
+		if delta.length() >= closest or forward.normalized().dot(delta.normalized()) < .6:
+			continue
+		var ray := PhysicsRayQueryParameters3D.create(eye, target, 1 | 4)
+		if not main.get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
+			continue
+		closest = delta.length()
+		picked = day.cast[i].id
+	return person_context(picked) if picked != "" else {}

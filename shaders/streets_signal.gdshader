@@ -8,6 +8,7 @@ shader_type spatial;
 
 #include "res://shaders/look.gdshaderinc"
 
+uniform float npc_signal_time = -1.0; // npc shared crossing clock when traffic is active
 const float CYCLE = 46.0;   // main road green 20, yellow 3, all red 1.5, cross street green 15.5, yellow 3, all red 3
 
 int signal_state(float t, int axis) {          // 0 green, 1 yellow, 2 red
@@ -20,7 +21,7 @@ varying vec3 lamp_col;
 void vertex() {
 	int code = int(UV.y + 0.5);
 	int axis = code / 3, slot = code - axis * 3;
-	float t = mod(look_time + UV.x, CYCLE);
+	float t = mod((npc_signal_time >= 0.0 ? npc_signal_time : look_time) + UV.x, CYCLE);
 	if (signal_state(t, axis) != slot) VERTEX = vec3(0.0);   // a degenerate triangle: not drawn
 	lamp_col = slot == 0 ? vec3(0.216, 0.878, 0.478) : slot == 1 ? vec3(1.0, 0.761, 0.227) : vec3(1.0, 0.290, 0.227);   // 0x37e07a 0xffc23a 0xff4a3a
 	LOOK_VERTEX
