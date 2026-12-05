@@ -34,6 +34,7 @@
     return;
   }
   const views=await (await fetch('/views.json')).json();
+  if (params.has('reverse')) views.reverse(); // Replay the full route in the opposite order.
   const selected=params.get('views')?.split(',');
   for (const {name,at,id} of views) {
     if(selected && !selected.includes(name))continue;
@@ -82,9 +83,11 @@
     // The game publishes both counters together. Count rendered engine frames even
     // if WebKit delays the independent requestAnimationFrame callback.
     const engineElapsed=csuPolish.engineMs-firstEngineMs;
-    const drawnFps=engineElapsed>0 ? 1000*(csuPolish.drawnFrames-firstDrawn)/engineElapsed : null;
+    const drawnCount=csuPolish.drawnFrames-firstDrawn;
+    const drawnFps=engineElapsed>0 ? 1000*drawnCount/engineElapsed : null;
+    const drawnWallFps=Number.isFinite(drawnCount) ? 1000*drawnCount/elapsedMs : null;
     const stats=window.csuStats || {};
-    await post({name,id,samples,scales,draws:stats.draw_calls,triangles:stats.primitives,processMs:stats.process_ms,physicsMs:stats.physics_ms,renderCpuMs:stats.render_cpu_ms,renderGpuMs:stats.render_gpu_ms,canvas:[document.querySelector("canvas").width,document.querySelector("canvas").height],rafFps:+avg.toFixed(1),drawnFps:drawnFps === null ? null : +drawnFps.toFixed(1),buckets,longestFrameMs:Math.round(longestFrame),frameCount,elapsedMs:Math.round(elapsedMs),inside:csuPolish.indoor,near:near(),visible:stayedVisible ? document.visibilityState : "interrupted",viewport:[innerWidth,innerHeight]});
+    await post({name,id,samples,scales,draws:stats.draw_calls,triangles:stats.primitives,processMs:stats.process_ms,physicsMs:stats.physics_ms,renderCpuMs:stats.render_cpu_ms,renderGpuMs:stats.render_gpu_ms,canvas:[document.querySelector("canvas").width,document.querySelector("canvas").height],rafFps:+avg.toFixed(1),drawnCount,engineElapsedMs:engineElapsed,drawnWallFps:drawnWallFps === null ? null : +drawnWallFps.toFixed(1),drawnFps:drawnFps === null ? null : +drawnFps.toFixed(1),buckets,longestFrameMs:Math.round(longestFrame),frameCount,elapsedMs:Math.round(elapsedMs),inside:csuPolish.indoor,near:near(),visible:stayedVisible ? document.visibilityState : "interrupted",viewport:[innerWidth,innerHeight]});
   }
   await post({type:'done'});
 })();

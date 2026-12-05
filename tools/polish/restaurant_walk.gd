@@ -93,19 +93,25 @@ func _check_till(venue: String, entry: Dictionary, room: Node3D) -> void:
 			selected = control
 			break
 	_expect(venue, "indoor till offers open menu", food.browsing == venue and food.panel.visible and selected != null)
-	if not selected:
+	if not selected or food.browsing != venue or not food.panel.visible:
 		food.panel.hide()
 		return
 	var previous_balance: int = food.economy.money()
 	selected.pressed.emit()
+	# The offline wallet commits immediately and emits its checkout result on the next frame.
+	await get_tree().process_frame
+	await get_tree().process_frame
 	var meal: Dictionary = food.meal()
 	var item := Menu.lookup(venue, meal.get("name", ""))
 	_expect(venue, "confirmed indoor order and price", meal.get("venue") == venue and not item.is_empty() and previous_balance - food.economy.money() == item[1])
 	if not meal.is_empty():
 		orders += 1
-		food.economy.request("food.eat", {})
-		# The next restaurant has its own order. The handoff animation is tested separately.
-		food.preparing_until = 0
+		_expect(venue, "kitchen accepts confirmed order", food.preparing_until > Time.get_ticks_msec())
+		while Time.get_ticks_msec() < food.preparing_until:
+			await get_tree().process_frame
+		food._interact()
+		await get_tree().process_frame
+		_expect(venue, "customer receives and eats order", food.meal().is_empty())
 
 func _inside(id: String) -> bool:
 	var pos := player.global_position

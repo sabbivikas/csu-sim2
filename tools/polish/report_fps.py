@@ -24,7 +24,7 @@ for device, source in zip(("phone", "ipad"), sys.argv[1:3]):
 
 fields = ["fps_1","fps_2","fps_3","fps_4","raf_fps","render_scale","draw_calls",
           "primitives","viewport_css","visibility","inside","at_view","canvas_pixels","estimated_3d_pixels",
-          "raf_fps_1","raf_fps_2","raf_fps_3","raf_fps_4","longest_frame_ms","observed_frames","elapsed_ms","drawn_engine_fps"]
+          "raf_fps_1","raf_fps_2","raf_fps_3","raf_fps_4","longest_frame_ms","observed_frames","elapsed_ms","drawn_engine_fps","engine_frame_count","engine_elapsed_ms","drawn_wall_fps"]
 with Path(sys.argv[3]).open("w", newline="") as output:
     writer = csv.writer(output, lineterminator="\n")
     writer.writerow(["view","interior"] + [d+"_"+field for d in devices for field in fields])
@@ -38,7 +38,8 @@ with Path(sys.argv[3]).open("w", newline="") as output:
             canvas = r.get("canvas", [])
             row += ["x".join(map(str,canvas)), "x".join(str(round(px*r["scales"][-1])) for px in canvas)]
             row += [*r.get("buckets", [""] * 4), r.get("longestFrameMs", ""),
-                    r.get("frameCount", ""), r.get("elapsedMs", ""), r.get("drawnFps", "")]
+                    r.get("frameCount", ""), r.get("elapsedMs", ""), r.get("drawnFps", ""),
+                    r.get("drawnCount", ""),r.get("engineElapsedMs", ""),r.get("drawnWallFps", "")]
         writer.writerow(row)
 for device, rows in devices.items():
     samples = [fps for row in rows.values() for fps in row["samples"]]
