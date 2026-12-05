@@ -137,7 +137,15 @@ article .thumb{display:block;margin:0}footer{margin-top:2rem}
             if record["photo_visible"]:
                 url = local_url("photos/" + record["reference"])
                 page.append(f'<a href="{url}">Source photo</a>')
-            page.append('</p></article>')
+            page.append('</p>')
+            if "source" in record:
+                note = record["source"]
+                page.append('<details><summary>Photo evidence</summary>')
+                for key in ("identification", "limitation", "attribution"):
+                    if note.get(key):
+                        page.append(f'<p>{escape(note[key])}</p>')
+                page.append('</details>')
+            page.append('</article>')
         page.append('</div></section>')
     page.append('</main><footer><a href="#top">Back to venues</a></footer></body></html>')
     (folder / "index.html").write_text("\n".join(page) + "\n", encoding="utf8")
@@ -171,6 +179,14 @@ def build(folder, labels, sheet_models, venue_sheets=False):
             raise ValueError(f"Reference and evidence IDs differ in {supplement.parent}")
         references.update(mapped)
         captions.update(reviewed)
+    # The research supplement stores filenames relative to its own index.
+    source_notes = {}
+    supplement = photos / "extras" / "index.json"
+    if supplement.is_file():
+        source_notes = read_json(supplement)
+        for model, entry in source_notes.items():
+            references[model] = str(Path("extras") / entry["filename"])
+            captions[model] = entry.get("caption", entry["match"])
     captions.update(labels)
     records = {}
     errors = 0
@@ -203,6 +219,8 @@ def build(folder, labels, sheet_models, venue_sheets=False):
         canvas.save(output / (model + ".jpg"), quality=92, subsampling=0)
         records[model] = {"reference": filename, "photo_visible": has_photo, "model_visible": has_model,
                           "evidence": evidence}
+        if model in source_notes:
+            records[model]["source"] = source_notes[model]
         errors += int(not has_model or (bool(filename) and not has_photo))
     (output / "index.json").write_text(json.dumps(records, ensure_ascii=False, indent=2) + "\n")
     if sheet_models:
