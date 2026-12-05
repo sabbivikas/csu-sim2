@@ -48,6 +48,7 @@ func setup(m: Node) -> void:
 		add_child(b)
 		_bodies.append(b)
 		_shapes.append(cs)
+		_pool_positions.append(Vector3.INF)
 	_map = get_world_3d().navigation_map       # the world's own map (a map of our own aborted the engine at quit)
 	_player_rid = _agent(1.0)
 	NavigationServer3D.agent_set_radius(_player_rid, 0.4)
@@ -116,6 +117,7 @@ func steer(key, pos: Vector3, want: Vector3) -> Vector3:
 		NavigationServer3D.agent_set_avoidance_callback(r, _on_safe.bind(key))
 	if a.get("still", false):
 		a.still = false
+		a.erase("last_still_at")
 		NavigationServer3D.agent_set_avoidance_priority(a.rid, 0.5)
 	NavigationServer3D.agent_set_position(a.rid, pos)
 	NavigationServer3D.agent_set_velocity(a.rid, Vector3(want.x, 0.0, want.z))
@@ -138,6 +140,11 @@ func _on_safe(v: Vector3, key) -> void:
 const RESCAN := 6
 var _chosen: Array = []          # [crowd node or npc node, person id or -1]
 var _scan_at := Vector3.INF
+# wardrobe2: avoid resubmitting identical transforms and collision state for seated crowds.
+var _pool_positions := PackedVector3Array()
+var _used_last := 0
+var _last_player_at := Vector3.INF
+var _last_player_velocity := Vector3.INF
 
 
 func tick() -> void:
@@ -146,9 +153,14 @@ func tick() -> void:
 	_frame += 1
 	var pl: CharacterBody3D = main.player
 	var pp := pl.global_position
-	NavigationServer3D.agent_set_position(_player_rid, pp)
-	NavigationServer3D.agent_set_velocity(_player_rid, Vector3(pl.velocity.x, 0.0, pl.velocity.z))
-	if _frame % RESCAN == 1 or _chosen.is_empty() or pp.distance_squared_to(_scan_at) > 1.0:
+	if pp != _last_player_at:
+		NavigationServer3D.agent_set_position(_player_rid, pp)
+		_last_player_at = pp
+	var velocity := Vector3(pl.velocity.x, 0.0, pl.velocity.z)
+	if velocity != _last_player_velocity:
+		NavigationServer3D.agent_set_velocity(_player_rid, velocity)
+		_last_player_velocity = velocity
+	if _frame % RESCAN == 1 or pp.distance_squared_to(_scan_at) > 1.0:
 		_scan_at = pp                # also at once after a jump (a seat, a lift, a tour placing the player)
 		_scan(pp)
 	positions.clear()
@@ -164,16 +176,18 @@ func tick() -> void:
 			o = (p.xf as Transform3D).origin
 		else:
 			o = ch[0].global_position
-		if _bodies[used].global_position.distance_squared_to(o) > 0.000001:   # a move costs Jolt a broadphase update
+		if _pool_positions[used].distance_squared_to(o) > 0.000001:   # a move costs Jolt a broadphase update
 			_bodies[used].global_position = o
-		if _shapes[used].disabled:
+			_pool_positions[used] = o
+		if used >= _used_last:
 			_shapes[used].disabled = false
 		positions.append(o)
 		used += 1
-	for i in range(used, POOL):
-		if not _shapes[i].disabled:
-			_shapes[i].disabled = true
-			_bodies[i].position = Vector3(0, -1000, 0)
+	for i in range(used, _used_last):
+		_shapes[i].disabled = true
+		_bodies[i].position = Vector3(0, -1000, 0)
+		_pool_positions[i] = Vector3.INF
+	_used_last = used
 
 
 func _scan(pp: Vector3) -> void:
@@ -211,8 +225,11 @@ func _scan(pp: Vector3) -> void:
 		if a.is_empty():
 			a = {"rid": _agent(1.0), "safe": Vector3.ZERO, "seen": _frame, "still": true}
 			_agents[e[2]] = a
-		NavigationServer3D.agent_set_position(a.rid, e[1])
-		NavigationServer3D.agent_set_velocity(a.rid, Vector3.ZERO)
+		if a.get("last_still_at", Vector3.INF) != e[1]:
+			NavigationServer3D.agent_set_position(a.rid, e[1])
+			NavigationServer3D.agent_set_velocity(a.rid, Vector3.ZERO)
+			a.last_still_at = e[1]
+		a.still = true
 		a.seen = _frame
 	# Agents nobody updated for a while leave the map.
 	if _frame % 30 == 1:             # a scan frame (RESCAN divides 30)

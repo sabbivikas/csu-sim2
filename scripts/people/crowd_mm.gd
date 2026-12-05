@@ -38,7 +38,7 @@ var variety := true
 
 var view_distance := 150.0
 var lod_distance := 18.0 # wardrobe2: use the silhouette mesh beyond close outfit-viewing distance.
-var shadow_distance := 45.0
+var shadow_distance := 14.0 # wardrobe2: reserve skinned shadow passes for nearby crowd groups.
 # codex/food: street crowds seen through windows may also decimate nearby poses.
 # Physics/avoidance always read live _people transforms, independent of these render lists.
 const BACKGROUND_INTERVAL := 0.10
@@ -357,7 +357,7 @@ var drawn := 0
 
 
 var _last_projection := Projection()
-var _last_ranges := Vector2.ZERO
+var _last_ranges := Vector3.ZERO
 var _visibility_revision := -1
 var _transform_revision := 0 # wardrobe2: unique across members and both LOD buffers.
 var _near_batches: Array[Dictionary] = [] # wardrobe2: only these batches need a foreground pose upload.
@@ -492,7 +492,7 @@ func _process(dt: float) -> void:
 		return
 	var classify := _changed or camera_id != _camera_id or xf != _last_camera or _visibility_revision != _transform_revision
 	var projection := cam.get_camera_projection() if cam else Projection()
-	var ranges := Vector2(lod_distance, view_distance)
+	var ranges := Vector3(lod_distance, view_distance, shadow_distance)
 	classify = classify or projection != _last_projection or ranges != _last_ranges
 	_last_projection = projection
 	_last_ranges = ranges
@@ -522,6 +522,7 @@ func _process(dt: float) -> void:
 func _classify(s: Dictionary, eye: Vector3, planes: Array[Plane]) -> void:
 	s.near_ids.clear()
 	s.far_ids.clear()
+	var closest := INF
 	var near_sq := lod_distance * lod_distance
 	var max_sq := view_distance * view_distance
 	for id in s.members:
@@ -538,8 +539,12 @@ func _classify(s: Dictionary, eye: Vector3, planes: Array[Plane]) -> void:
 			continue
 		if distance_sq < near_sq:
 			s.near_ids.append(id)
+			closest = minf(closest, distance_sq)
 		else:
 			s.far_ids.append(id)
+	var mode := GeometryInstance3D.SHADOW_CASTING_SETTING_ON if closest < shadow_distance * shadow_distance else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if s.near.cast_shadow != mode:
+		s.near.cast_shadow = mode
 
 
 func _outside_view(center: Vector3, planes: Array[Plane]) -> bool:
