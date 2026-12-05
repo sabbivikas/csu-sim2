@@ -12,7 +12,7 @@ Players and named residents share six adapted head meshes, eight MPFB-derived bo
 | --- | --- |
 | Thirty fictional residents, each photographed head-on, at three quarters and in profile | [1–6](characters/kit-portraits-1.webp) · [7–12](characters/kit-portraits-2.webp) · [13–18](characters/kit-portraits-3.webp) · [19–24](characters/kit-portraits-4.webp) · [25–30](characters/kit-portraits-5.webp) |
 | Earlier faces and the free character base | [Initial comparison](characters/base-comparison.jpg) |
-| Before-and-after game scenes with matched clocks and cameras | [Friends in the café](characters/group.jpg) · [Class change on the lawn](characters/lawn.jpg) · [Marketplace at lunch](characters/lunch.jpg) |
+| Before-and-after game scenes with matched clocks and cameras | [Friends in the café](characters/group.jpg) · [Class change on the lawn](characters/lawn.jpg) · [At path level](characters/lawn-close.jpg) · [Marketplace at lunch](characters/lunch.jpg) |
 | Garments, haircuts, construction details and styled outfits | [120 fit sheets](fit-sheets.zip) · [Six student outfits](lookbook.webp) · [Construction details](construction.webp) |
 | Editor and multiplayer | [Phone portrait](phone-portrait.webp) · [Phone landscape](phone-landscape.webp) · [Multiplayer](multiplayer.webp) |
 

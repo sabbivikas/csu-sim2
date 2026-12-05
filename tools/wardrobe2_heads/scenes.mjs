@@ -5,7 +5,7 @@ import { join } from 'node:path';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const [before, after, fixture, folder, only] = process.argv.slice(2);
 const scenes = JSON.parse(readFileSync(fixture));
-const cameras = { lawn: [7, 5, 10], lunch: [-4, 2.7, 5], group: [2.4, 1.6, 3.6] };
+const cameras = { lawn: [7, 5, 10], 'lawn-close': [2.5, 1.7, 3.5], lunch: [-4, 2.7, 5], group: [2.4, 1.6, 3.6] };
 mkdirSync(folder, { recursive: true });
 const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--enable-gpu'] });
 try {
@@ -15,7 +15,8 @@ try {
     await context.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
     for (const [key, offset] of Object.entries(cameras)) {
       if (only && key !== only) continue;
-      const scene = scenes[key];
+      const outdoor = key === 'lawn' || key === 'lawn-close';
+      const scene = scenes[outdoor ? 'lawn' : key];
       const page = await context.newPage();
       const errors = [];
       page.on('console', msg => { if (/SCRIPT ERROR|SHADER ERROR|Parse Error/.test(msg.text())) errors.push(msg.text()); });
@@ -35,7 +36,7 @@ try {
         params.set('time','2026-12-02T12:15');
         params.set('fov','70');
       }
-      if (key !== 'lawn') {
+      if (!outdoor) {
         params.set('inside','');
         params.set('inside-at',[eye[0],pos[1]+.12,eye[2],0].join(','));
       }
