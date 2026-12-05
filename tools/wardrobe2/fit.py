@@ -14,7 +14,7 @@ workers = min(8, int(os.environ.get("FIT_WORKERS", os.cpu_count() or 1)))
 groups = (
     []
     if builds == "extended"
-    else ["recipes", "headwear", "veil", "concealed_accessories", "pairwise", "layers", "wire"]
+    else ["recipes", "headwear", "veil", "concealed_accessories", "pairwise", "layers", "profiles", "wire"]
 )
 jobs = [(g, None) for g in groups] + [(g, i) for g in ["upper_accessories", "clothing"] for i in range(workers)]
 

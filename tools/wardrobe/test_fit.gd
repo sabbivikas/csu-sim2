@@ -17,6 +17,9 @@ var head_cases := 0
 var probes := 0
 var bindings := 0
 var poses: Array = []
+var last_probe_mesh: Dictionary
+var last_probe_pose: Array
+var posed_probe_vertices := PackedVector3Array()
 
 
 func check(value: bool, label: String) -> void:
@@ -73,7 +76,7 @@ func run() -> void:
 				person._visual.scale.x > 0 and person._visual.scale.y > 0 and person._visual.scale.z > 0,
 				"invertible shared body scale"
 			)
-	for group in ["recipes", "clothing", "headwear", "veil", "upper_accessories", "concealed_accessories", "pairwise", "layers", "wire"]:
+	for group in ["recipes", "clothing", "headwear", "veil", "upper_accessories", "concealed_accessories", "pairwise", "layers", "profiles", "wire"]:
 		var args := OS.get_cmdline_user_args()
 		if args.is_empty() or ("--fit-group=" + group) in args:
 			call(group)
@@ -279,6 +282,13 @@ func probe(
 
 
 func first_slot(mesh: Dictionary, skin: Array, start: Vector3, end: Vector3, region: int) -> int:
+	# wardrobe2: neighbouring triangles and the two hip rays share the same posed vertices.
+	if not is_same(mesh, last_probe_mesh) or not is_same(skin, last_probe_pose):
+		posed_probe_vertices.resize(mesh.pos.size())
+		for i in mesh.pos.size():
+			posed_probe_vertices[i] = deform(mesh, i, skin)
+		last_probe_mesh = mesh
+		last_probe_pose = skin
 	var distance := INF
 	var slot := -1
 	for t in range(0, mesh.idx.size(), 3):
@@ -288,9 +298,9 @@ func first_slot(mesh: Dictionary, skin: Array, start: Vector3, end: Vector3, reg
 		var hit = Geometry3D.segment_intersects_triangle(
 			start,
 			end,
-			deform(mesh, i, skin),
-			deform(mesh, mesh.idx[t + 1], skin),
-			deform(mesh, mesh.idx[t + 2], skin)
+			posed_probe_vertices[i],
+			posed_probe_vertices[mesh.idx[t + 1]],
+			posed_probe_vertices[mesh.idx[t + 2]]
 		)
 		if hit != null and start.distance_squared_to(hit) < distance:
 			distance = start.distance_squared_to(hit)
@@ -470,9 +480,23 @@ func layers() -> void:
 			if k == "neckwear":
 				check(mesh.slot.has(29 + i), "dyed keffiyeh retains woven atlas")
 			check(Look.clean(Protocol.wire_look(l)) == l, "dye wire roundtrip " + k)
+	check_hip_layers(Look.defaults())
+
+
+# wardrobe2: the eight scanned breadth profiles vary independently of the four builds.
+func profiles() -> void:
+	for body in Look.ids("body"):
+		for feature in Meshes.HeadDetail.BUILD_BREADTH.size():
+			var look := Look.defaults()
+			look.body = body
+			look.features = feature
+			check_hip_layers(look)
+
+
+func check_hip_layers(base: Dictionary) -> void:
 	for top in ["thobe", "sari", "gown"]:
 		for outerwear in Look.ids("outerwear"):
-			var l := Look.defaults()
+			var l := base.duplicate()
 			l.merge({"top": top, "outerwear": outerwear}, true)
 			var dressed := Look.outer_layer(l)
 			var mesh := Meshes.raw(dressed, 0)
@@ -485,7 +509,7 @@ func layers() -> void:
 						Vector3(side * 0.051, 0.89, 0.14),
 						Rig.HIPS
 					)
-					check(slot >= 0 and slot != Meshes.SLOT_PANTS, "covered hip " + top + " " + outerwear)
+					check(slot >= 0 and slot != Meshes.SLOT_PANTS, "covered hip %s/%s/%s/%d" % [top, outerwear, l.body, l.features])
 
 
 ## Build each recipe by itself so a hidden or empty piece cannot pass on
