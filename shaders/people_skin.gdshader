@@ -10,15 +10,27 @@ shader_type spatial;
 // styles: share the fabric atlas with the crowd renderer.
 #include "res://scripts/wardrobe/fabric.gdshaderinc"
 #include "res://scripts/wardrobe2_heads/skin.gdshaderinc"
+#include "res://scripts/wardrobe2/textile.gdshaderinc"
+uniform vec3 wardrobe2_sway1;
+uniform vec3 wardrobe2_sway2;
+uniform vec3 wardrobe2_sway3;
+uniform vec3 wardrobe2_sway4;
 varying vec3 styles_rest;
 uniform bool indoor = false;
 
-void vertex() { styles_rest = VERTEX; LOOK_VERTEX }
+void vertex() {
+	styles_rest = VERTEX;
+	int chain = int(UV2.x+.5);
+	vec3 sway = chain == 1 ? wardrobe2_sway1 : chain == 2 ? wardrobe2_sway2 : chain == 3 ? wardrobe2_sway3 : wardrobe2_sway4;
+	if (chain > 0) VERTEX += sway*UV2.y;
+	LOOK_VERTEX
+}
 
 void fragment() {
 	vec3 cloth = styles_cloth(COLOR.rgb, styles_rest, UV.x);
+	cloth = wardrobe2_surface(cloth,styles_rest,UV.y); // wardrobe2
 	vec3 n = look_world_normal(NORMAL, INV_VIEW_MATRIX);
-	cloth *= mix(1.0, people_skin_fill(n, normalize(CAMERA_POSITION_WORLD - look_wp)), UV.y);
+	cloth *= mix(1.0, people_skin_fill(n, normalize(CAMERA_POSITION_WORLD - look_wp)), float(UV.y < -0.5));
 	if (indoor) {
 		float light = 0.74 + 0.14 * n.y + 0.14 * dot(n, normalize(vec3(-0.48, 0.55, 0.45) + normalize(CAMERA_POSITION_WORLD - look_wp)));
 		ALBEDO = vec3(0.0); SPECULAR = 0.0; ROUGHNESS = 1.0;

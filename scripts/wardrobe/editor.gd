@@ -30,6 +30,7 @@ static func build(editor, rows: VBoxContainer, outer: VBoxContainer, scroll: Scr
 			"Hair":
 				editor._choice(page, "Hair", "hair")
 				editor._choice(page, "Texture", "texture")
+				editor._choice(page,"Hair clip","hatclip") # wardrobe2
 				editor._swatches(page, "Hair colour", "hairColor", Look.OPTIONS.hairColor)
 				editor._choice(page, "Facial hair", "facialHair")
 			"Headwear":
@@ -70,6 +71,7 @@ static func build(editor, rows: VBoxContainer, outer: VBoxContainer, scroll: Scr
 					editor._choice(page, pair[0], pair[1])
 					editor._swatches(page, pair[0] + " colour", pair[1] + "Color", Look.OPTIONS.hatColor)
 			"Outfits":
+				preload("res://scripts/wardrobe2/slots.gd").build(editor,page) # wardrobe2
 				var flow: HFlowContainer = editor._row(page, "Quick starts")
 				for label in Catalog.PRESETS:
 					var button: Button = editor._button(label)

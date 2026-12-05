@@ -18,7 +18,7 @@ func _process(_dt: float) -> void:
 	request.timeout = 15
 	add_child(request)
 	request.request_completed.connect(_complete)
-	var url := str(JavaScriptBridge.eval("new URL('wardrobe/pieces.json', document.baseURI).href"))
+	var url := str(JavaScriptBridge.eval("new URL('wardrobe/pieces.json', window.CSU_BASE || document.baseURI).href"))
 	if request.request(url) != OK:
 		_complete(HTTPRequest.RESULT_CANT_CONNECT, 0, PackedStringArray(), PackedByteArray())
 

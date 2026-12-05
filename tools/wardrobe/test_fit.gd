@@ -441,7 +441,7 @@ func layers() -> void:
 	for k in Look.Styles.DYES:
 		var l := Look.defaults()
 		var opts := Look.ids(k)
-		l[k] = opts[-1]
+		l[k] = "keffiyeh" if k == "neckwear" else opts[-1] # wardrobe2: check the woven item explicitly
 		for i in Look.OPTIONS.hatColor.size():
 			l[k + "Color"] = Look.OPTIONS.hatColor[i]
 			var mesh := Meshes.raw(l, 0)

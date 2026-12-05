@@ -31,6 +31,15 @@ uniform vec3 eye_pal[6];
 uniform vec3 fixed_pal[16];      // slots that do not depend on the look (dark, white, bag, badge, sole, tray, food)
 
 varying vec3 v_col;
+#include "res://scripts/wardrobe2/textile.gdshaderinc"
+uniform bool w2_custom = false;
+uniform vec3 w2_topColor;
+uniform vec3 w2_pants;
+uniform vec3 w2_shoeColor;
+uniform vec3 w2_hatColor;
+uniform vec3 w2_hairColor;
+uniform vec3 w2_outerColor;
+varying float wardrobe2_textile;
 varying vec3 v_rest;       // rest-pose position (pattern coordinates)
 varying float v_pat;       // top pattern on top-coloured vertices, else 0
 
@@ -47,6 +56,8 @@ void vertex() {
 	int row = int(cu.r + 0.5);
 	int slot_prop = int(UV2.y + 0.5);
 	int detail = int(CUSTOM0.w + 0.5);
+	wardrobe2_textile = float(slot_prop / 512); // wardrobe2
+	slot_prop %= 512;
 	int prop = slot_prop / 64;
 	int slot = slot_prop - prop * 64;
 	skin_weight = slot == 0 ? 1.0 : 0.0;
@@ -114,6 +125,14 @@ void vertex() {
 	else if (slot == 6) c = hat_pal[hat];
 	else if (slot == 10) c = s * vec3(0.77, 0.49, 0.51);   // lips: skin times (0.79, 0.53, 0.57) display -> linear
 	else if (slot == 12) c = eye_pal[eye];
+	if (w2_custom) {
+		if (slot == 1) c = w2_hairColor;
+		else if (slot == 2 || (slot >= 25 && slot <= 27)) c = w2_topColor;
+		else if (slot == 3) c = .5*w2_topColor;
+		else if (slot == 4) c = w2_pants;
+		else if (slot == 5) c = w2_shoeColor;
+		else if (slot == 6) c = w2_hatColor;
+	}
 	v_col = c;
 	LOOK_VERTEX
 }
@@ -132,6 +151,7 @@ vec3 pattern(vec3 c) {
 
 void fragment() {
 	vec3 col = styles_cloth(pattern(v_col),v_rest,styles_tile);
+	col = wardrobe2_surface(col,v_rest,wardrobe2_textile); // wardrobe2
 	vec3 n = look_world_normal(NORMAL, INV_VIEW_MATRIX);
 	col *= mix(1.0, people_skin_fill(n, normalize(CAMERA_POSITION_WORLD - look_wp)), skin_weight);
 	if (indoor) {

@@ -66,6 +66,8 @@ var speed := 0.0
 
 var skeleton: Skeleton3D
 var _visual: Node3D
+const ClothMotion := preload("res://scripts/wardrobe2/motion.gd")
+var _cloth_motion: ClothMotion # wardrobe2
 var _mesh: MeshInstance3D
 var _prop: MeshInstance3D
 var _lod := -1
@@ -106,6 +108,7 @@ static func material(is_indoor: bool) -> ShaderMaterial:
 		m.shader = preload("res://shaders/people_skin.gdshader")
 		m.set_shader_parameter("indoor", is_indoor)
 		m.set_shader_parameter("styles_fabric",preload("res://scripts/wardrobe/pieces.gd").fabric()) # styles
+		m.set_shader_parameter("wardrobe2_weave",BodyMesh.Clothing.textile()) # wardrobe2
 		_mats[is_indoor] = m
 	return _mats[is_indoor]
 
@@ -333,6 +336,10 @@ func _process(dt: float) -> void:
 		if far != (_far_id != 0):
 			_set_far(far)
 		if far:
+			if _cloth_motion: # wardrobe2
+				_cloth_motion.queue_free()
+				_cloth_motion = null
+				_mesh.material_override = material(indoor)
 			_emote_tick(dt)
 			_emote_w = 1.0 if _emote != "" else 0.0
 			if dist < view_distance:
@@ -346,6 +353,16 @@ func _process(dt: float) -> void:
 		_set_far(false)
 	_apply(dt)
 	_expression.step(_mesh, dt, anim, _emote, has_meta("food_in_hand") or Anim.PROP.has(Anim.ANIMS[anim][1])) # wardrobe2
+	if is_visible_in_tree() and (always_near or _dist < 10.0) and cam: # wardrobe2
+		if not _cloth_motion:
+			_cloth_motion = ClothMotion.new()
+			_visual.add_child(_cloth_motion)
+			_cloth_motion.setup(skeleton,_mesh)
+		_cloth_motion.follow(material(indoor))
+	elif _cloth_motion:
+		_cloth_motion.queue_free()
+		_cloth_motion = null
+		_mesh.material_override = material(indoor)
 
 
 ## Skeletons are the expensive part (about 0.5 ms of render CPU each on the desktop bench, docs/parts/avatar.md):

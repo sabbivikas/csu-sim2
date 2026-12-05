@@ -87,6 +87,7 @@ func _init() -> void:
 	_mat = ShaderMaterial.new()
 	_mat.shader = preload("res://shaders/people_crowd.gdshader")
 	_mat.set_shader_parameter("styles_fabric",preload("res://scripts/wardrobe/pieces.gd").fabric()) # styles
+	_mat.set_shader_parameter("wardrobe2_weave",BodyMesh.Clothing.textile()) # wardrobe2
 	_mat.set_shader_parameter("bones", bone_texture())
 	_mat.set_shader_parameter("indoor", indoor)
 	var p := func(key: String) -> PackedVector3Array:
@@ -355,6 +356,8 @@ func _assign(id: int) -> void:
 		l = Look.coat_on(l)           # some keep their coat on indoors in the cold months
 	l = Look.outer_layer(l) # styles
 	var key := Look.shape_key(l)
+	if l.has("dyes2"): # wardrobe2
+		key += JSON.stringify(l.dyes2) + str([l.topColor,l.hatColor,l.shoeColor,l.pants,l.hairColor,l.outerColor])
 	if p.shape != key:
 		if _shapes.has(p.shape):
 			_shapes[p.shape].members.erase(id)
@@ -395,6 +398,7 @@ static func _month() -> int:
 
 func _new_shape(l: Dictionary) -> Dictionary:
 	var s := {"look": l, "members": [], "near_ids": [], "far_ids": [], "buf_n": PackedFloat32Array(), "buf_f": PackedFloat32Array()}
+	var dyed := preload("res://scripts/wardrobe2/colour.gd").crowd_material(_mat,l) # wardrobe2
 	for which in ["near", "far"]:
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -402,7 +406,7 @@ func _new_shape(l: Dictionary) -> Dictionary:
 		mm.mesh = BodyMesh.crowd_mesh(l, 0 if which == "near" else 1)
 		var mi := MultiMeshInstance3D.new()
 		mi.multimesh = mm
-		mi.material_override = _mat
+		mi.material_override = dyed
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if which == "near" else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.visible = false
 		add_child(mi)

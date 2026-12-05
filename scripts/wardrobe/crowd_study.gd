@@ -46,6 +46,8 @@ func setup(place: String) -> void:
 func _process(_dt: float) -> void:
 	if measured:
 		return
+	if not preload("res://scripts/wardrobe2/library.gd").needed.is_empty(): # wardrobe2
+		return
 	if not camera.current or Pieces.pieces.is_empty() or crowd.drawn != points.size():
 		return
 	var visible_count := 0
