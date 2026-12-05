@@ -4,16 +4,24 @@ The ticket windows, venue gates, shops and street activity run on the downtown m
 
 ## Playing a game day
 
-At a stadium entrance, choose **Tickets**, select an upcoming home fixture and buy a section. At the advertised gate time, **Enter gate** checks the issued ticket. Walk along the concourse to that section’s portal. Concession stands use the same wallet. A gate checks the venue and fixture again on entry. A ticket for another night does not open it.
+On a game day, walk to the staffed ticket window, join the back of the line and wait for the seller to call you forward. Choose a section in the conversation and collect the pass. **Phone** on the HUD (or **P**) opens advance sales and the ticket wallet. At the stadium, walk through the bag-check and screening lane, choose **Scan ticket** and present the matching pass. The usher at the section entrance checks the section before directing you to your row. The scoreboard labels the score as simulated.
+
+At the Rock Hall, enter the public lobby and speak to the admissions clerk. Your CSU student ID applies the $40 rate, with $0 on published free days. Scan the dated ticket to enter the galleries. [Box offices, locations and staffed hours](../../research/life-2026-12-05-box-offices.md) · [Phone purchase, wallet and local relay tests](phone-wallet.md)
 
 | Venue | Where to walk | What runs there |
 |---|---|---|
-| Huntington Bank Field | Southeast plaza | Browns football, pregame tailgating at the Municipal Lot, inbound and outbound foot traffic |
-| Progressive Field | Home-plate entrance at Ontario and Carnegie | Guardians baseball, concessions and section seating |
-| Rocket Arena | Huron Road atrium | Cavaliers basketball or Monsters hockey, according to the booked fixture |
+| Huntington Bank Field | South ticket office on Alfred Lerner Way | Browns football, pregame tailgating at the Municipal Lot, inbound and outbound foot traffic |
+| Progressive Field | Left Field District ticket window | Guardians baseball, concessions and section seating |
+| Rocket Arena | Ticket Lab at East 6th and Huron | Cavaliers basketball or Monsters hockey, according to the booked fixture |
 | Rock & Roll Hall of Fame | Public lobby inside the glass pyramid | Dated admission, atrium, connected exhibit floors, instrument and costume displays and silent listening stations |
 
 The sports schedules include away dates, neutral sites and unconfirmed starts. Only a timed home event at the actual downtown venue activates its gate. December users can visit a quiet ballpark. The baseball playtest replays an October home game using the game’s clock option. Each scoreboard labels its fictional action and score as simulated.
+
+| Ticketing screenshots | Game capture |
+|---|---|
+| Staff at the three sports windows | [Browns south plaza](screens/box-offices/browns-line.jpg) · [Guardians Left Field](screens/box-offices/guardians-line.jpg) · [Rocket Arena Ticket Lab](screens/box-offices/cavaliers-line.jpg) |
+| Rock Hall admissions | [Clerk in the public lobby](screens/rockhall/admissions-desk.jpg) · [Student ticket handoff](screens/rockhall/admissions-handoff.jpg) |
+| Entry and seating | [Gate attendant scanning a mobile ticket](screens/box-offices/monsters-scan.jpg) · [Usher at the assigned section](screens/box-offices/guardians-usher.jpg) |
 
 ## Evidence and estimates
 
@@ -29,6 +37,12 @@ KeyBank on Public Square, Huntington’s Public Square branch and Citizens on Eu
 
 Butcher and the Brewer and Cordelia use downtown’s baked dining rooms. The Street Life shops complement the existing dining system with clock-driven staff and guests. The Arcade and Tower City use their existing concourses. Public Square’s evening and December holiday patterns share the same street schedules. Branch addresses and merchant sources are listed in the [business research](../../research/life-2026-12-05-shops.md).
 
+## Stadium seats and concourses
+
+The seat pans measure 0.48 m wide by 0.46 m deep, 0.46 m above the tread. A visitor can sit, see over the row ahead and return through the assigned section. Within 30 m, seats and spectators have individual shapes. Farther rows share one patterned surface. The three concourses draw on published venue photographs. Numbered piers and a grill mark the Browns concourse, white trusses frame the Progressive Field market, and a glazed lounge and wine-colored portal distinguish Rocket Arena. Direction signs sit on architectural surfaces. Short prompts appear at the seller, scanner and usher. [Photo references and matched concourse and seating captures](../../research/life-concourses.md)
+
+[Staffed ticket offices, queue, scanner and usher](screens/box-offices/2026-12-05-ticket-visit.jpg) · [Rock Hall handoff](screens/rockhall/admissions-handoff.jpg) · [Student receipt](screens/rockhall/rockhall-receipt.jpg) · [Gallery scanner](screens/rockhall/rockhall-scanner.jpg)
+
 ## Shared files touched
 
 | File | Reason |
@@ -38,12 +52,18 @@ Butcher and the Brewer and Cordelia use downtown’s baked dining rooms. The Str
 | `scripts/downtown/street_life.gd` | Feeds active event pressure into the existing street-level crowd calculation |
 | `scripts/downtown/street_sim.gd` | Applies game-day demand to the existing traffic simulation |
 | `scripts/downtown/street_traffic.gd` | Uses the event-aware rider renderer for the existing buses and stops |
+| `project.godot`, `scripts/main.gd` | Detect mobile WebGL, including desktop-mode iPad, and select startup, streaming and light budgets |
+| `scripts/features/settings.gd` | Pick the mobile Auto resolution from actual backing pixels and preserve explicit quality choices |
+| `scripts/world/streamer.gd` | Switch distant stadiums to the baked city shell and choose lightweight trees and labels for phone tiles |
+| `scripts/world/sky.gd`, `shaders/look_common.gdshaderinc` | Render the same weather and Cleveland day/night cycle with cheaper mobile sky and noise sampling |
+| `scripts/downtown/downtown.gd` | Avoid preparing tree-shadow passes on shadowless phones |
+| `scripts/downtown/street_crowd.gd`, `scripts/downtown/street_rail.gd`, `scripts/features/traffic.gd` | Reduce background walkers and off-screen transport rendering on handhelds |
 
 Each shared integration is marked `downtown-life`. The proposed server code and its disposable local worker are under `tools/life/server/`.
 
 ## Schedule and purchase coverage
 
-There are 581 official fixture records. Of these, 176 have a published start and take place at the mapped home venue (10 Browns, 87 Guardians, 43 Cavaliers and 36 Monsters). The dated 2027 MLB schedule adds 81 Cleveland home dates eligible for advance purchase. Until MLB publishes the first pitch, the kiosk says **Time TBD**, the game-day crowds stay away and the gate stays closed. The ticket keeps its fixture ID when a start is added. The Guardians playthrough uses the October 18, 2026 home postseason game.
+There are 581 official fixture records. Of these, 176 have a published start and take place at the mapped home venue (10 Browns, 87 Guardians, 43 Cavaliers and 36 Monsters). The dated 2027 MLB schedule adds 81 Cleveland home dates eligible for advance purchase. Until MLB publishes the first pitch, advance sales display **Time TBD**, the game-day crowds stay away and the gate stays closed. The ticket keeps its fixture ID when a start is added. The Guardians playthrough uses the October 18, 2026 home postseason game.
 
 | Team | Lowest simulated section price | Ordinary hot dog | Ticket price basis |
 |---|---:|---:|---|
@@ -64,7 +84,7 @@ Offline purchases persist with the player's wallet. For connected play the clien
 | Gateway sports | [Progressive Field exterior and bowl, Rocket Arena concourse, basketball and hockey](screens/gateway-games.jpg) |
 | A week downtown | [Rock Hall atrium and gallery, bank interior, East Fourth lunch and Public Square at dusk](screens/downtown-week.jpg) |
 
-The gallery close-up comes from the native museum tour. The other frames on the three sheets come from the Chrome playthrough. Full-resolution captures and the native tours are under `shots/life/`. The local comparisons pair captures with a historical stadium exterior, a Key Tower lobby reference, the Butcher and the Brewer architect's interior photograph and a Public Square winter photograph. See `shots/life/comparisons/stadium.jpg` and `shots/life/shops/*-comparison.jpg`. The bank reference shows the tower lobby, and the winter reference shows the real rink. The simulated teller area is original and the inherited square mesh retains its fountain.
+The gallery close-up comes from the native museum tour. The other frames on the three sheets come from the Chrome playthrough. Full-resolution captures and the native tours are under `shots/life/`. The local comparisons pair captures with a historical stadium exterior, a Key Tower lobby reference, the Butcher and the Brewer architect's interior photograph and a Public Square winter photograph. See `shots/life/comparisons/stadium.jpg` and `shots/life/shops/*-comparison.jpg`. The bank reference shows the tower lobby, and the winter reference shows the real rink. The simulated teller area is original. The December build now displays the seasonal rink and fenced, illuminated tree. The home-game tour checks spectators and skaters against both footprints. [Winter crowd test and captures](holiday-review.md)
 
 ## Web performance
 
@@ -99,7 +119,7 @@ The full existing headless suite passed all 24 groups on runtime commit `1edb882
 
 The loopback relay test bought a ticket and a concession for each of the four teams and checked replay, reconnect and account isolation. It separately bought and recovered a dated Guardians ticket, tested its cutoff, and confirmed that its concessions stayed closed. The same transaction rules cover ordinary offline play. Some native tours emitted Godot resource warnings at process shutdown. The final four-sport native tour exited successfully on three consecutive runs.
 
-The final offline economy run passed 108 checks. Four SQLite transaction tests passed, including concurrent purchases, insufficient balance, retries, and a dated ticket remaining valid when a start time is published. The untouched parent initially missed the animation microbenchmark under load (437 µs against a 150 µs threshold). The integrated suite subsequently passed that check.
+The ticketing revision passed all 114 offline economy checks in the Godot and JavaScript rule tests. The ticket-office calendar passed 17 boundary checks. An actual Godot client completed all four sports purchases and the museum student purchase against a disposable local D1 database, including the walk from the seller to the scanner, a single wallet debit and reconnect recovery. Four SQLite transaction tests passed, including concurrent purchases, insufficient balance, retries, and a dated ticket remaining valid when a start time is published. The untouched parent initially missed the animation microbenchmark under load (437 µs against a 150 µs threshold). The integrated suite subsequently passed that check.
 
 ## Reproducing the checks
 
