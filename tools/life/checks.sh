@@ -15,7 +15,7 @@ run() {
     exit 1
   fi
 }
-for group in calendar schedules streets shops museum_hours arenas; do
+for group in calendar schedules streets shops museum_hours arenas concourses; do
   run "$group" godot --headless --fixed-fps 60 --path . --script "res://tools/life/test_$group.gd"
 done
 run economy tools/life/test_economy.sh
