@@ -31,6 +31,15 @@ static func drink_for(dish: String) -> String:
 	return "cup"
 
 
+static func release_venue(venue: String) -> void:
+	# A held serving owns its mesh directly; streaming out the counter can release our copies.
+	for row in Signatures.items(venue):
+		var id: String = row[2]
+		_cache.erase(id)
+		_cache.erase("meal_" + id)
+		_cache.erase("tray_" + id)
+
+
 static func mesh(kind: String) -> Mesh:
 	if _cache.has(kind):
 		return _cache[kind]

@@ -73,6 +73,9 @@ func _process(dt: float) -> void:
 		if parent == null or distance > 42.0:
 			if exists:
 				displays[venue].queue_free()
+			if displays.has(venue):
+				Props.release_venue(venue)
+				Display._fixtures.erase(venue)
 			displays.erase(venue)
 			if is_instance_valid(guests.get(venue)): guests[venue].queue_free()
 			guests.erase(venue)
@@ -115,9 +118,13 @@ func _update_prop(held: Dictionary) -> void:
 	var kind := str(held.get("shape",""))
 	if bite_time > 0 and kind == "": kind = bite_shape
 	carried.visible = kind != ""
-	if Catalog.Signatures.signature(kind) and not Catalog.Signatures.ready_for(Catalog.Signatures.info(kind).venue, main):
-		carried.hide()
-		return
+	if Catalog.Signatures.signature(kind):
+		var details := Catalog.Signatures.info(kind)
+		if details.is_empty():
+			kind = "plate" # A saved meal can outlive its seasonal menu.
+		elif not Catalog.Signatures.ready_for(details.venue, main):
+			carried.hide()
+			return
 	if kind != carried_kind and kind != "":
 		carried.mesh = Props.mesh(kind)
 	carried_kind = kind

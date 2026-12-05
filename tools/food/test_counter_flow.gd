@@ -5,8 +5,8 @@ extends SceneTree
 ## Omit --counter-shots to skip PNG output. The popup hit-test uses a rendered window.
 
 const VENUE := "market_0"
-const BREAKFAST := "Blueberry pancake breakfast + entry"
-const ITEM := "Hamburger lunch + entry"
+var breakfast_name := ""
+var lunch_name := ""
 const Catalog = preload("res://scripts/food/catalog.gd")
 const SHOTS := "res://shots/codex"
 var main: Node
@@ -111,9 +111,16 @@ func _run() -> void:
 		return
 	var balance: int = economy.money()
 	var receipts: int = economy.me().ledger.size()
-	var row := Catalog.lookup(VENUE, ITEM)
+	for option in Catalog.items(VENUE):
+		var name_text := str(option[0])
+		if not name_text.ends_with("entry"): continue
+		if name_text.to_lower().contains("breakfast") and breakfast_name.is_empty():
+			breakfast_name = name_text
+		if name_text.to_lower().contains("lunch") and lunch_name.is_empty():
+			lunch_name = name_text
+	var row := Catalog.lookup(VENUE, lunch_name)
 	if row.is_empty() or not food.meal().is_empty():
-		_fail("Expected the hamburger in the catalog and empty hands at spawn.")
+		_fail("Expected the lunch selection in the catalog and empty hands at spawn.")
 		return
 	await _click(food.button)
 	if not await _wait_for(func(): return food.panel.visible, "the food menu to open"):
@@ -123,27 +130,27 @@ func _run() -> void:
 	for choice in food.choices.get_children():
 		if not choice is Button:
 			continue
-		if choice.text.begins_with(BREAKFAST + " "):
+		if choice.text.begins_with(breakfast_name + " "):
 			breakfast = choice
-		elif choice.text.begins_with(ITEM + " "):
+		elif choice.text.begins_with(lunch_name + " "):
 			buy = choice
 	if not breakfast or not breakfast.is_visible_in_tree() or not breakfast.disabled:
-		_fail("Expected the pancake breakfast button to be visible and disabled at lunch.")
+		_fail("Expected the breakfast button to be visible and disabled at lunch.")
 		return
 	if not buy or not buy.is_visible_in_tree() or buy.disabled or not buy.text.ends_with(Catalog.dollars(row[1])):
-		_fail("Expected the hamburger lunch button to be visible and enabled at its catalog price.")
+		_fail("Expected the lunch selection lunch button to be visible and enabled at its catalog price.")
 		return
 	if not await _wait_for(func(): return food.panel.get_visible_rect().encloses(buy.get_global_rect()),
 			"the purchase button to fit inside the laid-out popup"):
 		return
-	print("COUNTER PERIOD PASS: pancake breakfast disabled, hamburger lunch enabled at 12:15 Cleveland")
+	print("COUNTER PERIOD PASS: %s disabled, %s enabled at 12:15 Cleveland" % [breakfast_name, lunch_name])
 	if not await _capture("menu"):
 		return
 	await _click(buy)
 	if not await _wait_for(func(): return not food.panel.visible and food.button.text == "Eat" \
 			and not food.button.disabled, "purchase and Eat control"):
 		return
-	var expected := {"venue": VENUE, "name": ITEM, "shape": row[2]}
+	var expected := {"venue": VENUE, "name": lunch_name, "shape": row[2]}
 	var paid: int = balance - int(row[1])
 	if economy.me().get("meal") != expected or economy.money() != paid \
 			or economy.me().ledger.size() != receipts + 1 or economy.me().ledger.back()[1] != -row[1]:
@@ -167,5 +174,5 @@ func _run() -> void:
 		_fail("Saved state after eating must have empty hands, one debit and one receipt.")
 		return
 	print("COUNTER FLOW PASS: %s, %s -> %s, one receipt, ate meal, empty hands saved" % [
-		ITEM, Catalog.dollars(balance), Catalog.dollars(paid)])
+		lunch_name, Catalog.dollars(balance), Catalog.dollars(paid)])
 	quit(0)
