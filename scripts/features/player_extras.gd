@@ -197,6 +197,8 @@ func _process(dt: float) -> void:
 		anim = "jump"
 	else:
 		anim = "run" if spd > 4.0 else ("walk" if spd > 0.15 else "idle")
+	if main.features.has("food") and main.features.food.economy != null: # codex/food: keep movement and seated poses while holding a meal.
+		anim = main.features.food.pose(anim)
 	person.set_speed(spd)
 	if anim != person.anim:
 		person.play(anim, 0.12 if anim == "jump" else 0.2)
