@@ -43,7 +43,7 @@ func setup_dt(m: Node, c: Node3D, is_phone: bool, nav: Dictionary, life_data: Di
 	life = life_data
 	traffic = traffic_node
 	_rng.seed = 4141
-	n_walkers = int(main._args.get("dt-walkers", 90 if phone else 170))
+	n_walkers = int(main._args.get("dt-walkers", preload("res://scripts/life/mobile_quality.gd").WALKERS if phone else 170)) # downtown-life: background walkers only
 	paths = nav.paths
 	lens = nav.lens
 	links = nav.links

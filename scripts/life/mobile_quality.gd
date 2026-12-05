@@ -4,7 +4,7 @@ extends RefCounted
 const STREAM_METRES := 130.0
 const LANDMARK_BONUS := 35.0
 const INTERIOR_METRES := 65.0
-const CAMERA_METRES := 650.0
+const CAMERA_METRES := 450.0
 const RENDER_PIXELS := 315000.0
 const WALKERS := 32
 const STADIUM_SHELLS := ["dt_lm_progressive_field", "dt_lm_rocket_arena", "dt_lm_stadium"]
@@ -19,6 +19,7 @@ static func touch_browser() -> bool:
 ## The far-city shader draws the OSM outline once the eye passes the landmark switch.
 ## Unloading keeps 100 m of hysteresis, so release the detail draw calls during that interval.
 static func update_shells(streamer: Node, eye: Vector3, switch_distance: float) -> void:
+	preload("res://scripts/life/mobile_exterior.gd").update(streamer, eye)
 	if not streamer.loaded.has("dt_far_city"):
 		return
 	for id: String in STADIUM_SHELLS:
