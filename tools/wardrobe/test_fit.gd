@@ -6,7 +6,8 @@ const Look := preload("res://scripts/people/look.gd")
 const Meshes := preload("res://scripts/people/body_mesh.gd")
 const Person := preload("res://scripts/people/person.gd")
 const Clips := preload("res://scripts/people/clips.gd")
-const Anim := preload("res://scripts/people/anim.gd")
+const Weights := preload("res://scripts/people/body_weights.gd")
+const Pieces := preload("res://scripts/wardrobe/pieces.gd")
 const Protocol := preload("res://scripts/net/protocol.gd")
 const Rig := preload("res://scripts/wardrobe/rig.gd")
 var failures := 0
@@ -33,6 +34,7 @@ func run() -> void:
 	var person := Person.new()
 	person.indoor = true
 	person.foot_lock = false
+	person.foot_ik = false
 	root.add_child(person)
 	person.set_process(false)
 	Clips.sync_load = true
@@ -41,16 +43,26 @@ func run() -> void:
 	for action in ["idle", "walk", "run", "sit", "stairs"]:
 		person.play("walk" if action == "stairs" else action, 0)
 		person.speed = 1.5 if action in ["walk", "stairs"] else (4.8 if action == "run" else 0.0)
-		person._stair = 0.85 if action == "stairs" else 0.0
-		person._blend = 1.0
-		person._apply(0.19)
+		# Advance the real movement controller through the transitions before sampling.
+		var frames := 67
+		if action in ["sit", "stairs"]:
+			var transition := "stand_to_sit" if action == "sit" else "sit_to_stand"
+			frames += ceili(float(Clips.info(transition).get("length", 0.0)) * 30)
+		for frame in frames:
+			person.position.z -= person.speed / 30.0
+			if action == "stairs":
+				person.position.y += person.speed * 0.55 / 30.0
+			person._process(1.0 / 30.0)
+		check(person._sit_c.is_empty(), "settled " + action)
+		if action == "stairs":
+			check(Clips.has("stairs_up") and person._stair > 0.6, "ascending stairs motion active")
 		var skin := Clips.skin_matrices(person._out)
-		for b in Anim.N:
+		for b in Rig.N:
 			var rig_pose := person.skeleton.get_bone_global_pose(b) * person.shared_skin().get_bind_pose(b)
 			check(rig_pose.is_equal_approx(skin[b]), "Mixamo bind motion " + str(b) + " " + action)
-			check(person.skeleton.get_bone_name(b) == Rig.PREFIX + Rig.DRIVEN[b], "Mixamo name")
+			check(person.skeleton.get_bone_name(b) == Rig.BONES[b], "Mixamo name")
 		poses.append(skin)
-	check(person.skeleton.get_bone_count() >= 65, "full hierarchy")
+	check(person.skeleton.get_bone_count() == Rig.N and person.shared_skin().get_bind_count() == Rig.N, "full hierarchy")
 	for body in Look.ids("body"):
 		for height in Look.ids("height"):
 			var l := Look.defaults()
@@ -61,6 +73,28 @@ func run() -> void:
 				person._visual.scale.x > 0 and person._visual.scale.y > 0 and person._visual.scale.z > 0,
 				"invertible shared body scale"
 			)
+	for group in ["recipes", "clothing", "headwear", "veil", "upper_accessories", "concealed_accessories", "pairwise", "layers", "wire"]:
+		var args := OS.get_cmdline_user_args()
+		if args.is_empty() or ("--fit-group=" + group) in args:
+			call(group)
+	print(
+		"FIT layer meshes=",
+		clothing_cases + head_cases,
+		" vertices=",
+		bindings,
+		" posed hem vertices=",
+		scanned,
+		" sightlines=",
+		probes,
+		" failures=",
+		failures
+	)
+	person.free()
+	Person.release()
+	quit(int(failures > 0))
+
+
+func clothing() -> void:
 	# The four body builds have two distinct mesh topologies. Heights and
 	# final build scaling are common to all layers. A positive diagonal
 	# transform preserves inside/outside ordering, including in each pose.
@@ -85,6 +119,9 @@ func run() -> void:
 									probe_hem(mesh, top in ["sari", "gown", "thobe"])
 								clothing_cases += 1
 	print("Complete top, bottom, outerwear, footwear and cut cross-product: ", clothing_cases)
+
+
+func headwear() -> void:
 	for hat in Look.ids("hat"):
 		for hair in Look.ids("hair"):
 			for texture in Look.ids("texture"):
@@ -97,6 +134,9 @@ func run() -> void:
 						check_crown(mesh, l)
 						head_cases += 1
 	print("Complete headwear, haircut, texture and academic cap cross-product: ", head_cases)
+
+
+func veil() -> void:
 	# A visible garment must be the nearest triangle along the sightline,
 	# including on wide jaws and the largest nose. Face mesh, veil and eyes
 	# share the head joint so convert the probe to pose space before casting.
@@ -119,10 +159,9 @@ func run() -> void:
 								hit != -1 and (hit != 6 if y > 1.64 else hit == 6),
 								"niqab eye/mouth/nose " + face + " lod " + str(lod) + " y " + str(y)
 							)
-	upper_accessories()
-	concealed_accessories()
-	pairwise()
-	layers()
+
+
+func wire() -> void:
 	for key in Look.Styles.EXTRA:
 		for option in Look.Styles.EXTRA[key]:
 			var look := Look.defaults()
@@ -137,21 +176,7 @@ func run() -> void:
 	for label in Look.Styles.PRESETS:
 		var look := Look.Styles.preset(label, Look.defaults())
 		check(Look.clean(Protocol.wire_look(look)) == Look.clean(look), "profile round trip " + label)
-	print(
-		"FIT layer meshes=",
-		clothing_cases + head_cases,
-		" vertices=",
-		bindings,
-		" posed hem vertices=",
-		scanned,
-		" sightlines=",
-		probes,
-		" failures=",
-		failures
-	)
-	person.free()
-	Person.release()
-	quit(int(failures > 0))
+
 
 
 func check_crown(mesh: Dictionary, look: Dictionary) -> void:
@@ -160,7 +185,7 @@ func check_crown(mesh: Dictionary, look: Dictionary) -> void:
 	var hair := -INF
 	var covering := -INF
 	for i in mesh.pos.size():
-		if mesh.ba[i] != Anim.HEAD:
+		if mesh.region[i] != Weights.HEAD:
 			continue
 		var y: float = mesh.pos[i].y
 		match mesh.slot[i]:
@@ -182,25 +207,24 @@ func check_crown(mesh: Dictionary, look: Dictionary) -> void:
 	# the head joint, so colours, body scale and other worn pieces cannot
 	# change the sign of the separation.
 	for skin in poses:
-		var head: Transform3D = skin[Anim.HEAD]
+		var head: Transform3D = skin[Rig.HEAD]
 		var delta: Vector3 = (head * Vector3(0, board - 0.014, 0)) - (head * Vector3(0, upper, 0))
 		check(delta.dot(head.basis.y) >= -0.0001, "academic board intersection " + look.hat + "/" + look.hair)
 
 
 func verify_geometry(mesh: Dictionary) -> void:
+	var bi: PackedInt32Array = mesh.bi
+	var bw: PackedFloat32Array = mesh.bw
+	check(bi.size() == 4 * mesh.pos.size() and bi.size() == bw.size(), "four bindings per vertex")
 	for i in mesh.pos.size():
-		var ok: bool = (
-			mesh.ba[i] >= 0
-			and mesh.ba[i] < Anim.N
-			and mesh.bb[i] >= 0
-			and mesh.bb[i] < Anim.N
-			and mesh.wa[i] >= 0
-			and mesh.wa[i] <= 1
-			and mesh.pos[i].is_finite()
-			and mesh.nrm[i].is_finite()
-			and mesh.slot[i] < Meshes.N_SLOTS
-		)
-		if not ok:
+		var offset: int = i * 4
+		var total := 0.0
+		for j in range(offset, offset + 4):
+			var weight := bw[j]
+			if bi[j] < 0 or bi[j] >= Rig.N or not is_finite(weight) or weight < 0.0 or weight > 1.000001:
+				check(false, "invalid skin influence")
+			total += weight
+		if not is_equal_approx(total, 1.0) or not mesh.pos[i].is_finite() or not mesh.nrm[i].is_finite() or mesh.slot[i] < 0 or mesh.slot[i] >= Meshes.N_SLOTS:
 			check(false, "invalid bound vertex")
 	bindings += mesh.pos.size()
 
@@ -208,8 +232,8 @@ func verify_geometry(mesh: Dictionary) -> void:
 func probe_hem(mesh: Dictionary, closed_top: bool) -> void:
 	for i in mesh.pos.size():
 		var p: Vector3 = mesh.pos[i]
-		var bone: int = mesh.ba[i]
-		if bone not in [Anim.LEG_L, Anim.LEG_R, Anim.KNEE_L, Anim.KNEE_R]:
+		var bone: int = mesh.region[i]
+		if bone not in [Weights.LEG_L, Weights.LEG_R, Weights.KNEE_L, Weights.KNEE_R, Weights.SKIRT]:
 			continue
 		# Detect retained skin or an underlying trouser shell in the region
 		# between knee and hem. A chima uses the pants colour for its own cloth.
@@ -222,21 +246,26 @@ func probe_hem(mesh: Dictionary, closed_top: bool) -> void:
 
 func deform(mesh: Dictionary, i: int, skin: Array) -> Vector3:
 	var p: Vector3 = mesh.pos[i]
-	var a: Vector3 = skin[mesh.ba[i]] * p
-	var b: Vector3 = skin[mesh.bb[i]] * p
-	return b.lerp(a, mesh.wa[i])
+	var posed := Vector3.ZERO
+	for j in range(i * 4, i * 4 + 4):
+		posed += (skin[mesh.bi[j]] * p) * mesh.bw[j]
+	return posed
 
 
 func probe(
-	mesh: Dictionary, skin: Array, origin: Vector3, target: Vector3, reference := Anim.HEAD, only_joint := false
+	mesh: Dictionary, skin: Array, origin: Vector3, target: Vector3, reference := Rig.HEAD
 ) -> int:
 	var start: Vector3 = skin[reference] * origin
 	var end: Vector3 = skin[reference] * target
+	return first_slot(mesh, skin, start, end, Weights.HEAD if reference == Rig.HEAD else -1)
+
+
+func first_slot(mesh: Dictionary, skin: Array, start: Vector3, end: Vector3, region: int) -> int:
 	var distance := INF
 	var slot := -1
 	for t in range(0, mesh.idx.size(), 3):
 		var i: int = mesh.idx[t]
-		if (reference == Anim.HEAD or only_joint) and mesh.ba[i] != reference:
+		if region >= 0 and mesh.region[i] != region:
 			continue
 		var hit = Geometry3D.segment_intersects_triangle(
 			start,
@@ -250,6 +279,27 @@ func probe(
 			slot = mesh.slot[i]
 	probes += 1
 	return slot
+
+
+## Cast through the centre of the actual articulated ID surface. Its four
+## corners follow different spine/shoulder weights under the new skeleton.
+func badge_visible(mesh: Dictionary, pose: Array, label: String) -> void:
+	var front := PackedVector3Array()
+	for i in mesh.pos.size():
+		if mesh.slot[i] != Meshes.SLOT_BADGE or mesh.nrm[i].z > -0.99:
+			continue
+		var p: Vector3 = mesh.pos[i]
+		if absf(p.x) < 0.05 and p.y >= 1.24 and p.y <= 1.32:
+			front.append(deform(mesh, i, pose))
+	check(front.size() == 4, "four front corners of ID " + label)
+	if front.size() != 4:
+		return
+	var center := (front[0] + front[1] + front[2] + front[3]) / 4.0
+	var normal := (front[1] - front[0]).cross(front[2] - front[0]).normalized()
+	if normal.dot(pose[Rig.SPINE2].basis.z) > 0.0:
+		normal = -normal
+	var hit := first_slot(mesh, pose, center + normal * 0.30, center - normal * 0.04, Weights.TORSO)
+	check(hit == Meshes.SLOT_BADGE, "ID occluded " + label + " hit slot " + str(hit))
 
 
 ## A coat replaces the torso surface. Its inner top only changes geometry
@@ -289,13 +339,7 @@ func upper_accessories() -> void:
 						# Vary every torso, cut, scarf and neck cloth for its sightline.
 						if l.lanyard == "yes" and l.bag == "none" and l.wrist == "none" and l.gloves == "none":
 							for pose in poses:
-								var slot := probe(
-									mesh, pose, Vector3(0, 1.263, -0.42), Vector3(0, 1.263, 0.0), Anim.TORSO, true
-								)
-								check(
-									slot in [Meshes.SLOT_BADGE, 18, 19, 32],
-									"card inside torso " + top + "/" + cut + "/" + str(slot)
-								)
+								badge_visible(mesh, pose, "%s/%s/%s/%s/%s" % [top, cut, l.scarf, l.neckwear, lod])
 						cases += 1
 	print("Complete upper garment, cut and six torso and hand accessory cross-product: ", cases)
 
@@ -359,7 +403,7 @@ func pairwise() -> void:
 				# parts such as earrings that a fixed-stride vertex sample can miss.
 				var seen := {}
 				for i in mesh.pos.size():
-					var region: int = mesh.slot[i] * Anim.N + mesh.ba[i]
+					var region: int = mesh.slot[i] * Rig.N + mesh.bi[4 * i]
 					if not seen.has(region):
 						seen[region] = true
 						samples.append(i)
@@ -419,6 +463,34 @@ func layers() -> void:
 						pose,
 						Vector3(side * 0.051, 0.89, -0.55),
 						Vector3(side * 0.051, 0.89, 0.14),
-						Anim.PELVIS
+						Rig.HIPS
 					)
 					check(slot >= 0 and slot != Meshes.SLOT_PANTS, "covered hip " + top + " " + outerwear)
+
+
+## Build each recipe by itself so a hidden or empty piece cannot pass on
+## the strength of the body mesh beneath it.
+func recipes() -> void:
+	Pieces.prepare()
+	var total := 0
+	for key: String in Pieces.pieces:
+		if not key.contains("/"):
+			continue
+		var fields := key.split("/")
+		var look := Look.defaults()
+		for layer in Pieces.KEYS:
+			look[layer] = "none"
+		look[fields[0]] = fields[1]
+		for lod in 2:
+			var builder := Meshes.Builder.new()
+			builder.lod = lod
+			Pieces.draw(builder, look, Look.OPTIONS.hatColor)
+			var mesh := builder.result()
+			check(mesh.pos.size() > 0 and mesh.idx.size() >= 3, "empty recipe " + key)
+			verify_geometry(mesh)
+			for pose in poses:
+				for i in mesh.pos.size():
+					check(deform(mesh, i, pose).is_finite(), "posed recipe " + key)
+			total += 1
+	check(total == 86, "all 43 kit pieces at both LODs")
+	print("Streamed recipes built at both detail levels: ", total)

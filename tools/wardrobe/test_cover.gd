@@ -1,6 +1,6 @@
 extends SceneTree
 const Body := preload("res://scripts/people/body_mesh.gd")
-const Anim := preload("res://scripts/people/anim.gd")
+const Regions := preload("res://scripts/people/body_weights.gd")
 const Look := preload("res://scripts/people/look.gd")
 const Pieces := preload("res://scripts/wardrobe/pieces.gd")
 const Protocol := preload("res://scripts/net/protocol.gd")
@@ -35,7 +35,7 @@ func _initialize() -> void:
 					continue  # full veil and its eye aperture are checked in test_fit
 				var count := 0
 				for i in builder.pos.size():
-					if builder.ba[i] != Anim.HEAD:
+					if builder.region[i] != Regions.HEAD:
 						continue
 					count += 1
 					check(builder.slot[i] == Body.SLOT_HAT, "underlying facial geometry in opaque mask")
