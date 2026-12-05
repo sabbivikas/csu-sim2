@@ -63,6 +63,11 @@ static func at_counter(parent: Node3D, venue: String, rows: Array) -> Node3D:
 		if Props.Signatures.category(row[2]) in ["drink", "cup", "coffee"]: continue
 		guest.item = row[2]
 		break
+	if venue == "Rascal House Pizza":
+		for row in rows:
+			if str(row[0]).to_lower().contains("pizza slice"):
+				guest.item = row[2]
+				break
 	if guest.item.is_empty(): guest.item = rows[0][2]
 	guest.elapsed = posmod(venue.hash(),12)
 	guest.serving_kind = Props.Signatures.category(guest.item)
@@ -98,7 +103,7 @@ func _process(delta: float) -> void:
 		var gesture := fmod(elapsed, 5.0)
 		var sipping := floori(elapsed / 5.0) % 3 == 0
 		var lifting := gesture < 1.75
-		var handheld := serving_kind in ["burger", "sandwich", "pastry"]
+		var handheld := serving_kind in ["burger", "sandwich", "pastry"] or item == "a_pepperoni_slice"
 		cup.visible = not (sipping and lifting)
 		serving.visible = not (lifting and handheld and not sipping)
 		held.visible = lifting
