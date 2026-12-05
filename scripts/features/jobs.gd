@@ -18,6 +18,7 @@ extends Node
 
 signal shift_done(job: String, pay: Dictionary)
 
+const Availability := preload("res://scripts/food/availability.gd")
 const C := preload("res://scripts/ui/common.gd")
 const Rules := preload("res://scripts/econ/jobs_rules.gd")
 const College := preload("res://scripts/world/college.gd")
@@ -194,7 +195,14 @@ func _job_here() -> Dictionary:
 		if d < float(j.get("r", NEAR)) and absf(p.y - float(a[1])) < NEAR_Y and d < bd:
 			bd = d
 			best = j
-	return best
+	# codex/food: a retired counter still owns its footprint beside the next storefront.
+	return {} if _retired_counter(best) and not held().has(best.id) else best
+
+
+## codex/food: preserve recorded assignments and the existing clock-in/pay/quit contract.
+## The relay still owns online shifts. Suppress new hiring at the mapped closed address.
+static func _retired_counter(job: Dictionary) -> bool:
+	return job.get("id") == "yum" and not Availability.operating("YumVillage")
 
 
 func _update_prompt() -> void:
@@ -407,7 +415,7 @@ func _render() -> void:
 	for camp in [true, false]:
 		_l("On campus" if camp else "Off campus", 15, C.ACCENT)
 		for j in J.get("jobs", []):
-			if bool(j.campus) != camp:
+			if bool(j.campus) != camp or _retired_counter(j):
 				continue
 			var why := _blocked(j)
 			_l("%s · %s · %s · apply at %s%s" % [j.place, j.role, _wage(j), j.get("where", j.place), (" · " + why) if why != "" else ""], 12, C.DIM if why != "" else C.INK)
@@ -423,6 +431,8 @@ func _wage(j: Dictionary) -> String:
 
 ## Why this player cannot apply (client-side preview of the rules), or "".
 func _blocked(j: Dictionary) -> String:
+	if _retired_counter(j):
+		return "former location closed"
 	var st := me()
 	var req: Dictionary = j.get("req", {})
 	var sch: Dictionary = st.get("school", {}) if st.get("school") is Dictionary else {}

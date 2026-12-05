@@ -656,6 +656,9 @@ func _hidden(p: Vector3, room = null) -> bool:
 
 
 func _open(s: Dictionary) -> bool:
+	# codex/food: the old retail chunk has no baked hours key.
+	if s.id == "in_R_yum":
+		return preload("res://scripts/food/availability.gd").open_at("YumVillage")
 	var h = main.features.get("hours")
 	if h == null or s.key == "":
 		return true
