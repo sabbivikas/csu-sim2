@@ -1,6 +1,7 @@
 extends RefCounted
 ## Immutable Blender meshes in bind space. Each request contains both LODs of one item.
 const Catalog := preload("res://scripts/wardrobe2/inventory.gd")
+const Weights := preload("res://scripts/people/body_weights.gd")
 const Fit := preload("res://scripts/wardrobe/fit.gd")
 const HEMS := {
 	"sari": .149,
@@ -19,6 +20,7 @@ const HEMS := {
 	"shirt": .89,
 	"blazer": .86
 }
+const SCULPTED_FACIAL_HAIR := ["pencil", "moustache", "chevron", "goatee"]
 # wardrobe2: the adapted CC0 cuts use the saved catalogue IDs and the same animation channels.
 const KIT_CUTS := ["long", "bob", "butterfly", "wolf", "flow", "curtain", "space", "buzz", "coily", "curly", "afro", "taper", "tips", "crop"]
 static var meshes := {}
@@ -164,15 +166,42 @@ static func fit_beard(b, start: int, look: Dictionary) -> void:
 	if not jaw_tables.has(face):
 		jaw_tables[face] = Marshalls.base64_to_raw(preload("res://scripts/wardrobe2_heads/jaws.gd").RADII[face])
 	var radii: PackedByteArray = jaw_tables[face]
+	var sculpted: bool = look.facialHair in SCULPTED_FACIAL_HAIR
+	var full_coverage := .0039 if look.facialHair == "pencil" else .0058
+	var lip_offset := -.005 if sculpted and face in ["round", "square"] else 0.0
+	if sculpted:
+		b.face_shade.resize(b.pos.size())
+		b.bi.resize(start * 4)
+		b.bw.resize(start * 4)
 	for i in range(start, b.pos.size()):
 		var p: Vector3 = b.pos[i]
 		var angle := atan2(p.x, -p.z)
+		p.y += lip_offset * smoothstep(1.565, 1.590, p.y)
 		var u := clampf((angle / 3.36 + .5) * 40.0, 0.0, 39.999)
 		var v := clampf((p.y - 1.528) / .004, 0.0, 24.999)
 		var k := floori(v) * 41 + floori(u)
 		var lo := lerpf(radii[k], radii[k+1], fmod(u,1.0))
 		var hi := lerpf(radii[k+41], radii[k+42], fmod(u,1.0))
 		var radius := lerpf(lo, hi, fmod(v,1.0)) / 1800.0
+		if sculpted:
+			var radial := Vector3(sin(angle), 0, -cos(angle))
+			var relief := p.dot(radial) - .100
+			# A close shave at the perimeter reveals the skin between the fibres.
+			# The raised centre carries the full hair dye. See BodyMesh._skinned.
+			b.face_shade[i] = roundi(255.0 * smoothstep(.0002, full_coverage, relief))
+			b.pos[i] = radial * (radius + relief) + Vector3.UP * (1.54 + (p.y - 1.54) * b.face_length)
+			# Bind to the same neck/head blend and expressions as the skin underneath.
+			Weights.top4(Weights.weigh(Weights.HEAD, b.pos[i]), b.bi, b.bw)
+			b.detail[i] = 1 # HeadDetail.HEAD_SKIN
+			# Inverse-transpose of the radial fit keeps tapered ends softly shaded.
+			var dr_dy := (hi - lo) / (1800.0 * .004)
+			var dr_da := lerpf(radii[k + 1] - radii[k], radii[k + 42] - radii[k + 41], fmod(v, 1.0)) / (1800.0 * .084)
+			var tangent := Vector3(cos(angle), 0, sin(angle))
+			var n: Vector3 = b.nrm[i]
+			var nr := n.dot(radial)
+			var nt := (p.dot(radial) * n.dot(tangent) - nr * dr_da) / (radius + relief)
+			b.nrm[i] = (nr * radial + nt * tangent + Vector3.UP * ((n.y - nr * dr_dy) / b.face_length)).normalized()
+			continue
 		var cheek := absf(sin(angle))
 		var lower := 1.539 + .050*cheek*cheek
 		if look.facialHair == "fullbeard":
@@ -198,7 +227,8 @@ static func append(b, look: Dictionary, group: String, override_id := "") -> boo
 	# wardrobe2: the instanced middle tier keeps its sculpted face and upper
 	# garment. Its hair, shoes and carried accessories use the silhouette mesh.
 	var level: int = b.lod
-	if b.instanced and group in ["hair", "bag", "shoes", "audio", "wrist", "neckwear", "glasses"]:
+	if b.instanced and (group in ["hair", "bag", "shoes", "audio", "wrist", "neckwear", "glasses"]
+		or (group == "facialHair" and id in SCULPTED_FACIAL_HAIR)):
 		level = 1
 	var r: Dictionary = meshes[key][level]
 	b.modeled[key] = true

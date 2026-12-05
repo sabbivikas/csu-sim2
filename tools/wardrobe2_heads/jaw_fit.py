@@ -13,7 +13,7 @@ for path in sorted((root / "assets/wardrobe2").glob("face-*.wface")):
     verts = list(struct.iter_unpack("<fff", data[8 : 8 + 12 * n]))
     slots = data[8 + 24 * n : 8 + 25 * n]
     indices = struct.unpack_from(f"<{count}I", data, 8 + 26 * n)
-    faces = [indices[i : i + 3] for i in range(0, count, 3) if slots[indices[i]] == 0]
+    faces = [indices[i : i + 3] for i in range(0, count, 3) if slots[indices[i]] in (0, 10)]
     mesh = BVHTree.FromPolygons(verts, faces, all_triangles=True)
     radii = bytearray()
     for j in range(26):

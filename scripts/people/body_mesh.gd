@@ -73,8 +73,6 @@ static func palette(look: Dictionary) -> PackedColorArray:
 	p[SLOT_HAIR] = Look.rgb(look.hairColor)
 	for band in 4: # wardrobe2: feather facial hair into the selected skin tone.
 		p[39+band] = skin.lerp(p[SLOT_HAIR], [.25,.49,.73,.93][band])
-	for band in 12:
-		p[44+band] = skin.lerp(p[SLOT_HAIR], (band+1)*.039)
 	p[43] = p[SLOT_HAIR].lerp(Color("#d4ad72"),.66)
 	p[SLOT_TOP] = top
 	p[SLOT_TRIM] = top * 0.71
@@ -102,6 +100,11 @@ static func palette(look: Dictionary) -> PackedColorArray:
 		p[29+i] = Look.rgb(Look.OPTIONS.hatColor[i])
 	for i in N_SLOTS:
 		p[i] = p[i].srgb_to_linear()
+	# wardrobe2: short hair filters the reflected skin colour. Even pale dyes cast a shadow.
+	var hair := p[SLOT_HAIR]
+	var tint := Color(.72 + .20 * hair.r, .72 + .20 * hair.g, .72 + .20 * hair.b)
+	for band in 12:
+		p[44 + band] = p[SLOT_SKIN] * Color.WHITE.lerp(tint, (band + 1) / 12.0)
 	return p
 
 
@@ -128,10 +131,15 @@ static func _skinned(r: Dictionary, pal: PackedColorArray, animate := false) -> 
 	fabric.resize(n)
 	for i in n:
 		col[i] = pal[r.slot[i]]
-		if i < r.face_shade.size() and r.face_shade[i] > 0: # wardrobe2: linear-light CC0 skin detail
+		if r.slot[i] == SLOT_HAIR and r.detail[i] == HeadDetail.HEAD_SKIN:
+			var coverage: float = r.face_shade[i] / 255.0
+			col[i] = pal[SLOT_SKIN].lerp(pal[SLOT_HAIR] * Color(.80, .80, .80), coverage)
+		elif i < r.face_shade.size() and r.face_shade[i] > 0: # wardrobe2: linear-light CC0 skin detail
 			var shade: float = r.face_shade[i] / 160.0
 			col[i] = Color(col[i].r * shade, col[i].g * shade, col[i].b * shade, 1.0)
-		fabric[i] = Vector2(0 if r.slot[i]>=39 else clampi(r.slot[i] - 24, 0, 4), -1.0 if r.slot[i] == SLOT_SKIN else (-2.0 if r.slot[i] == SLOT_HAIR else r.fabric[i]))
+		var skin_surface: bool = r.slot[i] == SLOT_SKIN or r.slot[i] >= 44
+		var tile := 0 if r.slot[i] >= 39 else clampi(r.slot[i] - 24, 0, 4)
+		fabric[i] = Vector2(tile, -1.0 if skin_surface else (-2.0 if r.slot[i] == SLOT_HAIR else r.fabric[i]))
 		if r.fabric[i] <= -16:
 			var uv_code := -int(r.fabric[i]) - 16
 			fabric[i] = Vector2(8.0 + (uv_code % 16)/15.0, (uv_code / 16)/14.0)
@@ -185,7 +193,10 @@ static func crowd_mesh(look: Dictionary, lod := 0) -> ArrayMesh:
 			if k >= keep:
 				w[k] = 0.0
 			sum += w[k]
-		uv2[i] = Vector2(r.face_shade[i] / 160.0 if i < r.face_shade.size() and r.face_shade[i] else 1.0, r.slot[i] + 64 * r.prop[i] + 512 * r.fabric[i])
+		var shade: float = r.face_shade[i] / 160.0 if i < r.face_shade.size() and r.face_shade[i] else 1.0
+		if r.slot[i] == SLOT_HAIR and r.detail[i] == HeadDetail.HEAD_SKIN:
+			shade = r.face_shade[i] / 255.0
+		uv2[i] = Vector2(shade, r.slot[i] + 64 * r.prop[i] + 512 * r.fabric[i])
 		for k in range(1, 4):
 			custom[o + k - 1] = w[k] / sum
 		custom[o + 3] = r.detail[i]
@@ -501,9 +512,10 @@ static func _facial_hair(b: Builder, l: Dictionary) -> void:
 		b.oval(Anim.HEAD, SLOT_HAIR, 0.0, 1.55, 0.075, 0.03, 0.025, 0.02, 6)
 	if kind == "stubble":
 		b.rings(Anim.HEAD, SLOT_HAIR, [[0.0, 1.545, 0.022, 0.05, 0.066], [0.0, 1.565, 0.018, jaw + 0.002, 0.086], [0.0, 1.6, 0.004, jaw + 0.012, 0.094]], 12)
-	if kind in ["beard", "moustache", "goatee"]:
+	if kind in ["beard", "moustache", "goatee", "pencil", "chevron"]:
+		var thickness := .0038 if kind == "pencil" else .006
 		for k in [-1.0, 1.0]:
-			b.oval(Anim.HEAD, SLOT_HAIR, k * 0.019, 1.602, 0.099, 0.024, 0.006, 0.007, 6, 3)
+			b.oval(Anim.HEAD, SLOT_HAIR, k * .019, 1.602, .099, .024, thickness, .007, 8, 4)
 
 
 static func _glasses(b: Builder, l: Dictionary) -> void:

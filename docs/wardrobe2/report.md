@@ -1,5 +1,20 @@
 # Campus wardrobe · December 2026
 
+## Facial hair follow-up
+
+The first row pairs each clean-shaven face with the same face wearing stubble. The cheek and chin keep their skin lighting. Short growth attenuates the underlying skin colour according to its hair dye. On the deep-skin, blond-haired portrait, the old stubble brightened the affected pixels by an average of 43.5 levels. The revised stubble darkens them by 3.8 levels on the same 0–255 luma scale. [Matched facial-hair portraits](characters/facial-hair.webp)
+
+The pencil, full and chevron moustaches have separate tapered Blender meshes. The goatee adds chin growth and two curved wings. Each fits the lip and jaw of the selected head and shares its neck weights and expression movements. The tips use the scalp dye, and the perimeter reveals skin between the hairs. The three moustaches each use 1,248 triangles up close and 224 at distance. The goatee uses 2,814 and 488. [Original grooming lineup re-rendered](characters/groom-3.webp)
+
+The last row of the new sheet shows native-resolution crops from a 1280 × 720 game viewport, with a 65° vertical field of view and a camera distance of 1.5 m. Against each matching clean-shaven control, the dark pencil changed 67 pixels by at least 16 luma levels, up from 55. The light brown pencil changed 56, up from 28. The headless grooming check also exercises all six head fits at both levels of detail and 144 combinations of skin and hair dye.
+
+To reproduce the sheet, run the following commands from the project root.
+
+```sh
+godot --rendering-method gl_compatibility --resolution 1280x720 --script tools/wardrobe2_heads/facial_hair_sheet.gd -- /tmp/facial-hair
+python3 tools/wardrobe2_heads/mount_facial_hair.py /tmp/facial-hair docs/wardrobe2/characters/facial-hair.webp
+```
+
 ## Pre-merge character revision
 
 The 64 named residents each have an authored appearance keyed by resident ID. The cast's names and genders are preserved. Each record pairs face, build, height, hair, beard or makeup, headwear and glasses. Weather and activity still change clothing. Tests check every identity in four settings. [Resident designs](../../data/npc/appearance.json) · [30 resident portraits](characters.md)

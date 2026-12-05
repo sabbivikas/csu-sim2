@@ -18,7 +18,67 @@ func _init() -> void:
 	exercise.call_deferred()
 
 
+func check_facial_hair() -> void:
+	var look := Look.defaults()
+	for skin in Look.OPTIONS.skin:
+		look.skin = skin
+		for dye in Look.OPTIONS.hairColor + [0xffffff, 0x079f7d]:
+			look.dyes2 = {"hairColor": dye}
+			var colors := Body.palette(look)
+			var previous := colors[Body.SLOT_SKIN]
+			for band in range(44, 56):
+				var c := colors[band]
+				check(c.r < previous.r and c.g < previous.g and c.b < previous.b,
+					"stubble darkens every skin channel at increasing density")
+				previous = c
+	look.dyes2 = {"hairColor": 0xff0000}
+	var red := Body.palette(look)
+	look.dyes2 = {"hairColor": 0x0000ff}
+	var blue := Body.palette(look)
+	check(red[55].r > blue[55].r and blue[55].b > red[55].b, "custom dye tints the stubble shadow")
+	look.facialHair = "goatee"
+	var goatee := Body.raw(look, 0)
+	var colors: PackedColorArray = Body.person_mesh(look).surface_get_arrays(0)[Mesh.ARRAY_COLOR]
+	var dyed_tips := 0
+	for i in goatee.slot.size():
+		if goatee.slot[i] == Body.SLOT_HAIR and goatee.detail[i] == Body.HeadDetail.HEAD_SKIN and goatee.face_shade[i] == 255:
+			check(colors[i].b > .78 and colors[i].r < .01, "dense fibres take the custom scalp dye")
+			dyed_tips += 1
+	check(dyed_tips > 0, "goatee has full-coverage tips")
+	look.facialHair = "stubble"
+	for face in Body.HeadDetail.NAMES:
+		look.face = face
+		var r := Body.raw(look, 0)
+		var uv: PackedVector2Array = Body.person_mesh(look).surface_get_arrays(0)[Mesh.ARRAY_TEX_UV]
+		var covered := 0
+		for i in r.slot.size():
+			if r.slot[i] >= 44:
+				covered += 1
+				check(uv[i].is_equal_approx(Vector2(0, -1)), "stubble keeps the skin material")
+		check(covered > 0, face + " has stubble on actual face vertices")
+		for style in ["goatee", "pencil", "chevron", "moustache"]:
+			var styled := look.duplicate()
+			styled.facialHair = style
+			for lod in 2:
+				var b := Body.Builder.new()
+				b.lod = lod
+				b.face_length = Body.HeadDetail.LENGTH[Body.HeadDetail.NAMES.find(face)]
+				check(Library.append(b, styled, "facialHair"), style + " loads")
+				check(b.slot.count(Body.SLOT_HAIR) == b.pos.size(), style + " uses scalp dye")
+				check(b.detail.count(Body.HeadDetail.HEAD_SKIN) == b.pos.size(), style + " follows expressions")
+				check(b.bw.size() == 4 * b.pos.size(), style + " has four weights per vertex")
+				var min_shading := 255
+				var max_shading := 0
+				for i in b.pos.size():
+					min_shading = mini(min_shading, b.face_shade[i])
+					max_shading = maxi(max_shading, b.face_shade[i])
+					check(b.nrm[i].is_normalized() and b.pos[i].is_finite(), style + " finite fitted surface")
+				check(max_shading - min_shading >= 20, style + " retains root-to-tip relief")
+	print("Stubble: 144 skin/dye pairs. Sculpted facial hair: 6 heads × 4 styles × 2 LODs.")
+
+
 func exercise() -> void:
+	check_facial_hair()
 	var fronts := 0
 	for id in Wardrobe.ITEMS.top:
 		var key := "top-" + String(id)
