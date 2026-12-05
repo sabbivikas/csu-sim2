@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
-import {runLife} from './server/purchase.mjs';
+import {runLife} from '../../relay/src/life.mjs';
 
 const sqlText = name => readFileSync(new URL(name,import.meta.url),'utf8');
 const museum = JSON.parse(sqlText('../../data/life/museum.json'));
@@ -19,7 +19,7 @@ const ticket = {...base,office_id:'lab',channel:'counter'};
 function fixture(money=2000) {
   const sql = new DatabaseSync(':memory:');
   sql.exec(sqlText('../../relay/schema.sql'));
-  sql.exec(sqlText('./server/receipts.sql'));
+  sql.exec(sqlText('../../relay/migrations/0003_life_receipts.sql'));
   const insert = sql.prepare("INSERT INTO players(pid,created,money,extra) VALUES(?,0,?,'{\"saved\":true}')");
   insert.run('test',money);
   const db = {

@@ -10,7 +10,7 @@ import {stage} from './server/stage.mjs';
 import {Client, LOOK} from '../../relay/test/client.mjs';
 
 const dir = stage();
-const catalog = JSON.parse(readFileSync(join(dir,'src/life.json')));
+const catalog = JSON.parse(readFileSync(join(dir,'src/gen/life.json')));
 const teams = ['browns','guardians','cavaliers','monsters'];
 // Test-only clock control for the isolated worker. No action can change a ticket or balance here.
 writeFileSync(join(dir,'fixture.js'), `import actual from './src/index.js';

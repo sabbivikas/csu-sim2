@@ -16,6 +16,7 @@ run('node', ['test/rules.test.mjs'], 'rules');
 run('node', ['test/zones.test.mjs'], 'zones');
 run('node', ['--test', 'test/weather.test.mjs'], 'weather');
 run('node', ['--test', 'test/food.test.mjs'], 'food');
+run('node', ['--test', '../tools/life/test_economy_transactions.mjs'], 'life');   // tickets, admissions, concessions (src/life.mjs)
 async function relay(mode, port) {
   const dir = `.wrangler/test-${mode}`;
   rmSync(here + dir, { recursive: true, force: true });

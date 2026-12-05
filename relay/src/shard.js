@@ -14,6 +14,8 @@ import { DurableObject } from 'cloudflare:workers';
 import { cleanLook, cleanName, cleanText, cleanEmote, num, Bucket, Windows } from './util.js';
 import { zoneOf, layout, shards, shardDist, SPAWN, NEAR, FAR, FAR_OUT } from './zones.js';
 import { createGuest, resume, recover, saveProfile } from './accounts.js';
+import { runLife } from './life.mjs';
+import LIFE from './gen/life.json' with { type: 'json' };
 import { runFood } from './food.js';
 import { runActions, stateOf, loadState, withSecret } from './econ.js';
 import { domains } from './gen/domains.js';
@@ -347,8 +349,9 @@ export class Shard extends DurableObject {
     if (!c.pid) return this.out(c.ws, { t: 'res', rid, ok: false, err: 'no account' });
     if (!c.act.take()) return this.out(c.ws, { t: 'res', rid, ok: false, err: 'slow down' });
     const a = m.a, p = m.p == null ? {} : m.p;
+    const life = a === 'life.ticket' || a === 'life.concession';
     const food = a === 'food.buy' || a === 'food.eat';
-    if (!food && (typeof a !== 'string' || !ACT_RE.test(a) || a.endsWith('.tick'))) return this.out(c.ws, { t: 'res', rid, ok: false, err: 'unknown action' });
+    if (!food && !life && (typeof a !== 'string' || !ACT_RE.test(a) || a.endsWith('.tick'))) return this.out(c.ws, { t: 'res', rid, ok: false, err: 'unknown action' });
     if (typeof p !== 'object' || Array.isArray(p) || JSON.stringify(p).length > 2000) return this.out(c.ws, { t: 'res', rid, ok: false, err: 'bad params' });
     const pid = c.pid;
     this.stats.acts++;
@@ -358,7 +361,7 @@ export class Shard extends DurableObject {
       const now = Math.floor(Date.now() / 1000);
       let r;
       try {
-        r = food
+        r = life ? await runLife(this.env.DB, pid, a, p, () => c.pid === pid && !c.hopping && this.conns.has(c.ws) ? c.foodPosition : null, this.foodClock, LIFE) : food
           ? await runFood(this.env.DB, pid, a, p, () => c.pid === pid && !c.hopping ? c.foodPosition : null, this.foodClock)
           : await runActions(this.env.DB, pid, [[a, p]], now, this.data, domains);
       }
@@ -366,7 +369,7 @@ export class Shard extends DurableObject {
       if (r.ok) this.stats.actsOk++;
       const st = r.world ? stateOf(r.world, pid) : await loadState(this.env.DB, pid).catch(() => null);
       // Keep the journal pending if the receipt committed but the authoritative state read failed.
-      if (food && r.ok && !st) {
+      if ((food || life) && r.ok && !st) {
         if (c.pid === pid) this.out(c.ws, { t: 'res', rid, ok: false, err: 'server busy' });
         return;
       }

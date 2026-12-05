@@ -4,6 +4,7 @@
 //
 //   runActions(db, pid, steps, now, data, domains) -> {ok, error, world, events, changed: [pid...]}
 //   steps: [[action, params, {soft}]...] run in order on one loaded world (soft: a failure is skipped, for ticks)
+import LIFE from './gen/life.json' with { type: 'json' };
 import { FOOD_CATALOG_VERSION } from './gen/food.js';
 import { RULES_PID_RE } from './ids.js';
 
@@ -224,7 +225,7 @@ export function stateOf(world, pid) {
   const units = {}, groups = {};
   for (const [id, u] of Object.entries(world.units || {})) if (id === p.lease || JSON.stringify(u).includes(`"${pid}"`)) units[id] = u;
   for (const [id, g] of Object.entries(world.groups || {})) if (JSON.stringify(g).includes(`"${pid}"`) || p.housing?.group === id || p.housing?.gid === id) groups[id] = g;
-  return { ...p, units, groups, food_catalog: FOOD_CATALOG_VERSION };
+  return { ...p, units, groups, food_catalog: FOOD_CATALOG_VERSION, life_catalog: LIFE.version };
 }
 export async function loadState(db, pid) {
   const L = new Loader(db);
