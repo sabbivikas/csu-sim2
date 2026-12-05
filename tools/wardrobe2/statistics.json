@@ -1,0 +1,518 @@
+{
+ "top-hoodie": [
+  3190,
+  768
+ ],
+ "top-sweater": [
+  2566,
+  576
+ ],
+ "top-quarterzip": [
+  2526,
+  564
+ ],
+ "top-fleece": [
+  2606,
+  628
+ ],
+ "top-puffer": [
+  3108,
+  628
+ ],
+ "top-longpuffer": [
+  3508,
+  660
+ ],
+ "top-jacket": [
+  2818,
+  696
+ ],
+ "top-varsity": [
+  2818,
+  696
+ ],
+ "top-shirt": [
+  2638,
+  660
+ ],
+ "top-flannel": [
+  2638,
+  660
+ ],
+ "top-tee": [
+  2546,
+  636
+ ],
+ "top-graphic": [
+  3086,
+  708
+ ],
+ "top-coat": [
+  3086,
+  724
+ ],
+ "top-longcoat": [
+  2526,
+  564
+ ],
+ "top-slip": [
+  2562,
+  652
+ ],
+ "top-kurta": [
+  2386,
+  540
+ ],
+ "top-kameez": [
+  2386,
+  540
+ ],
+ "top-sari": [
+  2562,
+  652
+ ],
+ "top-dashiki": [
+  2586,
+  660
+ ],
+ "top-aodai": [
+  2386,
+  540
+ ],
+ "top-jeogori": [
+  2582,
+  592
+ ],
+ "top-thobe": [
+  2386,
+  540
+ ],
+ "top-gown": [
+  2558,
+  596
+ ],
+ "top-blazer": [
+  2638,
+  660
+ ],
+ "top-polo": [
+  2546,
+  636
+ ],
+ "bottom-trousers": [
+  2195,
+  490
+ ],
+ "bottom-baggy": [
+  2195,
+  490
+ ],
+ "bottom-wide": [
+  2195,
+  490
+ ],
+ "bottom-cargo": [
+  2419,
+  682
+ ],
+ "bottom-jogger": [
+  2035,
+  418
+ ],
+ "bottom-legging": [
+  2035,
+  418
+ ],
+ "bottom-track": [
+  2035,
+  418
+ ],
+ "bottom-shorts": [
+  2399,
+  514
+ ],
+ "bottom-skirt": [
+  2339,
+  326
+ ],
+ "bottom-midi": [
+  2339,
+  326
+ ],
+ "bottom-salwar": [
+  2035,
+  418
+ ],
+ "bottom-chima": [
+  2339,
+  326
+ ],
+ "shoes-sneakers": [
+  2004,
+  324
+ ],
+ "shoes-runner": [
+  2004,
+  324
+ ],
+ "shoes-hightops": [
+  2004,
+  324
+ ],
+ "shoes-boots": [
+  2740,
+  228
+ ],
+ "shoes-platform": [
+  2740,
+  228
+ ],
+ "shoes-slides": [
+  2188,
+  300
+ ],
+ "shoes-loafers": [
+  1716,
+  236
+ ],
+ "hat-cap": [
+  1704,
+  96
+ ],
+ "hat-bucket": [
+  1704,
+  96
+ ],
+ "hat-beanie": [
+  1584,
+  144
+ ],
+ "hat-turban": [
+  1968,
+  240
+ ],
+ "hat-hijab": [
+  1752,
+  72
+ ],
+ "hat-hijabwrap": [
+  2376,
+  120
+ ],
+ "hat-sporthijab": [
+  1440,
+  48
+ ],
+ "hat-niqab": [
+  2194,
+  104
+ ],
+ "hat-patka": [
+  1584,
+  144
+ ],
+ "hat-kippah": [
+  1200,
+  48
+ ],
+ "hat-headscarf": [
+  1670,
+  120
+ ],
+ "hat-gradcap": [
+  1240,
+  76
+ ],
+ "hair-short": [
+  1976,
+  96
+ ],
+ "hair-crop": [
+  3456,
+  432
+ ],
+ "hair-long": [
+  2912,
+  168
+ ],
+ "hair-pony": [
+  1436,
+  114
+ ],
+ "hair-buzz": [
+  1976,
+  96
+ ],
+ "hair-designbuzz": [
+  2000,
+  108
+ ],
+ "hair-wavy": [
+  2912,
+  168
+ ],
+ "hair-curly": [
+  2944,
+  384
+ ],
+ "hair-coily": [
+  2944,
+  384
+ ],
+ "hair-fade": [
+  1976,
+  96
+ ],
+ "hair-bob": [
+  2912,
+  168
+ ],
+ "hair-bun": [
+  1400,
+  96
+ ],
+ "hair-braids": [
+  3392,
+  248
+ ],
+ "hair-locs": [
+  2768,
+  168
+ ],
+ "hair-afro": [
+  2944,
+  384
+ ],
+ "hair-boxbraids": [
+  3392,
+  248
+ ],
+ "hair-cornrows": [
+  2888,
+  216
+ ],
+ "hair-twists": [
+  3392,
+  248
+ ],
+ "hair-taper": [
+  2944,
+  384
+ ],
+ "hair-waves": [
+  1976,
+  96
+ ],
+ "hair-undercut": [
+  1976,
+  96
+ ],
+ "hair-pixie": [
+  2936,
+  144
+ ],
+ "hair-topknot": [
+  1400,
+  96
+ ],
+ "hair-curtain": [
+  3296,
+  216
+ ],
+ "hair-wolf": [
+  3296,
+  216
+ ],
+ "hair-mullet": [
+  3296,
+  216
+ ],
+ "hair-flow": [
+  3296,
+  216
+ ],
+ "hair-space": [
+  1760,
+  144
+ ],
+ "hair-butterfly": [
+  3296,
+  216
+ ],
+ "hair-knotless": [
+  3392,
+  248
+ ],
+ "hair-tips": [
+  2944,
+  384
+ ],
+ "bag-backpack": [
+  1568,
+  168
+ ],
+ "bag-sling": [
+  1208,
+  96
+ ],
+ "bag-crossbody": [
+  1208,
+  96
+ ],
+ "bag-tote": [
+  1280,
+  144
+ ],
+ "audio-headphones": [
+  1944,
+  360
+ ],
+ "audio-earbuds": [
+  984,
+  108
+ ],
+ "neckwear-chain": [
+  2304,
+  192
+ ],
+ "neckwear-keffiyeh": [
+  1080,
+  48
+ ],
+ "wrist-rings": [
+  480,
+  48
+ ],
+ "wrist-watch": [
+  456,
+  72
+ ],
+ "wrist-bangle": [
+  288,
+  24
+ ],
+ "hatclip-claw": [
+  600,
+  108
+ ],
+ "gloves-mittens": [
+  1424,
+  288
+ ],
+ "hearing-pair": [
+  96,
+  48
+ ],
+ "earring-studs": [
+  336,
+  96
+ ],
+ "nose-nosering": [
+  192,
+  24
+ ],
+ "forehead-bindi": [
+  168,
+  48
+ ],
+ "glasses-frames": [
+  648,
+  84
+ ],
+ "glasses-shades": [
+  1032,
+  180
+ ],
+ "lanyard-yes": [
+  74,
+  38
+ ],
+ "scarf-yes": [
+  832,
+  112
+ ],
+ "facialHair-beard": [
+  1280,
+  144
+ ],
+ "facialHair-moustache": [
+  400,
+  96
+ ],
+ "facialHair-stubble": [
+  880,
+  48
+ ],
+ "facialHair-goatee": [
+  1280,
+  144
+ ],
+ "facialHair-chevron": [
+  400,
+  96
+ ],
+ "facialHair-pencil": [
+  400,
+  96
+ ],
+ "facialHair-fullbeard": [
+  1280,
+  144
+ ],
+ "kit-afro": [
+  5752,
+  596
+ ],
+ "kit-bob": [
+  4804,
+  932
+ ],
+ "kit-butterfly": [
+  4804,
+  932
+ ],
+ "kit-buzz": [
+  830,
+  279
+ ],
+ "kit-coily": [
+  5752,
+  596
+ ],
+ "kit-crop": [
+  5752,
+  596
+ ],
+ "kit-curly": [
+  5752,
+  596
+ ],
+ "kit-curtain": [
+  1301,
+  280
+ ],
+ "kit-flow": [
+  1301,
+  280
+ ],
+ "kit-long": [
+  4804,
+  932
+ ],
+ "kit-space": [
+  3284,
+  280
+ ],
+ "kit-taper": [
+  5752,
+  596
+ ],
+ "kit-tips": [
+  5752,
+  596
+ ],
+ "kit-wolf": [
+  4804,
+  932
+ ]
+}

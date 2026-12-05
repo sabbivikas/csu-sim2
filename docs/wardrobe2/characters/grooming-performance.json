@@ -1,0 +1,466 @@
+{
+  "runtimeCommit": "b6850fdbe437ba81954911b56939b1edde46edcb",
+  "streamedBytes": 6644052,
+  "wardrobeManifestDigest": "57dfc8f035102b31525d5217994b143a42b956beddf45db19530eab7e7d11303",
+  "runs": {
+    "concurrentFitWork": {
+      "packSha256": "3bf734d7b1607b66b6120f886b522f8f122926cef86177c5e22fdb4825a9c44f",
+      "chrome": "158.0.8127.108",
+      "cpu": "Apple M4 Pro",
+      "logicalCPUs": 14,
+      "memoryGiB": 48,
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "samples": [
+        {
+          "scene": "lawn",
+          "cpuThrottle": 1,
+          "visiblePeople": 200,
+          "nearPeople": 0,
+          "minimumVisiblePixels": 49,
+          "frameRate": 119.5,
+          "engineOneSecondFPS": [
+            120,
+            120,
+            120,
+            119,
+            119,
+            120,
+            119,
+            118,
+            120,
+            120
+          ],
+          "frameP95ms": 10.2,
+          "frames": 1196,
+          "elapsedMs": 10008.5,
+          "screenshotSha256": "611e01b5953ea72034ea41858750251a4bec01f8d21805d590cc61d40cafea78"
+        },
+        {
+          "scene": "lawn",
+          "cpuThrottle": 4,
+          "visiblePeople": 200,
+          "nearPeople": 0,
+          "minimumVisiblePixels": 38,
+          "frameRate": 28.77,
+          "engineOneSecondFPS": [
+            27,
+            28,
+            27,
+            27,
+            27,
+            29,
+            28,
+            29,
+            36,
+            29
+          ],
+          "frameP95ms": 43.2,
+          "frames": 288,
+          "elapsedMs": 10009.3,
+          "screenshotSha256": "e8b3d382a51a63b27723d5191df9da03535b34425498395f6bb326bd6fecbca6"
+        },
+        {
+          "scene": "rec",
+          "cpuThrottle": 1,
+          "visiblePeople": 16,
+          "nearPeople": 16,
+          "minimumVisiblePixels": 242,
+          "frameRate": 120.0,
+          "engineOneSecondFPS": [
+            120,
+            120,
+            120,
+            120,
+            120,
+            120,
+            120,
+            120,
+            120,
+            120
+          ],
+          "frameP95ms": 10,
+          "frames": 1201,
+          "elapsedMs": 10008,
+          "screenshotSha256": "8c2227b3a688252fc164237eef019d6750d7e662b2bc10ec441994f80dd8af23"
+        },
+        {
+          "scene": "lawn-mixed",
+          "cpuThrottle": 4,
+          "visiblePeople": 200,
+          "nearPeople": 13,
+          "minimumVisiblePixels": 28,
+          "frameRate": 30.78,
+          "engineOneSecondFPS": [
+            32,
+            32,
+            30,
+            31,
+            43,
+            43,
+            27,
+            27,
+            27,
+            28
+          ],
+          "frameP95ms": 42.7,
+          "frames": 308,
+          "elapsedMs": 10007.2,
+          "screenshotSha256": "c9bf81b34957211829f0bf3f39d00203b2b22f0db4fbbe01d28e0e15e810c833"
+        },
+        {
+          "scene": "viking_marketplace_lunch",
+          "cpuThrottle": 1,
+          "simulationTime": "2026-12-02T12:15",
+          "frameRate": 119.9,
+          "engineOneSecondFPS": [
+            120,
+            120,
+            120,
+            120,
+            120,
+            119,
+            120,
+            120,
+            120,
+            120
+          ],
+          "frameP95ms": 10.2,
+          "frames": 1199,
+          "elapsedMs": 10000.1,
+          "screenshotSha256": "5af4625dbf7f516e3599ac5155ebbb79cd9048659f9971cbbe0de4dc62d1dc6f"
+        },
+        {
+          "scene": "viking_marketplace_lunch",
+          "cpuThrottle": 4,
+          "simulationTime": "2026-12-02T12:15",
+          "frameRate": 32.84,
+          "engineOneSecondFPS": [
+            32,
+            34,
+            34,
+            37,
+            35,
+            33,
+            32,
+            29,
+            35,
+            32
+          ],
+          "frameP95ms": 41.4,
+          "frames": 329,
+          "elapsedMs": 10017.6,
+          "screenshotSha256": "3643442b6d42ea2a20642fccb68007851f7ae63624bcb175137c39a6097223e3"
+        }
+      ]
+    },
+    "separateTimingRun": {
+      "packSha256": "3bf734d7b1607b66b6120f886b522f8f122926cef86177c5e22fdb4825a9c44f",
+      "chrome": "158.0.8127.108",
+      "cpu": "Apple M4 Pro",
+      "logicalCPUs": 14,
+      "memoryGiB": 48,
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "samples": [
+        {
+          "scene": "lawn",
+          "cpuThrottle": 1,
+          "visiblePeople": 200,
+          "nearPeople": 0,
+          "minimumVisiblePixels": 29,
+          "frameRate": 121.0,
+          "engineOneSecondFPS": [
+            111,
+            116,
+            117,
+            122,
+            122,
+            122,
+            123,
+            124,
+            123,
+            123
+          ],
+          "frameP95ms": 9.9,
+          "frames": 1211,
+          "elapsedMs": 10008.1,
+          "screenshotSha256": "6646d5e6afde033f00c103c26cc764a66d0abfb250a413e167293b288285cb6e"
+        },
+        {
+          "scene": "lawn",
+          "cpuThrottle": 4,
+          "visiblePeople": 200,
+          "nearPeople": 0,
+          "minimumVisiblePixels": 14,
+          "frameRate": 41.75,
+          "engineOneSecondFPS": [
+            43,
+            43,
+            42,
+            43,
+            43,
+            43,
+            42,
+            41,
+            41,
+            41
+          ],
+          "frameP95ms": 33,
+          "frames": 418,
+          "elapsedMs": 10011.9,
+          "screenshotSha256": "ee3e34654db463dc049bd4db9f05dee29ab57e71c9be40fa11d40a98bf924fea"
+        },
+        {
+          "scene": "rec",
+          "cpuThrottle": 1,
+          "visiblePeople": 16,
+          "nearPeople": 16,
+          "minimumVisiblePixels": 228,
+          "frameRate": 123.94,
+          "engineOneSecondFPS": [
+            128,
+            122,
+            124,
+            125,
+            123,
+            126,
+            125,
+            124,
+            124,
+            124
+          ],
+          "frameP95ms": 9.8,
+          "frames": 1240,
+          "elapsedMs": 10004.9,
+          "screenshotSha256": "7ae5294121546fea2ecc7d9afbbd72e330d0b7f5b81e1bc06343c90b238437c6"
+        },
+        {
+          "scene": "lawn-mixed",
+          "cpuThrottle": 4,
+          "visiblePeople": 200,
+          "nearPeople": 13,
+          "minimumVisiblePixels": 35,
+          "frameRate": 39.76,
+          "engineOneSecondFPS": [
+            38,
+            40,
+            41,
+            40,
+            36,
+            40,
+            40,
+            39,
+            40,
+            40
+          ],
+          "frameP95ms": 33.4,
+          "frames": 398,
+          "elapsedMs": 10009.7,
+          "screenshotSha256": "e14c25b3ddc2287662056e894992559ed4a48b0311ae667c45748ef28abce520"
+        },
+        {
+          "scene": "viking_marketplace_lunch",
+          "cpuThrottle": 1,
+          "simulationTime": "2026-12-02T12:15",
+          "frameRate": 123.53,
+          "engineOneSecondFPS": [
+            123,
+            128,
+            125,
+            122,
+            121,
+            125,
+            122,
+            122,
+            124,
+            123
+          ],
+          "frameP95ms": 9.6,
+          "frames": 1236,
+          "elapsedMs": 10005.9,
+          "screenshotSha256": "bce1e9e4e1f8c98b6ef94616576cd6012c2fbe8cd7d9625f6915cfbfa11061d5"
+        },
+        {
+          "scene": "viking_marketplace_lunch",
+          "cpuThrottle": 4,
+          "simulationTime": "2026-12-02T12:15",
+          "frameRate": 34.45,
+          "engineOneSecondFPS": [
+            32,
+            35,
+            35,
+            33,
+            34,
+            35,
+            35,
+            36,
+            33,
+            35
+          ],
+          "frameP95ms": 39.2,
+          "frames": 345,
+          "elapsedMs": 10013.7,
+          "screenshotSha256": "0a11b191beff5cb3490746978badb2de4dce35228f0cc7dcd80ec1c9c3fad7f7"
+        }
+      ]
+    },
+    "independentExport": {
+      "packSha256": "541e13d86d1e55f8619235ba94a089dc7d4c9628c72ec25be07040822a38b651",
+      "chrome": "158.0.8127.108",
+      "cpu": "Apple M4 Pro",
+      "logicalCPUs": 14,
+      "memoryGiB": 48,
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "samples": [
+        {
+          "scene": "lawn",
+          "cpuThrottle": 1,
+          "visiblePeople": 200,
+          "nearPeople": 0,
+          "minimumVisiblePixels": 39,
+          "frameRate": 124.76,
+          "engineOneSecondFPS": [
+            122,
+            124,
+            130,
+            128,
+            127,
+            120,
+            129,
+            124,
+            120,
+            124
+          ],
+          "frameP95ms": 9.7,
+          "frames": 1248,
+          "elapsedMs": 10003.5,
+          "screenshotSha256": "f3a827bca5f6e5e75901f5db71651819609bb90eda62ec17dd4116e77db4a3c3"
+        },
+        {
+          "scene": "lawn",
+          "cpuThrottle": 4,
+          "visiblePeople": 200,
+          "nearPeople": 0,
+          "minimumVisiblePixels": 31,
+          "frameRate": 44.47,
+          "engineOneSecondFPS": [
+            47,
+            45,
+            45,
+            46,
+            44,
+            48,
+            43,
+            41,
+            43,
+            43
+          ],
+          "frameP95ms": 31.3,
+          "frames": 445,
+          "elapsedMs": 10006,
+          "screenshotSha256": "56b1b68fee07cccf7df798b26421260c37ba19c4bffde47d8c5533f07c676d25"
+        },
+        {
+          "scene": "rec",
+          "cpuThrottle": 1,
+          "visiblePeople": 16,
+          "nearPeople": 16,
+          "minimumVisiblePixels": 197,
+          "frameRate": 120.95,
+          "engineOneSecondFPS": [
+            122,
+            120,
+            120,
+            120,
+            123,
+            121,
+            123,
+            121,
+            121,
+            120
+          ],
+          "frameP95ms": 9.6,
+          "frames": 1210,
+          "elapsedMs": 10004.5,
+          "screenshotSha256": "57e5460eb464bf01ac5134e9959fd2efc19ee873e484e088c903366e7b4cc46d"
+        },
+        {
+          "scene": "lawn-mixed",
+          "cpuThrottle": 4,
+          "visiblePeople": 200,
+          "nearPeople": 13,
+          "minimumVisiblePixels": 29,
+          "frameRate": 37.04,
+          "engineOneSecondFPS": [
+            41,
+            35,
+            35,
+            37,
+            38,
+            38,
+            38,
+            38,
+            35,
+            38
+          ],
+          "frameP95ms": 34.8,
+          "frames": 371,
+          "elapsedMs": 10017.3,
+          "screenshotSha256": "c8be921be129557a3542de854cb2a6d46d4a0a763285060b68cb420158be81bd"
+        },
+        {
+          "scene": "viking_marketplace_lunch",
+          "cpuThrottle": 1,
+          "simulationTime": "2026-12-02T12:15",
+          "frameRate": 123.15,
+          "engineOneSecondFPS": [
+            126,
+            124,
+            121,
+            124,
+            126,
+            120,
+            120,
+            120,
+            125,
+            126
+          ],
+          "frameP95ms": 9.7,
+          "frames": 1232,
+          "elapsedMs": 10004,
+          "screenshotSha256": "02962bcff67ef6464d83ee0d332ef4cd192cca4552f5f2aa1bff6584f8a156dd"
+        },
+        {
+          "scene": "viking_marketplace_lunch",
+          "cpuThrottle": 4,
+          "simulationTime": "2026-12-02T12:15",
+          "frameRate": 35.11,
+          "engineOneSecondFPS": [
+            34,
+            33,
+            33,
+            33,
+            34,
+            34,
+            37,
+            38,
+            36,
+            38
+          ],
+          "frameP95ms": 38.9,
+          "frames": 352,
+          "elapsedMs": 10024.8,
+          "screenshotSha256": "0c6a282f35d7b6f0e1541e0a15feaa54042b34794ff35ce00611aad85968b33b"
+        }
+      ]
+    }
+  }
+}

@@ -84,7 +84,9 @@ func _run() -> void:
 			tot += t
 		print("lod%d triangles over 300 looks: min %d avg %d max %d" % [lod, lo, tot / 300, hi])
 		if lod == 0:
-			check("lod0 average within 1-3k", tot / 300 >= 1000 and tot / 300 <= 3000)
+			check("wardrobe2 assembled close outfit averages 4–18k triangles", tot / 300 >= 4000 and tot / 300 <= 18000)
+		else:
+			check("wardrobe2 distant outfit averages under 3k", tot / 300 < 3000)
 	_clothes_checks()
 	_seated_checks()
 	_day_checks()

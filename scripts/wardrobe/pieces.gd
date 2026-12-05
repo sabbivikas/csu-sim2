@@ -85,7 +85,7 @@ static func draw(b, look: Dictionary, swatches: Array) -> void:
 				var lower := Anim.KNEE_R if sign_x < 0 else Anim.KNEE_L
 				b.rings(upper, 4, [[x, 0.5, 0, 0.074, 0.079], [x, 0.95, 0, 0.09, 0.094]], 8)
 				b.rings(lower, 4, [[x, 0.11, 0, 0.064, 0.063], [x, 0.52, 0, 0.074, 0.079]], 8)
-	if look.has("innerTop"):
+	if look.has("innerTop") and not b.modeled.has("top-"+str(look.innerTop)): # wardrobe2
 		var coat_hem: float = {"jacket": 0.94, "puffer": 0.84, "coat": 0.79, "longcoat": 0.52}.get(look.top, 0.94)
 		for op in pieces.get("top/" + str(look.innerTop), []):
 			if op[0] == "drape" and op[2] < coat_hem:
@@ -121,6 +121,8 @@ static func draw(b, look: Dictionary, swatches: Array) -> void:
 		if key in ["nose", "forehead"] and look.hat == "niqab":
 			continue
 		if key == "bottom" and look.get("innerTop", look.top) in ["sari", "thobe", "gown"]:
+			continue
+		if b.modeled.has(key+"-"+id): # wardrobe2
 			continue
 		var first: int = b.pos.size()
 		if key == "ceremony" and (id == "none" or look.hat == "gradcap"):

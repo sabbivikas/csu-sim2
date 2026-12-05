@@ -73,6 +73,8 @@ const run = (file, args) =>
         eyes: 4,
         scarf: "yes",
         bagColor: 0x006747,
+        bag: "sling", bottom: "baggy", shoes: "runner", hatclip: "claw",
+        dyes2: { topColor: 0xab7485, pants: 0x473126 }, // wardrobe2
       };
       const look = { ...LOOK, hat: "hijab", top: "shirt", hair: "braids", wardrobe };
       a.send({ t: "hello", look });

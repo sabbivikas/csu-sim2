@@ -16,6 +16,7 @@ const Anim := preload("res://scripts/people/anim.gd")
 const Rig := preload("res://scripts/people/rig.gd")
 
 const PATH := "res://assets/anim/clips.res"
+static var motion_path := "" if OS.has_feature("web") else PATH # wardrobe2: available after Play
 const QN := Rig.QN
 const OFF := Rig.OFF
 ## Track paths in clips.res: "Visual/Skeleton:mixamorig_Hips" position, then one rotation track per Rig bone.
@@ -31,15 +32,15 @@ static var on_ready: Array[Callable] = []
 
 
 static func request() -> void:
-	if _state != 0:
+	if _state != 0 or motion_path.is_empty():
 		return
-	if "--anim-procedural" in OS.get_cmdline_user_args() or not ResourceLoader.exists(PATH):     # A/B benches
+	if "--anim-procedural" in OS.get_cmdline_user_args() or not ResourceLoader.exists(motion_path):     # A/B benches
 		_state = 3
 		return
 	if sync_load:
-		_set_lib(load(PATH))
+		_set_lib(load(motion_path))
 		return
-	if ResourceLoader.load_threaded_request(PATH, "AnimationLibrary") == OK:
+	if ResourceLoader.load_threaded_request(motion_path, "AnimationLibrary") == OK:
 		_state = 1
 	else:
 		_state = 3
@@ -47,9 +48,9 @@ static func request() -> void:
 
 static func ready() -> bool:
 	if _state == 1:
-		match ResourceLoader.load_threaded_get_status(PATH):
+		match ResourceLoader.load_threaded_get_status(motion_path):
 			ResourceLoader.THREAD_LOAD_LOADED:
-				_set_lib(ResourceLoader.load_threaded_get(PATH))
+				_set_lib(ResourceLoader.load_threaded_get(motion_path))
 			ResourceLoader.THREAD_LOAD_FAILED, ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
 				_state = 3
 	return _state == 2

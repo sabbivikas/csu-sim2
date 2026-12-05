@@ -1,31 +1,41 @@
 // Proposed v1 profile extension. The legacy fields retain their existing bounds.
 const choices = {
-  hair: ["afro", "boxbraids", "cornrows", "twists", "taper", "waves", "undercut", "pixie", "topknot"],
-  hat: ["hijabwrap", "sporthijab", "niqab", "patka", "headscarf", "kippah", "gradcap"],
-  top: ["kurta", "kameez", "sari", "dashiki", "aodai", "jeogori", "thobe", "gown", "blazer", "polo"],
-  bottom: ["salwar", "chima", "wide"],
-  bag: ["tote"],
+  hatclip: ["claw"], // wardrobe2
+  hair: ["crop", "designbuzz", "curtain", "wolf", "mullet", "flow", "space", "butterfly", "knotless", "tips", "afro", "boxbraids", "cornrows", "twists", "taper", "waves", "undercut", "pixie", "topknot"],
+  hat: ["bucket", "hijabwrap", "sporthijab", "niqab", "patka", "headscarf", "kippah", "gradcap"],
+  top: ["quarterzip", "fleece", "longpuffer", "varsity", "flannel", "graphic", "slip", "kurta", "kameez", "sari", "dashiki", "aodai", "jeogori", "thobe", "gown", "blazer", "polo"],
+  bottom: ["baggy", "cargo", "jogger", "legging", "track", "midi", "salwar", "chima", "wide"],
+  bag: ["sling", "crossbody", "tote"],
   facialHair: ["chevron", "pencil", "fullbeard"],
-  shoes: ["loafers"],
+  shoes: ["runner", "platform", "slides", "loafers"],
   ceremony: ["gradcap"],
   texture: ["straight", "wavy", "curly", "coily"],
-  outerwear: ["jacket", "puffer", "coat", "longcoat"],
+  outerwear: ["longpuffer", "varsity", "fleece", "flannel", "jacket", "puffer", "coat", "longcoat"],
   textile: ["stripe", "plaid", "print"],
   audio: ["headphones", "earbuds"],
   hearing: ["pair"],
   gloves: ["mittens"],
-  wrist: ["watch", "bangle"],
+  wrist: ["rings", "watch", "bangle"],
   earring: ["studs"],
   nose: ["nosering"],
   forehead: ["bindi"],
   cut: ["boxed", "waisted", "relaxed"],
-  neckwear: ["keffiyeh"],
+  neckwear: ["chain", "keffiyeh"],
   scarf: ["yes"],
+  makeup: ["rose", "berry"], // wardrobe2
 };
 
 export function wardrobe(raw) {
   if (!raw || raw.v !== 1) return undefined;
   const out = { v: 1 };
+  if (raw.dyes2 && typeof raw.dyes2 === "object") { // wardrobe2
+    const dyes = {};
+    for (const key of ["topColor","pants","shoeColor","hatColor","hairColor","outerColor"]) {
+      const v = raw.dyes2[key];
+      if (Number.isInteger(v) && v >= 0 && v <= 0xffffff) dyes[key] = v;
+    }
+    if (Object.keys(dyes).length) out.dyes2 = dyes;
+  }
   for (const [key, values] of Object.entries(choices)) {
     if (values.includes(raw[key])) out[key] = raw[key];
   }

@@ -11,7 +11,7 @@ extends Node3D
 ##   --inside / ?inside        show the interiors (step 3) with a fixed --cam; --enter=BH  go in through in_BH's door
 ##   --phone / ?phone          phone detail on a desktop (to test it); --labels / ?labels  tint buildings by label
 
-const CREDITS := "Created by Vikas Sabbi  ·  Map data © OpenStreetMap contributors  ·  Weather: Open-Meteo"
+const CREDITS := "Created by Vikas Sabbi  ·  Map data © OpenStreetMap contributors  ·  Weather: Open-Meteo  ·  Character bases by Quaternius and MakeHuman (CC0)" # wardrobe2
 
 var sky: Node3D
 var ground: Node3D

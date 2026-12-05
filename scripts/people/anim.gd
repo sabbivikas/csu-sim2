@@ -63,7 +63,7 @@ const SEAT := {
 ## Named animations: [legs, gesture]. legs "auto" follows the speed (idle, walk or run), "sit" a chair or bench,
 ## "floor" sitting on the ground, "air" a jump.
 const ANIMS := {
-	"idle": ["auto", ""], "walk": ["auto", ""], "run": ["auto", ""], "jump": ["air", ""],
+	"idle": ["auto", ""], "stretch": ["auto", "stretch"], "crossed": ["auto", "crossed"], "pockets": ["auto", "pockets"], "weight_shift": ["auto", "weight_shift"], "walk": ["auto", ""], "run": ["auto", ""], "jump": ["air", ""],
 	"sit": ["sit", ""], "sit_eat": ["sit", "eat"], "sit_drink": ["sit", "drink"], "sit_type": ["sit", "type"],
 	"sit_write": ["sit", "write"], "sit_read": ["sit", "read"], "sit_phone": ["sit", "phone"], "sit_talk": ["sit", "talk"],
 	"sit_raise": ["sit", "raise"],
@@ -82,7 +82,7 @@ const EMOTES := {"wave": [2.6, false], "dance1": [8.0, true], "dance2": [8.0, tr
 ## The crowd's baked animations (crowd_mm.gd): row = index here. Walk and run loop over the stride phase;
 ## the others loop over a 4-second idle cycle.
 const BAKED := ["idle", "walk", "run", "sit", "sit_eat", "carry_tray_walk", "carry_tray", "queue_idle", "wave",
-	"talk", "phone", "sit_phone", "sit_floor", "jump", "sit_read", "sit_type", "sit_write", "sit_raise", "sit_talk", "sleep"]
+	"talk", "phone", "sit_phone", "sit_floor", "jump", "sit_read", "sit_type", "sit_write", "sit_raise", "sit_talk", "sleep", "crossed", "pockets", "weight_shift", "laugh", "stretch"]
 ## Radians of stride phase per metre from the motion-capture clips once loaded ([walk, run]; clips.gd sets them).
 static var clip_stride := [0.0, 0.0]
 
@@ -129,8 +129,11 @@ static func pose(anim: String, phase: float, t: float, speed: float, out: Packed
 		hip_l = 1.5; hip_r = 1.5; knee_l = 1.5; knee_r = 1.5; sh_l = 0.5; sh_r = 0.5; elbow = -0.5; lean = -0.05
 		drop = 0.4; bob = sin(t * W * 2.0) * 0.003
 	elif legs == "floor":
-		hip_l = 1.45; hip_r = 1.3; knee_l = 0.25; knee_r = 0.7; sh_l = -0.35; sh_r = -0.35; elbow = -0.1; lean = -0.08
-		drop = 0.8; bob = 0.0
+		# wardrobe2: bring one knee up and extend the other leg. The heels
+		# meet the lawn at the same pelvis height as the seated fabric.
+		hip_l = 1.832; hip_r = 2.135; knee_l = .52; knee_r = 1.08
+		sh_l = -.35; sh_r = -.35; elbow = -.1; lean = -.08
+		drop = .817; bob = 0.0
 	# Queueing: the weight shifts from one foot to the other every few seconds.
 	var shift := 0.0
 	if g_name == "queue" and blend < 0.2:
@@ -142,8 +145,9 @@ static func pose(anim: String, phase: float, t: float, speed: float, out: Packed
 	var m: Array = SWAY.get(g_name, [0, 0, 0, 0, 0])
 	var sway := sin(t * W * 3.0)
 	var gw := 1.0
-	_put(out, LEG_L, hip_l, 0.0, 0.0)
-	_put(out, LEG_R, hip_r, 0.0, 0.0)
+	var thigh_yaw := .17 if legs == "floor" else 0.0 # wardrobe2
+	_put(out, LEG_L, hip_l, thigh_yaw, 0.0)
+	_put(out, LEG_R, hip_r, -thigh_yaw, 0.0)
 	_put(out, KNEE_L, -knee_l, 0.0, 0.0)
 	_put(out, KNEE_R, -knee_r, 0.0, 0.0)
 	_put(out, ARM_L, sh_l + (g[0] + m[0] * sway) * gw, 0.0, -arm_out)
@@ -154,6 +158,27 @@ static func pose(anim: String, phase: float, t: float, speed: float, out: Packed
 	_put(out, TORSO, -lean, 0.0, 0.018 * sin(t * W) * idle_k + shift * 0.4)
 	_put(out, HEAD, 0.0, g[4] + m[4] * sway + 0.045 * sin(t * W) * idle_k, 0.0)
 	_put(out, PELVIS, 0.0, 0.0, -shift * 0.5)
+	match g_name: # wardrobe2
+		"stretch":
+			var reach := .8 + .2 * cos(t * W)
+			_put(out, ARM_L, 2.35 * reach, -.13, -.27)
+			_put(out, ARM_R, 2.27 * reach, .12, .30)
+			_put(out, ELBOW_L, .25, 0.0, .16)
+			_put(out, ELBOW_R, .29, 0.0, -.15)
+			_put(out, HEAD, -.08, .06 * sway, .04 * sway)
+		"crossed":
+			_put(out, ARM_L, .36, -.32, -.03)
+			_put(out, ARM_R, .42, .32, .03)
+			_put(out, ELBOW_L, 1.55, -.50, .22)
+			_put(out, ELBOW_R, 1.58, .48, -.22)
+		"pockets":
+			_put(out, ARM_L, .09, 0, -.03)
+			_put(out, ARM_R, .12, 0, .03)
+			_put(out, ELBOW_L, .47, -.25, .19)
+			_put(out, ELBOW_R, .45, .23, -.19)
+		"weight_shift":
+			_put(out, TORSO, -.015, .07 * sway, .05 * sway)
+			_put(out, HEAD, .02, -.22 * sway, .04 * sway)
 	out[N * 3] = shift * 0.3
 	out[N * 3 + 1] = bob - drop
 	out[N * 3 + 2] = 0.0

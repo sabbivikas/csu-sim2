@@ -11,6 +11,9 @@ var proof_callback: JavaScriptObject
 
 func setup(place: String) -> void:
 	var rec := place == "rec"
+	# wardrobe2: retain the previous 25 m threshold as a mixed-detail stress case.
+	if place == "lawn-mixed":
+		crowd.lod_distance = 25.0
 	crowd.indoor = rec
 	crowd.winter = not rec
 	add_child(crowd)
@@ -18,7 +21,7 @@ func setup(place: String) -> void:
 	camera.fov = 52
 	if rec:
 		# The modelled Rec interior is a corridor on level two.
-		camera.look_at_from_position(Vector3(297, 6.44, -109.4), Vector3(281, 5.65, -111.5))
+		camera.look_at_from_position(Vector3(297, 7.12, -109.4), Vector3(281, 5.65, -111.5))
 	else:
 		camera.look_at_from_position(Vector3(-11, 23, -11), Vector3(-11, 0.95, -26))
 	camera.current = true
@@ -28,11 +31,17 @@ func setup(place: String) -> void:
 		var p: Vector3
 		if rec:
 			var x := 291.0 - (i / 2) * 1.15
-			p = Vector3(x, 4.60, -118.8 + (x - 223.0) * 0.131 + (i % 2 - 0.5) * 1.05)
+			# wardrobe2: spread pairs across the real corridor width so back rows
+			# remain visible between foreground walkers as the walking pose cycles.
+			var half_width: float = [.46, 1.18, .80, 1.48][int(i / 2) % 4]
+			var lane := -half_width if i % 2 == 0 else half_width
+			p = Vector3(x, 4.60, -118.8 + (x - 223.0) * 0.131 + lane)
 		else:
 			p = Vector3(-24.2 + (i % 20) * 1.38 + rng.randf_range(-0.16, 0.16), 0.05, -35.0 + (i / 20) * 1.8)
 			if i == 16: # Step clear of the tree trunk in the back row.
 				p.z -= 1.8
+			if i == 33: # wardrobe2: keep the moving silhouette clear of the tree at every pose.
+				p.x += .65
 		points.append(p)
 		var look := Crowd.wardrobe_look(423 + i, "rec" if rec else "")
 		crowd.add(
@@ -46,6 +55,10 @@ func setup(place: String) -> void:
 func _process(_dt: float) -> void:
 	if measured:
 		return
+	if not preload("res://scripts/wardrobe2/library.gd").needed.is_empty(): # wardrobe2
+		return
+	if not preload("res://scripts/people/clips.gd").ready(): # wardrobe2: time the real Mixamo motion.
+		return
 	if not camera.current or Pieces.pieces.is_empty() or crowd.drawn != points.size():
 		return
 	var visible_count := 0
@@ -57,7 +70,10 @@ func _process(_dt: float) -> void:
 	measured = true
 	print("Wardrobe study ready: ", visible_count)
 	if OS.has_feature("web"):
-		JavaScriptBridge.eval("window.stylesVisible = %d" % visible_count)
+		var near := 0 # wardrobe2: record the actual batch membership.
+		for shape in crowd._shapes.values():
+			near += shape.near_ids.size()
+		JavaScriptBridge.eval("window.stylesNear = %d; window.stylesVisible = %d" % [near, visible_count])
 
 		proof_callback = JavaScriptBridge.create_callback(_request_proof)
 		JavaScriptBridge.get_interface("window").stylesProof = proof_callback

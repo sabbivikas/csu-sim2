@@ -251,6 +251,8 @@ func _plan(i: int) -> Dictionary:
 	var pair := floori(mini(i, companion) / 2.0)
 	var home: String = "home_" + p.home
 	var pace := 1.28 + float(pair % 5) * .055
+	var paired_pace := (float(p.traits.conscientiousness) + float(cast[companion].traits.conscientiousness)) * .5
+	pace += (paired_pace - 55.0) * .0014 # wardrobe2: conscientious housemates share a brisker stride
 	if weather == "wet":
 		pace += .16
 	if calendar.week == 15:

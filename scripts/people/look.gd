@@ -83,6 +83,9 @@ static func ids(kind: String) -> Array:
 static func clean(raw) -> Dictionary:
 	var o: Dictionary = preload("res://scripts/wardrobe/wire.gd").unpack(raw) if raw is Dictionary else {} # styles
 	var out := defaults()
+	var dyes := preload("res://scripts/wardrobe2/colour.gd").clean(o.get("dyes2")) # wardrobe2
+	if not dyes.is_empty():
+		out.dyes2 = dyes
 	for k in Styles.DYES: # styles
 		var v = o.get(k+"Color")
 		if (v is int or v is float) and OPTIONS.hatColor.has(int(v)):
@@ -143,6 +146,8 @@ static func random_look(seed_value: int) -> Dictionary:
 	l.glasses = "shades" if g < 0.08 else ("frames" if g < 0.26 else "none")
 	var h := r.randf()
 	l.hat = "hijab" if h < 0.05 else ("turban" if h < 0.075 else ("cap" if h < 0.165 else ("beanie" if h < 0.255 else "none")))
+	if h >= 0.315 and h < 0.35: # wardrobe2
+		l.hat = "bucket"
 	if h >= 0.255 and h < 0.315: # styles: editor randomisation
 		l.hat = Styles.EXTRA.hat[r.randi() % Styles.EXTRA.hat.size()][0]
 	if l.facialHair != "none" and r.randf() < 0.25:

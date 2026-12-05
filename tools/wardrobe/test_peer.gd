@@ -53,7 +53,9 @@ func test() -> void:
 	expected.audio = "headphones"
 	expected.name = fixture.changed.look.name
 	check(peer.look == expected, "live profile change reached remote player")
-	check(crowd._people[entry].shape == Look.shape_key(Look.outer_layer(expected)), "far geometry refreshed")
+	var far_shape: Dictionary = crowd._shapes[crowd._people[entry].shape] # wardrobe2: custom dyes share geometry but own a material.
+	check(Look.shape_key(far_shape.look) == Look.shape_key(Look.outer_layer(expected)), "far geometry refreshed")
+	check(far_shape.look.get("dyes2",{}) == expected.get("dyes2",{}), "far dyes refreshed")
 	check(
 		crowd._shapes[crowd._people[entry].shape].far.multimesh.mesh.get_surface_count() == 1, "far mesh installed"
 	)

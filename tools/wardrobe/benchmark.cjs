@@ -27,6 +27,7 @@ fs.mkdirSync(out, { recursive: true });
       ["lawn", 1],
       ["lawn", 4],
       ["rec", 1],
+      ["lawn-mixed", 4],
     ]) {
       const page = await browser.newPage({
         viewport: { width: 1280, height: 720 },
@@ -134,6 +135,8 @@ fs.mkdirSync(out, { recursive: true });
         screenshotSha256: sha256(screenshot),
         assets: Object.fromEntries(assets),
         errors,
+        nearModels: await page.evaluate(() => window.stylesNear),
+        wardrobe2Models: await page.evaluate(() => window.wardrobe2Loaded || 0),
         bodyPixels: pixels,
         pixelVisible: visibleIds,
         minBodyPixels: Math.min(...pixels),
@@ -143,13 +146,18 @@ fs.mkdirSync(out, { recursive: true });
       });
       console.log(JSON.stringify(results.at(-1)));
       fs.writeFileSync(path.join(out, "performance.json"), JSON.stringify(results, null, 2));
-      const expected = place === "lawn" ? 200 : 16;
+      const expected = place === "rec" ? 16 : 200;
+      if (results.at(-1).wardrobe2Models < 5) failures.push("The Blender models did not finish streaming");
       if (visibleIds !== expected || pixels.length !== expected)
         failures.push(place + " " + rate + "×: expected " + expected + " visible IDs; got " + visibleIds);
       if (errors.length || !fps.foreground || fps.engineFPS.length !== 10 || !fps.engineFPS.every(Number.isFinite))
         failures.push(place + " " + rate + "×: invalid timing window or runtime error");
       if (place === "lawn" && rate === 1 && (fps.rafFPS < 60 || Math.min(...fps.engineFPS) < 60))
         failures.push("200-person Chrome run missed 60 fps");
+      if (place === "lawn-mixed" && !(results.at(-1).nearModels > 0 && results.at(-1).nearModels < 200))
+        failures.push("Mixed-detail lawn did not draw both tiers");
+      if (place !== "rec" && rate === 4 && (fps.rafFPS < 30 || Math.min(...fps.engineFPS) < 30))
+        failures.push("200-person Chrome run missed 30 fps under 4× throttling");
       await page.close();
     }
     if (failures.length) throw Error(failures.join("\n"));

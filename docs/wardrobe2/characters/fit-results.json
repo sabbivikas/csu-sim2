@@ -1,0 +1,209 @@
+[
+  {
+    "group": "recipes",
+    "shard": null,
+    "meshes": 0,
+    "vertices": 10166,
+    "hem_vertices": 0,
+    "sightlines": 0,
+    "failures": 0
+  },
+  {
+    "group": "headwear",
+    "shard": null,
+    "meshes": 8320,
+    "vertices": 30170340,
+    "hem_vertices": 0,
+    "sightlines": 0,
+    "failures": 0
+  },
+  {
+    "group": "veil",
+    "shard": null,
+    "meshes": 0,
+    "vertices": 0,
+    "hem_vertices": 0,
+    "sightlines": 11520,
+    "failures": 0
+  },
+  {
+    "group": "concealed_accessories",
+    "shard": null,
+    "meshes": 0,
+    "vertices": 0,
+    "hem_vertices": 0,
+    "sightlines": 0,
+    "failures": 0
+  },
+  {
+    "group": "pairwise",
+    "shard": null,
+    "meshes": 0,
+    "vertices": 27685408,
+    "hem_vertices": 0,
+    "sightlines": 0,
+    "failures": 0
+  },
+  {
+    "group": "layers",
+    "shard": null,
+    "meshes": 0,
+    "vertices": 0,
+    "hem_vertices": 0,
+    "sightlines": 270,
+    "failures": 0
+  },
+  {
+    "group": "wire",
+    "shard": null,
+    "meshes": 0,
+    "vertices": 0,
+    "hem_vertices": 0,
+    "sightlines": 0,
+    "failures": 0
+  },
+  {
+    "group": "upper_accessories",
+    "shard": 0,
+    "meshes": 0,
+    "vertices": 0,
+    "hem_vertices": 0,
+    "sightlines": 3840,
+    "failures": 0
+  },
+  {
+    "group": "upper_accessories",
+    "shard": 1,
+    "meshes": 0,
+    "vertices": 0,
+    "hem_vertices": 0,
+    "sightlines": 2880,
+    "failures": 0
+  },
+  {
+    "group": "upper_accessories",
+    "shard": 2,
+    "meshes": 0,
+    "vertices": 0,
+    "hem_vertices": 0,
+    "sightlines": 2880,
+    "failures": 0
+  },
+  {
+    "group": "upper_accessories",
+    "shard": 3,
+    "meshes": 0,
+    "vertices": 0,
+    "hem_vertices": 0,
+    "sightlines": 2880,
+    "failures": 0
+  },
+  {
+    "group": "upper_accessories",
+    "shard": 4,
+    "meshes": 0,
+    "vertices": 0,
+    "hem_vertices": 0,
+    "sightlines": 2880,
+    "failures": 0
+  },
+  {
+    "group": "upper_accessories",
+    "shard": 5,
+    "meshes": 0,
+    "vertices": 0,
+    "hem_vertices": 0,
+    "sightlines": 2880,
+    "failures": 0
+  },
+  {
+    "group": "upper_accessories",
+    "shard": 6,
+    "meshes": 0,
+    "vertices": 0,
+    "hem_vertices": 0,
+    "sightlines": 2880,
+    "failures": 0
+  },
+  {
+    "group": "upper_accessories",
+    "shard": 7,
+    "meshes": 0,
+    "vertices": 0,
+    "hem_vertices": 0,
+    "sightlines": 2880,
+    "failures": 0
+  },
+  {
+    "group": "clothing",
+    "shard": 0,
+    "meshes": 96768,
+    "vertices": 419379968,
+    "hem_vertices": 1272960,
+    "sightlines": 0,
+    "failures": 0
+  },
+  {
+    "group": "clothing",
+    "shard": 1,
+    "meshes": 72576,
+    "vertices": 316005088,
+    "hem_vertices": 954720,
+    "sightlines": 0,
+    "failures": 0
+  },
+  {
+    "group": "clothing",
+    "shard": 2,
+    "meshes": 72576,
+    "vertices": 313658016,
+    "hem_vertices": 2036160,
+    "sightlines": 0,
+    "failures": 0
+  },
+  {
+    "group": "clothing",
+    "shard": 3,
+    "meshes": 72576,
+    "vertices": 317067296,
+    "hem_vertices": 954720,
+    "sightlines": 0,
+    "failures": 0
+  },
+  {
+    "group": "clothing",
+    "shard": 4,
+    "meshes": 72576,
+    "vertices": 312493440,
+    "hem_vertices": 1680480,
+    "sightlines": 0,
+    "failures": 0
+  },
+  {
+    "group": "clothing",
+    "shard": 5,
+    "meshes": 72576,
+    "vertices": 319022592,
+    "hem_vertices": 954720,
+    "sightlines": 0,
+    "failures": 0
+  },
+  {
+    "group": "clothing",
+    "shard": 6,
+    "meshes": 72576,
+    "vertices": 312732224,
+    "hem_vertices": 4032000,
+    "sightlines": 0,
+    "failures": 0
+  },
+  {
+    "group": "clothing",
+    "shard": 7,
+    "meshes": 72576,
+    "vertices": 310666048,
+    "hem_vertices": 4032000,
+    "sightlines": 0,
+    "failures": 0
+  }
+]

@@ -23,8 +23,10 @@ const BodyWeights := preload("res://scripts/people/body_weights.gd")
 
 enum { SLOT_SKIN, SLOT_HAIR, SLOT_TOP, SLOT_TRIM, SLOT_PANTS, SLOT_SHOES, SLOT_HAT, SLOT_DARK, SLOT_WHITE,
 	SLOT_BAG, SLOT_LIP, SLOT_BADGE, SLOT_IRIS, SLOT_SOLE, SLOT_TRAY, SLOT_FOOD }
-const N_SLOTS := 37 # styles: eight individually dyed accessory slots
+const N_SLOTS := 56 # styles: eight individually dyed accessory slots
 const Pieces := preload("res://scripts/wardrobe/pieces.gd") # styles
+const HeadDetail := preload("res://scripts/wardrobe2_heads/head.gd") # wardrobe2
+const Clothing := preload("res://scripts/wardrobe2/library.gd") # wardrobe2
 const Fit := preload("res://scripts/wardrobe/fit.gd")
 ## Crowd props: drawn only on instances whose prop id matches (crowd_mm.gd).
 const PROPS := ["", "tray", "phone", "book", "cup", "pencil", "laptop", "fork"]     # at most 8 (3 bits)
@@ -39,12 +41,14 @@ static func raw(look: Dictionary, lod: int, with_props := false) -> Dictionary:
 		return _cache[key]
 	var b := Builder.new()
 	b.lod = lod
+	b.instanced = with_props # wardrobe2
 	Pieces.prepare() # styles
 	_body(b, look)
 	if with_props:
 		for i in range(1, PROPS.size()):
 			_prop(b, PROPS[i], i)
 	Fit.silhouette(b,look) # styles
+	HeadDetail.proportions(b, look) # wardrobe2
 	var tile := ["plain","stripe","plaid","print"].find(look.get("textile","plain")) # styles
 	if tile > 0:
 		for i in b.slot.size():
@@ -59,12 +63,19 @@ static func raw(look: Dictionary, lod: int, with_props := false) -> Dictionary:
 
 ## Linear colours for each slot of a look.
 static func palette(look: Dictionary) -> PackedColorArray:
+	if look.has("dyes2"): # wardrobe2
+		look = preload("res://scripts/wardrobe2/colour.gd").dressed(look)
 	var p := PackedColorArray()
 	p.resize(N_SLOTS)
 	var skin := Look.rgb(look.skin)
 	var top := Look.rgb(look.topColor)
 	p[SLOT_SKIN] = skin
 	p[SLOT_HAIR] = Look.rgb(look.hairColor)
+	for band in 4: # wardrobe2: feather facial hair into the selected skin tone.
+		p[39+band] = skin.lerp(p[SLOT_HAIR], [.25,.49,.73,.93][band])
+	for band in 12:
+		p[44+band] = skin.lerp(p[SLOT_HAIR], (band+1)*.039)
+	p[43] = p[SLOT_HAIR].lerp(Color("#d4ad72"),.66)
 	p[SLOT_TOP] = top
 	p[SLOT_TRIM] = top * 0.71
 	p[SLOT_PANTS] = Look.rgb(look.pants)
@@ -73,7 +84,9 @@ static func palette(look: Dictionary) -> PackedColorArray:
 	p[SLOT_DARK] = Color("#292421")
 	p[SLOT_WHITE] = Color("#e1dbce")
 	p[SLOT_BAG] = Color("#3a4855")
-	p[SLOT_LIP] = Color(skin.r * 0.79, skin.g * 0.53, skin.b * 0.57)
+	p[SLOT_LIP] = Color(skin.r * .89, skin.g * .73, skin.b * .74) # wardrobe2
+	p[37] = skin.lerp(Color("#aa515d"), .55)
+	p[38] = skin.lerp(Color("#792c47"), .64)
 	p[SLOT_BADGE] = Color("#c3c9a5")
 	p[SLOT_IRIS] = Look.rgb(Look.EYES[int(look.get("eyes", 0))])
 	p[SLOT_SOLE] = Color("#f0ede6")
@@ -94,7 +107,7 @@ static func palette(look: Dictionary) -> PackedColorArray:
 
 ## A skinned ArrayMesh with the look's colours in COLOR (linear), bones and weights for Skeleton3D.
 static func person_mesh(look: Dictionary, lod := 0) -> ArrayMesh:
-	return _skinned(raw(look, lod), palette(look))
+	return _skinned(raw(look, lod), palette(look), lod == 0) # wardrobe2
 
 
 ## A held prop ("tray", "phone", "book", "cup", "pencil", "fork", "laptop") as a skinned mesh on the same skeleton.
@@ -107,7 +120,7 @@ static func prop_mesh(kind: String, pose := PackedFloat32Array()) -> ArrayMesh:
 	return _skinned(b.result(), pal)
 
 
-static func _skinned(r: Dictionary, pal: PackedColorArray) -> ArrayMesh:
+static func _skinned(r: Dictionary, pal: PackedColorArray, animate := false) -> ArrayMesh: # wardrobe2
 	var n: int = r.pos.size()
 	var col := PackedColorArray()
 	col.resize(n)
@@ -115,9 +128,22 @@ static func _skinned(r: Dictionary, pal: PackedColorArray) -> ArrayMesh:
 	fabric.resize(n)
 	for i in n:
 		col[i] = pal[r.slot[i]]
-		fabric[i] = Vector2(clampi(r.slot[i] - 24, 0, 4), 0)
+		if i < r.face_shade.size() and r.face_shade[i] > 0: # wardrobe2: linear-light CC0 skin detail
+			var shade: float = r.face_shade[i] / 160.0
+			col[i] = Color(col[i].r * shade, col[i].g * shade, col[i].b * shade, 1.0)
+		fabric[i] = Vector2(0 if r.slot[i]>=39 else clampi(r.slot[i] - 24, 0, 4), -1.0 if r.slot[i] == SLOT_SKIN else (-2.0 if r.slot[i] == SLOT_HAIR else r.fabric[i]))
+		if r.fabric[i] <= -16:
+			var uv_code := -int(r.fabric[i]) - 16
+			fabric[i] = Vector2(8.0 + (uv_code % 16)/15.0, (uv_code / 16)/14.0)
+	var swing := PackedVector2Array() # wardrobe2
+	swing.resize(n)
+	for i in n:
+		var chain: int = r.spring[i]
+		if chain > 0:
+			swing[i] = Vector2(chain, preload("res://scripts/wardrobe2/motion.gd").influence(chain, r.pos[i]))
 	var a := []
 	a.resize(Mesh.ARRAY_MAX)
+	a[Mesh.ARRAY_TEX_UV2] = swing
 	a[Mesh.ARRAY_VERTEX] = r.pos
 	a[Mesh.ARRAY_NORMAL] = r.nrm
 	a[Mesh.ARRAY_COLOR] = col
@@ -126,7 +152,8 @@ static func _skinned(r: Dictionary, pal: PackedColorArray) -> ArrayMesh:
 	a[Mesh.ARRAY_WEIGHTS] = r.bw
 	a[Mesh.ARRAY_INDEX] = r.idx
 	var m := ArrayMesh.new()
-	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, HeadDetail.build_blends(m, r) if animate else [])
+	m.set_meta("wardrobe2_flexible",r.spring.count(0) < n) # wardrobe2
 	return m
 
 
@@ -135,10 +162,8 @@ static func _skinned(r: Dictionary, pal: PackedColorArray) -> ArrayMesh:
 const CROWD_FAR_WEIGHTS := 2
 
 
-## For the crowd shader: UV = (bone 0 + 32 * bone 1, bone 2 + 32 * bone 3), UV2 = (weights 1..3 in 1/255 steps packed
-## w1 + 256 * w2 + 65536 * w3 (weight 0 = 1 - their sum), slot + 64 * prop id). No skin. (Not COLOR: the
-## compatibility renderer turns vertex colours from sRGB to linear, which shrank shared weights and pulled the
-## crowd's legs and arms into spikes at the feet.)
+## Crowd attributes (wardrobe2). UV holds two joint pairs. UV2.y holds slot and prop.
+## CUSTOM0 holds three uncompressed linear weights and the facial vertex kind.
 static func crowd_mesh(look: Dictionary, lod := 0) -> ArrayMesh:
 	var r := raw(look, lod, lod == 0)
 	var n: int = r.pos.size()
@@ -146,6 +171,8 @@ static func crowd_mesh(look: Dictionary, lod := 0) -> ArrayMesh:
 	uv.resize(n)
 	var uv2 := PackedVector2Array()
 	uv2.resize(n)
+	var custom := PackedFloat32Array()
+	custom.resize(n * 4)
 	var bi: PackedInt32Array = r.bi
 	var bw: PackedFloat32Array = r.bw
 	var keep := 4 if lod == 0 else CROWD_FAR_WEIGHTS
@@ -158,17 +185,20 @@ static func crowd_mesh(look: Dictionary, lod := 0) -> ArrayMesh:
 			if k >= keep:
 				w[k] = 0.0
 			sum += w[k]
-		var q := [0, roundi(w[1] / sum * 255.0), roundi(w[2] / sum * 255.0), roundi(w[3] / sum * 255.0)]
-		uv2[i] = Vector2(q[1] + 256 * q[2] + 65536 * q[3], r.slot[i] + 64 * r.prop[i])
+		uv2[i] = Vector2(r.face_shade[i] / 160.0 if i < r.face_shade.size() and r.face_shade[i] else 1.0, r.slot[i] + 64 * r.prop[i] + 512 * r.fabric[i])
+		for k in range(1, 4):
+			custom[o + k - 1] = w[k] / sum
+		custom[o + 3] = r.detail[i]
 	var a := []
 	a.resize(Mesh.ARRAY_MAX)
 	a[Mesh.ARRAY_VERTEX] = r.pos
 	a[Mesh.ARRAY_NORMAL] = r.nrm
 	a[Mesh.ARRAY_TEX_UV] = uv
 	a[Mesh.ARRAY_TEX_UV2] = uv2
+	a[Mesh.ARRAY_CUSTOM0] = custom
 	a[Mesh.ARRAY_INDEX] = r.idx
 	var m := ArrayMesh.new()
-	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
 	m.custom_aabb = AABB(Vector3(-0.8, -0.2, -0.8), Vector3(1.6, 2.4, 1.6))    # bones move the verts in the shader
 	return m
 
@@ -182,36 +212,62 @@ static func triangles(look: Dictionary, lod := 0) -> int:
 # to face -Z, so the old "L" side becomes this rig's R side.
 
 static func _body(b: Builder, l: Dictionary) -> void:
-	_top(b, l)
-	if Fit.covered_bottom(l): # styles: replace covered body surfaces
+	if not Clothing.append(b,l,"top"): # wardrobe2
+		_top(b, l)
+	elif l.get("gloves","none") != "mittens": # wardrobe2
+		for side in _sides():
+			HeadDetail.hands(b,side[1],.209*float(side[4]),SLOT_SKIN)
+	if l.has("innerTop") and Clothing.HEMS.get(l.innerTop,.94) < Clothing.HEMS.get(l.top,.94): # wardrobe2
+		Clothing.append(b,l,"top",l.innerTop)
+	if Clothing.append(b,l,"bottom"):
+		pass
+	elif Fit.covered_bottom(l): # styles: replace covered body surfaces
 		Fit.legs(b,l)
 	else:
 		_bottom(b, l)
-	_shoes(b, l)
+	if not Clothing.append(b,l,"shoes"): # wardrobe2
+		_shoes(b, l)
 	var masked := Pieces.placeholder(l)
 	if not masked:
-		_face(b, l)
+		if l.hat == "niqab": # wardrobe2: also protects the interval between the two downloads.
+			# The aperture has its own eye band. A facial likeness is never built beneath it.
+			b.oval(Anim.HEAD,SLOT_SKIN,0,1.655,.062,.084,.020,.047,10)
+			for sign_x in [-1,1]:
+				b.oval(Anim.HEAD,SLOT_WHITE,.04*sign_x,1.652,.104,.019,.008,.005,8)
+				b.oval(Anim.HEAD,SLOT_IRIS,.04*sign_x,1.652,.110,.008,.007,.003,8)
+		else:
+			HeadDetail.draw(b, l)
 	var hair_start := b.pos.size() # styles
-	_hair(b, l)
+	if l.hat not in Fit.Styles.COVERS and not Clothing.append(b,l,"hair"): # wardrobe2
+		_hair(b, l)
 	Fit.finish_hair(b,hair_start,l)
-	if l.hat in ["cap","beanie","hijab","turban"]: # styles: other hats come from the kit
+	if not Clothing.append(b,l,"hat") and l.hat in ["cap","beanie","hijab","turban"]: # styles: other hats come from the kit
 		_hat(b, l)
-	if not masked and l.facialHair != "none" and l.hat != "niqab": # styles
+	if not masked and l.facialHair == "stubble" and l.hat != "niqab":
+		HeadDetail.stubble(b)
+		b.modeled["facialHair-stubble"] = true
+	elif not masked and l.facialHair != "none" and l.hat != "niqab" and not Clothing.append(b,l,"facialHair"): # styles
 		_facial_hair(b, l)
-	if not masked and l.glasses != "none":
+	if not masked and l.glasses != "none" and not Clothing.append(b,l,"glasses"):
 		var first := b.pos.size() # styles
 		_glasses(b, l)
 		Fit.dye(b,first,l,"glasses",Look.OPTIONS.hatColor,[SLOT_DARK])
-	if l.bag == "backpack":
+	if not Clothing.append(b,l,"bag") and l.bag == "backpack":
 		var first := b.pos.size() # styles
 		_backpack(b, l)
 		Fit.dye(b,first,l,"bag",Look.OPTIONS.hatColor,[SLOT_BAG])
-	if l.get("scarf", "no") == "yes":
+	if l.get("scarf", "no") == "yes" and not Clothing.append(b,l,"scarf"):
 		var first := b.pos.size() # styles
 		_scarf(b)
 		Fit.dye(b,first,l,"scarf",Look.OPTIONS.hatColor,[SLOT_HAT])
+	for group in ["neckwear","audio","wrist","hatclip","earring","nose","forehead","hearing","gloves"]: # wardrobe2
+		if group in ["nose","forehead"] and (masked or l.hat == "niqab") or group in ["hearing","earring"] and l.hat in Fit.Styles.COVERS:
+			continue
+		if group == "hatclip" and l.hat != "none" or group == "audio" and (masked or l.hat in Fit.Styles.COVERS and l.audio == "earbuds"):
+			continue
+		Clothing.append(b,l,group)
 	Pieces.draw(b,l,Look.OPTIONS.hatColor) # styles
-	if l.lanyard == "yes":
+	if l.lanyard == "yes" and not Clothing.append(b,l,"lanyard"):
 		var first := b.pos.size() # styles
 		_lanyard(b)
 		Fit.dye(b,first,l,"lanyard",Look.OPTIONS.hatColor,[SLOT_TRIM])
@@ -260,7 +316,7 @@ static func _top(b: Builder, l: Dictionary) -> void:
 			[armx * 0.96, 1.44, 0.0, 0.065, 0.07], [armx * 0.9, 1.475, 0.0, 0.038, 0.043]], 8)
 		b.rings(eb, SLOT_SKIN if short_sleeves else SLOT_TOP, [[armx, 0.91, 0.004, 0.038, 0.038], [armx, 1.08, 0.0, 0.052, 0.053],
 			[armx, 1.165, 0.0, 0.055, 0.055], [armx, 1.325 if short_sleeves else 1.22, 0.0, 0.052, 0.053, {sb: 1.0}]], 7)
-		b.oval(eb, SLOT_TRIM if coat else SLOT_SKIN, armx, 0.877, 0.009, 0.041, 0.065, 0.035, 6)
+		HeadDetail.hands(b, eb, armx, SLOT_TRIM if coat else SLOT_SKIN) # wardrobe2
 		if style in ["sweater", "puffer"]:          # ribbed cuff
 			b.rings(eb, SLOT_TRIM, [[armx, 0.905, 0.003, 0.043 * j, 0.044 * j], [armx, 0.945, 0.002, 0.045 * j, 0.046 * j]], 7)
 		if style == "shirt":                          # rolled sleeve
@@ -358,35 +414,6 @@ static func _shoes(b: Builder, l: Dictionary) -> void:
 
 const FACES := {"oval": [0.079, 1.0, 0.111], "round": [0.095, 0.95, 0.113], "angular": [0.096, 1.04, 0.108],
 	"narrow": [0.071, 1.06, 0.104], "square": [0.1, 1.0, 0.112], "heart": [0.066, 1.02, 0.116]}
-
-
-static func _face(b: Builder, l: Dictionary) -> void:
-	var f: Array = FACES.get(l.face, FACES.oval)
-	var jaw: float = f[0]
-	var length: float = f[1]
-	var wide: float = f[2]
-	var feat := int(l.get("features", 0))
-	var nose: float = [0.85, 1.0, 1.15, 1.3][feat % 4]
-	var brow := 1.25 if feat >= 4 else 0.85
-	var eye_x := 0.041 + 0.006 * float(feat % 2)
-	b.oval(Anim.TORSO, SLOT_SKIN, 0.0, 1.52, 0.0, 0.058, 0.073, 0.057)       # neck
-	var rows := []
-	for r in [[1.535, 0.024, 0.048, 0.055], [1.56, 0.015, jaw, 0.083], [1.615, 0.0, 0.107 * wide / 0.111, 0.101],
-			[1.68, -0.003, wide, 0.104], [1.735, -0.009, 0.096, 0.096], [1.763, -0.009, 0.06, 0.062]]:
-		rows.append([0.0, 1.535 + (r[0] - 1.535) * length, r[1], r[2], r[3]])
-	b.rings(Anim.HEAD, SLOT_SKIN, rows, 12)
-	var detail := 4
-	for k in [-1.0, 1.0]:
-		b.oval(Anim.HEAD, SLOT_SKIN, (wide - 0.006) * k, 1.638, 0.0, 0.018, 0.035, 0.017, detail, 3)             # ears
-		if b.lod == 0:
-			b.oval(Anim.HEAD, SLOT_WHITE, eye_x * k, 1.653, 0.092, 0.025, 0.010, 0.009, 6, 3)
-			b.oval(Anim.HEAD, SLOT_IRIS, eye_x * k, 1.653, 0.10, 0.0105, 0.0105, 0.005, 5, 3)
-			b.oval(Anim.HEAD, SLOT_DARK, eye_x * k, 1.653, 0.104, 0.005, 0.005, 0.002, 4, 3)
-		else:
-			b.oval(Anim.HEAD, SLOT_DARK, eye_x * k, 1.653, 0.098, 0.022, 0.01, 0.006, 4, 3)
-		b.oval(Anim.HEAD, SLOT_HAIR, (eye_x + 0.001) * k, 1.674, 0.094, 0.026, 0.005 * brow, 0.006, detail, 3)   # brows
-	b.oval(Anim.HEAD, SLOT_SKIN, 0.0, 1.628, 0.10, 0.017 * nose, 0.027, 0.024 * nose, detail, 3)                 # nose
-	b.oval(Anim.HEAD, SLOT_LIP, 0.0, 1.582, 0.094, 0.03 * (0.9 + 0.1 * float(feat % 3)), 0.006, 0.006, detail, 3)
 
 
 static func _hair(b: Builder, l: Dictionary) -> void:
@@ -592,9 +619,17 @@ class Builder:
 	var region := PackedInt32Array()
 	var slot := PackedInt32Array()
 	var props := PackedInt32Array()
+	var fabric := PackedFloat32Array() # wardrobe2
+	var spring := PackedByteArray()
+	var modeled := {}
 	var idx := PackedInt32Array()
 	## Garment layers (for the clipping check, tools/people/test_skin.gd): each rings() call is a part; `tag` names
 	## what it is ("thigh", "shin", "hips", "shorts", "skirt", "top", "coat_leg"; "" for details).
+	var instanced := false # wardrobe2
+	var detail_kind := 0
+	var face_shade := PackedByteArray() # wardrobe2
+	var face_length := 1.0
+	var detail := PackedInt32Array()
 	var tag := ""
 	var part := PackedInt32Array()
 	var ring := PackedInt32Array()        # ring row of each vertex within its part (caps join one row)
@@ -621,6 +656,7 @@ class Builder:
 		BodyWeights.top4(acc, bi, bw)
 		slot.append(s)
 		props.append(prop)
+		detail.append(detail_kind) # wardrobe2
 
 	## Godot's front faces wind clockwise: orient each triangle so its normal agrees with `out`.
 	func _tri(a: int, b2: int, c: int, out: Vector3) -> void:
@@ -749,5 +785,7 @@ class Builder:
 			part.append(-1)
 		while ring.size() < pos.size():
 			ring.append(-1)
-		return {"pos": pos, "nrm": nrm, "bi": bi, "bw": bw, "region": region, "slot": slot, "prop": props, "idx": idx,
-			"part": part, "ring": ring, "tags": tags}
+		fabric.resize(pos.size()) # wardrobe2
+		spring.resize(pos.size())
+		return {"fabric":fabric,"spring":spring,"pos": pos, "nrm": nrm, "bi": bi, "bw": bw, "region": region, "slot": slot, "prop": props, "idx": idx,
+			"part": part, "ring": ring, "tags": tags, "detail":detail, "face_length":face_length,"face_shade":face_shade}

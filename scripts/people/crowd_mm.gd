@@ -37,8 +37,8 @@ const VARIETY := [["sad", 5.6], ["warm_up", 0.0], ["yawn", 0.0], ["sad", 8.4]]
 var variety := true
 
 var view_distance := 150.0
-var lod_distance := 25.0
-var shadow_distance := 45.0
+var lod_distance := 18.0 # wardrobe2: use the silhouette mesh beyond close outfit-viewing distance.
+var shadow_distance := 14.0 # wardrobe2: reserve skinned shadow passes for nearby crowd groups.
 # codex/food: street crowds seen through windows may also decimate nearby poses.
 # Physics/avoidance always read live _people transforms, independent of these render lists.
 const BACKGROUND_INTERVAL := 0.10
@@ -87,6 +87,7 @@ func _init() -> void:
 	_mat = ShaderMaterial.new()
 	_mat.shader = preload("res://shaders/people_crowd.gdshader")
 	_mat.set_shader_parameter("styles_fabric",preload("res://scripts/wardrobe/pieces.gd").fabric()) # styles
+	_mat.set_shader_parameter("wardrobe2_weave",BodyMesh.Clothing.textile()) # wardrobe2
 	_mat.set_shader_parameter("bones", bone_texture())
 	_mat.set_shader_parameter("indoor", indoor)
 	var p := func(key: String) -> PackedVector3Array:
@@ -211,9 +212,38 @@ static func wardrobe_look(seed_value: int, place := "") -> Dictionary:
 	var pr := r.randf()
 	l.pattern = 2 if l.top == "shirt" and pr < 0.5 else (1 if l.top in ["tee", "sweater"] and pr < 0.2 else 0)
 	l.wcoatColor = Look.pick(Look.COAT_W, r.randf())
+	# wardrobe2: repeatable outfit dyes shared by the full rig and both crowd tiers.
+	# Alternate coordinated seasonal layers with the full existing palette.
+	if seed_value % 2 == 0:
+		var colours: Array = CAMPUS_DYES[r.randi_range(0, CAMPUS_DYES.size()-1)]
+		l.topColor = colours[0]
+		l.pants = colours[1]
+		l.wcoatColor = colours[2]
+		l.outerColor = colours[2]
 	return Look.Styles.campus(l, i, place) # styles
 
 
+## wardrobe2: persistent residents have individual faces and hair on every client.
+## Background visitors retain their shared mesh batches.
+static var resident_designs: Dictionary = preload("res://data/npc/appearance.json").data
+
+static func resident_look(resident: Dictionary, place := "") -> Dictionary:
+	var look := wardrobe_look(resident.look_seed, place)
+	var design: Dictionary = resident_designs[resident.id].look
+	look.merge(design, true)
+	return look
+
+
+const CAMPUS_DYES := [
+	[0xf2efe7, 0x3b5a80, 0x6b1f2e], # cream, denim, oxblood
+	[0x4a6a8f, 0x1c1d21, 0xb08a5e], # slate, charcoal, camel
+	[0x6a4c8c, 0x6d88a8, 0x27406b], # violet, pale denim, navy
+	[0xe0a3b6, 0x2c3646, 0x70757d], # rose, indigo, grey
+	[0xc7673c, 0x3d4f3a, 0xf2efe7], # clay, olive, ecru
+	[0x70757d, 0xb9a582, 0x5d6237], # grey, sand, moss
+	[0xd7a739, 0x1c1d21, 0x4a6a8f], # ochre, charcoal, washed blue
+	[0x1e2024, 0x6b6f76, 0x6a4c8c], # black, stone, plum
+]
 const WARDROBE_TOPS := ["hoodie", "tee", "sweater", "jacket", "shirt", "hoodie", "sweater"]
 ## Look fields kept beside the csu.look ones (Look.clean drops them): crowd-only clothing details.
 const EXTRA := ["innerTop","innerColor","tights","pattern", "wcoat", "wcoatColor", "indoorCoat"]
@@ -282,8 +312,20 @@ func remove(id: int) -> void:
 	_changed = true
 
 
+## wardrobe2: keep the shared transform for collision and interaction when a close rig draws the resident.
+func set_drawn(id: int, drawn: bool) -> void:
+	var person: Dictionary = _people[id]
+	if person.get("draw_actor", true) != drawn:
+		person.draw_actor = drawn
+		_changed = true
+
+
 func set_xform(id: int, xf: Transform3D) -> void:
-	_people[id].xf = xf
+	var person: Dictionary = _people[id]
+	if person.xf != xf:
+		person.xf = xf
+		_transform_revision += 1
+		person.transform_revision = _transform_revision
 
 
 func set_anim(id: int, anim: String) -> void:
@@ -332,6 +374,11 @@ var draw_calls := 0
 var drawn := 0
 
 
+var _last_projection := Projection()
+var _last_ranges := Vector3.ZERO
+var _visibility_revision := -1
+var _transform_revision := 0 # wardrobe2: unique across members and both LOD buffers.
+var _near_batches: Array[Dictionary] = [] # wardrobe2: only these batches need a foreground pose upload.
 var _changed := true       # someone joined, left or changed shape: write every entry this frame
 
 
@@ -347,6 +394,8 @@ func _assign(id: int) -> void:
 		l = Look.coat_on(l)           # some keep their coat on indoors in the cold months
 	l = Look.outer_layer(l) # styles
 	var key := Look.shape_key(l)
+	if l.has("dyes2"): # wardrobe2
+		key += JSON.stringify(l.dyes2) + str([l.topColor,l.hatColor,l.shoeColor,l.pants,l.hairColor,l.outerColor])
 	if p.shape != key:
 		if _shapes.has(p.shape):
 			_shapes[p.shape].members.erase(id)
@@ -369,6 +418,8 @@ func _assign(id: int) -> void:
 		"broad": w = 1.16; d = 1.1
 		"f": w = 0.91
 		"slim": w = 0.84
+	_transform_revision += 1
+	p.transform_revision = _transform_revision
 	p.scale = Vector3(w, 1.075 if l.height == "tall" else (0.92 if l.height == "short" else 1.0), d)
 
 
@@ -387,14 +438,16 @@ static func _month() -> int:
 
 func _new_shape(l: Dictionary) -> Dictionary:
 	var s := {"look": l, "members": [], "near_ids": [], "far_ids": [], "buf_n": PackedFloat32Array(), "buf_f": PackedFloat32Array()}
+	var dyed := preload("res://scripts/wardrobe2/colour.gd").crowd_material(_mat,l) # wardrobe2
 	for which in ["near", "far"]:
+		s["buf_" + ("n" if which == "near" else "f") + "_revisions"] = []
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.use_custom_data = true
 		mm.mesh = BodyMesh.crowd_mesh(l, 0 if which == "near" else 1)
 		var mi := MultiMeshInstance3D.new()
 		mi.multimesh = mm
-		mi.material_override = _mat
+		mi.material_override = dyed
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if which == "near" else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.visible = false
 		add_child(mi)
@@ -418,7 +471,8 @@ func _advance_pose(p: Dictionary) -> void:
 	var elapsed: float = _clock - p.last_pose
 	if elapsed > 0.0:
 		var speed: float = p.speed
-		p.phase = fmod(p.phase + speed * elapsed * Anim.stride_rate(speed), TAU)
+		if speed != 0.0:
+			p.phase = fmod(p.phase + speed * elapsed * Anim.stride_rate(speed), TAU)
 		p.t = fmod(p.t + elapsed, Anim.LOOP)
 		p.last_pose = _clock
 
@@ -450,22 +504,35 @@ func _process(dt: float) -> void:
 	var refresh := _changed or _background_elapsed + 0.000001 >= BACKGROUND_INTERVAL or camera_id != _camera_id
 	if not refresh:
 		refresh = xf.origin.distance_squared_to(_last_camera.origin) > 4.0 or xf.basis.z.dot(_last_camera.basis.z) < 0.996
+	if not refresh: # wardrobe2: distant buffers and their visibility counts are still current.
+		for batch in _near_batches:
+			_upload_people(batch.near, batch, "buf_n", batch.near_ids)
+		return
+	var classify := _changed or camera_id != _camera_id or xf != _last_camera or _visibility_revision != _transform_revision
+	var projection := cam.get_camera_projection() if cam else Projection()
+	var ranges := Vector3(lod_distance, view_distance, shadow_distance)
+	classify = classify or projection != _last_projection or ranges != _last_ranges
+	_last_projection = projection
+	_last_ranges = ranges
 	var planes: Array[Plane] = []
-	if refresh:
-		if cam:
-			planes = cam.get_frustum()
-		_last_camera = xf
-		_camera_id = camera_id
-		_background_elapsed = 0.0
-		_changed = false
+	if classify and cam:
+		planes = cam.get_frustum()
+	_last_camera = xf
+	_camera_id = camera_id
+	_visibility_revision = _transform_revision
+	_background_elapsed = 0.0
+	_changed = false
+	_near_batches.clear()
 	draw_calls = 0
 	drawn = 0
 	for key in _shapes:
 		var s: Dictionary = _shapes[key]
-		if refresh:
+		if classify:
 			_classify(s, xf.origin, planes)
-			_upload_people(s.far, s, "buf_f", s.far_ids)
+		_upload_people(s.far, s, "buf_f", s.far_ids)
 		_upload_people(s.near, s, "buf_n", s.near_ids)
+		if not s.near_ids.is_empty():
+			_near_batches.append(s)
 		drawn += s.far_ids.size() + s.near_ids.size()
 		draw_calls += int(not s.far_ids.is_empty()) + int(not s.near_ids.is_empty())
 
@@ -473,10 +540,13 @@ func _process(dt: float) -> void:
 func _classify(s: Dictionary, eye: Vector3, planes: Array[Plane]) -> void:
 	s.near_ids.clear()
 	s.far_ids.clear()
+	var closest := INF
 	var near_sq := lod_distance * lod_distance
 	var max_sq := view_distance * view_distance
 	for id in s.members:
 		var person: Dictionary = _people[id]
+		if not person.get("draw_actor", true):
+			continue
 		var origin: Vector3 = person.xf.origin
 		var distance_sq := origin.distance_squared_to(eye)
 		if distance_sq > max_sq:
@@ -487,8 +557,12 @@ func _classify(s: Dictionary, eye: Vector3, planes: Array[Plane]) -> void:
 			continue
 		if distance_sq < near_sq:
 			s.near_ids.append(id)
+			closest = minf(closest, distance_sq)
 		else:
 			s.far_ids.append(id)
+	var mode := GeometryInstance3D.SHADOW_CASTING_SETTING_ON if closest < shadow_distance * shadow_distance else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if s.near.cast_shadow != mode:
+		s.near.cast_shadow = mode
 
 
 func _outside_view(center: Vector3, planes: Array[Plane]) -> bool:
@@ -542,28 +616,34 @@ func _upload_people(mi: MultiMeshInstance3D, s: Dictionary, key: String, ids: Ar
 		return
 	var mm := mi.multimesh
 	var buf: PackedFloat32Array = s[key]
+	var revisions: Array = s[key + "_revisions"]
 	s[key] = PackedFloat32Array()
 	if mm.instance_count < count:
 		mm.instance_count = nearest_po2(count)
 		buf.resize(mm.instance_count * STRIDE)
+		revisions.resize(mm.instance_count)
 	for i in count:
 		var person: Dictionary = _people[ids[i]]
 		_advance_pose(person)
-		var xf: Transform3D = person.xf
-		var basis := xf.basis.scaled_local(person.scale)
 		var offset := i * STRIDE
-		buf[offset] = basis.x.x
-		buf[offset + 1] = basis.y.x
-		buf[offset + 2] = basis.z.x
-		buf[offset + 3] = xf.origin.x
-		buf[offset + 4] = basis.x.y
-		buf[offset + 5] = basis.y.y
-		buf[offset + 6] = basis.z.y
-		buf[offset + 7] = xf.origin.y
-		buf[offset + 8] = basis.x.z
-		buf[offset + 9] = basis.y.z
-		buf[offset + 10] = basis.z.z
-		buf[offset + 11] = xf.origin.z
+		# wardrobe2: a stationary member retains its twelve affine values. A moved
+		# actor, a new occupant of this slot, or a changed build has a new revision.
+		if revisions[i] != person.transform_revision:
+			revisions[i] = person.transform_revision
+			var xf: Transform3D = person.xf
+			var basis := xf.basis.scaled_local(person.scale)
+			buf[offset] = basis.x.x
+			buf[offset + 1] = basis.y.x
+			buf[offset + 2] = basis.z.x
+			buf[offset + 3] = xf.origin.x
+			buf[offset + 4] = basis.x.y
+			buf[offset + 5] = basis.y.y
+			buf[offset + 6] = basis.z.y
+			buf[offset + 7] = xf.origin.y
+			buf[offset + 8] = basis.x.z
+			buf[offset + 9] = basis.y.z
+			buf[offset + 10] = basis.z.z
+			buf[offset + 11] = xf.origin.z
 		buf[offset + 12] = _texture_row(person)
 		buf[offset + 13] = person.pal_g
 		buf[offset + 14] = person.pal_b

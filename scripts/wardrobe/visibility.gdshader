@@ -13,17 +13,12 @@ mat4 joint(int bone, int row) {
 
 void vertex() {
 	int row = int(INSTANCE_CUSTOM.r + 0.5);
-	int prop = int(UV2.y + 0.5) / 64;
+	int prop = (int(UV2.y + 0.5) % 512) / 64;
 	int held = int(INSTANCE_CUSTOM.a + 0.5) % 8;
 	if (prop != 0 && prop != held) VERTEX = vec3(0.0);
 	else {
 		int i01 = int(UV.x + 0.5), i23 = int(UV.y + 0.5);
-		int wq = int(UV2.x + 0.5);
-		vec4 w;
-		w.w = float(wq / 65536) / 255.0;
-		w.z = float((wq / 256) - (wq / 65536) * 256) / 255.0;
-		w.y = float(wq - (wq / 256) * 256) / 255.0;
-		w.x = 1.0 - w.y - w.z - w.w;
+		vec4 w = vec4(1.0 - dot(CUSTOM0.xyz,vec3(1.0)),CUSTOM0.xyz); // wardrobe2
 		vec4 p = vec4(VERTEX, 1.0);
 		mat4 m = joint(i01 - (i01 / 32) * 32, row) * w.x;
 		if (w.y > 0.0) m += joint(i01 / 32, row) * w.y;

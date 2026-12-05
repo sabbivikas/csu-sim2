@@ -114,7 +114,7 @@ function same(a, b) {
 }
 
 // ---- run ----
-const browser = await chromium.launch();
+const browser = await chromium.launch(process.env.CHROME_CHANNEL ? { channel: process.env.CHROME_CHANNEL } : {}); // wardrobe2: test the installed browser on this Mac
 let failed = 0, passed = 0;
 for (const c of CASES) {
   const page = await (await browser.newContext()).newPage();

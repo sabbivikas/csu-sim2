@@ -9,16 +9,42 @@ shader_type spatial;
 
 // styles: share the fabric atlas with the crowd renderer.
 #include "res://scripts/wardrobe/fabric.gdshaderinc"
+#include "res://scripts/wardrobe2_heads/skin.gdshaderinc"
+#include "res://scripts/wardrobe2/textile.gdshaderinc"
+uniform vec3 wardrobe2_sway1;
+uniform vec3 wardrobe2_sway2;
+uniform vec3 wardrobe2_sway3;
+uniform vec3 wardrobe2_sway4;
 varying vec3 styles_rest;
 uniform bool indoor = false;
+uniform bool wardrobe2_floor_seat = false;
 
-void vertex() { styles_rest = VERTEX; LOOK_VERTEX }
+void vertex() {
+	styles_rest = VERTEX;
+	int chain = int(UV2.x+.5);
+	vec3 sway = chain == 1 ? wardrobe2_sway1 : chain == 2 ? wardrobe2_sway2 : chain == 3 ? wardrobe2_sway3 : wardrobe2_sway4;
+	if (chain > 0) VERTEX += sway*UV2.y;
+	if (wardrobe2_floor_seat) VERTEX.y = max(VERTEX.y, 0.002); // wardrobe2: drape long hems on the lawn
+	LOOK_VERTEX
+}
 
 void fragment() {
-	vec3 cloth = styles_cloth(COLOR.rgb, styles_rest, UV.x);
+	// wardrobe2: opaque clumps carry the silhouette. Cut out the tapered
+	// spaces between the three fine locks on each nearby fringe card.
+	bool flyaway = UV.x > 7.5;
+	if (flyaway) {
+		float lateral = UV.x - 8.0;
+		float s = lateral*3.0 + .22*sin(UV.y*5.1);
+		float half_width = mix(.45,.065,smoothstep(.03,.97,UV.y));
+		if (abs(fract(s)-.5)>half_width || lateral<.035 || lateral>.965) discard;
+	}
+	vec3 cloth = flyaway ? COLOR.rgb : styles_cloth(COLOR.rgb, styles_rest, UV.x);
+	if (!flyaway) cloth = wardrobe2_surface(cloth,styles_rest,UV.y); // wardrobe2
 	vec3 n = look_world_normal(NORMAL, INV_VIEW_MATRIX);
+	cloth *= mix(1.0, people_skin_fill(n, normalize(CAMERA_POSITION_WORLD - look_wp)), float(UV.y < -0.5 && UV.y > -1.5));
+	if (flyaway || UV.y < -1.5) cloth = people_hair(cloth,n,styles_rest,normalize(CAMERA_POSITION_WORLD - look_wp)); // wardrobe2
 	if (indoor) {
-		float light = 0.80 + 0.14 * n.y + 0.06 * dot(n, normalize(CAMERA_POSITION_WORLD - look_wp));
+		float light = 0.74 + 0.14 * n.y + 0.14 * dot(n, normalize(vec3(-0.48, 0.55, 0.45) + normalize(CAMERA_POSITION_WORLD - look_wp)));
 		ALBEDO = vec3(0.0); SPECULAR = 0.0; ROUGHNESS = 1.0;
 		EMISSION = clamp(look_enc(cloth * light * 1.15), 0.0, 1.0);
 	} else {

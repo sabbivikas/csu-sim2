@@ -150,6 +150,7 @@ func _name_row(rows: Control) -> void: # styles
 
 
 func open(l: Dictionary) -> void:
+	preload("res://scripts/wardrobe2/library.gd").editor_open = true # wardrobe2
 	look = Look.clean(l)
 	visible = true
 	_person.set_look(look)
@@ -158,6 +159,7 @@ func open(l: Dictionary) -> void:
 
 
 func close() -> void:
+	preload("res://scripts/wardrobe2/library.gd").editor_open = false # wardrobe2
 	visible = false
 	_name.release_focus()
 	done.emit(look)
@@ -220,6 +222,7 @@ func _choice(parent: Control, title: String, key: String) -> void:
 	var flow := _row(parent, title)
 	for o in Look.Styles.choices(key, Look.OPTIONS): # styles
 		var b := _button(o[1])
+		b.icon = preload("res://scripts/wardrobe2/library.gd").thumbnail(key+"-"+str(o[0])) # wardrobe2
 		b.toggle_mode = true
 		var id: String = o[0]
 		b.pressed.connect(func(): look[key] = id; _commit())
@@ -239,6 +242,7 @@ func _numbers(parent: Control, title: String, key: String, n: int) -> void:
 
 func _swatches(parent: Control, title: String, key: String, values: Array, by_index := false) -> void:
 	var flow := _row(parent, title)
+	preload("res://scripts/wardrobe2/colour.gd").picker(self,flow,key,values) # wardrobe2
 	for i in values.size():
 		var hex: int = values[i]
 		var b := Button.new()
@@ -258,6 +262,10 @@ func _swatches(parent: Control, title: String, key: String, values: Array, by_in
 				box.border_color = Color(1, 1, 1, 0.5)
 			b.add_theme_stylebox_override(st, box)
 		var v: int = i if by_index else hex
-		b.pressed.connect(func(): look[key] = v; _commit())
+		b.pressed.connect(func():
+			if look.has("dyes2"): # wardrobe2
+				look.dyes2.erase(key)
+			look[key] = v
+			_commit())
 		_refresh.append(func(): b.set_pressed_no_signal(int(look[key]) == v))
 		flow.add_child(b)

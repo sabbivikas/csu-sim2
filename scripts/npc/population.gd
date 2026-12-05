@@ -1,5 +1,7 @@
 extends Node
 ## Replaces the camera-centred outdoor wander pool. Named residents and generated visitors share one clock.
+const DetailPerson := preload("res://scripts/people/person.gd") # wardrobe2
+const BodyLanguage := preload("res://scripts/wardrobe2_heads/body_language.gd") # wardrobe2
 const Routes := preload("res://scripts/npc/routes.gd")
 const Day := preload("res://scripts/npc/day.gd")
 const Space := preload("res://scripts/npc/space.gd")
@@ -14,6 +16,7 @@ var indoor: Node3D
 var routes: Routes
 var day: Day
 var records := {}
+var _looks := {} # wardrobe2: identity and activity, independent of the viewer
 var memory := {}
 var state := {"busy": 0.0, "cc": 0.0, "walkers": 0, "still": 0, "waiting": 0}
 var force_hour := -1.0
@@ -29,6 +32,7 @@ const Density := preload("res://scripts/npc/density.gd")
 var density: Density
 var _density_stats := false
 var _active := []
+var _close_actors := {} # wardrobe2
 var _snapshot := []
 var _next := []
 var _road := PackedVector2Array()
@@ -84,6 +88,22 @@ func person_context(id: String) -> Dictionary:
 		if p.id == id and not p.name.is_empty():
 			return {"person": p.duplicate(true), "encounters": int(memory.get(id, 0))}
 	return {}
+
+
+func _look(i: int, place: String) -> Dictionary:
+	var key := "%d/%s" % [i, place]
+	if not _looks.has(key):
+		var seed_value: int = day.cast[i].look_seed
+		_looks[key] = CrowdMM.resident_look(day.cast[i], place) if i < day.identities.size() else CrowdMM.wardrobe_look(seed_value, place)
+	return _looks[key]
+
+
+func _setting(sample: Dictionary) -> String:
+	if sample.activity == "exercise":
+		return "rec"
+	if sample.activity == "work":
+		return "shift"
+	return ""
 
 
 func road_people() -> PackedVector2Array:
@@ -182,25 +202,63 @@ func tick(dt: float, outside: bool) -> void:
 			var counts := {"budget": density.visitors, "ceiling": density.ceiling, "named": day.identities.size(),
 				"drawn_named": visible_named, "drawn_visitors": _active.size() - visible_named}
 			JavaScriptBridge.eval("window.csuNpcDensity=" + JSON.stringify(counts), true)
+		var close := []
+		for i in _active:
+			if i >= day.identities.size():
+				continue
+			var d: float = cp.distance_squared_to(_snapshot[i].p)
+			if d < 49.0:
+				close.append([d, i])
+		close.sort_custom(func(a, b): return a[0] < b[0])
+		var keep := {}
+		for pair in close.slice(0, 4):
+			keep[pair[1]] = true
+		for i in _close_actors.keys():
+			if not keep.has(i):
+				_restore_instancing(i)
+		for i in keep:
+			if not _close_actors.has(i):
+				var actor := DetailPerson.new()
+				actor.always_near = true
+				actor.foot_lock = false
+				actor.indoor = _snapshot[i].zone != "outside"
+				actor.winter = crowd.winter
+				add_child(actor)
+				actor.set_look(_look(i, _setting(_snapshot[i])))
+				_close_actors[i] = actor
 	for i in _active:
 		var s: Dictionary = _snapshot[i]
 		var z: String = s.zone
 		var pos: Vector3 = s.p + s.motion * blend
 		var c := crowd if z == "outside" else indoor
 		if records.has(i) and records[i].crowd != c:
+			var detail = _close_actors.get(i)
+			_close_actors.erase(i)
 			_remove(i)
+			if detail:
+				detail.indoor = z != "outside"
+				_close_actors[i] = detail
 		if not records.has(i):
 			var id: int = c.add(
-				CrowdMM.wardrobe_look(day.cast[i].look_seed), Transform3D(Basis.IDENTITY, pos), s.anim, s.pace
+				_look(i, _setting(s)), Transform3D(Basis.IDENTITY, pos), s.anim, s.pace
 			)
-			records[i] = {"crowd": c, "id": id}
+			records[i] = {"crowd": c, "id": id, "wardrobe_place": _setting(s)}
 		var rec: Dictionary = records[i]
-		var yaw: float = s.yaw
-		var anim: String = s.anim
+		if rec.wardrobe_place != _setting(s):
+			rec.wardrobe_place = _setting(s)
+			var dressed := _look(i, rec.wardrobe_place)
+			c.set_look(rec.id, dressed)
+			if _close_actors.has(i):
+				_close_actors[i].set_look(dressed)
 		var d2 := pp.distance_squared_to(pos)
 		if d2 > 25 and rec.get("settled_bucket") == bucket:
 			continue
 		rec.settled_bucket = bucket if d2 > 25 and s.pace == 0.0 and s.motion == Vector3.ZERO else -1
+		var yaw: float = s.yaw
+		if s.activity in ["meet friends", "walk to class together"] and String(s.target).begins_with("lawn"):
+			var center: Vector3 = routes.places[s.target].slots[0].leg[0]
+			yaw = atan2(center.x - pos.x, center.z - pos.z) # wardrobe2: face the group
+		var anim := BodyLanguage.pose(day.cast[i], s, now) # wardrobe2
 		if d2 < 12 * 12 and s.pace > 0:
 			var n = _neighbors.get(i)
 			if not n:
@@ -217,7 +275,7 @@ func tick(dt: float, outside: bool) -> void:
 				yaw += clampf(wrapf(steering - yaw, -PI, PI), -.4, .4)
 		else:
 			_drop_neighbor(i)
-		var pitch := 0.0
+		var pitch := BodyLanguage.head_turn(day.cast[i], now) * .12 # wardrobe2
 		var id: String = day.cast[i].id
 		if d2 > 25:
 			_in_reach.erase(id)
@@ -237,12 +295,29 @@ func tick(dt: float, outside: bool) -> void:
 				if memory[id] > 2 and s.pace > 0:
 					anim = "wave"
 		var facing := Basis(Vector3.UP, yaw + PI).rotated(Vector3(cos(yaw), 0, -sin(yaw)), pitch)
+		# wardrobe2: the shared clock can advance a walker between physics
+		# frames. Resolve that contact on the local player without moving the
+		# resident off the shared route. Swept player motion respects walls.
+		if s.pace > 0.0 and d2 < .60 * .60 and main.player.sit_anim == "" and not main.player.riding:
+			var away: Vector3 = main.player.global_position - pos
+			away.y = 0.0
+			var normal := away.normalized() if away.length_squared() > .000001 else Vector3(sin(yaw), 0, cos(yaw))
+			var correction := normal * maxf(0.0, .60 - away.length())
+			main.player.move_and_collide(correction)
+			pp = main.player.global_position
 		c.set_xform(rec.id, Transform3D(facing, pos))
 		var stride: float = s.pace
 		if _neighbors.has(i) and s.get("yielding", false):
 			stride = clampf(_neighbors[i].safe.length(), .35, s.pace)
 		c.set_speed(rec.id, stride)
 		c.set_anim(rec.id, anim)
+		var detail = _close_actors.get(i)
+		c.set_drawn(rec.id, detail == null)
+		if detail:
+			detail.global_transform = Transform3D(facing, pos)
+			detail.set_speed(stride)
+			if detail.anim != anim:
+				detail.play(anim, .24)
 	for i in records.keys():
 		if i >= day.built:
 			_remove(i)
@@ -305,7 +380,16 @@ func _drop_neighbor(i: int) -> void:
 		_neighbors.erase(i)
 
 
+func _restore_instancing(i: int) -> void:
+	if _close_actors.has(i):
+		_close_actors[i].queue_free()
+		_close_actors.erase(i)
+	if records.has(i):
+		records[i].crowd.set_drawn(records[i].id, true)
+
+
 func _remove(i: int) -> void:
+	_restore_instancing(i)
 	_in_reach.erase(day.cast[i].id)
 	if records.has(i):
 		records[i].crowd.remove(records[i].id)

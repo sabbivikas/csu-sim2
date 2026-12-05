@@ -56,24 +56,31 @@ const DYES := [
 	"lanyard"
 ]
 const FIELDS := {
+	"makeup": [["none", "None"], ["rose", "Rose lip tint"], ["berry", "Berry lip tint"]], # wardrobe2
+	"hatclip": [["none","None"],["claw","Claw clip"]], # wardrobe2
 	"gloves": [["none", "None"], ["mittens", "Knit mittens"]],
 	"ceremony": [["none", "None"], ["gradcap", "Mortarboard over headwear"]],
 	"texture":
 	[["natural", "As cut"], ["straight", "Straight"], ["wavy", "Wavy"], ["curly", "Curly"], ["coily", "Coily"]],
 	"outerwear":
-	[["none", "None"], ["jacket", "Jacket"], ["puffer", "Puffer"], ["coat", "Parka"], ["longcoat", "Long coat"]],
+	[["none", "None"], ["jacket", "Jacket"], ["puffer", "Puffer"], ["coat", "Parka"], ["longcoat", "Long coat"], ["longpuffer", "Long quilted puffer"], ["varsity", "Varsity jacket"], ["fleece", "Sherpa fleece"], ["flannel", "Flannel overshirt"]],
 	"textile": [["plain", "Plain"], ["stripe", "Stripes"], ["plaid", "Plaid"], ["print", "Geometric print"]],
 	"audio": [["none", "None"], ["headphones", "Headphones"], ["earbuds", "Earbuds"]],
 	"hearing": [["none", "None"], ["pair", "Behind-ear aids"]],
-	"wrist": [["none", "None"], ["watch", "Watch"], ["bangle", "Bangle"]],
+	"wrist": [["none", "None"], ["watch", "Watch"], ["bangle", "Bangle"], ["rings", "Stacked rings"]],
 	"earring": [["none", "None"], ["studs", "Stud earrings"]],
 	"nose": [["none", "None"], ["nosering", "Nose ring"]],
 	"forehead": [["none", "None"], ["bindi", "Bindi"]],
 	"cut": [["regular", "Regular"], ["boxed", "Boxy"], ["waisted", "Waisted"], ["relaxed", "Relaxed"]],
-	"neckwear": [["none", "None"], ["keffiyeh", "Folded keffiyeh"]]
+	"neckwear": [["none", "None"], ["keffiyeh", "Folded keffiyeh"], ["chain", "Oval-link chain"]]
 }
 const COVERS := ["facecover", "turban", "hijab", "hijabwrap", "sporthijab", "niqab", "patka", "headscarf"]
 const PRESETS := {
+	"Library layers": {"top":"graphic","bottom":"baggy","bag":"sling","shoes":"runner","topColor":0xd7a739,"pants":0x6d88a8,"hair":"flow"},
+	"Studio critique": {"top":"flannel","textile":"plaid","bottom":"wide","shoes":"hightops","bag":"tote","topColor":0x9c2b2b},
+	"Cold walk to class": {"top":"quarterzip","outerwear":"longpuffer","bottom":"cargo","shoes":"boots","hat":"beanie"},
+	"Matching sweats": {"top":"hoodie","bottom":"jogger","pants":0x1c1d21,"topColor":0x1e2024,"shoes":"slides"},
+	"Gallery opening": {"top":"slip","bottom":"midi","shoes":"platform","hair":"space","bag":"crossbody"}, # wardrobe2
 	"Campus casual": {"top": "hoodie", "bag": "backpack", "topColor": 0x4a6a8f},
 	"Green and white": {"top": "sweater", "topColor": 0x006747, "shoeColor": 0xe9e6de},
 	"Snow day":
@@ -109,8 +116,17 @@ const PRESETS := {
 static func choices(key: String, legacy: Dictionary) -> Array:
 	if FIELDS.has(key):
 		return FIELDS[key]
-	var base: Array = legacy[key]
-	return base + EXTRA[key] if EXTRA.has(key) else base
+	var base: Array = legacy[key] + EXTRA.get(key, [])
+	var items: Dictionary = preload("res://scripts/wardrobe2/inventory.gd").ITEMS.get(key,{}) # wardrobe2
+	var seen := {}
+	var options := []
+	for entry in base:
+		seen[entry[0]] = true
+		options.append([entry[0], items.get(entry[0],entry[1])])
+	for id in items:
+		if not seen.has(id):
+			options.append([id,items[id]])
+	return options
 
 
 static func preset(label: String, current: Dictionary) -> Dictionary:
@@ -159,6 +175,12 @@ static func campus(look: Dictionary, shape: int, place: String) -> Dictionary:
 		look.hat = "none"
 	if look.bottom == "chima":
 		look.bottom = "trousers"
+	if shape in [0,5,8,12,15,21]: # wardrobe2
+		var presets := [["graphic","baggy","sling"],["quarterzip","wide","tote"],["flannel","cargo","backpack"],["fleece","jogger","none"],["varsity","track","crossbody"],["hoodie","legging","backpack"]]
+		var choice: Array = presets[[0,5,8,12,15,21].find(shape)]
+		look.top = choice[0]
+		look.bottom = choice[1]
+		look.bag = choice[2]
 	if shape in [4, 14, 19]:
 		look.top = ["kurta", "dashiki", "kameez"][[4, 14, 19].find(shape)]
 	if look.hat in ["hijab", "hijabwrap", "niqab", "sporthijab"]:

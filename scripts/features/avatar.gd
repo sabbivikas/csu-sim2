@@ -35,6 +35,9 @@ var _winter_check := 0.0
 
 func setup(m: Node) -> void:
 	main = m
+	var apparel := preload("res://scripts/wardrobe2/stream.gd").new() # wardrobe2
+	apparel.game = m
+	add_child(apparel)
 	var styles := preload("res://scripts/wardrobe/stream.gd").new() # styles
 	styles.game = m
 	add_child(styles)

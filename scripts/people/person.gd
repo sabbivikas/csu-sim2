@@ -26,6 +26,9 @@ extends Node3D
 ## The person measures its own motion (vertical speed, turn rate), so the player, NPCs, roommates and remote
 ## players all get it without extra calls.
 
+const FaceMotion := preload("res://scripts/wardrobe2_heads/expression.gd") # wardrobe2
+var _expression := FaceMotion.new()
+
 const HandAttachment = preload("res://scripts/food/hand_attachment.gd")
 var _food_hand: HandAttachment
 
@@ -49,7 +52,7 @@ var indoor := false:
 		if winter and not look.is_empty(): # styles
 			_rebuild()
 		if _mesh:
-			_mesh.material_override = material(indoor)
+			_mesh.material_override = material(indoor, anim == "sit_floor") # wardrobe2
 			_prop.material_override = material(indoor)
 var preview_outdoors := false # styles
 var winter := false:
@@ -63,6 +66,8 @@ var speed := 0.0
 
 var skeleton: Skeleton3D
 var _visual: Node3D
+const ClothMotion := preload("res://scripts/wardrobe2/motion.gd")
+var _cloth_motion: ClothMotion # wardrobe2
 var _mesh: MeshInstance3D
 var _prop: MeshInstance3D
 var _lod := -1
@@ -97,14 +102,17 @@ static func release() -> void:
 	preload("res://scripts/people/crowd_mm.gd").release()
 
 
-static func material(is_indoor: bool) -> ShaderMaterial:
-	if not _mats.has(is_indoor):
+static func material(is_indoor: bool, floor_seat := false) -> ShaderMaterial:
+	var key := int(is_indoor) + 2 * int(floor_seat) # wardrobe2
+	if not _mats.has(key):
 		var m := ShaderMaterial.new()
 		m.shader = preload("res://shaders/people_skin.gdshader")
 		m.set_shader_parameter("indoor", is_indoor)
+		m.set_shader_parameter("wardrobe2_floor_seat", floor_seat)
 		m.set_shader_parameter("styles_fabric",preload("res://scripts/wardrobe/pieces.gd").fabric()) # styles
-		_mats[is_indoor] = m
-	return _mats[is_indoor]
+		m.set_shader_parameter("wardrobe2_weave",BodyMesh.Clothing.textile()) # wardrobe2
+		_mats[key] = m
+	return _mats[key]
 
 
 static func shared_skin() -> Skin:
@@ -119,6 +127,7 @@ func _init() -> void:
 	process_priority = 10
 	_pose.resize(Anim.N * 3 + 3)
 	_te.resize(Anim.N * 3 + 3)
+	_expression.seed_offset = float(get_instance_id() % 547) * .089 # wardrobe2
 	_rng.seed = get_instance_id()
 	_toff = _rng.randf() * 60.0
 	_next_variant = _rng.randf_range(7.0, 16.0)
@@ -138,7 +147,7 @@ func _init() -> void:
 		skeleton.add_child(mi)
 		mi.skin = shared_skin()
 		mi.skeleton = NodePath("..")
-		mi.material_override = material(indoor)
+		mi.material_override = material(indoor, mi == _mesh and anim == "sit_floor")
 		mi.visibility_range_end = view_distance
 		mi.custom_aabb = AABB(Vector3(-0.8, -0.2, -0.8), Vector3(1.6, 2.4, 1.6))
 	if look.is_empty():
@@ -187,6 +196,8 @@ func play(a: String, blend_time := 0.2) -> void:
 		blend_time = maxf(blend_time, 0.5)              # sitting down and standing up take a moment
 	_getup = 0.0 if (was == "floor" and now == "auto" and Clips.has("get_up")) else -1.0
 	anim = a
+	if _mesh and (was == "floor" or now == "floor"): # wardrobe2: floor contact for coat and skirt hems
+		_mesh.material_override = material(indoor, now == "floor")
 	_blend = 0.0
 	_blend_time = maxf(blend_time, 0.001)
 	_variant_w = 0.0
@@ -329,6 +340,10 @@ func _process(dt: float) -> void:
 		if far != (_far_id != 0):
 			_set_far(far)
 		if far:
+			if _cloth_motion: # wardrobe2
+				_cloth_motion.queue_free()
+				_cloth_motion = null
+				_mesh.material_override = material(indoor, anim == "sit_floor") # wardrobe2
 			_emote_tick(dt)
 			_emote_w = 1.0 if _emote != "" else 0.0
 			if dist < view_distance:
@@ -341,6 +356,17 @@ func _process(dt: float) -> void:
 	elif _far_id != 0:
 		_set_far(false)
 	_apply(dt)
+	_expression.step(_mesh, dt, anim, _emote, has_meta("food_in_hand") or Anim.PROP.has(Anim.ANIMS[anim][1])) # wardrobe2
+	if cam and is_visible_in_tree() and (always_near or _dist < 10.0) and _mesh.mesh and _mesh.mesh.get_meta("wardrobe2_flexible",false): # wardrobe2
+		if not _cloth_motion:
+			_cloth_motion = ClothMotion.new()
+			_visual.add_child(_cloth_motion)
+			_cloth_motion.setup(skeleton,_mesh)
+		_cloth_motion.follow(material(indoor, anim == "sit_floor"))
+	elif _cloth_motion:
+		_cloth_motion.queue_free()
+		_cloth_motion = null
+		_mesh.material_override = material(indoor, anim == "sit_floor") # wardrobe2
 
 
 ## Skeletons are the expensive part (about 0.5 ms of render CPU each on the desktop bench, docs/parts/avatar.md):
@@ -569,21 +595,15 @@ func _apply(dt: float) -> void:
 	var spec: Array = Anim.ANIMS[anim]
 	var legs: String = spec[0]
 	var g: String = spec[1]
-	Anim.pose(anim, _phase, _t, speed, _pose)
-	if legs == "air":
-		_air(_pose)
-	Clips.from_euler(_pose, _pq)
 	if Clips.ready():
 		_clip_layer(legs, g, dt)
 	else:
-		for i in Clips.QN:
-			_qp[i] = _pq[i]
+		_qp = _procedural_pose().duplicate()
 	_emote_layer(dt)
 	if _blend < 1.0:
 		Clips.blend(_from, _qp, smoothstep(0.0, 1.0, _blend), _out)
 	else:
-		for i in Clips.QN:
-			_out[i] = _qp[i]
+		_out = _qp.duplicate() # wardrobe2: copy the packed pose before applying IK.
 	_additive(legs)
 	# Whole-body emotes, the stepping idle clips (Sad Idle, Warming Up) and the clips that step on their own (turns,
 	# standing up, landing) place the feet themselves: let go smoothly.
@@ -606,6 +626,16 @@ func _apply(dt: float) -> void:
 	skeleton.set_bone_pose_position(Rig.HIPS, Rig.POS[Rig.HIPS] + Rig.off(_out))
 
 
+## wardrobe2: a complete sampled clip already supplies all 22 joints. Compute
+## the procedural pose only when an animation needs its fallback or arm layer.
+func _procedural_pose() -> PackedFloat32Array:
+	Anim.pose(anim, _phase, _t, speed, _pose)
+	if Anim.ANIMS[anim][0] == "air":
+		_air(_pose)
+	Clips.from_euler(_pose, _pq)
+	return _pq
+
+
 ## Jumping and falling before the clips arrive (hand-made, anim.gd air_pose): takeoff crouch springing open, arms up
 ## and knees tucked at the top, legs reaching down and arms out coming down.
 func _air(e: PackedFloat32Array) -> void:
@@ -621,9 +651,9 @@ func _clip_layer(legs: String, g: String, dt: float) -> void:
 				Clips.sample(ARMS_CLIP[g], _t + _toff, _tb)
 				Clips.blend_bones(_qp, _tb, ARMS_HEAD, 1.0)
 			elif not CLIP_GESTURE.has(g) or not Clips.has(CLIP_GESTURE[g]):
-				Clips.blend_bones(_qp, _pq, ARMS_HEAD, 1.0)
+				Clips.blend_bones(_qp, _procedural_pose(), ARMS_HEAD, 1.0)
 			elif g == "phone" and speed > 0.3 and not Clips.has("walk_text"):
-				Clips.blend_bones(_qp, _pq, ARMS_HEAD, 1.0)
+				Clips.blend_bones(_qp, _procedural_pose(), ARMS_HEAD, 1.0)
 			_transitions(g, dt)
 			_sit_layer(dt)
 			_land_layer(dt)
@@ -635,23 +665,20 @@ func _clip_layer(legs: String, g: String, dt: float) -> void:
 				c = "sit_desk" if Clips.has("sit_desk") else "sit"
 			Clips.sample(c, _t + _toff, _qp)
 			if not SIT_CLIP.has(g) or (g == "talk" and not Clips.has("sit_talk")):
-				Clips.blend_bones(_qp, _pq, ARMS_HEAD, 1.0)
+				Clips.blend_bones(_qp, _procedural_pose(), ARMS_HEAD, 1.0)
 			_sit_layer(dt)
 		"air":
 			if Clips.has("jump") and Clips.has("fall"):
 				_air_clips(dt)
 			else:
-				for i in Clips.QN:
-					_qp[i] = _pq[i]
+				_qp = _procedural_pose().duplicate()
 		"lie":
 			if Clips.has("sleep"):                 # Laying Sleeping: on the back, head toward +Z, as _lying()
 				Clips.sample("sleep", _t + _toff, _qp)
 			else:
-				for i in Clips.QN:
-					_qp[i] = _pq[i]
+				_qp = _procedural_pose().duplicate()
 		_:
-			for i in Clips.QN:
-				_qp[i] = _pq[i]
+			_qp = _procedural_pose().duplicate()
 
 
 ## Locomotion by ground speed: Standing Idle, Unarmed Walk Forward (1.4 m/s), Jogging (3.5 m/s, with some of the

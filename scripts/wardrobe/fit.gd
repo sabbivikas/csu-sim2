@@ -38,7 +38,7 @@ static func finish_hair(b, start: int, look: Dictionary) -> void:
 	if look.hat in Styles.COVERS:
 		return
 	var texture: String = look.get("texture", "natural")
-	var fitted: bool = look.hat in ["cap", "beanie", "gradcap"] or look.get("ceremony") == "gradcap"
+	var fitted: bool = look.hat in ["cap", "beanie", "bucket", "gradcap"] or look.get("ceremony") == "gradcap"
 	for i in range(start, b.pos.size()):
 		var p: Vector3 = b.pos[i]
 		var crown := smoothstep(1.625, 1.72, p.y)
@@ -54,7 +54,12 @@ static func finish_hair(b, start: int, look: Dictionary) -> void:
 		if fitted and p.y > 1.688:
 			p.x = clampf(p.x, -0.106, 0.106)
 			p.z = clampf(p.z, -0.09, 0.105)
-			p.y = minf(p.y, 1.745)
+			p.y = minf(p.y, 1.740)
+			# wardrobe2: keep the diagonal corners inside the curved crown as well.
+			var radius := Vector2(p.x, p.z - .006)
+			radius = radius.limit_length(.105)
+			p.x = radius.x
+			p.z = radius.y + .006
 		b.pos[i] = p
 		# The crown moves with the skull. Hair resting on the shoulders shares
 		# the upper torso's weights, with a smooth transition at the nape.

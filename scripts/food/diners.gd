@@ -272,11 +272,9 @@ func _prepare(crowd: Crowd) -> void:
 	if _atlas and loaded == _with_clips:
 		return
 	_with_clips = loaded
-	var base: Image = null
-	if DisplayServer.get_name() != "headless":
-		base = Crowd.bone_texture().get_image()
-	if base == null:
-		base = Crowd._bake()
+	# wardrobe2: use the CPU pose rows directly. WebGL texture readback can
+	# reverse scanlines, assigning unrelated bone transforms to seated people.
+	var base := Crowd._bake()
 	var atlas := Image.create_empty(base.get_width(), (_first_dining_row + 6) * Crowd.FRAMES, false, Image.FORMAT_RGBAF)
 	atlas.blit_rect(base, Rect2i(Vector2i.ZERO, base.get_size()), Vector2i.ZERO)
 	for h in HEIGHTS.size():

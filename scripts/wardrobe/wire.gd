@@ -6,6 +6,8 @@ const DETAIL := ["outerColor", "scarf", "eyes", "features"]
 const LEGACY := {
 	"hair":
 	{
+		"crop": "short", "designbuzz": "short", "curtain": "short", "wolf": "short", "mullet": "short", "flow": "short", "space": "short", "butterfly": "short", "knotless": "short", "tips": "short",  # wardrobe2
+
 		"afro": "coily",
 		"boxbraids": "braids",
 		"cornrows": "braids",
@@ -18,6 +20,8 @@ const LEGACY := {
 	},
 	"hat":
 	{
+		"bucket": "cap",  # wardrobe2
+
 		"hijabwrap": "hijab",
 		"sporthijab": "hijab",
 		"niqab": "facecover",
@@ -28,6 +32,8 @@ const LEGACY := {
 	},
 	"top":
 	{
+		"quarterzip": "sweater", "fleece": "sweater", "longpuffer": "sweater", "varsity": "sweater", "flannel": "sweater", "graphic": "sweater", "slip": "sweater",  # wardrobe2
+
 		"kurta": "shirt",
 		"kameez": "shirt",
 		"sari": "shirt",
@@ -39,10 +45,16 @@ const LEGACY := {
 		"blazer": "jacket",
 		"polo": "shirt"
 	},
-	"bottom": {"salwar": "trousers", "chima": "skirt", "wide": "trousers"},
-	"bag": {"tote": "backpack"},
+	"bottom": {
+		"baggy": "trousers", "cargo": "trousers", "jogger": "trousers", "legging": "trousers", "track": "trousers", "midi": "trousers",  # wardrobe2
+		"salwar": "trousers", "chima": "skirt", "wide": "trousers"},
+	"bag": {
+		"sling": "backpack", "crossbody": "backpack",  # wardrobe2
+		"tote": "backpack"},
 	"facialHair": {"chevron": "moustache", "pencil": "moustache", "fullbeard": "beard"},
-	"shoes": {"loafers": "sneakers"}
+	"shoes": {
+		"runner": "sneakers", "platform": "sneakers", "slides": "sneakers",  # wardrobe2
+		"loafers": "sneakers"}
 }
 
 
@@ -51,6 +63,8 @@ static func unpack(raw: Dictionary) -> Dictionary:
 	if not styles is Dictionary or styles.get("v") != 1:
 		return raw
 	var expanded := raw.duplicate()
+	if styles.has("dyes2"): # wardrobe2
+		expanded.dyes2 = styles.dyes2
 	for k in LEGACY.keys() + Catalog.FIELDS.keys() + DETAIL + Catalog.DYES.map(func(k): return k + "Color"):
 		if styles.has(k):
 			expanded[k] = styles[k]
@@ -60,6 +74,9 @@ static func unpack(raw: Dictionary) -> Dictionary:
 static func attach(out: Dictionary, look: Dictionary) -> void:
 	var expanded := unpack(look)
 	var extension := {"v": 1}
+	var dyes := preload("res://scripts/wardrobe2/colour.gd").clean(expanded.get("dyes2")) # wardrobe2
+	if not dyes.is_empty():
+		extension.dyes2 = dyes
 	for key in LEGACY:
 		var selected = expanded.get(key)
 		if selected != null and LEGACY[key].has(selected):

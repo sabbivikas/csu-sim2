@@ -1,4 +1,6 @@
 extends SceneTree
+const Clothing := preload("res://scripts/wardrobe2/library.gd")
+const Head := preload("res://scripts/wardrobe2_heads/head.gd")
 const Body := preload("res://scripts/people/body_mesh.gd")
 const Regions := preload("res://scripts/people/body_weights.gd")
 const Look := preload("res://scripts/people/look.gd")
@@ -30,7 +32,10 @@ func _initialize() -> void:
 			for lod in 2:
 				var builder := Body.Builder.new()
 				builder.lod = lod
+				Clothing.meshes.erase("hat-niqab") # Simulate an uncached first draw.
 				Body._body(builder, look)
+				check(not builder.detail.has(Head.HEAD_SKIN) and not builder.detail.has(Head.LIP),
+					"protected first draw built an identifying facial mesh")
 				if installed and hat == "niqab":
 					continue  # full veil and its eye aperture are checked in test_fit
 				var count := 0
