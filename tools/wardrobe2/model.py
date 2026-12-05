@@ -43,8 +43,14 @@ def chain(x, joints, bones):
     return w
 
 
-def weights(reg, p):
+def weights(reg, p, waist=False):
     x, y, z = p
+    if waist:
+        # The waistband stays on the pelvis when both thighs rise. Blend the
+        # lower seat to each thigh so trousers retain their volume in a floor sit.
+        thigh = .60 * (1 - smooth(.82, .975, y))
+        right = smooth(-.10, .10, x)
+        return {0: 1 - thigh, 14: thigh * (1 - right), 18: thigh * right}
     if reg == 2:
         drape = (1 - smooth(1.44, 1.565, y)) * 0.90
         return {5: 1 - drape, 4: drape * 0.40, 3: drape * 0.60}
@@ -143,7 +149,7 @@ for group, items in {**INVENTORY, "kit": adapted}.items():
             joints = []
             values = []
             for p, code in zip(m.points, codes):
-                pairs = sorted(weights(code[1], p).items(), key=lambda pair: -pair[1])[:4]
+                pairs = sorted(weights(code[1], p, group == "bottom" and code[1] == 0).items(), key=lambda pair: -pair[1])[:4]
                 total = sum(v for b, v in pairs)
                 while len(pairs) < 4:
                     pairs.append((0, 0))

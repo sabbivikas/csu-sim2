@@ -2,6 +2,8 @@ extends RefCounted
 ## wardrobe2: gestures change at the shared clock boundary, with each character on a different phase.
 
 static func pose(person: Dictionary, sample: Dictionary, now: float) -> String:
+	if sample.anim == "sit_floor":
+		return sample.anim # Keep a seated conversation grounded for its whole appointment.
 	var phase := fposmod(now + (int(person.look_seed) % 19), 18.0)
 	match sample.activity:
 		"meet friends", "walk to class together":

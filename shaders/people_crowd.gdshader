@@ -97,6 +97,7 @@ void vertex() {
 		if (w.z > 0.0) m += bone_m(i23 - (i23 / 32) * 32, row) * w.z;
 		if (w.w > 0.0) m += bone_m(i23 / 32, row) * w.w;
 		VERTEX = (m * p).xyz;
+		if (row / 32 == 12) VERTEX.y = max(VERTEX.y, 0.002); // wardrobe2: Anim.BAKED sit_floor
 		NORMAL = normalize(mat3(m) * NORMAL);
 	}
 	v_rest = vertex_rest;

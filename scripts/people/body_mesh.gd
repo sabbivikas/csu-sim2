@@ -140,9 +140,7 @@ static func _skinned(r: Dictionary, pal: PackedColorArray, animate := false) -> 
 	for i in n:
 		var chain: int = r.spring[i]
 		if chain > 0:
-			var start: float = [0,1.475,.965,1.81,1.44][chain]
-			var span: float = [1,.14,.32,.32,.24][chain]
-			swing[i] = Vector2(chain,clampf((start-r.pos[i].y)/span,0,1))
+			swing[i] = Vector2(chain, preload("res://scripts/wardrobe2/motion.gd").influence(chain, r.pos[i]))
 	var a := []
 	a.resize(Mesh.ARRAY_MAX)
 	a[Mesh.ARRAY_TEX_UV2] = swing

@@ -294,13 +294,16 @@ static func section(r: Dictionary, hem: float, undercoat: bool) -> Dictionary:
 		var c: int = r.idx[k + 2]
 		if undercoat and r.reg[a] != 11: # wardrobe2: retain contrasting front panels below a coat.
 			continue
-		if minf(r.pos[a].y, minf(r.pos[b].y, r.pos[c].y)) >= hem + .008:
+		# Keep the narrow trouser seat inside hip-length layers when thighs lift.
+		var waistband: bool = not undercoat and r.reg[a] == 0 and hem > .70
+		if not waistband and minf(r.pos[a].y, minf(r.pos[b].y, r.pos[c].y)) >= hem + .008:
 			continue
 		for i in [a, b, c]:
 			if not remap.has(i):
 				remap[i] = cropped.pos.size()
 				var p: Vector3 = r.pos[i]
-				p.y = minf(p.y, hem + .01)
+				if not waistband:
+					p.y = minf(p.y, hem + .01)
 				var tuck := smoothstep(hem - .04, hem + .01, p.y)
 				p.x *= 1.0 - .30 * tuck
 				p.z *= 1.0 - .33 * tuck

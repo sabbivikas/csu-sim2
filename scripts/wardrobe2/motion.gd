@@ -17,6 +17,19 @@ var source: ShaderMaterial
 var spring := SpringBoneSimulator3D.new()
 
 
+## Mixamo bind space. Hanging ends trail the head, and the outer volume of a
+## curl moves slightly even above the nape. Hair touching the scalp stays pinned.
+static func influence(chain: int, point: Vector3) -> float:
+	if chain == 3:
+		var scalp := (point - Vector3(0, 1.658, .008)) / Vector3(.113, .136, .115)
+		var curl := .24 * smoothstep(1.08, 1.36, scalp.length()) * smoothstep(1.62, 1.72, point.y)
+		var length_weight := smoothstep(0.0, .145, 1.605 - point.y)
+		return maxf(curl, length_weight)
+	var start: float = [0, 1.475, .965, 0, 1.44][chain]
+	var span: float = [1, .14, .32, 1, .24][chain]
+	return clampf((start - point.y) / span, 0, 1)
+
+
 func setup(skeleton: Skeleton3D, target: MeshInstance3D) -> void:
 	driver = skeleton
 	mesh = target

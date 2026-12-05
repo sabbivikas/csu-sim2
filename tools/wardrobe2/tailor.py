@@ -42,7 +42,9 @@ class Pattern:
                 b = base + j * cols + (i + 1) % cols
                 self.faces.append((a, a + cols, b + cols, b))
 
-    def loft(self, profile, n=32, steps=16, ripple=0, custom=None, even_height=False):
+        return cols
+
+    def loft(self, profile, n=32, steps=16, ripple=0, custom=None, even_height=False, underside=False):
         """Circumference profile of (height, centre x, centre z, width, depth)."""
 
         heights = [row[0] for row in profile]
@@ -61,7 +63,20 @@ class Pattern:
             p = [x + (w + wave) * cos(a), y, z + (d + wave) * sin(a)]
             return custom(p, a, v) if custom else p
 
-        self.surface(steps, n, point, silhouette=self.family in ("top","bottom") and steps >= 12)
+        first = len(self.points)
+        cols = self.surface(steps, n, point, silhouette=self.family in ("top","bottom") and steps >= 12)
+        if underside:
+            # A separate seam preserves the side normals. The lining closes the
+            # seat and the outsole behind the tread when the knees lift.
+            rim = self.points[first:first + cols]
+            start = len(self.points)
+            self.points.extend(rim)
+            self.codes.extend(self.codes[first:first + cols])
+            center = len(self.points)
+            self.points.append(tuple(sum(p[k] for p in rim) / cols for k in range(3)))
+            self.codes.append(self.codes[first])
+            for i in range(cols):
+                self.faces.append((center, start + i, start + (i + 1) % cols))
 
     def cord(self, path, radius, width=None, sides=6):
         pts = [Vector(p) for p in path]
@@ -417,6 +432,7 @@ def bottom(m, id):
         32,
         10,
         0.003,
+        underside=True,
     )
     if skirt:
         m.part(4, 11, cloth, 2)
@@ -577,6 +593,7 @@ def footwear(m, id):
             ],
             26,
             6,
+            underside=True,
         )
         if id == "slides":
             m.part(8, reg, 1)

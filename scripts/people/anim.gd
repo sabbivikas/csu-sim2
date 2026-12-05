@@ -129,9 +129,11 @@ static func pose(anim: String, phase: float, t: float, speed: float, out: Packed
 		hip_l = 1.5; hip_r = 1.5; knee_l = 1.5; knee_r = 1.5; sh_l = 0.5; sh_r = 0.5; elbow = -0.5; lean = -0.05
 		drop = 0.4; bob = sin(t * W * 2.0) * 0.003
 	elif legs == "floor":
-		# wardrobe2: extend one leg and raise the opposite knee so both soles clear the ground.
-		hip_l = 1.67; hip_r = 1.95; knee_l = 0.18; knee_r = 0.70; sh_l = -0.35; sh_r = -0.35; elbow = -0.1; lean = -0.08
-		drop = 0.816; bob = 0.0
+		# wardrobe2: bring one knee up and extend the other leg. The heels
+		# meet the lawn at the same pelvis height as the seated fabric.
+		hip_l = 1.832; hip_r = 2.135; knee_l = .52; knee_r = 1.08
+		sh_l = -.35; sh_r = -.35; elbow = -.1; lean = -.08
+		drop = .817; bob = 0.0
 	# Queueing: the weight shifts from one foot to the other every few seconds.
 	var shift := 0.0
 	if g_name == "queue" and blend < 0.2:
@@ -143,8 +145,9 @@ static func pose(anim: String, phase: float, t: float, speed: float, out: Packed
 	var m: Array = SWAY.get(g_name, [0, 0, 0, 0, 0])
 	var sway := sin(t * W * 3.0)
 	var gw := 1.0
-	_put(out, LEG_L, hip_l, 0.0, 0.0)
-	_put(out, LEG_R, hip_r, 0.0, 0.0)
+	var thigh_yaw := .17 if legs == "floor" else 0.0 # wardrobe2
+	_put(out, LEG_L, hip_l, thigh_yaw, 0.0)
+	_put(out, LEG_R, hip_r, -thigh_yaw, 0.0)
 	_put(out, KNEE_L, -knee_l, 0.0, 0.0)
 	_put(out, KNEE_R, -knee_r, 0.0, 0.0)
 	_put(out, ARM_L, sh_l + (g[0] + m[0] * sway) * gw, 0.0, -arm_out)

@@ -17,12 +17,14 @@ uniform vec3 wardrobe2_sway3;
 uniform vec3 wardrobe2_sway4;
 varying vec3 styles_rest;
 uniform bool indoor = false;
+uniform bool wardrobe2_floor_seat = false;
 
 void vertex() {
 	styles_rest = VERTEX;
 	int chain = int(UV2.x+.5);
 	vec3 sway = chain == 1 ? wardrobe2_sway1 : chain == 2 ? wardrobe2_sway2 : chain == 3 ? wardrobe2_sway3 : wardrobe2_sway4;
 	if (chain > 0) VERTEX += sway*UV2.y;
+	if (wardrobe2_floor_seat) VERTEX.y = max(VERTEX.y, 0.002); // wardrobe2: drape long hems on the lawn
 	LOOK_VERTEX
 }
 

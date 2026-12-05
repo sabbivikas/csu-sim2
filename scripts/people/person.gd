@@ -52,7 +52,7 @@ var indoor := false:
 		if winter and not look.is_empty(): # styles
 			_rebuild()
 		if _mesh:
-			_mesh.material_override = material(indoor)
+			_mesh.material_override = material(indoor, anim == "sit_floor") # wardrobe2
 			_prop.material_override = material(indoor)
 var preview_outdoors := false # styles
 var winter := false:
@@ -102,15 +102,17 @@ static func release() -> void:
 	preload("res://scripts/people/crowd_mm.gd").release()
 
 
-static func material(is_indoor: bool) -> ShaderMaterial:
-	if not _mats.has(is_indoor):
+static func material(is_indoor: bool, floor_seat := false) -> ShaderMaterial:
+	var key := int(is_indoor) + 2 * int(floor_seat) # wardrobe2
+	if not _mats.has(key):
 		var m := ShaderMaterial.new()
 		m.shader = preload("res://shaders/people_skin.gdshader")
 		m.set_shader_parameter("indoor", is_indoor)
+		m.set_shader_parameter("wardrobe2_floor_seat", floor_seat)
 		m.set_shader_parameter("styles_fabric",preload("res://scripts/wardrobe/pieces.gd").fabric()) # styles
 		m.set_shader_parameter("wardrobe2_weave",BodyMesh.Clothing.textile()) # wardrobe2
-		_mats[is_indoor] = m
-	return _mats[is_indoor]
+		_mats[key] = m
+	return _mats[key]
 
 
 static func shared_skin() -> Skin:
@@ -145,7 +147,7 @@ func _init() -> void:
 		skeleton.add_child(mi)
 		mi.skin = shared_skin()
 		mi.skeleton = NodePath("..")
-		mi.material_override = material(indoor)
+		mi.material_override = material(indoor, mi == _mesh and anim == "sit_floor")
 		mi.visibility_range_end = view_distance
 		mi.custom_aabb = AABB(Vector3(-0.8, -0.2, -0.8), Vector3(1.6, 2.4, 1.6))
 	if look.is_empty():
@@ -194,6 +196,8 @@ func play(a: String, blend_time := 0.2) -> void:
 		blend_time = maxf(blend_time, 0.5)              # sitting down and standing up take a moment
 	_getup = 0.0 if (was == "floor" and now == "auto" and Clips.has("get_up")) else -1.0
 	anim = a
+	if _mesh and (was == "floor" or now == "floor"): # wardrobe2: floor contact for coat and skirt hems
+		_mesh.material_override = material(indoor, now == "floor")
 	_blend = 0.0
 	_blend_time = maxf(blend_time, 0.001)
 	_variant_w = 0.0
@@ -339,7 +343,7 @@ func _process(dt: float) -> void:
 			if _cloth_motion: # wardrobe2
 				_cloth_motion.queue_free()
 				_cloth_motion = null
-				_mesh.material_override = material(indoor)
+				_mesh.material_override = material(indoor, anim == "sit_floor") # wardrobe2
 			_emote_tick(dt)
 			_emote_w = 1.0 if _emote != "" else 0.0
 			if dist < view_distance:
@@ -358,11 +362,11 @@ func _process(dt: float) -> void:
 			_cloth_motion = ClothMotion.new()
 			_visual.add_child(_cloth_motion)
 			_cloth_motion.setup(skeleton,_mesh)
-		_cloth_motion.follow(material(indoor))
+		_cloth_motion.follow(material(indoor, anim == "sit_floor"))
 	elif _cloth_motion:
 		_cloth_motion.queue_free()
 		_cloth_motion = null
-		_mesh.material_override = material(indoor)
+		_mesh.material_override = material(indoor, anim == "sit_floor") # wardrobe2
 
 
 ## Skeletons are the expensive part (about 0.5 ms of render CPU each on the desktop bench, docs/parts/avatar.md):
