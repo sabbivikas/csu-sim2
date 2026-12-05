@@ -1,0 +1,29 @@
+# Student Center counter photographs
+
+## What can a player recognize at each outlet?
+
+Reviewed December 5, 2026. The seven simulated ordering points share one Student Center interior. The main approach for these businesses is through the building. Storefront means the public face of the shop or service bay inside that building.
+
+| Game counter | Identifying details seen in the images | Public photo |
+| --- | --- | --- |
+| Starbucks | The white pickup top caps a vertical light-wood front. Light wood frames a charcoal tiled recess. The mobile pickup wording sits on a black strip behind the counter. | Koya Ball, fall 2023, second inline image. [Cleveland Stater opening coverage](https://clevelandstater.com/news/community/csu-opens-new-dining-locations-and-campus) |
+| Chick-fil-A | A red illuminated name sits over an opening in a pale wall. A queue beside the opening faces the counter. The view shows wood-toned flooring and a high glazed space beside the bay. | Koya Ball, fall 2023, first inline image. [Cleveland Stater opening coverage](https://clevelandstater.com/news/community/csu-opens-new-dining-locations-and-campus) |
+| Viking Express | A deep lime-green surround frames a wide opening. Glass and silver mullions run along the side. The store has shelving and cold cases. The operator has placed a large logo over the center of its picture. | Operator cover, capture date unavailable. [Viking Express](https://vikingfoodco.mydininghub.com/en/location/viking-express) |
+| Marketplace Home / Grill | The Guardian Grill photograph shows a green counter fascia, a light worktop, a screen and a warm pendant on either side. | Benjamin Besel, fall 2023, printed p. 10. [Honors newsletter, PDF p. 11](https://honors.csuohio.edu/sites/default/files/2024-06/PDF%20Web%20version%20Fall%202023%204.0-compressed%20%281%29.pdf#page=11) |
+| Marketplace Pizza / Pasta | The noodle photograph shows a pale serving front, steel edging, a transparent guard and a suspended screen. It faces a much brighter area with windows. | Fall 2023. [Honors newsletter, PDF p. 11](https://honors.csuohio.edu/sites/default/files/2024-06/PDF%20Web%20version%20Fall%202023%204.0-compressed%20%281%29.pdf#page=11) |
+| Marketplace Choolaah / Soup | The operator confirms Choolaah service. The dining hall photo shows a shared serving counter with pale fronts, a steel kick plate, suspended screens and stacked white bowls. A location-specific view of the current Choolaah bay could not be confirmed. | Operator photo, capture date unavailable. [Marketplace](https://vikingfoodco.mydininghub.com/en/location/viking-marketplace) |
+| Marketplace Deli / Salad / Fruit | The deli image shows a green front, a stack of plates and a hanging screen. The separate fruit bar has a steel serving surface, a glass guard and a screen fixed to the wall. | Fall 2023. [Honors newsletter, PDF p. 11](https://honors.csuohio.edu/sites/default/files/2024-06/PDF%20Web%20version%20Fall%202023%204.0-compressed%20%281%29.pdf#page=11) |
+
+## Which details changed in the game?
+
+Each venue’s serving display now loads the corresponding trim. The Marketplace’s four named station headers help players distinguish the adjacent counters. Warm pendants mark the grill and deli. These four groupings follow the game menu. Real stations and menus have changed since the 2023 renovation. The dark tiled recess and light timber framing distinguish Starbucks from Chick-fil-A’s pale portal with red lettering. The green frame marks the public approach to Viking Express. Full dimensions, actual kitchen footprints and the precise positions of fixtures are inferred. [2023 Student Center renovation coverage](https://clevelandstater.com/news/community/csu-opens-new-dining-locations-and-campus) · [Marketplace operator](https://vikingfoodco.mydininghub.com/en/location/viking-marketplace)
+
+The October 2026 reopening gallery shows the Marketplace concourse opening with a green panel, cream lettering and narrow metal trim. The game places that treatment on the adjoining wall to keep its current walkable opening clear. The green face, words and trim are visible in the separate `market_entry` comparison. [Cleveland Stater reopening gallery](https://clevelandstater.com/media/gallery/csu-reopens-student-center-berkman-hall-following-water-break)
+
+The dining-room comparison also revealed differences beyond the counters. The April 2026 photograph shows dark perforated chairs, pale tables beside tall windows and a darker patterned floor. Another operator photograph shows different chairs along a window ledge. A single image does not establish one finish for every section of the hall. [April 2026 Stater photograph](https://clevelandstater.com/news/community/csu-students-give-dining-hall-mixed-reviews) · [Marketplace operator photograph](https://vikingfoodco.mydininghub.com/en/location/viking-marketplace)
+
+## What do the local comparisons show?
+
+The seven native counter views and one shared entrance view in `shots/polish/campus/` use the same 844 × 390 viewport and camera before and after each counter change. The `pairs/` subdirectory contains a public reference beside the matching gameplay approach. These are native Godot renders at phone dimensions. Individual market stations share the enclosing dining hall. The Choolaah frame uses a hall reference. The Chick-fil-A photograph shows its approach only. The Starbucks photograph shows its pickup counter only. The Viking Express image shows the public entrance and some fixtures through the opening. No reference photograph has been added to git. [Cleveland Stater](https://clevelandstater.com/news/community/csu-opens-new-dining-locations-and-campus) · [Honors newsletter](https://honors.csuohio.edu/sites/default/files/2024-06/PDF%20Web%20version%20Fall%202023%204.0-compressed%20%281%29.pdf#page=11)
+
+The [game-only before and after sheet](../docs/polish/campus-before-after.jpg) includes all eight camera positions.

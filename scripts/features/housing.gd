@@ -30,6 +30,8 @@ var homes := {}                  # "building:type" -> {at: [x,y,z], door: [x,y,z
 var offices: Array = []          # [{name, kind: "campus"|<building id>, at: Vector3}]
 var unit_doors: Array = []       # [{unit, out: Vector3, in: Vector3}]: doors you pass with your key (the Lofts' k02)
 var _door := {}                  # the unit door the player stands at, and which way
+var map_home := Vector3.INF # polish: cached by the housing tick for the minimap.
+var _map_lease := "__unset__"
 var _plate: Label3D
 var _st := {}
 var _had_lease := false
@@ -211,6 +213,15 @@ func _update_plate() -> void:
 		var t = Rules.type_of_unit(rd, mine)
 		if t != null:
 			hm = homes.get("%s:%s" % [t.building, t.id], {})
+	if _map_lease != mine:
+		_map_lease = mine
+		map_home = home().get("at", Vector3.INF)
+	if hm.has("per_floor") and map_home.is_finite():
+		for door in unit_doors:
+			if door.unit == mine:
+				var face: Vector3 = (door.out - door["in"]).normalized()
+				hm = {"plate": door.out - face * 0.65 + Vector3.UP * 1.8, "face": face}
+				break
 	if hm.is_empty() or not hm.has("plate"):
 		if _plate:
 			_plate.visible = false
@@ -219,13 +230,13 @@ func _update_plate() -> void:
 		_plate = Label3D.new()
 		_plate.pixel_size = 0.0012
 		_plate.font_size = 48
-		_plate.outline_size = 0
-		_plate.modulate = Color(0.95, 0.95, 0.9)
+		_plate.outline_size = 9 # polish: high-contrast player-owned door highlight
+		_plate.modulate = Color("#ffe69b")
 		main.add_child(_plate)
 	var pos := _v3(hm.plate)
 	var face := _v3(hm.get("face", [0, 0, 1]))
-	_plate.text = mine.split(":")[2]
-	_plate.global_transform = Transform3D(Basis.looking_at(-face, Vector3.UP), pos)
+	_plate.text = "Your home · " + mine.split(":")[2]
+	_plate.global_transform = Transform3D(Basis.looking_at(-face, Vector3.UP), pos + Vector3.UP * 0.22)
 	_plate.visible = main.player.global_position.distance_to(pos) < 25.0
 
 

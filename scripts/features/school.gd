@@ -83,6 +83,7 @@ var _known := false              # a state has come (server or local)
 
 func setup(m: Node) -> void:
 	main = m
+	_hidden = preload("res://scripts/ui/common.gd").is_phone(main) # polish: open Classes on demand.
 	model = Model.new()
 	ui = UI.new()
 	ui.build(main._hud_layer, self, main._hud_scale)
@@ -718,7 +719,8 @@ func _render() -> void:
 	elif not _lease_ok():
 		v.head = "Classes · find housing first"
 		v.body = "Classes open once you have signed a lease: CSU housing (Residence Life, Euclid Commons room 198) or an off-campus apartment."
-		v.mini = "Classes · find housing first · J"
+		v.mini = "Classes" if preload("res://scripts/ui/common.gd").is_phone(main) else "Classes · find housing first · J"
+		v.buttons.append(["Close", "toggle"]) # polish
 	elif _enrolling:
 		v.head = "Classes"
 		v.body = "Enrolling…"

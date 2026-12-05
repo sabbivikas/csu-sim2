@@ -1,0 +1,55 @@
+// Used only by the loopback test server. Normal Safari tabs receive native touches.
+(async () => {
+  const params = new URLSearchParams(location.search);
+  const run = params.get('measurement');
+  if (location.hostname !== '127.0.0.1' || !run) return;
+  const delay = ms => new Promise(resolve => setTimeout(resolve,ms));
+  const post = row => fetch('/observations',{method:'POST',body:JSON.stringify({run,...row})});
+  const until = async (check,ms) => {
+    const end = performance.now()+ms;
+    while (!check()) {
+      if (performance.now()>end) return false;
+      await delay(150);
+    }
+    return true;
+  };
+  if (!await until(()=>window.csuPolish?.touch && window.csuPlayableAt,120000)) {
+    await post({type:'error',reason:'game did not become playable'});
+    return;
+  }
+  if (params.has('gestures')) {
+    const events=[];
+    let peak=0;
+    for (const type of ['touchstart','touchend','touchcancel']) {
+      document.addEventListener(type,e=>{
+        peak=Math.max(peak,e.touches.length);
+        for(const p of e.changedTouches) events.push([type,p.clientX,p.clientY]);
+        if(events.length>60) events.splice(0,events.length-60);
+      },true);
+    }
+    setInterval(()=>post({type:'touch',peak,events,game:csuPolish,frame:[innerWidth,innerHeight],visible:document.visibilityState}),220);
+    return;
+  }
+  const views=await (await fetch('/views.json')).json();
+  const selected=params.get('views')?.split(',');
+  for (const {name,at,id} of views) {
+    if(selected && !selected.includes(name))continue;
+    const chunk=id.replace('_lumen','_LUMEN');
+    csuPolishPlace(...at,chunk);
+    await delay(300);
+    const near=()=>Math.hypot(csuPolish.xy[0]-at[0],csuPolish.xy[1]-at[2])<2;
+    const placed=await until(()=>!csuPolish.placing && csuPolish.chunks.includes(chunk) && near() && csuPolish.indoor,20000);
+    if(!placed) {await post({name,error:'placement',inside:csuPolish.indoor});continue;}
+    await delay(4000);
+    const frames=[], samples=[], scales=[];
+    let previous=performance.now();
+    let active=true;
+    const raf=now=>{frames.push(now-previous);previous=now;if(active)requestAnimationFrame(raf);};
+    requestAnimationFrame(raf);
+    for(let i=0;i<4;i++){await delay(1050);samples.push(csuPolish.fps);scales.push(csuPolish.scale);}
+    active=false;
+    const avg=frames.length?1000*frames.length/frames.reduce((a,b)=>a+b,0):0;
+    await post({name,id,samples,scales,rafFps:+avg.toFixed(1),inside:csuPolish.indoor,near:near(),visible:document.visibilityState,viewport:[innerWidth,innerHeight]});
+  }
+  await post({type:'done'});
+})();

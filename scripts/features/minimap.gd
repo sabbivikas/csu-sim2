@@ -58,7 +58,7 @@ func setup(m: Node) -> void:
 	main = m
 	size_px = 1024 if C.is_phone(main) else 2048
 	var s: float = main._hud_scale
-	var d := 132.0 * s
+	var d := (96.0 if C.is_phone(main) else 132.0) * s # polish
 	_mini = ColorRect.new()
 	_mini.name = "Minimap"
 	_mini.custom_minimum_size = Vector2(d, d)
@@ -248,6 +248,17 @@ func _draw_overlay() -> void:
 	var a := 0.0 if _north_up else _yaw
 	var ca := cos(a)
 	var sa := sin(a)
+	var housing = main.features.get("housing") # polish
+	if housing and housing.map_home.is_finite():
+		var home: Vector3 = housing.map_home
+		var offset := (Vector2(home.x, home.z) - _pos).rotated(a) * R / VIEW
+		var center := ctr + offset.limit_length(R - 12.0 * main._hud_scale)
+		var unit: float = main._hud_scale
+		var house := PackedVector2Array()
+		for corner in [Vector2(-7,0),Vector2(0,-7),Vector2(7,0),Vector2(5,0),Vector2(5,6),Vector2(-5,6),Vector2(-5,0)]:
+			house.append(center + corner * unit)
+		_overlay.draw_circle(center, 9 * unit, Color("#293632"))
+		_overlay.draw_colored_polygon(house, Color("#ffe69b"))
 	var run = main.features.get("vikingrun")
 	if run and run.has_method("markers"):
 		for m in run.markers():

@@ -30,6 +30,7 @@ static func make(parent: Node3D, venue: String, anchor: Array, period := "") -> 
 	parent.add_child(root)
 	root.global_position = anchor[0]
 	root.global_basis = Basis.looking_at(-Vector3(anchor[1]), Vector3.UP)
+	preload("res://scripts/polish/food_decor.gd").attach(root, venue) # polish: finishes follow the streamed counter.
 	var style: Style = STYLES.get(venue, Style.COUNTER)
 	var menu := [] if period == "closed" else Catalog.items(venue)
 	if venue.begins_with("market_") and period != "":
@@ -48,9 +49,10 @@ static func make(parent: Node3D, venue: String, anchor: Array, period := "") -> 
 		rows = menu.slice(0, 3)
 
 	# Anchors and menus are static. Reuse the baked fixture when the venue streams back in.
-	if not _fixtures.has(venue) or _fixtures[venue].period != period:
+	if not _fixtures.has(venue) or _fixtures[venue].period != period or _fixtures[venue].streetfront != anchor[3]: # polish
 		_fixtures[venue] = _bake(rows, style, anchor[3], venue if period == "closed" else "")
 		_fixtures[venue].period = period
+		_fixtures[venue].streetfront = anchor[3]
 	var fixture: Dictionary = _fixtures[venue]
 	root.set_meta("stock", fixture.stock)
 	if fixture.stock.is_empty():

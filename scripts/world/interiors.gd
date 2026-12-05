@@ -86,6 +86,7 @@ func setup(s: Node3D, p: CharacterBody3D, layer: CanvasLayer, scale: float) -> v
 	layer.add_child(lift_bar)
 	zone_label = Label.new()
 	zone_label.visible = false
+	zone_label.mouse_filter = Control.MOUSE_FILTER_IGNORE # polish: room names never intercept the joystick.
 	zone_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	zone_label.add_theme_font_size_override("font_size", int(13 * scale))
 	zone_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
@@ -97,6 +98,12 @@ func setup(s: Node3D, p: CharacterBody3D, layer: CanvasLayer, scale: float) -> v
 	zone_label.offset_bottom = -34.0 * scale
 	zone_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	layer.add_child(zone_label)
+	if streamer.phone: # polish: keep room names clear of the left thumb and action buttons.
+		zone_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+		zone_label.position = Vector2(12,16) * scale
+		zone_label.size = Vector2(198,52) * scale
+		zone_label.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+		zone_label.add_theme_font_size_override("font_size", roundi(17 * scale))
 
 
 func _on_chunk(id: String) -> void:
@@ -252,11 +259,12 @@ func _tick() -> void:
 			b.modulate = Color(1, 0.85, 0.3) if i == _lift.target else Color.WHITE
 	# What this space is built from.
 	if inside:
-		var txt: String = zone.get("text", "")
+		var room := preload("res://scripts/polish/room_hint.gd").at(streamer, p) # polish
+		var txt: String = zone.get("text", "") if labels else room
 		if _lift and _lift_floor < 0:
 			txt = "Elevator: floor %s. Press 1 to %d.%s" % [_lift_name(_lift.floor_now()), _lift.stops.size(), ("  " + txt) if labels else ""]
 		zone_label.text = txt
-		zone_label.visible = txt != "" and (labels or (_lift != null and _lift_floor < 0))
+		zone_label.visible = txt != ""
 	else:
 		zone_label.visible = false
 
@@ -309,7 +317,8 @@ func _set_outdoor(on: bool, near := false, at := Vector3.ZERO) -> void:
 	outdoor_on = on
 	outdoor_near = near
 	_near_at = at
-	streamer.set_outdoor(on, OPEN_ZONE_DRAW if near else 0.0, at)
+	var draw_distance := 66.0 if streamer.phone else OPEN_ZONE_DRAW # polish: near city remains visible through open sides.
+	streamer.set_outdoor(on, draw_distance if near else 0.0, at)
 	if ground:
 		ground.visible = on
 	if sun:
@@ -341,17 +350,23 @@ func _portals(p: Vector3, all: bool) -> void:
 		RenderingServer.global_shader_parameter_set("look_portal_ya", off)
 		RenderingServer.global_shader_parameter_set("look_portal_yb", off)
 	var best := {}
-	var bd := SHOW_NEAR
+	var neighboring_fronts := [] # polish: adjacent restaurant windows share the two unused outdoor portals.
+	var bd := INF if all else SHOW_NEAR # polish: fixed-camera tours use the nearest loaded door.
 	for n in _interiors():
 		for e in n.get_meta("entrances", []):
 			var at: Vector3 = e.at
 			var d := Vector2(at.x - p.x, at.z - p.z).length()
-			if d < bd or all:
+			if d < bd:
 				bd = d
 				best = e
+			if not links_on and outdoor_on and d < SHOW_NEAR and e.has("polish_front"):
+				neighboring_fronts.append([d, e])
+	if not neighboring_fronts.is_empty():
+		preload("res://scripts/polish/entrances.gd").show_neighbors(neighboring_fronts, best)
 	if not best.is_empty() and (outdoor_on or all):
-		RenderingServer.global_shader_parameter_set("look_portal_c", best.portal)
-		RenderingServer.global_shader_parameter_set("look_portal_yc", best.portal_y)
+		# polish: the baked restaurant wall and glazing fill the wider opening in the exterior shell.
+		RenderingServer.global_shader_parameter_set("look_portal_c", best.get("polish_front", best.portal))
+		RenderingServer.global_shader_parameter_set("look_portal_yc", best.get("polish_front_y", best.portal_y))
 	else:
 		RenderingServer.global_shader_parameter_set("look_portal_yc", off)
 

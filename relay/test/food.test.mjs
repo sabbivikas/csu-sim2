@@ -175,3 +175,16 @@ test('overlapping food and jobs writes keep both ledger entries and held item', 
   assert.equal(s.ledger.length, 2);
   assert.deepEqual(s.meal, food.receipt.meal);
 });
+
+test('polish dining room registers accept the guest side of all nine counters', async () => {
+  const {counters} = JSON.parse(readFileSync(new URL('../../world/manifest_parts/polish_restaurants.json', import.meta.url)));
+  const dinner = Date.parse('2026-12-02T18:00:00-05:00');
+  assert.equal(Object.keys(counters).length, 9);
+  for (const [name, {counter:[x,y,z], normal:[nx,,nz]}] of Object.entries(counters)) {
+    const {db, sql} = fixture();
+    const item = Object.keys(venues[name].items)[0];
+    const bought = await act(db, 'food.buy', order('indoors',name,item), 'alice', {x:x+nx,y:y-1,z:z+nz,at:dinner}, dinner);
+    assert.equal(bought.ok, true, name+' '+(bought.error || ''));
+    sql.close();
+  }
+});

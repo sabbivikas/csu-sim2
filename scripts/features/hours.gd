@@ -80,6 +80,7 @@ func load_data() -> void:
 		return
 	data = JSON.parse_string(f.get_as_text())
 	places = data.get("places", {})
+	preload("res://scripts/polish/dining_hours.gd").register(places) # polish: storefront room hours.
 	_parsed.clear()
 	for k in places:
 		var p: Dictionary = places[k]

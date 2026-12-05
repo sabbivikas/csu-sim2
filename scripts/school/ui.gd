@@ -47,7 +47,7 @@ func build(layer: CanvasLayer, s: Node, scale: float) -> void:
 	# HUD), which it used to cover; its text wraps instead.
 	var vp := get_viewport().get_visible_rect().size
 	pw_ = 300 * scale
-	if vp.y > vp.x:
+	if vp.y > vp.x and not preload("res://scripts/ui/common.gd").is_phone(s.main): # polish: mobile uses CSS-point controls.
 		pw_ = minf(pw_, vp.x - 248 * scale - 12 - 12 - 12)
 
 	panel = PanelContainer.new()

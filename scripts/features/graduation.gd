@@ -6,8 +6,7 @@ extends Node
 ## Who walks: players whose earned credits plus this semester's reach their program's total (school_rules.gd); the
 ## server checks the time, credits and GPA (school.graduate). The degree itself is conferred at the end of the
 ## semester with the final grades (school.tick), as at CSU, where you walk before grades post.
-## Where: the arena set baked by tools/interiors/wolstein.gd (world/chunks/in_WC_arena.scn). The exterior shell has
-## no doorway, so near the building a button takes you in ("Enter the Wolstein Center") and out again.
+## polish: walk through the event concourse in the baked arena to enter or leave.
 ## The ceremony: NPC family and friends fill the tiers and graduates fill the floor (simple figures), online players
 ## who are there are drawn by the net module as usual. A fictional announcer reads fictional names (captions); when
 ## yours is called, glowing markers lead you up the steps, to the podium (your diploma cover: school.graduate) and
@@ -34,7 +33,6 @@ var main: Node
 var test := false
 var layer: CanvasLayer
 var bar: HBoxContainer
-var door_btn: Button
 var info: Label
 var caption: Label
 var crowd: Node3D
@@ -68,10 +66,6 @@ func setup(m: Node) -> void:
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	info.custom_minimum_size.x = 300 * sc
 	bar.add_child(info)
-	door_btn = Button.new()
-	door_btn.focus_mode = Control.FOCUS_NONE
-	door_btn.pressed.connect(_door)
-	bar.add_child(door_btn)
 	caption = C.label("", 19 * sc)
 	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -94,7 +88,15 @@ func _enter_when_ready() -> void:
 	var t0 := Time.get_ticks_msec()
 	while _arena() == null and Time.get_ticks_msec() - t0 < 30000:
 		await get_tree().process_frame
-	_door()
+	# polish: only the explicit ceremony tour starts directly on the arena floor.
+	var arena := _arena()
+	if arena:
+		var g: Dictionary = arena.get_meta("graduation")
+		var spawn: Array = g.spawn
+		main.player.global_position = Vector3(spawn[0], spawn[1] + 0.2, spawn[2])
+		main.player.velocity = Vector3.ZERO
+		main.player.yaw = atan2(-float(g.frame.u[0]), -float(g.frame.u[1]))
+		main.interiors.set_inside(true)
 
 
 # ---- state from the school record ----
@@ -179,7 +181,6 @@ func _status() -> void:
 	var el := eligible()
 	var lines := []
 	if inside:
-		door_btn.text = "Leave the Wolstein Center"
 		if ceremony_on():
 			lines.append("Commencement is on." + (" Find a seat on the floor and wait for your name." if (el or test) and not _walked else ""))
 			if state == "" and (el or test) and not _walked:
@@ -188,15 +189,13 @@ func _status() -> void:
 			var s := until_ceremony()
 			lines.append("Commencement: Saturday of week 15, 12:30 pm college time%s." % ((" (in %s)" % _real(s)) if s > 0 else ""))
 	elif near:
-		door_btn.text = "Enter the Wolstein Center"
 		if el:
 			lines.append("You can walk at commencement this semester.")
 	elif el and until_ceremony() > 0 and until_ceremony() < College.week_s():
 		lines.append("Commencement this week: Saturday 12:30 pm college time at the Wolstein Center (in %s)." % _real(until_ceremony()))
-	door_btn.visible = inside or near
 	info.text = " ".join(lines)
 	info.visible = not lines.is_empty()
-	bar.visible = door_btn.visible or info.visible
+	bar.visible = info.visible
 	if not inside and state != "":
 		_stop()
 
@@ -205,29 +204,6 @@ func _real(s: float) -> String:
 	if s < 3600.0:
 		return "%d real min" % int(ceil(s / 60.0))
 	return "%.1f real h" % (s / 3600.0)
-
-
-func _door() -> void:
-	var n := _arena()
-	if n == null:
-		return
-	var g: Dictionary = n.get_meta("graduation", {})
-	if in_arena():
-		var e: Array = g.get("exit", [CENTER.x - 70.0, 0.3, CENTER.y])
-		_place(Vector3(e[0], e[1], e[2]))
-		main.interiors.set_inside(false)
-	else:
-		var s: Array = g.get("spawn", [CENTER.x, 0.1, CENTER.y])
-		main.interiors.set_inside(true)
-		_place(Vector3(s[0], s[1] + 0.2, s[2]))
-		var f: Array = g.get("frame", {}).get("u", [1.0, 0.0])
-		main.player.yaw = atan2(-float(f[0]), -float(f[1]))     # face the stage (along +u)
-	_check_t = 0.0
-
-
-func _place(p: Vector3) -> void:
-	main.player.global_position = p
-	main.player.velocity = Vector3.ZERO
 
 
 # ---- the ceremony ----
