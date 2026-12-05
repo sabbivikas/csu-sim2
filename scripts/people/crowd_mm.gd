@@ -282,6 +282,14 @@ func remove(id: int) -> void:
 	_changed = true
 
 
+## wardrobe2: keep the shared transform for collision and interaction when a close rig draws the resident.
+func set_drawn(id: int, drawn: bool) -> void:
+	var person: Dictionary = _people[id]
+	if person.get("draw_actor", true) != drawn:
+		person.draw_actor = drawn
+		_changed = true
+
+
 func set_xform(id: int, xf: Transform3D) -> void:
 	_people[id].xf = xf
 
@@ -477,6 +485,8 @@ func _classify(s: Dictionary, eye: Vector3, planes: Array[Plane]) -> void:
 	var max_sq := view_distance * view_distance
 	for id in s.members:
 		var person: Dictionary = _people[id]
+		if not person.get("draw_actor", true):
+			continue
 		var origin: Vector3 = person.xf.origin
 		var distance_sq := origin.distance_squared_to(eye)
 		if distance_sq > max_sq:

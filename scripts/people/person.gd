@@ -26,6 +26,9 @@ extends Node3D
 ## The person measures its own motion (vertical speed, turn rate), so the player, NPCs, roommates and remote
 ## players all get it without extra calls.
 
+const FaceMotion := preload("res://scripts/wardrobe2_heads/expression.gd") # wardrobe2
+var _expression := FaceMotion.new()
+
 const HandAttachment = preload("res://scripts/food/hand_attachment.gd")
 var _food_hand: HandAttachment
 
@@ -119,6 +122,7 @@ func _init() -> void:
 	process_priority = 10
 	_pose.resize(Anim.N * 3 + 3)
 	_te.resize(Anim.N * 3 + 3)
+	_expression.seed_offset = float(get_instance_id() % 547) * .089 # wardrobe2
 	_rng.seed = get_instance_id()
 	_toff = _rng.randf() * 60.0
 	_next_variant = _rng.randf_range(7.0, 16.0)
@@ -341,6 +345,7 @@ func _process(dt: float) -> void:
 	elif _far_id != 0:
 		_set_far(false)
 	_apply(dt)
+	_expression.step(_mesh, dt, anim, _emote, has_meta("food_in_hand") or Anim.PROP.has(Anim.ANIMS[anim][1])) # wardrobe2
 
 
 ## Skeletons are the expensive part (about 0.5 ms of render CPU each on the desktop bench, docs/parts/avatar.md):

@@ -1,0 +1,50 @@
+[
+  {
+    "place": "lawn",
+    "rate": 1,
+    "cpu": "Apple M4 Pro",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "rafFPS": 120,
+    "pixelVisible": 200,
+    "engineFPS": [
+      120,
+      120,
+      120,
+      120,
+      120,
+      120,
+      120,
+      120,
+      120,
+      120
+    ],
+    "errors": []
+  },
+  {
+    "place": "lawn",
+    "rate": 4,
+    "cpu": "Apple M4 Pro",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "rafFPS": 48.45590512633504,
+    "pixelVisible": 200,
+    "engineFPS": [
+      46,
+      49,
+      49,
+      49,
+      45,
+      45,
+      50,
+      50,
+      49,
+      49
+    ],
+    "errors": []
+  }
+]

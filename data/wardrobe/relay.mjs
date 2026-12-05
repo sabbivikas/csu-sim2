@@ -21,6 +21,7 @@ const choices = {
   cut: ["boxed", "waisted", "relaxed"],
   neckwear: ["keffiyeh"],
   scarf: ["yes"],
+  makeup: ["rose", "berry"], // wardrobe2
 };
 
 export function wardrobe(raw) {

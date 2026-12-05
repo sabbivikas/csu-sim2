@@ -3,7 +3,7 @@ extends SceneTree
 ## collapsed into one spike when the mesh's bones and the skeleton disagreed):
 ##   godot --headless --path . --script res://tools/people/test_skin.gd
 ## For every build x top x bottom x shoes (heights only scale the drawn body, they do not change the mesh), near
-## mesh (lod 0, four weights) and the crowd's meshes (lod 0 four weights, lod 1 two, decoded from UV / UV2 as the
+## mesh (lod 0, four weights) and the crowd's meshes (lod 0 four weights, lod 1 two, decoded from UV and CUSTOM0 as the
 ## crowd shader reads them):
 ##  - each leg vertex (thigh, shin and shoe parts) is weighted only to its own leg's UpLeg, Leg, Foot, ToeBase:
 ##    never Hips / Spine / the other leg; its largest weight is one of them; left parts sit left, right right;
@@ -115,7 +115,7 @@ func _crowd(l: Dictionary, lod: int, r: Dictionary, leg_bones: Array) -> int:
 	var m := BodyMesh.crowd_mesh(l, lod)
 	var a := m.surface_get_arrays(0)
 	var uv: PackedVector2Array = a[Mesh.ARRAY_TEX_UV]
-	var uv2: PackedVector2Array = a[Mesh.ARRAY_TEX_UV2]
+	var custom: PackedFloat32Array = a[Mesh.ARRAY_CUSTOM0] # wardrobe2
 	var cr: Dictionary = BodyMesh.raw(l, lod, lod == 0)     # the crowd's near mesh carries the props too
 	var bad := 0
 	var keep := 4 if lod == 0 else BodyMesh.CROWD_FAR_WEIGHTS
@@ -123,8 +123,8 @@ func _crowd(l: Dictionary, lod: int, r: Dictionary, leg_bones: Array) -> int:
 		var i01 := int(uv[i].x + 0.5)
 		var i23 := int(uv[i].y + 0.5)
 		var bones := [i01 % 32, i01 / 32, i23 % 32, i23 / 32]
-		var wq := int(uv2[i].x + 0.5)
-		var w := [0.0, (wq % 256) / 255.0, ((wq / 256) % 256) / 255.0, (wq / 65536) / 255.0]
+		var o := i * 4
+		var w := [0.0, custom[o], custom[o + 1], custom[o + 2]]
 		w[0] = 1.0 - w[1] - w[2] - w[3]
 		var sum := 0.0
 		var want := []

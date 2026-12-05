@@ -26,6 +26,7 @@ static func build(editor, rows: VBoxContainer, outer: VBoxContainer, scroll: Scr
 				editor._numbers(page, "Face details", "features", Look.N_FEATURES)
 				editor._swatches(page, "Eye colour", "eyes", Look.EYES, true)
 				editor._swatches(page, "Skin", "skin", Look.OPTIONS.skin)
+				editor._choice(page, "Makeup", "makeup") # wardrobe2
 			"Hair":
 				editor._choice(page, "Hair", "hair")
 				editor._choice(page, "Texture", "texture")

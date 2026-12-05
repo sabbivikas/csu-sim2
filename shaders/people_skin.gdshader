@@ -9,6 +9,7 @@ shader_type spatial;
 
 // styles: share the fabric atlas with the crowd renderer.
 #include "res://scripts/wardrobe/fabric.gdshaderinc"
+#include "res://scripts/wardrobe2_heads/skin.gdshaderinc"
 varying vec3 styles_rest;
 uniform bool indoor = false;
 
@@ -17,8 +18,9 @@ void vertex() { styles_rest = VERTEX; LOOK_VERTEX }
 void fragment() {
 	vec3 cloth = styles_cloth(COLOR.rgb, styles_rest, UV.x);
 	vec3 n = look_world_normal(NORMAL, INV_VIEW_MATRIX);
+	cloth *= mix(1.0, people_skin_fill(n, normalize(CAMERA_POSITION_WORLD - look_wp)), UV.y);
 	if (indoor) {
-		float light = 0.80 + 0.14 * n.y + 0.06 * dot(n, normalize(CAMERA_POSITION_WORLD - look_wp));
+		float light = 0.74 + 0.14 * n.y + 0.14 * dot(n, normalize(vec3(-0.48, 0.55, 0.45) + normalize(CAMERA_POSITION_WORLD - look_wp)));
 		ALBEDO = vec3(0.0); SPECULAR = 0.0; ROUGHNESS = 1.0;
 		EMISSION = clamp(look_enc(cloth * light * 1.15), 0.0, 1.0);
 	} else {

@@ -56,6 +56,7 @@ const DYES := [
 	"lanyard"
 ]
 const FIELDS := {
+	"makeup": [["none", "None"], ["rose", "Rose lip tint"], ["berry", "Berry lip tint"]], # wardrobe2
 	"gloves": [["none", "None"], ["mittens", "Knit mittens"]],
 	"ceremony": [["none", "None"], ["gradcap", "Mortarboard over headwear"]],
 	"texture":

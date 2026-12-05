@@ -3,8 +3,8 @@
 // crowd costs one draw call per shape and no CPU skinning. Colours come from per-instance palette indices.
 //
 // Mesh (scripts/people/body_mesh.gd crowd_mesh): the 22-bone rig (scripts/people/rig.gd), up to 4 bones a vertex:
-// UV = (bone 0 + 32 * bone 1, bone 2 + 32 * bone 3), UV2 = (weights 1..3 as w1 + 256 w2 + 65536 w3 in 1/255 steps,
-// weight 0 = 1 - their sum; far meshes: weights 2 and 3 are 0, and zero weights are skipped; slot + 64 * prop id).
+// UV packs the joint pairs; CUSTOM0.xyz supplies weights 1 through 3 without packing.
+// CUSTOM0.w marks the facial vertices and UV2.y supplies the palette slot and prop.
 // INSTANCE_CUSTOM (small integers, exact even as half floats):
 //   r = animation row * 32 + frame (0..31)
 //   g = skin * 128 + hair * 8 + pants          b = top * 128 + shoes * 16 + hat * 2
@@ -16,7 +16,9 @@ shader_type spatial;
 #include "res://shaders/look.gdshaderinc"
 
 #include "res://scripts/wardrobe/fabric.gdshaderinc"
+#include "res://scripts/wardrobe2_heads/skin.gdshaderinc"
 varying float styles_tile;
+varying flat float skin_weight;
 uniform sampler2D bones : filter_nearest, repeat_disable;     // width 22 * 3 texels (rows of 3x4), height anims*32 + emote rows
 uniform bool indoor = false;
 uniform vec3 skin_pal[12];
@@ -44,20 +46,38 @@ void vertex() {
 	vec3 vertex_rest = VERTEX;
 	int row = int(cu.r + 0.5);
 	int slot_prop = int(UV2.y + 0.5);
+	int detail = int(CUSTOM0.w + 0.5);
 	int prop = slot_prop / 64;
 	int slot = slot_prop - prop * 64;
+	skin_weight = slot == 0 ? 1.0 : 0.0;
+	// Blinks are in local pose space, staggered by the stable placement and eye palette.
+	if (detail >= 2 && abs(VERTEX.y - 1.653) < 0.027 && VERTEX.z < -0.04) {
+		float seed = abs(MODEL_MATRIX[3].x * 0.37 + MODEL_MATRIX[3].z * 0.61);
+		float phase = mod(TIME + seed, 4.2 + mod(seed, 2.0));
+		float blink = max(0.0, 1.0 - abs(phase - 0.14) / 0.09);
+		int animation = row / 32; // Anim.BAKED
+		if (animation == 19 || animation == 7) blink = max(blink, 0.25);
+		if (detail == 5 && animation >= 14 && animation <= 16) VERTEX.y -= 0.0025;
+		if (detail == 2 || detail == 3 || detail == 7) {
+			float eye_y = 1.653 + (VERTEX.y - 1.653) * 0.25;
+			VERTEX.y = mix(VERTEX.y, eye_y, blink);
+			if (detail == 3 || detail == 7) {
+				VERTEX.x += 0.003 * sin(floor((TIME + seed) / 2.4) * 2.39);
+			}
+		}
+	}
+	if ((detail == 4 || detail == 7) && VERTEX.y < 1.621) {
+		int animation = row / 32;
+		float smile = animation == 23 ? 1.0 : (animation == 9 || animation == 18 ? 0.68 : 0.0);
+		VERTEX.y += smile * 0.007 * smoothstep(0.0, 0.031, abs(VERTEX.x));
+	}
 	int a = int(cu.a + 0.5);
 	int want = a - (a / 8) * 8;      // prop: the low 3 bits
 	if (prop != 0 && prop != want) {
 		VERTEX = vec3(0.0); NORMAL = vec3(0.0, 1.0, 0.0);      // a prop this person is not holding: collapsed
 	} else {
 		int i01 = int(UV.x + 0.5), i23 = int(UV.y + 0.5);
-		int wq = int(UV2.x + 0.5);
-		vec4 w;
-		w.w = float(wq / 65536) / 255.0;
-		w.z = float((wq / 256) - (wq / 65536) * 256) / 255.0;
-		w.y = float(wq - (wq / 256) * 256) / 255.0;
-		w.x = 1.0 - w.y - w.z - w.w;
+		vec4 w = vec4(1.0 - CUSTOM0.x - CUSTOM0.y - CUSTOM0.z, CUSTOM0.xyz);
 		vec4 p = vec4(VERTEX, 1.0);
 		mat4 m = bone_m(i01 - (i01 / 32) * 32, row) * w.x;
 		if (w.y > 0.0) m += bone_m(i01 / 32, row) * w.y;
@@ -77,7 +97,9 @@ void vertex() {
 	int top = b / 128, shoes = (b / 16) - (b / 128) * 8, hat = (b / 2) - (b / 16) * 8;
 	vec3 c = fixed_pal[min(slot, 15)];
 	styles_tile = float(clamp(slot - 24, 0, 4));
-	if (slot >= 29) c = hat_pal[slot - 29]; // styles: woven dye
+	if (slot == 37) c = mix(skin_pal[skin], vec3(0.402, 0.082, 0.110), 0.55);
+	else if (slot == 38) c = mix(skin_pal[skin], vec3(0.191, 0.025, 0.063), 0.64);
+	else if (slot >= 29) c = hat_pal[slot - 29]; // styles: woven dye
 	else if (slot == 28) c = fixed_pal[8];
 	else if (slot >= 25) c = top_pal[top];
 	else if (slot == 24) c = top_pal[(b % 2) * 8 + inner_low];
@@ -90,7 +112,7 @@ void vertex() {
 	else if (slot == 4) c = pants_pal[pants];
 	else if (slot == 5) c = shoe_pal[shoes];
 	else if (slot == 6) c = hat_pal[hat];
-	else if (slot == 10) c = s * vec3(0.6, 0.25, 0.29);   // lips: skin times (0.79, 0.53, 0.57) display -> linear
+	else if (slot == 10) c = s * vec3(0.77, 0.49, 0.51);   // lips: skin times (0.79, 0.53, 0.57) display -> linear
 	else if (slot == 12) c = eye_pal[eye];
 	v_col = c;
 	LOOK_VERTEX
@@ -111,8 +133,9 @@ vec3 pattern(vec3 c) {
 void fragment() {
 	vec3 col = styles_cloth(pattern(v_col),v_rest,styles_tile);
 	vec3 n = look_world_normal(NORMAL, INV_VIEW_MATRIX);
+	col *= mix(1.0, people_skin_fill(n, normalize(CAMERA_POSITION_WORLD - look_wp)), skin_weight);
 	if (indoor) {
-		float light = 0.80 + 0.14 * n.y + 0.06 * dot(n, normalize(CAMERA_POSITION_WORLD - look_wp));
+		float light = 0.74 + 0.14 * n.y + 0.14 * dot(n, normalize(vec3(-0.48, 0.55, 0.45) + normalize(CAMERA_POSITION_WORLD - look_wp)));
 		ALBEDO = vec3(0.0); SPECULAR = 0.0; ROUGHNESS = 1.0;
 		EMISSION = clamp(look_enc(col * light * 1.15), 0.0, 1.0);
 	} else {

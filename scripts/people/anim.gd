@@ -63,7 +63,7 @@ const SEAT := {
 ## Named animations: [legs, gesture]. legs "auto" follows the speed (idle, walk or run), "sit" a chair or bench,
 ## "floor" sitting on the ground, "air" a jump.
 const ANIMS := {
-	"idle": ["auto", ""], "walk": ["auto", ""], "run": ["auto", ""], "jump": ["air", ""],
+	"idle": ["auto", ""], "crossed": ["auto", "crossed"], "pockets": ["auto", "pockets"], "weight_shift": ["auto", "weight_shift"], "walk": ["auto", ""], "run": ["auto", ""], "jump": ["air", ""],
 	"sit": ["sit", ""], "sit_eat": ["sit", "eat"], "sit_drink": ["sit", "drink"], "sit_type": ["sit", "type"],
 	"sit_write": ["sit", "write"], "sit_read": ["sit", "read"], "sit_phone": ["sit", "phone"], "sit_talk": ["sit", "talk"],
 	"sit_raise": ["sit", "raise"],
@@ -82,7 +82,7 @@ const EMOTES := {"wave": [2.6, false], "dance1": [8.0, true], "dance2": [8.0, tr
 ## The crowd's baked animations (crowd_mm.gd): row = index here. Walk and run loop over the stride phase;
 ## the others loop over a 4-second idle cycle.
 const BAKED := ["idle", "walk", "run", "sit", "sit_eat", "carry_tray_walk", "carry_tray", "queue_idle", "wave",
-	"talk", "phone", "sit_phone", "sit_floor", "jump", "sit_read", "sit_type", "sit_write", "sit_raise", "sit_talk", "sleep"]
+	"talk", "phone", "sit_phone", "sit_floor", "jump", "sit_read", "sit_type", "sit_write", "sit_raise", "sit_talk", "sleep", "crossed", "pockets", "weight_shift", "laugh"]
 ## Radians of stride phase per metre from the motion-capture clips once loaded ([walk, run]; clips.gd sets them).
 static var clip_stride := [0.0, 0.0]
 
@@ -154,6 +154,20 @@ static func pose(anim: String, phase: float, t: float, speed: float, out: Packed
 	_put(out, TORSO, -lean, 0.0, 0.018 * sin(t * W) * idle_k + shift * 0.4)
 	_put(out, HEAD, 0.0, g[4] + m[4] * sway + 0.045 * sin(t * W) * idle_k, 0.0)
 	_put(out, PELVIS, 0.0, 0.0, -shift * 0.5)
+	match g_name: # wardrobe2
+		"crossed":
+			_put(out, ARM_L, .36, -.32, -.03)
+			_put(out, ARM_R, .42, .32, .03)
+			_put(out, ELBOW_L, 1.55, -.50, .22)
+			_put(out, ELBOW_R, 1.58, .48, -.22)
+		"pockets":
+			_put(out, ARM_L, .09, 0, -.03)
+			_put(out, ARM_R, .12, 0, .03)
+			_put(out, ELBOW_L, .47, -.25, .19)
+			_put(out, ELBOW_R, .45, .23, -.19)
+		"weight_shift":
+			_put(out, TORSO, -.015, .07 * sway, .05 * sway)
+			_put(out, HEAD, .02, -.22 * sway, .04 * sway)
 	out[N * 3] = shift * 0.3
 	out[N * 3 + 1] = bob - drop
 	out[N * 3 + 2] = 0.0
