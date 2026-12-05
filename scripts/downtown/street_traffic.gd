@@ -12,6 +12,7 @@ extends Node
 ## drawn or collided with. How full: the campus rule by hour.
 ## Command line / URL: --dt-traffic=off, --dt-bus-at=SECONDS (the first HealthLine that soon), --dt-traffic-log.
 
+const SIM_STEP := 0.05         # seconds between steps of the simulation
 const Sim := preload("res://scripts/downtown/street_sim.gd")
 const Vehicles := preload("res://scripts/traffic/vehicles.gd")
 const Signals := preload("res://scripts/traffic/signals.gd")
@@ -48,6 +49,15 @@ var _shapes: Array = []
 var _clock_t := 0.0
 var _acc := 0.0
 var _skip := 0
+var _lead := 0.0               # seconds since the simulation's last step: vehicles are drawn that far on
+var _vi := {}                  # vehicle -> its index in the two arrays below
+var _was := PackedVector2Array()    # where each vehicle was at the last step
+var _vel := PackedVector2Array()    # how fast it moved over that step (m/s; zero after a jump to another street)
+var _late := PackedFloat32Array()   # seconds a far vehicle has waited for its step (the simulation steps those
+                                    # every other time, with the time saved up): it is drawn that much further on
+var _fps_t := 0.0
+var _fps_n := 0
+var _steady := 0
 var _people := PackedVector2Array()
 var _cross_cells := {}
 var _log := false
@@ -227,12 +237,40 @@ func _process(delta: float) -> void:
 	var hidden: bool = not main.interiors.outdoor_on
 	_acc += minf(delta, 0.1)
 	_skip += 1
-	if not outdoors and not hidden and _acc < 0.05:
-		return
 	if hidden and _skip % 4 != 0:
+		return
+	# The simulation steps 20 times a second (SIM_STEP); between steps the vehicles are drawn carried on at their
+	# speed, so they move every frame. In Chrome the step was the dearest part of downtown's street life, and at
+	# 60 frames a second this is a third of it (measured 5 Dec 2026, CPU throttled 4x).
+	if not hidden and _acc < SIM_STEP:
+		_lead = _acc
+		if riders != null and not sim.asleep:
+			riders.tick(minf(delta, 0.1), cam, hidden)
+		if outdoors and not sim.asleep:
+			_draw(cp)
 		return
 	var dt := minf(_acc, 0.25)
 	_acc = 0.0
+	_lead = 0.0
+	# Fewer cars while the game runs under 58 frames a second (as the people on foot do: street_crowd.gd).
+	if not hidden and not sim.asleep and outdoors:
+		_fps_t += dt
+		_fps_n += _skip
+		if _fps_t >= 3.0:
+			var fps := _fps_n / _fps_t
+			_fps_t = 0.0
+			_fps_n = 0
+			if fps < 58.0:
+				sim.cap = maxf(0.35, sim.cap - (0.3 if fps < 45.0 else 0.15))
+				_steady = 0
+			elif fps >= 59.5:
+				_steady += 1
+				if _steady >= 4:
+					sim.cap = minf(1.0, sim.cap + 0.1)
+					_steady = 0
+			else:
+				_steady = 0
+	_skip = 0
 	_people.clear()
 	var pp: Vector3 = main.player.global_position
 	if outdoors and pp.y < 2.0:
@@ -251,8 +289,27 @@ func _process(delta: float) -> void:
 	sim.people = _people
 	var t := Time.get_ticks_usec()
 	sim.update(dt)
+	if _vi.is_empty():
+		for i in sim.fleet.size():
+			_vi[sim.fleet[i]] = i
+		_was.resize(sim.fleet.size())
+		_vel.resize(sim.fleet.size())
+		_late.resize(sim.fleet.size())
+	for i in sim.fleet.size():
+		var v = sim.fleet[i]
+		if v.active and v.lag > 0.0:
+			_late[i] = v.lag                         # not stepped this time: it keeps its speed on the screen
+			continue
+		var span := dt + _late[i]
+		_late[i] = 0.0
+		var at := Vector2(v.x, v.z)
+		var d: Vector2 = at - _was[i]
+		var l := d.length()
+		# (never faster than the vehicle's own speed: at a sharp corner of a street's line a lane's position skips on)
+		_vel[i] = d / l * minf(l / span, absf(v.speed) * 1.05 + 0.2) if v.active and l > 0.0001 and l < 45.0 * span + 0.05 else Vector2.ZERO
+		_was[i] = at
 	if riders != null and not sim.asleep:
-		riders.tick(dt, cam, hidden)
+		riders.tick(minf(delta, 0.1) if not hidden else dt, cam, hidden)
 	Prof.add("dt_traffic_sim", Time.get_ticks_usec() - t)
 	t = Time.get_ticks_usec()
 	var show: bool = not hidden and not sim.asleep
@@ -293,9 +350,11 @@ func _draw(cp: Vector3) -> void:
 			var o := n * STRIDE
 			var s := sin(v.heading)
 			var c := cos(v.heading)
-			b[o] = c; b[o + 1] = 0.0; b[o + 2] = s; b[o + 3] = v.x
+			var vi: int = _vi[v]
+			var on: Vector2 = _vel[vi] * (_lead + _late[vi])      # carried on since its last step
+			b[o] = c; b[o + 1] = 0.0; b[o + 2] = s; b[o + 3] = v.x + on.x
 			b[o + 4] = 0.0; b[o + 5] = 1.0; b[o + 6] = 0.0; b[o + 7] = 0.02 + v.deck
-			b[o + 8] = -s; b[o + 9] = 0.0; b[o + 10] = c; b[o + 11] = v.z
+			b[o + 8] = -s; b[o + 9] = 0.0; b[o + 10] = c; b[o + 11] = v.z + on.y
 			b[o + 12] = v.paint.r; b[o + 13] = v.paint.g; b[o + 14] = v.paint.b; b[o + 15] = v.bits / 255.0
 			n += 1
 		var mm: MultiMesh = _mmi[k].multimesh

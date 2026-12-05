@@ -23,6 +23,7 @@ var route_of := {}                     # city bus -> route index
 var asleep := true
 var life: Dictionary = {}              # street.res meta "life": the hourly car flow, the HealthLine's and the buses' times
 var real_hour := 12.0
+var cap := 1.0                         # share of the hour's cars put out (street_traffic.gd lowers it under 58 fps)
 var real_dow := 3
 var buses_wanted := 0                  # city buses out now: from how many an hour the routes near the camera run
 var near_routes := {}                  # route -> its roads within REACH
@@ -31,6 +32,7 @@ var _route_w := {}                     # route -> buses an hour now
 var _city: Array = []
 var _near_t := 0.0
 var _near_at := Vector2(INF, INF)
+var _tries := [0, 0]                   # vehicles still to be put out this step: [cars, city buses] (see spawn)
 
 
 func _init(net: Dictionary, phone: bool) -> void:
@@ -75,6 +77,14 @@ func _init(net: Dictionary, phone: bool) -> void:
 			k += 1
 
 
+## Whether any part of the line p is within r of q.
+static func _within(p: PackedVector2Array, q: Vector2, r: float) -> bool:
+	for i in p.size() - 1:
+		if Geometry2D.get_closest_point_to_segment(q, p[i], p[i + 1]).distance_to(q) <= r:
+			return true
+	return false
+
+
 func _refresh_near() -> void:
 	near.clear()
 	near_main.clear()
@@ -84,6 +94,9 @@ func _refresh_near() -> void:
 		var R: Dictionary = roads[i]
 		if (R.mid as Vector2).distance_to(cam) > REACH + float(R.reach):
 			continue
+		if float(R.reach) > 150.0 and not _within(R.p, cam, REACH):
+			continue                    # a long piece (the Shoreway): its circle reaches far past the road itself,
+			                            # and one such piece kept the whole simulation awake on campus (5 Dec 2026)
 		near.append(i)
 		if R.euclid or String(R.c).begins_with("primary"):
 			near_main.append(i)
@@ -144,6 +157,13 @@ func spawn(v: Veh, anywhere: bool) -> bool:
 		if r < 0:
 			return false
 		route_of[v] = r
+	# At most 3 cars and 2 city buses look for a place in one step (the streets fill at once on the first frame
+	# all the same): at a rush every car still to come searched 14 streets a step, a third of the step's cost.
+	if not anywhere:
+		var k := 1 if v.city else 0
+		if _tries[k] <= 0:
+			return false
+		_tries[k] -= 1
 	for tries in 14:
 		var b: int
 		if v.city:
@@ -243,7 +263,7 @@ func update(dt: float) -> void:
 	var vol := Life.cars(life, real_hour, real_dow)
 	if vol >= 0.0:
 		# never under 0.13: the campus rule takes the city buses off below 0.12, and downtown's run past 2 am
-		hour = hour_for(maxf(0.13, vol))
+		hour = hour_for(maxf(0.13, vol * cap))
 		dow = 3
 	_update(dt)
 	if vol >= 0.0:
@@ -277,4 +297,6 @@ func _update(dt: float) -> void:
 			retire(v)                      # fell behind: back on a street nearer by (super.update spawns it)
 		elif v.active and v.city and v.rank >= buses_wanted and Vector2(v.x - cam.x, v.z - cam.y).length() > 230.0:
 			retire(v)                      # more buses out than the timetable has now
+	_tries[0] = 3
+	_tries[1] = 2
 	super.update(dt)

@@ -1,0 +1,102 @@
+{
+	"about": "Downtown restaurant interiors on East 4th Street (tools/downtown/interiors/east_4th.gd): places to walk into, no jobs. views: chunk id -> cameras [x, y, z, target x, y, z] for tours and screenshots. hours_proposed: entries for data/hours.json \"places\" under the keys the entrances carry (this tool does not write data/hours.json; until the entries exist the doors count as open).",
+	"chunks": [
+		{
+			"cx": -1224.59,
+			"cz": 367.34,
+			"id": "in_DT_butcher_brewer",
+			"kind": "interior",
+			"path": "res://world/chunks/in_DT_butcher_brewer.scn",
+			"r": 30.8,
+			"top": 4.4
+		},
+		{
+			"cx": -1258.76,
+			"cz": 409.11,
+			"id": "in_DT_cordelia",
+			"kind": "interior",
+			"path": "res://world/chunks/in_DT_cordelia.scn",
+			"r": 25.9,
+			"top": 4.6
+		}
+	],
+	"hours_proposed": {
+		"dt_butcher_brewer": {
+			"kind": "dining",
+			"name": "Butcher and the Brewer",
+			"notes": "Not verified. Ordinary restaurant hours as an approximate rule until a source is found.",
+			"quote": "hours not verified: OSM gives Tue to Thu 4pm to 10pm, Fri and Sat 4pm to midnight; the restaurant's own page shows another line beside template text",
+			"status": "approximate",
+			"week": {
+				"daily": "11:00-23:00"
+			},
+			"where": "2043 East 4th Street"
+		},
+		"dt_cordelia": {
+			"kind": "dining",
+			"name": "Cordelia",
+			"quote": "Tue to Sat 4pm to 10pm, Sun brunch 11am to 3pm, closed Monday (own site, read 2026-12-05)",
+			"status": "verified",
+			"week": {
+				"mon": "closed",
+				"sun": "11:00-15:00",
+				"tue-sat": "16:00-22:00"
+			},
+			"where": "2058 East 4th Street"
+		}
+	},
+	"views": {
+		"in_DT_butcher_brewer": [
+			[
+				-1240.85,
+				1.7,
+				370.09,
+				-1213.0,
+				1.5,
+				364.53
+			],
+			[
+				-1222.65,
+				1.7,
+				367.24,
+				-1234.42,
+				1.7,
+				364.67
+			],
+			[
+				-1218.35,
+				1.7,
+				365.84,
+				-1209.05,
+				1.6,
+				363.92
+			]
+		],
+		"in_DT_cordelia": [
+			[
+				-1248.95,
+				1.7,
+				408.79,
+				-1255.83,
+				1.4,
+				415.53
+			],
+			[
+				-1250.1,
+				1.7,
+				403.72,
+				-1264.46,
+				1.6,
+				405.87
+			],
+			[
+				-1259.88,
+				1.7,
+				405.84,
+				-1265.95,
+				1.5,
+				406.08
+			]
+		]
+	}
+}

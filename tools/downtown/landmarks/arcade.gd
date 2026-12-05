@@ -2,7 +2,7 @@ extends RefCounted
 ## The Arcade (Cleveland Arcade, 1890; 401 Euclid Avenue through to Superior Avenue): two tall brick office
 ## blocks, one on each avenue, joined by the five-storey iron-and-glass arcade under a long gabled skylight. Today
 ## the Hyatt Regency Cleveland at The Arcade, with shops and food on the two lower arcade levels.
-## EXTERIOR ONLY in this stage (doors shut). Sources: research/downtown-2026-12-04-arcade.md
+## The exterior (stage 2); since stage 4 the middle pair of doors at each end is open onto the walk-in atrium. Sources: research/downtown-2026-12-04-arcade.md
 ##
 ## Verified (HABS measured drawings of 1962 and photos, listed in the research file):
 ##   Superior block: 180 ft front, 65 ft deep; east wing of three tall arched bays, the taller entrance tower, west
@@ -152,6 +152,24 @@ func _arch(f: Fr, sc: float, w: float, y0: float, y1: float, d: float, col: int,
 			cen + f.u3 * (cos(a1) * r) + Vector3.UP * (sin(a1) * r), col, glow, 0.0, f.n3)
 
 
+## As _arch from the ground, with a doorway left open in the middle: `gap` to either side of the centre, gy high.
+func _arch_gap(f: Fr, sc: float, w: float, y1: float, d: float, col: int, gap: float, gy: float) -> void:
+	var r := w * 0.5
+	var ys := y1 - r
+	var cuts := [-gap, gap]
+	for i in 17:
+		cuts.append(-r + w * i / 16.0)
+	cuts.sort()
+	for i in cuts.size() - 1:
+		var x0: float = cuts[i]
+		var x1: float = cuts[i + 1]
+		if x1 - x0 < 0.001:
+			continue
+		var base := gy if absf((x0 + x1) * 0.5) < gap else 0.0
+		lm.prop.add_quad(f.p(sc + x0, d, base), f.p(sc + x1, d, base), f.p(sc + x1, d, ys + sqrt(maxf(0.0, r * r - x1 * x1))),
+			f.p(sc + x0, d, ys + sqrt(maxf(0.0, r * r - x0 * x0))), col, 0.0, 0.0, f.n3)
+
+
 func _lit(seed: int) -> bool:
 	return (seed * 7919 + 13) % 11 < 4
 
@@ -267,9 +285,12 @@ func _superior_block() -> void:
 		var q0 := Vector2(tc + cos(a0) * (r + 0.95), yc + sin(a0) * (r + 0.95))
 		var q1 := Vector2(tc + cos(a1) * (r + 0.95), yc + sin(a1) * (r + 0.95))
 		lm.prop.add_quad(f.p(p0.x, 0.56, p0.y), f.p(p1.x, 0.56, p1.y), f.p(q1.x, 0.56, q1.y), f.p(q0.x, 0.56, q0.y), 0x855e50, 0.0, 0.0, f.n3)
-	# Inside the arch: dark glazing, three pairs of shut doors, the name.
-	_arch(f, tc, r * 2.0 - 0.1, 0.0, crown - 0.05, back + 0.06, DARK)
+	# Inside the arch: dark glazing, three pairs of oak doors, the name. The middle pair is the way in (stage 4: the
+	# walk-in atrium, tools/downtown/interiors/arcade.gd, whose own open doors stand just behind): left open here.
+	_arch_gap(f, tc, r * 2.0 - 0.1, crown - 0.05, back + 0.06, DARK, 1.0, 2.5)
 	for k in 6:
+		if k == 2 or k == 3:
+			continue
 		var ds := tc - 3.0 + k * 1.0 + (0.04 if k % 2 == 0 else -0.04)
 		_rect(f, ds + 0.06, ds + 0.94, 0.05, 2.45, back + 0.1, 0x4a3524)
 		_rect(f, ds + 0.2, ds + 0.8, 0.9, 2.2, back + 0.13, 0x23292e)
@@ -343,11 +364,16 @@ func _euclid_block() -> void:
 			lm.prop.add_tri(cen, cen + f.u3 * (cos(a0) * 0.55) + Vector3.UP * (sin(a0) * 0.55),
 				cen + f.u3 * (cos(a1) * 0.55) + Vector3.UP * (sin(a1) * 0.55), GOLD, 0.0, 0.0, f.n3)
 		_rect(f, sx - 0.18, sx + 0.18, 6.9, 7.8, 0.57, GOLD)
-	# Inside the opening: black frame, glazed transom with the name, three pairs of shut oak doors.
-	_rect(f, sa + 0.05, sb - 0.05, 0.0, top - 0.05, back + 0.06, 0x101113)
+	# Inside the opening: black frame, glazed transom with the name, three pairs of oak doors; the middle pair is
+	# the way in (stage 4, as on Superior) and is left open here.
+	_rect(f, sa + 0.05, tc - 1.0, 0.0, top - 0.05, back + 0.06, 0x101113)
+	_rect(f, tc + 1.0, sb - 0.05, 0.0, top - 0.05, back + 0.06, 0x101113)
+	_rect(f, tc - 1.0, tc + 1.0, 2.65, top - 0.05, back + 0.06, 0x101113)
 	_rect(f, sa + 0.3, sb - 0.3, 2.9, 5.2, back + 0.1, 0x2a3238)
 	_rect(f, sa + 0.15, sb - 0.15, 5.5, 6.3, back + 0.1, 0x0c0c0d)
 	for k in 6:
+		if k == 2 or k == 3:
+			continue
 		var ds := tc - 3.0 + k * 1.0
 		_rect(f, ds + 0.04, ds + 0.96, 0.05, 2.6, back + 0.1, OAK)
 		_rect(f, ds + 0.22, ds + 0.78, 0.75, 2.3, back + 0.13, 0x20262b)

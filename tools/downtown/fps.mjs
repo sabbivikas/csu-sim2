@@ -58,8 +58,10 @@ async function run(v) {
       if (m.id && pending.has(m.id)) { const p = pending.get(m.id); pending.delete(m.id); m.error ? p.rej(new Error(m.error.message)) : p.res(m.result); }
     });
     await send('Page.enable'); await send('Runtime.enable');
-    const yaw = v.look ? Math.atan2(v.look[0] - v.at[0], v.look[1] - v.at[1]) : (v.yaw ?? 0);     // 0 faces south (+z), PI/2 east
-    const q = `notitle&server=off&time=${v.time || '2026-12-04T13:00'}&at=${v.at[0]},${v.at[1]}&yaw=${yaw.toFixed(3)}` + (process.env.EXTRA_Q ? '&' + process.env.EXTRA_Q : '');
+    // The game's yaw: the camera looks along (-sin yaw, -cos yaw), so 0 faces north (-z). Until 5 Dec 2026 (stage 4)
+    // this line had the sign the other way round, and the stage 1 to 3 tables were measured facing away from `look`.
+    const yaw = v.look ? Math.atan2(v.at[0] - v.look[0], v.at[1] - v.look[1]) : (v.yaw ?? 0);
+    const q = `notitle&server=off&time=${v.time || '2026-12-04T13:00'}&at=${v.at[0]},${v.at[1]}&yaw=${yaw.toFixed(3)}` + (v.inside !== undefined ? `&inside-at=${v.at[0]},${v.inside},${v.at[1]},${yaw.toFixed(3)}` : '') + (v.q ? '&' + v.q : '') + (process.env.EXTRA_Q ? '&' + process.env.EXTRA_Q : '');
     await send('Page.navigate', { url: BASE + '?' + q });
     let playable = null;
     for (let i = 0; i < 240 && playable == null; i++) { await sleep(250); playable = await js('window.csuPlayableAt ?? null'); }

@@ -1,0 +1,19 @@
+{
+	"about": "Tower City Center: the Skylight Concourse and the passage from Public Square through the Terminal Tower's base (tools/downtown/interiors/tower_city.gd). tree_spot: a clear spot for the seasonal tree (world x, y, z), not built here.",
+	"chunks": [
+		{
+			"cx": -1564.99,
+			"cz": 528.32,
+			"id": "in_DT_tower_city",
+			"kind": "interior",
+			"path": "res://world/chunks/in_DT_tower_city.scn",
+			"r": 112.5,
+			"top": 25.5
+		}
+	],
+	"tree_spot": [
+		-1569.59,
+		1.2,
+		573.85
+	]
+}

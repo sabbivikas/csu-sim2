@@ -21,6 +21,7 @@ Everything else lives in `tools/downtown/`, `scripts/downtown/`, `data/downtown/
 | `world/materials/*`, `world/meshes/*` (not `dt_*`) | none: the campus street module re-saves its shared materials when the downtown bake reuses it, so the downtown bake puts back the exact bytes of every shared file it did not create | a rebake of downtown must not change campus files |
 | `shaders/facade.gdshader` | one line (stage 2): a wall whose vertex alpha is 0.75 lights no rooms at night | closed and vacant buildings stay dark (The Centennial, Landmark Office Towers, the Rockefeller Building, Erieview Tower); every other wall has alpha 1 and is unchanged |
 | `export_presets.cfg` | `data/downtown/*, docs/downtown/*` added to both presets' `exclude_filter` | keeps the bake-time map data and these documents out of the first download |
+| `data/hours.json` | three entries added at the end of `places` (stage 4), keys `dt_butcher_brewer`, `dt_cordelia`, `dt_arcade`, each with "downtown" in its notes | the game's opening-hours file is the only place a door's hours can come from; the two East 4th restaurants and the Arcade lock outside their real hours |
 
 Not changed, though the full pipeline needs it: `tools/export_web.sh` runs the campus bake, which empties
 `world/chunks`; after it, run `tools/downtown/bake.sh` and then `tools/downtown/bake_lake.sh` (or use
@@ -523,3 +524,223 @@ None changed in this stage. Everything is in `tools/downtown/`, `scripts/downtow
 - Riprap is a plain sloped band, not boulders. The lake has no bed: the water is one opaque surface.
 - North Point Tower's footprint and the Hilton's slab are judged, not mapped (see `data/downtown/massing.json`).
 - Falling in is handled by the game's safety net (the player is put back); there is no swimming or splash.
+
+## Stage 4: shops and street life
+
+**Done.** Downtown now has its own traffic, buses, trains and people on foot, running on the real routes and
+timetables; 73 street-level fronts with the businesses' real current names, lit in their opening hours, with a room
+to see through each window; and four places to walk into: the Arcade's atrium, Tower City's Skylight Concourse (and
+the Terminal Tower's passage from Public Square), Butcher and the Brewer and Cordelia on East 4th Street.
+
+Everything that moves reuses the campus systems unchanged (the traffic simulation, the vehicle models' builder,
+the crowd and its people, the riders at stations, the walk-in interiors): downtown adds its own data and a few
+small scripts in `scripts/downtown/`. Sources: `research/downtown-2026-12-05-streetlife.md`,
+`-shops.md`, `-interiors.md` and the three `-interiors-build-*.md` notes; the index and the label list are in
+`research/downtown-2026-12-04.md` under "Stage 4".
+
+### What was built
+
+**Street life** (`tools/downtown/bake_street.sh` bakes `scripts/downtown/street.res`: 502 road pieces, 1,333
+footways, 356 signal crossings, 10 rail runs, the clock rules)
+
+| | What | Label |
+| --- | --- | --- |
+| Cars | The campus traffic simulation on downtown's streets, with downtown's own hourly flow for a weekday, a Saturday and a Sunday. Round Public Square: about 105 cars at a weekday lunch, 150 at the evening rush, 21 at 3 am. One-way streets as mapped. | streets and directions **verified as mapped**; the hourly shape **approximate** (no count by street and hour is published) |
+| Public Square | Superior Avenue through the Square is a bus-only roadway: no car ever takes it (checked in the street-life test at lunch, the rush and 3 am). | **verified** |
+| City buses | 21 bus routes that RTA runs now, on 194 road pieces. How many buses are out, and on which routes, follows the timetable's headways by day type and hour band (7 near Public Square at a weekday lunch, 3 at 3 am). Routes the map still carries but RTA no longer runs are not driven. A plain model in RTA's colours, no lettering. | routes and headways **verified** (RTA timetable data of 20 Nov 2026); the bus's look **approximate** (one 2022 photo) |
+| HealthLine | Runs Euclid Avenue from campus to Public Square on the campus bus system, every 15 minutes by day and less often overnight (every 24 minutes at 3 am), stopping at its real stations (East 2nd, East 6th, East 9th, East 14th and on into campus). Each downtown station has a raised island, a canopy, its name board and riders who wait and board. | times and platform positions **verified**; the islands' form **no reference** (plain) |
+| Rapid transit | Red Line every 15 minutes; Blue and Green every 30, ending at Tower City; the Waterfront Line runs only on Browns home-game days (6 and 13 Dec 2026, 3 Jan 2027, 9:30 am to 6:15 pm), every 15 minutes. Station name boards at each stop. | **verified** (RTA, and the game-day service notices); one headway per line through the day is a simplification |
+| People on foot | The campus crowd on downtown's footways. Six named places (Public Square, Euclid from East 9th to the Square, East 4th, Gateway, the lakefront, Playhouse Square) each have an hourly shape for a weekday, a Saturday and a Sunday; Mondays and Fridays are quieter in office hours; the Christmas fortnight is quieter by day. Public Square is busiest at weekday lunch (the reference level, 1.00); East 4th peaks in the evening (0.70 at 7:30 pm on a Friday). People stand in groups outside 44 open restaurants, bars and venues. Fewer walk in rain or snow. | every crowd size and hourly shape **approximate** |
+| Game days and shows | 255 dated events to April 2027 (Cavaliers and Monsters at the arena, the Browns at the stadium, Playhouse Square's runs night by night, the Public Square holiday market): the streets round a venue fill before it, thin while it is on and fill again after. The stadium an hour before a Browns kick-off: 0.94, against 0.15 on an ordinary Sunday noon. | dates and start times **verified** where the research marks them; lead and clear-out times and crowd sizes **approximate**; Playhouse Square show times assumed 7:30 pm with weekend matinees |
+
+**Shop fronts** (`tools/downtown/outdoor/dt_shops.gd` from `data/downtown/shops.json`: 79 records on Euclid Avenue,
+East 4th Street, Prospect Avenue and round Public Square)
+
+- **73 fronts built**: a bulkhead, glass, a door, a sign band and, for some restaurants, an awning, on the wall
+  nearest each business's door. 46 carry the business's real current name in plain text (East 4th's names were
+  already up from stage 2). No logos.
+- **A room behind every window.** `scripts/downtown/shop_window.gdshader` draws a room per pixel behind the glass
+  (no extra geometry): tables and chairs for a restaurant, a bar and stools, a cafe counter, shelves for a shop, a
+  banking hall, a hotel lobby, a pharmacy's aisles. It is lit in the business's opening hours and dark outside
+  them (hours from the research where found, else a rule by kind).
+- **Closed and vacant places show as such**: a vacant unit is an empty, unlit room with FOR LEASE in the window; a
+  closed business is dark with CLOSED on the door; a place not yet open has papered glass. The 4 records whose
+  status could not be confirmed get a front with no name.
+- Left out: Key Tower's two records (no wall within 8 m of their mapped points), and the four that are landmark
+  models already (Tower City, the Arcade, the Society for Savings Building, Rebol).
+- Labels: each record's name, kind and status carry their own dated evidence (48 of 79 verified, the rest
+  approximate); a door's place on its wall is approximate; the front's form and what shows through the window are
+  **no reference** (made by rule, copied from nothing).
+
+**Walk-in interiors** (`tools/downtown/interiors/*.gd`; chunks `world/chunks/in_DT_*.scn`, streamed like the campus
+interiors; no teleport: you walk through the door)
+
+| Place | What can be walked | Size | Label |
+| --- | --- | --- | --- |
+| **The Arcade** (`in_DT_arcade`) | In from Superior or Euclid: the entrance hall, both rotundas, the hall of shops under the glass roof, both stairs, the level-2 walkways and the bridge. Levels 3 to 5 are drawn (balconies, railings, lamps, the roof's arches) but cannot be reached. Open 7 am to 7 pm, as the owner posts; locked outside that. | 68,275 triangles | **verified**: the measured length, hall width, balconies, roof arches and stairs (HABS drawings), the two named signs, the string lights, the flag, the bridge clock (dated photos). **approximate**: level heights, colours, shopfront divisions. **no reference**: the Euclid passage's stair (the real 3.7 m rise to Euclid is not in a flat world), other tenants' fronts (plain, unnamed) |
+| **Tower City, the Skylight Concourse** (`in_DT_tower_city`) | Four street doors (two on Prospect, two on Huron): three levels round the vaulted court, the north stair round its marble platform, the escalator banks (as stairs), the galleries, named shop fronts from the owner's 2024 directory. The outdoors shows through the north glass wall. | 40,044 triangles (with the passage) | **verified**: three levels, the fountain gone, tenant names and unit numbers, the look from photos (columns with gold bands, coffered vault, lunettes, lanterns). **approximate**: every size and height, where each unit sits. **no reference**: the south wall's glazing, shop insides |
+| **Terminal Tower passage** (same chunk) | From Public Square under the portico's middle arch: the portico hall, the lobby round the elevator core, Tower Court under its round skylight, and out of a door onto Prospect Avenue opposite the concourse. | | **approximate** layout from the owner's level maps; finishes **no reference** |
+| **Butcher and the Brewer** (`in_DT_butcher_brewer`) | 2043 East 4th: the long hall with the bar, communal high tables, booths, the open kitchen and the green-tiled brewhouse at the back. | 17,860 triangles | **verified** from photos: the room's parts and finishes. **approximate**: every size. Hours 11 am to 11 pm are a rule (sources disagree) |
+| **Cordelia** (`in_DT_cordelia`) | 2058 East 4th: the bar room with its wraparound bar on penny tile, the dining room with banquettes, the open kitchen and counter. Open Tuesday to Saturday 4 to 10 pm and Sunday 11 am to 3 pm, as its site says. | 16,984 triangles | **verified** from photos: each room's fittings. **approximate**: the whole layout |
+
+How walking in works downtown: `tools/downtown/shells.gd` (new, run by `tools/downtown/bake.sh`) cuts the downtown
+buildings' collision into pieces where an interior stands, with the campus collision pass's own rules, and
+`scripts/downtown/downtown.gd` switches a piece off while its interior is loaded; the doorway through the wall, the
+door's hours and "inside" are the campus interiors system, unchanged. The outside models were opened to match: the
+middle pair of doors at each end of the Arcade, the Terminal Tower's middle portico arch, the two restaurants'
+doorways and the patio rails in front of them.
+
+### The checks
+
+- **Street life** (`tools/downtown/street.sh`, new): the baked rules and the traffic simulation alone:
+  no car on the bus-only roadway and every city bus on a bus route at lunch, the rush and 3 am; more cars at the
+  rush than at night; the HealthLine's headway by hour band; the rail lines, where the Blue and Green end, and the
+  Waterfront Line's dates; Public Square busiest at weekday lunch; East 4th busier in the evening; the stadium on a
+  game day; every level within 0 to 1.
+- **Walking in** (`tools/downtown/enter.sh`, new): the player walks through every street door of every downtown
+  interior at three times (Tuesday 12:30 pm, Friday 7:30 pm, Monday 3 am). It must get in exactly when the place
+  is open, be counted as inside with its feet on the floor, and walk back out; and it walks right through the
+  Terminal Tower from Public Square to Prospect Avenue.
+- The campus stair test and furniture check now cover the four new interiors (they read every interior chunk).
+
+### Tests
+
+On the final stage 4 bake and scripts, 5 Dec 2026, 06:28 to 06:40 (rerun after the traffic changes under Speed):
+
+- `tools/test/all.sh`: **all 24 tests pass** (the stair test now walks 201 flights, 24 of them in the Arcade and
+  Tower City; the furniture check covers 43 interiors, 43,661 things, 0 failures).
+- Street-life test: pass. Walk-in test: 31 door walks and the Terminal Tower passage, 0 failures.
+- The downtown walk test: 5 routes, 0 falls, 0 holes, 0 blocked by the map. With traffic now on the streets the
+  straight-line walker was held up five times by a vehicle standing at a light (once from campus to the Square,
+  once from the Square to the lake, three times from campus to the lake); the test now counts those apart from
+  map faults, since a player steps round.
+- The water's edge test: 19 cases, 0 failures.
+- Campus checks rerun with downtown's street life in the build: the campus traffic tour and the people-density
+  and crowd level-of-detail checks are unchanged (the campus crowd's "crossing" tour gives the same numbers with
+  downtown switched off).
+
+### Speed
+
+Same method as the earlier stages (`tools/downtown/fps.mjs`: Chrome, the real web export served locally, 1280x720
+at device pixel ratio 2, 8 s of frames at full speed and 8 s with the CPU throttled 4x), 5 Dec 2026 06:40 to 06:59,
+on the final stage 4 build, one run, nothing else running in this session (load average 4.5 from the desktop app
+and other sessions). Nine views were added: Euclid's shops at lunch, East 4th at dinner, Public Square at the
+evening rush, the stadium an hour before a home game, Prospect's shops, and one indoors in each walk-in interior:
+30 views. Raw numbers: `docs/downtown/fps/stage4.json`.
+
+**All 30 views hold 60 fps with the traffic, trains, people and shop fronts in place (the slowest is Public Square
+at the evening rush, 59.9). Throttled 4x the slowest is 32.9 fps (euclid_shops); every view is over 30.** Pass
+marks: 58 and 30.
+
+| View | fps | worst frame ms | fps at 4x CPU | worst ms at 4x | draw calls | primitives | playable s |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| campus_spawn | 60.1 | 18.8 | 35.5 | 67.1 | 733 | 979320 | 6.8 |
+| euclid_seam | 60.1 | 18.8 | 34.9 | 67.6 | 631 | 605917 | 5.6 |
+| playhouse_square | 60.1 | 18.8 | 36.7 | 66.8 | 604 | 493777 | 6.55 |
+| euclid_e9 | 60.1 | 18.7 | 37 | 51.2 | 650 | 765260 | 5.56 |
+| east_4th | 60.1 | 18.6 | 39.1 | 51.9 | 526 | 663689 | 5.44 |
+| public_square | 60.1 | 18.8 | 37.3 | 51.9 | 634 | 1575483 | 5.66 |
+| public_square_north | 60.1 | 18.7 | 33.2 | 50.9 | 829 | 1884899 | 5.61 |
+| tower_city | 60.1 | 18.7 | 37.9 | 50.1 | 577 | 1071659 | 5.4 |
+| gateway | 60.1 | 18.6 | 43.2 | 51.6 | 447 | 602832 | 5.41 |
+| mall | 60.1 | 18.5 | 38.5 | 51.6 | 790 | 1643186 | 5.44 |
+| e9_lakefront | 60.1 | 18.7 | 42.3 | 51.6 | 538 | 869994 | 5.37 |
+| rock_hall | 60.1 | 18.5 | 43.4 | 50 | 457 | 1073852 | 5.17 |
+| harbor | 60.1 | 18.7 | 44.9 | 49.3 | 436 | 634712 | 5.2 |
+| voinovich | 60.1 | 18.6 | 41.3 | 49.9 | 506 | 971305 | 5.23 |
+| stadium | 60.1 | 18.7 | 47.5 | 35.4 | 329 | 559179 | 5.47 |
+| warehouse | 60.1 | 18.5 | 35.7 | 50.6 | 743 | 1386937 | 5.74 |
+| progressive_field | 60.1 | 18.8 | 34.6 | 65.4 | 741 | 1018878 | 5.14 |
+| science_center | 60.1 | 18.7 | 42.2 | 51 | 511 | 1138801 | 5.25 |
+| superior_library | 60.1 | 18.5 | 35.9 | 66.5 | 688 | 1123792 | 5.81 |
+| lake_open | 60.1 | 18.5 | 47.6 | 51.9 | 206 | 596574 | 4.95 |
+| harbor_mather | 60.1 | 18.5 | 47.2 | 50 | 277 | 638742 | 5.2 |
+| euclid_shops | 60.1 | 18.7 | 32.9 | 51.3 | 757 | 639748 | 5.96 |
+| east_4th_dinner | 60.1 | 18.6 | 41.2 | 52 | 520 | 636813 | 5.66 |
+| public_square_rush | 59.9 | 33.7 | 33.6 | 52 | 634 | 1620029 | 5.8 |
+| stadium_game_day | 60.1 | 18.7 | 41.2 | 51.2 | 428 | 625820 | 5.78 |
+| prospect_shops | 60.1 | 18.7 | 36.6 | 65.7 | 630 | 615179 | 5.69 |
+| in_butcher_brewer | 60 | 18.8 | 60 | 33.7 | 41 | 23588 | 5.8 |
+| in_cordelia | 60.1 | 18.5 | 60 | 32.8 | 32 | 25920 | 5.41 |
+| in_arcade | 60.1 | 18.7 | 57.9 | 50.6 | 40 | 73835 | 5.56 |
+| in_tower_city | 60.1 | 18.7 | 52.4 | 49.9 | 185 | 414062 | 6.81 |
+
+- **A fault in the measuring script, found and fixed in this stage.** `fps.mjs` turned each view's `look` point
+  into the game's facing with the sign the wrong way round, so until now the camera stood at the right spot but
+  looked directly away from the thing named. The stage 1 to 3 tables above were measured that way (they are true
+  for those spots, facing the other way) and are left as they were run. This table is the first with the camera on
+  its target; the indoor shots were what gave it away. Stage 6 measures every view again.
+- **What street life costs, and what was done about it.** The first run of this stage failed six views: Public
+  Square at the rush held 51 fps, and at 4x five views fell under 30 (the campus spawn 21). Switching parts off in
+  Chrome showed the traffic simulation was the cost (GDScript runs several times slower in the browser), so:
+  - a long far-off road piece had kept downtown's traffic awake on campus; it now sleeps there (2.8 ms a frame
+    to nothing, native; the campus spawn is 35.5 at 4x against 38.8 in stage 3 and 21.3 in this stage's first run);
+  - the simulation steps 20 times a second instead of every frame, and vehicles are drawn carried on at their
+    speed in between, so they still move every frame (1.31 ms a frame to 0.47 at the Public Square rush, native);
+  - under 58 fps the streets shed cars a step at a time (down to 35% of the hour's number) and take them back
+    when the frame rate holds, as the people on foot already did.
+- Street life still costs frames on a slow machine: at 4x most downtown views are 5 to 12 fps under their stage 3
+  figures (not a like-for-like comparison, since the camera now faces the other way), but none is under 30.
+- **Indoors:** the two restaurants hold 60 even at 4x (32 to 41 draw calls); the Arcade 57.9 and Tower City 52.4
+  at 4x.
+- **First download: 9.62 MB brotli** (wasm 6.90, pck 2.65). Budget 25 MB. Up 0.34 MB on stage 3: the street-life
+  scripts, the baked street data (`scripts/downtown/street.res`) and the shop-window shader.
+- **Streaming:** downtown is 198 chunks, 4.07 MB (stage 3: 194 chunks, 3.39 MB; the shop fronts are in the tiles);
+  every streamed chunk together: 467 files, 20.91 MB. The four interiors load only near their doors: the Arcade
+  0.33 MB, Tower City 0.25 MB, Butcher and the Brewer 0.10 MB, Cordelia 0.08 MB.
+- Vehicles, walkers and trains are each a handful of draw calls (one per vehicle model, instanced), so the
+  draw-call counts are about what the buildings alone gave.
+
+### Screenshots (the game's own render)
+
+| | |
+| --- | --- |
+| ![Public Square at lunch](img/s4_square_lunch.jpg) Public Square, Tuesday 8 Dec 2026, 12:20 pm: buses on the bus-only roadway, lunch-hour walkers | ![East 2nd Street station](img/s4_station_rush.jpg) Euclid Avenue at the East 2nd Street HealthLine station, 5:10 pm: riders on the island, the evening queue at the Square |
+| ![Game day](img/s4_game_day.jpg) West 3rd station before a Browns home game, Sunday 6 Dec 2026, 12:15 pm | ![East 4th at dinner](img/s4_east4th_dinner.jpg) East 4th Street, Friday 7 pm |
+| ![Shop front by day](img/s4_museum.jpg) Euclid Avenue's south side towards Public Square | ![Shop front at night](img/s4_shop_night.jpg) A restaurant front at 7:30 pm: the room behind the glass is drawn in the window |
+| ![Vacant unit](img/s4_vacant.jpg) A vacant unit between two open ones: FOR LEASE, lights off | ![Butcher and the Brewer's door](img/s4_butcher_door.jpg) Walking into Butcher and the Brewer from its patio |
+| ![The Arcade from Euclid](img/s4_arcade_door.jpg) The Arcade's Euclid Avenue entrance, middle doors open | ![The Arcade](img/s4_arcade.jpg) The Arcade's hall of shops |
+| ![The Arcade from the bridge](img/s4_arcade_bridge.jpg) The Arcade from the level-2 bridge | ![Tower City](img/s4_tower_city.jpg) Tower City's Skylight Concourse, the Terminal Tower group through the north glass |
+| ![Tower Court](img/s4_tower_court.jpg) Tower Court, on the way through the Terminal Tower | ![Butcher and the Brewer](img/s4_butcher.jpg) Butcher and the Brewer |
+| ![Cordelia](img/s4_cordelia.jpg) Cordelia's bar room | |
+
+### Shared files
+
+One, small: `data/hours.json` gained three entries at the end of `places` (`dt_butcher_brewer`, `dt_cordelia`,
+`dt_arcade`), each marked "downtown" in its notes. Nothing else outside the downtown folders was edited. Generated
+files outside them: `world/chunks/in_DT_*.scn`, `world/manifest_parts/dt_in_*.json` and
+`world/furniture/in_DT_*.bin` (the furniture check's records, written by the campus collision pass).
+
+`tools/bake_collision.gd` (the campus collision pass) is run by `tools/downtown/bake.sh` but not changed; it only
+rewrites chunks it has not done before, which here are the four new interiors.
+
+### Known gaps after stage 4
+
+- **Rail:** one headway per line all day (the midday one); the Tower City platforms and the tracks under the
+  concourse are not modelled, so trains pass behind the building; the HealthLine's 9-minute layover at the Public
+  Square terminal is not modelled.
+- **Traffic:** about 1 step in 100 a vehicle's position skips more than 0.25 m (up to 2.5 m) where a street's
+  line turns sharply or a turn begins; seen in the check of the carried-on drawing, mostly on streets far from the
+  camera. Whether the campus simulation shows the same at its own step rate was not checked. On a slow machine the
+  streets carry fewer cars than the hour's count (the frame-rate rule above).
+- **Superior Avenue's WinterLand closure** (the city shuts the roadway through the Square on winter evenings and
+  buses go round) is not applied: only last season's hours were found.
+- **Crowds:** downtown walkers have no benches to sit on; at eye level Public Square can look thinner than its
+  count, because the walkers are shared out over every footway near the camera.
+- **Shop fronts** are plain forms by rule, not portraits of each business's real front; 32 records use a rule for
+  their hours; Key Tower's two ground-floor records are left out.
+- **Tower City:** the concourse is never locked (its shops keep Monday to Saturday 11 am to 7 pm, Sunday noon to
+  5 pm; their fronts do not follow the clock); the escalators do not move; the
+  elevators are shut doors; Station Court, the rail station, the casino and the hotels are not built; the West 2nd
+  and West 3rd doors (real Level 3 corridors) are not built; ten directory tenants with no clear place on the maps
+  are not shown. The portico does not connect to the concourse indoors: Prospect Avenue runs between them at
+  street level in the flat world, so the player crosses it in the open.
+- **The Arcade:** levels 3 to 5 cannot be reached; the 44 gryphons are plain brackets; tenants other than the two
+  with dated signs are unnamed; the doors stand open even when the hours gate locks them (a closed door says so
+  in the prompt); from more than 20 m away the open middle doorway shows the wall behind it, not the hall.
+- **The restaurants:** Butcher and the Brewer's true depth, stair, butcher shop and basement are not modelled
+  (its back 16 m lies under the neighbouring building's outline); Cordelia's layout is approximate; floor planks
+  run about 12 degrees off the walls in both (the kit's wood finish follows the world's axes).
+- **The world is flat**, so every interior's street doors are at one level; real level changes (Euclid to
+  Superior through the Arcade, Public Square down to Tower City's concourse) are not there.
+- December things (the Public Square tree and rink, Tower City's tree, the Arcade's decorations) are stage 5.

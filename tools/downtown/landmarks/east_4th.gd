@@ -166,8 +166,9 @@ func _table(s: float, t: float, umbrella: int) -> void:
 		k.add_cone(pt(s, t, 2.25), pt(s, t, 2.8), 1.35, umbrella, 8)
 
 
-## Patios: [side (-1 west, 1 east), from, to, umbrella colour or -1, rail offset]. Each has a gap in the lane-side
-## rail. At the Euclid end the map's street keeps its curbs (a real carriageway is there): rails stand behind them.
+## Patios: [side (-1 west, 1 east), from, to, umbrella colour or -1, rail offset, (door)]. Each has a gap in the
+## lane-side rail: in the middle, or opposite the door of a place that can be walked into (stage 4: the door's
+## distance along the street, from tools/downtown/interiors/east_4th.gd), where no table stands either. At the Euclid end the map's street keeps its curbs (a real carriageway is there): rails stand behind them.
 func _patios() -> void:
 	lm.label = 1
 	var list := [
@@ -175,10 +176,10 @@ func _patios() -> void:
 		[-1, 40.5, 47.5, -1, RAIL],          # Jolene's
 		[-1, 51.5, 60.5, 0x2f5a46, RAIL],    # Wonder Bar: green umbrellas (photo)
 		[-1, 63.5, 73.0, -1, RAIL],          # Mabel's BBQ
-		[-1, 79.5, 94.0, 0xb9a98a, RAIL],    # Cordelia
+		[-1, 79.5, 94.0, 0xb9a98a, RAIL, 91.3],    # Cordelia (door at 2058)
 		[1, 4.0, 19.0, 0xc22a2a, 3.6],      # The Corner Alley: red umbrellas (photo)
 		[1, 26.5, 41.0, -1, 3.6],           # Pickwick & Frolic
-		[1, 48.0, 60.5, 0xb9a98a, RAIL],     # Butcher and the Brewer
+		[1, 48.0, 60.5, 0xb9a98a, RAIL, 55.24],     # Butcher and the Brewer (door at 2043)
 		[1, 87.5, 99.0, -1, RAIL],           # Saigon, Society Lounge
 		[1, 113.0, 125.0, 0x2a66a8, RAIL],   # Blue Agave
 	]
@@ -186,19 +187,23 @@ func _patios() -> void:
 		var side: float = e[0]
 		var s0: float = e[1]
 		var s1: float = e[2]
-		var sm := (s0 + s1) * 0.5
+		var door: float = e[5] if e.size() > 5 else -1.0
+		var sm: float = door if door > 0.0 else (s0 + s1) * 0.5
+		var gap := 1.2 if door > 0.0 else 0.8
 		var tr: float = side * float(e[4])
-		_rail(pt(s0, tr, 0.0), pt(sm - 0.8, tr, 0.0))
-		_rail(pt(sm + 0.8, tr, 0.0), pt(s1, tr, 0.0))
+		_rail(pt(s0, tr, 0.0), pt(sm - gap, tr, 0.0))
+		_rail(pt(sm + gap, tr, 0.0), pt(s1, tr, 0.0))
 		_rail(pt(s0, tr, 0.0), pt(s0, side * (FACE - 0.25), 0.0))
 		_rail(pt(s1, tr, 0.0), pt(s1, side * (FACE - 0.25), 0.0))
 		_basket(s0, tr)
 		_basket(s1, tr)
 		if s1 - s0 > 11.0:
-			_basket(sm - 0.8, tr)
+			_basket(sm - gap, tr)
 		var n := maxi(1, int((s1 - s0 - 2.0) / 3.4))
 		for i in n:
 			var s := s0 + 1.8 + (s1 - s0 - 3.6) * (float(i) / maxf(1.0, n - 1.0) if n > 1 else 0.5)
+			if door > 0.0 and absf(s - door) < 2.3:          # the way from the lane to the door stays clear
+				continue
 			_table(s, side * (5.1 if i % 2 == 0 else 4.7), int(e[3]) if i % 2 == 0 else -1)
 
 

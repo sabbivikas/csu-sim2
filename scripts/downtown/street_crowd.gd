@@ -14,6 +14,7 @@ extends "res://scripts/crowds/outdoor.gd"
 
 const Life := preload("res://scripts/downtown/street_life.gd")
 
+var _indoors := false          # the outdoor world is hidden: the pool is put away
 var life: Dictionary = {}
 var traffic: Node
 var asleep := false
@@ -137,18 +138,7 @@ func tick_dt(dt: float, outdoors: bool, windowed: bool) -> void:
 		_zone_t = 1.0
 		var sleep := not _near_paths(cam.global_position)
 		if sleep and not asleep:
-			for w in walkers:
-				if w.on:
-					w.on = false
-					crowd.set_xform(w.id, _far_xf())
-					crowd.set_speed(w.id, 0.0)
-			for s in spots:
-				for id in s.ids:
-					crowd.remove(id)
-				s.ids.clear()
-			_road.clear()
-			state.walkers = 0
-			state.still = 0
+			_put_away()
 		asleep = sleep
 	if asleep:
 		return
@@ -170,12 +160,33 @@ func tick_dt(dt: float, outdoors: bool, windowed: bool) -> void:
 					_steady = 0
 			else:
 				_steady = 0
-	# The shared crowd node is shown and hidden by the campus crowd; this pool only moves its own people.
+	# Indoors with the outdoor world hidden (a walk-in interior with no view out): this pool's people are put away,
+	# and come back near the camera when the outdoors is drawn again. (The shared crowd node stays shown: the
+	# campus population, scripts/npc/population.gd, shows and hides its own people one by one.)
 	if not outdoors:
-		_road.clear()
+		if not _indoors:
+			_indoors = true
+			_put_away()
 		return
+	_indoors = false
 	_hidden = false
 	tick(dt, true, windowed)
+
+
+## Every walker and standing group off the streets (asleep, or the outdoors hidden).
+func _put_away() -> void:
+	for w in walkers:
+		if w.on:
+			w.on = false
+			crowd.set_xform(w.id, _far_xf())
+			crowd.set_speed(w.id, 0.0)
+	for s in spots:
+		for id in s.ids:
+			crowd.remove(id)
+		s.ids.clear()
+	_road.clear()
+	state.walkers = 0
+	state.still = 0
 
 
 func _clock() -> void:

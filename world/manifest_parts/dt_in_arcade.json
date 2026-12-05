@@ -1,0 +1,28 @@
+{
+	"about": "The Arcade atrium, walk-in interior (tools/downtown/interiors/arcade.gd). doors: the street doors (world x, y, z of the doorway's centre); hours: data/hours.json key dt_arcade (7 am to 7 pm daily, owner's page read 5 Dec 2026); both street doors are locked outside them.",
+	"chunks": [
+		{
+			"cx": -1281.37,
+			"cz": 234.12,
+			"id": "in_DT_arcade",
+			"kind": "interior",
+			"path": "res://world/chunks/in_DT_arcade.scn",
+			"r": 71.4,
+			"top": 30.5
+		}
+	],
+	"doors": [
+		{
+			"name": "The Arcade, Superior Avenue door",
+			"x": -1310.65,
+			"y": 0.0,
+			"z": 186.07
+		},
+		{
+			"name": "The Arcade, Euclid Avenue door",
+			"x": -1257.42,
+			"y": 0.0,
+			"z": 284.11
+		}
+	]
+}

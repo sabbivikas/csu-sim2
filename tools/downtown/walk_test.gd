@@ -11,7 +11,8 @@ extends Node
 ##   - the safety net never fires (scripts/player.gd logs a fall: a hole in the ground or a way out of the world)
 ##   - there is ground within 0.4 m under the player's feet (a ray straight down, twice a second)
 ##   - the player's feet stay between -0.3 m and 1.2 m (streets are flat; a curb is 0.18 m)
-##   - the player is never held up for more than 6 s (a wall across the mapped way). A blocked spot is logged, the
+##   - the player is never held up for more than 6 s by the map (a wall across the mapped way). Held up by a vehicle
+##     or a person (stage 4: traffic stands at lights, and the walk pushes straight on) is counted apart, not a fail. A blocked spot is logged, the
 ##     player is put on the next point of the route, and the walk goes on, so one run finds every such spot.
 ## Prints TEST lines and writes DIR/<route>.json.
 
@@ -51,7 +52,7 @@ func _walk(name: String, route: Dictionary) -> int:
 	for i in range(0, route.p.size(), 2):
 		pts.append(Vector3(route.p[i], 0.0, route.p[i + 1]))
 	var strip := float(main._args.get("strip", "0"))
-	var res := {"route": name, "metres": 0.0, "falls": [], "holes": [], "blocked": [], "y_min": INF, "y_max": -INF, "seconds": 0.0, "frames": 0}
+	var res := {"route": name, "metres": 0.0, "falls": [], "holes": [], "blocked": [], "held": [], "y_min": INF, "y_max": -INF, "seconds": 0.0, "frames": 0}
 	var falls0: int = player.falls.size()
 	player.global_position = pts[0] + Vector3(0, 0.3, 0)
 	player.velocity = Vector3.ZERO
@@ -93,8 +94,15 @@ func _walk(name: String, route: Dictionary) -> int:
 		else:
 			stuck += dt
 			if stuck > 6.0:
-				res.blocked.append({"at": [snappedf(p.x, 0.1), snappedf(p.y, 0.1), snappedf(p.z, 0.1)], "toward": [pts[i].x, pts[i].z], "left": snappedf(d, 0.1)})
-				print("BLOCKED on %s at (%.1f, %.1f), %.1f m short of point %d" % [name, p.x, p.z, d, i])
+				var spot := {"at": [snappedf(p.x, 0.1), snappedf(p.y, 0.1), snappedf(p.z, 0.1)], "toward": [pts[i].x, pts[i].z], "left": snappedf(d, 0.1)}
+				if _moving_thing_ahead(p, to / d):
+					# stage 4: a vehicle standing at a light, or a person, is in the way (the walk pushes straight on
+					# where a player would step round). Not a fault of the map: counted apart, the walk goes on.
+					res.held.append(spot)
+					print("HELD by traffic on %s at (%.1f, %.1f)" % [name, p.x, p.z])
+				else:
+					res.blocked.append(spot)
+					print("BLOCKED on %s at (%.1f, %.1f), %.1f m short of point %d" % [name, p.x, p.z, d, i])
 				player.global_position = pts[i] + Vector3(0, 0.3, 0)
 				await _settle(pts[i])
 				last = player.global_position
@@ -129,10 +137,25 @@ func _walk(name: String, route: Dictionary) -> int:
 	var f := FileAccess.open(_abs(out_dir) + "/%s.json" % name, FileAccess.WRITE)
 	f.store_string(JSON.stringify(res, "\t"))
 	f.close()
-	print("TEST walk %s: %s  %.0f m in %.0f s game time; falls %d, holes %d, blocked %d, feet y %.2f to %.2f%s" % [
-		name, "PASS" if fails == 0 else "FAIL", walked, sim_t, res.falls.size(), res.holes.size(), res.blocked.size(), res.y_min, res.y_max,
+	print("TEST walk %s: %s  %.0f m in %.0f s game time; falls %d, holes %d, blocked %d, held by traffic %d, feet y %.2f to %.2f%s" % [
+		name, "PASS" if fails == 0 else "FAIL", walked, sim_t, res.falls.size(), res.holes.size(), res.blocked.size(), res.held.size(), res.y_min, res.y_max,
 		("; %d frames saved" % shots) if shots > 0 else ""])
 	return fails
+
+
+## Whether what holds the player up is a vehicle (the traffic's moving bodies) or a person (the crowd's bodies), not
+## the map: rays ahead and to both sides at knee, waist and chest height.
+func _moving_thing_ahead(p: Vector3, dir: Vector3) -> bool:
+	var space := player.get_world_3d().direct_space_state
+	for yaw in [0.0, 0.6, -0.6, 1.2, -1.2]:
+		var d := dir.rotated(Vector3.UP, yaw)
+		for h in [0.4, 0.9, 1.4]:
+			var q := PhysicsRayQueryParameters3D.create(p + Vector3(0, h, 0), p + Vector3(0, h, 0) + d * 2.0, MASK)
+			q.exclude = [player.get_rid()]
+			var hit := space.intersect_ray(q)
+			if not hit.is_empty() and (hit.collider is AnimatableBody3D or hit.collider is CharacterBody3D or (hit.collider is CollisionObject3D and (hit.collider.collision_layer & 32) != 0)):
+				return true
+	return false
 
 
 ## Wait until the ground under p has streamed in and the player stands on it.

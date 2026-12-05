@@ -8,6 +8,10 @@ extends Node
 ##   - Lake Erie: the water, its ice in winter and the cut ground plane (lake.gd).
 ##   - Street life (stage 4): traffic and buses (street_traffic.gd), people on foot (street_crowd.gd) and the rapid
 ##     transit trains (street_rail.gd), all on scripts/downtown/street.res. --dt-street=off leaves them out.
+##   - Walk-in interiors (stage 4: world/chunks/in_DT_*.scn): a downtown building's collision is cut into pieces
+##     where an interior stands (tools/downtown/shells.gd: CollisionShape3D "Shell_<n>" with meta "interiors"), and
+##     a piece is off while one of its interiors is loaded. scripts/world/interiors.gd does the same for the campus
+##     tiles; everything else about walking in (zones, doors, hours) is that script's, unchanged.
 
 const MinimapDt := preload("res://scripts/downtown/minimap_dt.gd")
 const Lake := preload("res://scripts/downtown/lake.gd")
@@ -22,6 +26,7 @@ var street_crowd: Node
 var street_rail: Node
 var _shop_mat: ShaderMaterial
 var _shop_t := 0.0
+var _shells_dirty := true
 
 
 func setup(m: Node) -> void:
@@ -39,6 +44,8 @@ func setup(m: Node) -> void:
 	lake.name = "Lake"
 	add_child(lake)
 	lake.setup(main)
+	main.streamer.chunk_loaded.connect(func(_id): _shells_dirty = true)
+	main.streamer.chunk_unloaded.connect(func(_id): _shells_dirty = true)
 	if String(main._args.get("dt-street", "")) != "off" and ResourceLoader.exists(STREET):
 		_street.call_deferred()
 
@@ -67,7 +74,31 @@ func _street() -> void:
 			street_crowd.force_hour = float(main._args["crowds-hour"])
 
 
+## Shell pieces of the downtown chunks are off while an interior that replaces them is loaded.
+func _shells() -> void:
+	var loaded: Dictionary = main.streamer.loaded
+	for id in loaded:
+		if not String(id).begins_with("dt_"):
+			continue
+		var body: Node = loaded[id].get_node_or_null("Collision")
+		if body == null or body.get_child_count() < 2:
+			continue
+		for cs in body.get_children():
+			if not cs.has_meta("interiors"):
+				continue
+			var off := false
+			for w in cs.get_meta("interiors"):
+				if loaded.has(w):
+					off = true
+					break
+			if cs.disabled != off:
+				cs.disabled = off
+
+
 func _process(dt: float) -> void:
+	if _shells_dirty:
+		_shells_dirty = false
+		_shells()
 	# The shop windows' clock (scripts/downtown/shop_window.gdshader): lights on in each shop's opening hours.
 	_shop_t -= dt
 	if _shop_t <= 0.0:

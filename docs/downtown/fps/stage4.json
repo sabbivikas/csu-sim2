@@ -1,0 +1,452 @@
+[
+ {
+  "name": "campus_spawn",
+  "at": [
+   -3.2,
+   66.5
+  ],
+  "playable_s": 6.8,
+  "fps": 60.1,
+  "worst_ms": 18.8,
+  "draw_calls": 733,
+  "primitives": 979320,
+  "chunks": 105,
+  "fps_4x": 35.5,
+  "worst_ms_4x": 67.1
+ },
+ {
+  "name": "euclid_seam",
+  "at": [
+   -1040,
+   268
+  ],
+  "playable_s": 5.6,
+  "fps": 60.1,
+  "worst_ms": 18.8,
+  "draw_calls": 631,
+  "primitives": 605917,
+  "chunks": 100,
+  "fps_4x": 34.9,
+  "worst_ms_4x": 67.6
+ },
+ {
+  "name": "playhouse_square",
+  "at": [
+   -470,
+   168
+  ],
+  "playable_s": 6.55,
+  "fps": 60.1,
+  "worst_ms": 18.8,
+  "draw_calls": 604,
+  "primitives": 493777,
+  "chunks": 107,
+  "fps_4x": 36.7,
+  "worst_ms_4x": 66.8
+ },
+ {
+  "name": "euclid_e9",
+  "at": [
+   -1201,
+   299
+  ],
+  "playable_s": 5.56,
+  "fps": 60.1,
+  "worst_ms": 18.7,
+  "draw_calls": 650,
+  "primitives": 765260,
+  "chunks": 99,
+  "fps_4x": 37,
+  "worst_ms_4x": 51.2
+ },
+ {
+  "name": "east_4th",
+  "at": [
+   -1250,
+   350
+  ],
+  "playable_s": 5.44,
+  "fps": 60.1,
+  "worst_ms": 18.6,
+  "draw_calls": 526,
+  "primitives": 663689,
+  "chunks": 97,
+  "fps_4x": 39.1,
+  "worst_ms_4x": 51.9
+ },
+ {
+  "name": "public_square",
+  "at": [
+   -1541,
+   314
+  ],
+  "playable_s": 5.66,
+  "fps": 60.1,
+  "worst_ms": 18.8,
+  "draw_calls": 634,
+  "primitives": 1575483,
+  "chunks": 92,
+  "fps_4x": 37.3,
+  "worst_ms_4x": 51.9
+ },
+ {
+  "name": "public_square_north",
+  "at": [
+   -1541,
+   340
+  ],
+  "playable_s": 5.61,
+  "fps": 60.1,
+  "worst_ms": 18.7,
+  "draw_calls": 829,
+  "primitives": 1884899,
+  "chunks": 92,
+  "fps_4x": 33.2,
+  "worst_ms_4x": 50.9
+ },
+ {
+  "name": "tower_city",
+  "at": [
+   -1557,
+   438
+  ],
+  "playable_s": 5.4,
+  "fps": 60.1,
+  "worst_ms": 18.7,
+  "draw_calls": 577,
+  "primitives": 1071659,
+  "chunks": 90,
+  "fps_4x": 37.9,
+  "worst_ms_4x": 50.1
+ },
+ {
+  "name": "gateway",
+  "at": [
+   -1129,
+   487
+  ],
+  "playable_s": 5.41,
+  "fps": 60.1,
+  "worst_ms": 18.6,
+  "draw_calls": 447,
+  "primitives": 602832,
+  "chunks": 96,
+  "fps_4x": 43.2,
+  "worst_ms_4x": 51.6
+ },
+ {
+  "name": "mall",
+  "at": [
+   -1522,
+   -65
+  ],
+  "playable_s": 5.44,
+  "fps": 60.1,
+  "worst_ms": 18.5,
+  "draw_calls": 790,
+  "primitives": 1643186,
+  "chunks": 93,
+  "fps_4x": 38.5,
+  "worst_ms_4x": 51.6
+ },
+ {
+  "name": "e9_lakefront",
+  "at": [
+   -1424,
+   -406
+  ],
+  "playable_s": 5.37,
+  "fps": 60.1,
+  "worst_ms": 18.7,
+  "draw_calls": 538,
+  "primitives": 869994,
+  "chunks": 89,
+  "fps_4x": 42.3,
+  "worst_ms_4x": 51.6
+ },
+ {
+  "name": "rock_hall",
+  "at": [
+   -1640,
+   -560
+  ],
+  "playable_s": 5.17,
+  "fps": 60.1,
+  "worst_ms": 18.5,
+  "draw_calls": 457,
+  "primitives": 1073852,
+  "chunks": 85,
+  "fps_4x": 43.4,
+  "worst_ms_4x": 50
+ },
+ {
+  "name": "harbor",
+  "at": [
+   -1698,
+   -816
+  ],
+  "playable_s": 5.2,
+  "fps": 60.1,
+  "worst_ms": 18.7,
+  "draw_calls": 436,
+  "primitives": 634712,
+  "chunks": 77,
+  "fps_4x": 44.9,
+  "worst_ms_4x": 49.3
+ },
+ {
+  "name": "voinovich",
+  "at": [
+   -1800,
+   -905
+  ],
+  "playable_s": 5.23,
+  "fps": 60.1,
+  "worst_ms": 18.6,
+  "draw_calls": 506,
+  "primitives": 971305,
+  "chunks": 69,
+  "fps_4x": 41.3,
+  "worst_ms_4x": 49.9
+ },
+ {
+  "name": "stadium",
+  "at": [
+   -1895,
+   -343
+  ],
+  "playable_s": 5.47,
+  "fps": 60.1,
+  "worst_ms": 18.7,
+  "draw_calls": 329,
+  "primitives": 559179,
+  "chunks": 79,
+  "fps_4x": 47.5,
+  "worst_ms_4x": 35.4
+ },
+ {
+  "name": "warehouse",
+  "at": [
+   -1900,
+   150
+  ],
+  "playable_s": 5.74,
+  "fps": 60.1,
+  "worst_ms": 18.5,
+  "draw_calls": 743,
+  "primitives": 1386937,
+  "chunks": 78,
+  "fps_4x": 35.7,
+  "worst_ms_4x": 50.6
+ },
+ {
+  "name": "progressive_field",
+  "at": [
+   -816,
+   928
+  ],
+  "playable_s": 5.14,
+  "fps": 60.1,
+  "worst_ms": 18.8,
+  "draw_calls": 741,
+  "primitives": 1018878,
+  "chunks": 87,
+  "fps_4x": 34.6,
+  "worst_ms_4x": 65.4
+ },
+ {
+  "name": "science_center",
+  "at": [
+   -1760,
+   -440
+  ],
+  "playable_s": 5.25,
+  "fps": 60.1,
+  "worst_ms": 18.7,
+  "draw_calls": 511,
+  "primitives": 1138801,
+  "chunks": 82,
+  "fps_4x": 42.2,
+  "worst_ms_4x": 51
+ },
+ {
+  "name": "superior_library",
+  "at": [
+   -1359,
+   205
+  ],
+  "playable_s": 5.81,
+  "fps": 60.1,
+  "worst_ms": 18.5,
+  "draw_calls": 688,
+  "primitives": 1123792,
+  "chunks": 96,
+  "fps_4x": 35.9,
+  "worst_ms_4x": 66.5
+ },
+ {
+  "name": "lake_open",
+  "at": [
+   -1710,
+   -880
+  ],
+  "playable_s": 4.95,
+  "fps": 60.1,
+  "worst_ms": 18.5,
+  "draw_calls": 206,
+  "primitives": 596574,
+  "chunks": 74,
+  "fps_4x": 47.6,
+  "worst_ms_4x": 51.9
+ },
+ {
+  "name": "harbor_mather",
+  "at": [
+   -1820,
+   -700
+  ],
+  "playable_s": 5.2,
+  "fps": 60.1,
+  "worst_ms": 18.5,
+  "draw_calls": 277,
+  "primitives": 638742,
+  "chunks": 79,
+  "fps_4x": 47.2,
+  "worst_ms_4x": 50
+ },
+ {
+  "name": "euclid_shops",
+  "at": [
+   -1385,
+   322
+  ],
+  "playable_s": 5.96,
+  "fps": 60.1,
+  "worst_ms": 18.7,
+  "draw_calls": 757,
+  "primitives": 639748,
+  "chunks": 100,
+  "fps_4x": 32.9,
+  "worst_ms_4x": 51.3
+ },
+ {
+  "name": "east_4th_dinner",
+  "at": [
+   -1257,
+   335
+  ],
+  "playable_s": 5.66,
+  "fps": 60.1,
+  "worst_ms": 18.6,
+  "draw_calls": 520,
+  "primitives": 636813,
+  "chunks": 95,
+  "fps_4x": 41.2,
+  "worst_ms_4x": 52
+ },
+ {
+  "name": "public_square_rush",
+  "at": [
+   -1541,
+   314
+  ],
+  "playable_s": 5.8,
+  "fps": 59.9,
+  "worst_ms": 33.7,
+  "draw_calls": 634,
+  "primitives": 1620029,
+  "chunks": 93,
+  "fps_4x": 33.6,
+  "worst_ms_4x": 52
+ },
+ {
+  "name": "stadium_game_day",
+  "at": [
+   -1960,
+   -150
+  ],
+  "playable_s": 5.78,
+  "fps": 60.1,
+  "worst_ms": 18.7,
+  "draw_calls": 428,
+  "primitives": 625820,
+  "chunks": 71,
+  "fps_4x": 41.2,
+  "worst_ms_4x": 51.2
+ },
+ {
+  "name": "prospect_shops",
+  "at": [
+   -1010,
+   418
+  ],
+  "playable_s": 5.69,
+  "fps": 60.1,
+  "worst_ms": 18.7,
+  "draw_calls": 630,
+  "primitives": 615179,
+  "chunks": 95,
+  "fps_4x": 36.6,
+  "worst_ms_4x": 65.7
+ },
+ {
+  "name": "in_butcher_brewer",
+  "at": [
+   -1240.85,
+   370.09
+  ],
+  "playable_s": 5.8,
+  "fps": 60,
+  "worst_ms": 18.8,
+  "draw_calls": 41,
+  "primitives": 23588,
+  "chunks": 97,
+  "fps_4x": 60,
+  "worst_ms_4x": 33.7
+ },
+ {
+  "name": "in_cordelia",
+  "at": [
+   -1250.1,
+   403.72
+  ],
+  "playable_s": 5.41,
+  "fps": 60.1,
+  "worst_ms": 18.5,
+  "draw_calls": 32,
+  "primitives": 25920,
+  "chunks": 98,
+  "fps_4x": 60,
+  "worst_ms_4x": 32.8
+ },
+ {
+  "name": "in_arcade",
+  "at": [
+   -1287,
+   229.5
+  ],
+  "playable_s": 5.56,
+  "fps": 60.1,
+  "worst_ms": 18.7,
+  "draw_calls": 40,
+  "primitives": 73835,
+  "chunks": 97,
+  "fps_4x": 57.9,
+  "worst_ms_4x": 50.6
+ },
+ {
+  "name": "in_tower_city",
+  "at": [
+   -1572.5,
+   609
+  ],
+  "playable_s": 6.81,
+  "fps": 60.1,
+  "worst_ms": 18.7,
+  "draw_calls": 185,
+  "primitives": 414062,
+  "chunks": 86,
+  "fps_4x": 52.4,
+  "worst_ms_4x": 49.9
+ }
+]

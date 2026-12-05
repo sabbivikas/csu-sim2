@@ -247,5 +247,122 @@
    -754
   ],
   "note": "North Coast Harbor's quay, across the water to the Mather (stage 3 water and mirror)"
+ },
+ {
+  "name": "euclid_shops",
+  "at": [
+   -1385,
+   322
+  ],
+  "look": [
+   -1200,
+   300
+  ],
+  "note": "stage 4: Euclid Avenue's shop fronts, the East 2nd Street HealthLine station, lunch-hour walkers and traffic"
+ },
+ {
+  "name": "east_4th_dinner",
+  "at": [
+   -1257,
+   335
+  ],
+  "look": [
+   -1235,
+   520
+  ],
+  "time": "2026-12-04T19:00",
+  "note": "stage 4: East 4th Street on a Friday evening, shop windows lit"
+ },
+ {
+  "name": "public_square_rush",
+  "at": [
+   -1541,
+   314
+  ],
+  "look": [
+   -1576,
+   453
+  ],
+  "time": "2026-12-08T17:15",
+  "note": "stage 4: Public Square in the evening rush: buses on Superior, most walkers and cars"
+ },
+ {
+  "name": "stadium_game_day",
+  "at": [
+   -1960,
+   -150
+  ],
+  "look": [
+   -2020,
+   -230
+  ],
+  "time": "2026-12-06T12:15",
+  "note": "stage 4: West 3rd station before a Browns game: Waterfront Line trains and the crowd"
+ },
+ {
+  "name": "prospect_shops",
+  "at": [
+   -1010,
+   418
+  ],
+  "look": [
+   -1200,
+   445
+  ],
+  "note": "stage 4: Prospect Avenue's fronts, looking west"
+ },
+ {
+  "name": "in_butcher_brewer",
+  "at": [
+   -1240.85,
+   370.09
+  ],
+  "look": [
+   -1213.0,
+   364.53
+  ],
+  "inside": 0.0,
+  "time": "2026-12-04T19:00",
+  "note": "stage 4, indoors: Butcher and the Brewer's hall from inside the door, a Friday evening"
+ },
+ {
+  "name": "in_cordelia",
+  "at": [
+   -1250.1,
+   403.72
+  ],
+  "look": [
+   -1264.46,
+   405.87
+  ],
+  "inside": 0.0,
+  "time": "2026-12-04T19:00",
+  "note": "stage 4, indoors: Cordelia's bar room, a Friday evening"
+ },
+ {
+  "name": "in_arcade",
+  "at": [
+   -1287.0,
+   229.5
+  ],
+  "look": [
+   -1262.0,
+   276.0
+  ],
+  "inside": 0.0,
+  "note": "stage 4, indoors: the Arcade's hall of shops on level 1, looking towards the grand stair and Euclid"
+ },
+ {
+  "name": "in_tower_city",
+  "at": [
+   -1572.5,
+   609.0
+  ],
+  "look": [
+   -1569.6,
+   573.9
+  ],
+  "inside": 0.0,
+  "note": "stage 4, indoors: Tower City's Skylight Concourse from the south end, looking north to the stair and the glass wall (the outdoors is drawn through it)"
  }
 ]

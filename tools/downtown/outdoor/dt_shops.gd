@@ -42,7 +42,7 @@ const SKIP := ["tower_city_center", "the_arcade", "society_for_savings", "rebol"
 ## Names already put up by a landmark module (tools/downtown/landmarks/east_4th.gd): the front, without a second sign.
 const NAMED := ["cle_clothing", "corner_alley", "flannery"]
 ## A door moved to where a walk-in interior's door is (tools/downtown/interiors/east_4th.gd): id part -> [x, z].
-const DOOR_AT := {}
+const DOOR_AT := {"butcher_and_the_brewer": [-1242.3, 371.0], "cordelia": [-1247.5, 408.9]}
 ## Places with a walk-in interior (tools/downtown/interiors/): no glass in the doorway.
 const WALK_IN := ["butcher_and_the_brewer", "cordelia"]
 
@@ -237,7 +237,8 @@ func _front(o, f: Dictionary, rx: RegEx, sign_rx: RegEx) -> bool:
 		state = 3
 		band = 0x8a857c
 	var wide := kind in ["hotel", "venue", "bank"]
-	var dw := 1.9 if wide else 1.05
+	var walk: bool = WALK_IN.any(func(x): return id.contains(x))      # its doorway stands open: no leaf, no handle
+	var dw := 1.9 if wide or walk else 1.05
 
 	var at := func(x: float, y: float, z: float) -> Vector3: return c0 + B * Vector3(x, y, z)
 	k.add_box(at.call(0, 0.225, 0.07), Vector3(hw, 0.225, 0.07), 0x3a3c3f, B)                     # bulkhead
@@ -245,9 +246,10 @@ func _front(o, f: Dictionary, rx: RegEx, sign_rx: RegEx) -> bool:
 		k.add_box(at.call(e * (hw - 0.09), 1.72, 0.08), Vector3(0.09, 1.28, 0.08), FRAME, B)       # end posts
 		k.add_box(at.call(xd + e * dw * 0.5, 1.24, 0.09), Vector3(0.035, 1.2, 0.045), FRAME, B)     # door posts
 	k.add_box(at.call(xd, 2.42, 0.09), Vector3(dw * 0.5 + 0.035, 0.035, 0.045), FRAME, B)         # door head
-	if wide:
+	if wide and not walk:
 		k.add_box(at.call(xd, 1.24, 0.09), Vector3(0.025, 1.2, 0.04), FRAME, B)                    # the pair's meeting stile
-	k.add_box(at.call(xd + dw * 0.5 - 0.18, 1.05, 0.13), Vector3(0.02, 0.16, 0.02), 0xb9b4a6, B)   # handle
+	if not walk:
+		k.add_box(at.call(xd + dw * 0.5 - 0.18, 1.05, 0.13), Vector3(0.02, 0.16, 0.02), 0xb9b4a6, B)   # handle
 	k.add_box(at.call(0, 3.36, 0.09), Vector3(hw, 0.36, 0.09), band, B)                            # sign band
 	k.add_box(at.call(0, 3.77, 0.11), Vector3(hw + 0.05, 0.05, 0.13), 0x4a4d50, B)                 # cornice
 	k.add_box(at.call(0, 3.02, 0.08), Vector3(hw, 0.035, 0.07), FRAME, B)                          # window head
@@ -259,7 +261,7 @@ func _front(o, f: Dictionary, rx: RegEx, sign_rx: RegEx) -> bool:
 	_glass(c0, B, -hw + 0.18, xd - dw * 0.5, 0.45, 2.99, hw, W, code, hc)
 	_glass(c0, B, xd + dw * 0.5, hw - 0.18, 0.45, 2.99, hw, W, code, hc)
 	_glass(c0, B, xd - dw * 0.5, xd + dw * 0.5, 2.45, 2.99, hw, W, code, hc)
-	if not WALK_IN.any(func(x): return id.contains(x)):      # a walk-in place's doorway stands open
+	if not walk:                                              # a walk-in place's doorway stands open
 		_glass(c0, B, xd - dw * 0.5, xd + dw * 0.5, 0.05, 2.39, hw, W, code, hc)
 
 	# awning or canopy

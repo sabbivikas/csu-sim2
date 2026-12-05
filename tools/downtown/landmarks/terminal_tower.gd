@@ -98,12 +98,12 @@ func _box(a0: float, a1: float, y0: float, y1: float, b0: float, b1: float, colo
 
 ## A dark arched opening drawn on a wall: c is its bottom centre on the wall, `right` runs along the wall, `out` is
 ## the wall's outward direction. w wide, h high to the crown of the arch.
-func _arch(c: Vector3, right: Vector3, out: Vector3, w: float, h: float, colour, glow := 0.0, off := 0.1) -> void:
+func _arch(c: Vector3, right: Vector3, out: Vector3, w: float, h: float, colour, glow := 0.0, off := 0.1, from := 0.0) -> void:
 	var r := w * 0.5
 	var hs := h - r
 	var o := c + out * off
 	var up := Vector3.UP
-	_lm.prop.add_quad(o - right * r, o + right * r, o + right * r + up * hs, o - right * r + up * hs, colour, glow, 1.0, out)
+	_lm.prop.add_quad(o - right * r + up * from, o + right * r + up * from, o + right * r + up * hs, o - right * r + up * hs, colour, glow, 1.0, out)
 	var cc := o + up * hs
 	for i in 6:
 		var t0 := PI * i / 6.0
@@ -240,13 +240,20 @@ func build(lm: LM) -> void:
 	lm.label = 2
 	for i in 5:
 		var a := (i - 2) * 7.0
-		_arch(_p3(a, 0.0, 28.9), u3, n3, 4.6, 11.0, GLAZE, 0.25)
+		# The middle arch is the way in (stage 4: the walk-in tower passage, tools/downtown/interiors/tower_city.gd):
+		# nothing drawn below the transom, the doors folded back against the jambs.
+		var way_in := i == 2
+		_arch(_p3(a, 0.0, 28.9), u3, n3, 4.6, 11.0, GLAZE, 0.25, 0.1, 3.5 if way_in else 0.0)
 		for k in 3:                                                               # the bronze window grille
 			_box(a - 1.21 + k * 1.15, a - 1.09 + k * 1.15, 3.5, 10.2 if k == 1 else 9.6, 28.9, 29.06, 0x5c4a28)
 		for y in [5.6, 7.7]:
 			_box(a - 2.3, a + 2.3, y - 0.06, y + 0.06, 28.9, 29.06, 0x5c4a28)
-		_box(a - 2.1, a + 2.1, 0.0, 3.2, 28.85, 29.08, BRONZE)                  # the doors, shut
 		_box(a - 2.3, a + 2.3, 3.2, 3.5, 28.85, 29.15, 0x6f5a30)
+		if way_in:
+			for e in [-1.0, 1.0]:                                                 # the doors, open
+				_box(a + e * 2.24, a + e * 2.3, 0.0, 3.2, 29.08, 30.0, BRONZE)
+			continue
+		_box(a - 2.1, a + 2.1, 0.0, 3.2, 28.85, 29.08, BRONZE)                  # the doors, shut
 		for k in 3:
 			_box(a - 1.08 + k * 1.05, a - 1.02 + k * 1.05, 0.0, 3.2, 28.85, 29.11, 0x4a3c20)
 	for i in 6:
