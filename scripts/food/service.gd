@@ -70,9 +70,6 @@ func _process(dt: float) -> void:
 		var distance := Vector2(delta.x,delta.z).length()
 		var chunk: String = a[2]
 		var parent: Node3D = main if chunk == "" else main.streamer.loaded.get(chunk)
-		if venue == Barrio.VENUE and parent != null:
-			parent = parent.get_node_or_null("F1")
-			if parent != null and distance <= 42.0: Barrio.install(parent)
 		var exists := is_instance_valid(displays.get(venue))
 		if parent == null or distance > 42.0:
 			if exists:
