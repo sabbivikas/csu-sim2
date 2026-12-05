@@ -220,7 +220,7 @@ static func _body(b: Builder, l: Dictionary) -> void:
 		_shoes(b, l)
 	var masked := Pieces.placeholder(l)
 	if not masked:
-		if l.hat == "niqab" and Clothing.meshes.has("hat-niqab"): # wardrobe2
+		if l.hat == "niqab": # wardrobe2: also protects the interval between the two downloads.
 			# The aperture has its own eye band. A facial likeness is never built beneath it.
 			b.oval(Anim.HEAD,SLOT_SKIN,0,1.655,.062,.084,.020,.047,10)
 			for sign_x in [-1,1]:
