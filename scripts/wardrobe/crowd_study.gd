@@ -32,12 +32,14 @@ func setup(place: String) -> void:
 		if rec:
 			var x := 291.0 - (i / 2) * 1.15
 			if i == 8: # wardrobe2: separate the two central silhouettes along the corridor.
-				x += .42
+				x += .75
 			p = Vector3(x, 4.60, -118.8 + (x - 223.0) * 0.131 + (i % 2 - 0.5) * 1.05)
 		else:
 			p = Vector3(-24.2 + (i % 20) * 1.38 + rng.randf_range(-0.16, 0.16), 0.05, -35.0 + (i / 20) * 1.8)
 			if i == 16: # Step clear of the tree trunk in the back row.
 				p.z -= 1.8
+			if i == 33: # wardrobe2: keep the moving silhouette clear of the tree at every pose.
+				p.x += .65
 		points.append(p)
 		var look := Crowd.wardrobe_look(423 + i, "rec" if rec else "")
 		crowd.add(

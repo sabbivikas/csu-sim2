@@ -157,7 +157,12 @@ static func append(b, look: Dictionary, group: String, override_id := "") -> boo
 	var key := group + "-" + id
 	if not fetch(key):
 		return false
-	var r: Dictionary = meshes[key][b.lod]
+	# wardrobe2: the instanced middle tier keeps its sculpted face and upper
+	# garment. Its hair, shoes and carried accessories use the silhouette mesh.
+	var level: int = b.lod
+	if b.instanced and group in ["hair", "bag", "shoes", "audio", "wrist", "neckwear", "glasses"]:
+		level = 1
+	var r: Dictionary = meshes[key][level]
 	b.modeled[key] = true
 	var hem: float = HEMS.get(look.top, .94)
 	var inner: String = look.get("innerTop", "")
