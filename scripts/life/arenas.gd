@@ -294,15 +294,20 @@ func _enter_gate() -> void:
 	if not life.has_ticket(id,g.id):
 		var office: Office = offices[id]
 		var meters := roundi(office.global_position.distance_to(main.player.global_position))
-		_feedback("A ticket is required · %s (%d m) or Phone" % [office.data.label,meters])
+		_feedback("Welcome! A ticket for this game is required · %s (%d m) or Phone" % [office.data.label,meters])
 		return
 	life.purchases.open_gate_wallet(id,g.id,"Gate attendant")
 
 func _scan(id: String, eid: String) -> void:
-	if arena or _nearest_gate() != id: return
+	if not life.purchases.screening.consume(id, eid): return
+	if arena or _nearest_gate() != id:
+		_feedback("Please show this pass at the matching stadium gate.")
+		return
 	var now := int(Clock.unix())
 	var g: Dictionary = life.game_at(id,now)
-	if g.get("id","") != eid or not life.has_ticket(id,eid): return
+	if g.get("id","") != eid or not life.has_ticket(id,eid):
+		_feedback("Please bring a ticket for the home game admitting now.")
+		return
 	section = life.purchases.ticket_section(id,g.id)
 	var rows := Shelf.rows(id,g.id,true,now)
 	if section=="": return
@@ -335,7 +340,7 @@ func _scan(id: String, eid: String) -> void:
 			mesh.layers |= Bowl.LAYER
 			_avatar_meshes.append(mesh)
 	_place(arena.to_global(arena.anchors.concourse),arena.rotation.y+1.97)
-	_feedback("Scan accepted · show the usher your "+arena.sections[section].label+" ticket")
+	_feedback("Scan accepted · bag check complete · show the usher your "+arena.sections[section].label+" ticket")
 
 func _place(pos: Vector3, yaw: float) -> void:
 	main.player.stand()

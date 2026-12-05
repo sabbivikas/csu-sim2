@@ -107,7 +107,15 @@ func scan() -> bool:
 	move_to_gate("rocket")
 	await create_timer(0.4).timeout
 	arenas.use.pressed.emit()
-	if not check(shop.screen == "gate" and shop.panel.visible, "mobile pass at scanner"): return false
+	if not check(shop.screen == "gate" and shop.panel.visible and shop.screening.is_visible_in_tree(), "mobile pass and screening at scanner"): return false
+	if not check(shop.greeting.text == shop.screening.GREETING and arenas.admitted == "", "attendant greets before entry"): return false
+	await picture("04-bag-check")
+	shop.gate_presented.emit("rocket", EVENT)
+	if not check(arenas.admitted == "", "a matching ticket alone cannot skip screening"): return false
+	shop.close.pressed.emit()
+	shop.gate_presented.emit("rocket", EVENT)
+	if not check(arenas.admitted == "" and not shop.screening.confirm("rocket", EVENT), "stepping away cancels screening"): return false
+	arenas.use.pressed.emit()
 	# Simulate leaving the scanner while the wallet is open. Presentation rechecks the actual gate.
 	move_to_gate("guardians")
 	var show := control("Show ticket")
@@ -118,6 +126,9 @@ func scan() -> bool:
 	await create_timer(0.4).timeout
 	arenas.use.pressed.emit()
 	if not check(shop.panel.visible and shop.selected_event == EVENT, "correct event at correct gate"): return false
+	if not await until(func(): return shop.greeting.text == shop.screening.READY, "attendant confirms the bag check"): return false
+	shop.gate_presented.emit("rocket", EVENT)
+	if not check(arenas.admitted == "" and shop.panel.visible, "screening alone cannot admit"): return false
 	await picture("04-scanner")
 	if not check(shop.panel.visible and control("Show ticket").is_visible_in_tree(), "visible mobile pass"): return false
 	control("Show ticket").pressed.emit()

@@ -16,6 +16,7 @@ var economy: Node
 var phone := Button.new()
 var heading := Label.new()
 var greeting := Label.new()
+var screening := preload("res://scripts/life/sports/gate_screening.gd").new()
 var nav := Button.new()
 var scroll := ScrollContainer.new()
 var screen := ""
@@ -92,6 +93,9 @@ func setup(game: Node, service: Node) -> void:
 	heading.add_theme_color_override("font_color", UI.ACCENT)
 	context.add_child(heading)
 	context.add_child(greeting)
+	context.add_child(screening)
+	screening.hide()
+	screening.ready_to_present.connect(func(): greeting.text = screening.READY)
 	context.add_child(balance)
 	context.add_child(games)
 	games.fit_to_longest_item = false
@@ -152,6 +156,7 @@ func open_gate_wallet(id: String, event: String, seller_name := "") -> void:
 	if panel.visible or id == "rockhall":
 		return
 	screen = "gate"
+	screening.begin(id, event)
 	venue = id
 	selected_event = event
 	seller = {"seller": seller_name}
@@ -160,11 +165,11 @@ func open_gate_wallet(id: String, event: String, seller_name := "") -> void:
 	_show()
 
 func _present_ticket() -> void:
-	if screen == "gate" and has_ticket(venue, selected_event):
+	if panel.visible and screen == "gate" and has_ticket(venue, selected_event) and screening.confirm(venue, selected_event):
 		var id := venue
 		var event := selected_event
-		panel.hide()
 		gate_presented.emit(id, event)
+		panel.hide()
 
 func has_ticket(id: String, event_id: String) -> bool:
 	return ticket_section(id, event_id) != ""
@@ -261,6 +266,7 @@ func _fit_panel() -> void:
 		background.bg_color = Color("#102a24")
 		surface.add_theme_stylebox_override("panel", background)
 		heading.add_theme_font_size_override("font_size", roundi(22 * factor))
+		screening.custom_minimum_size.y = 44 * factor
 		layout.add_theme_constant_override("separation", roundi(6 * factor))
 		column.add_theme_constant_override("separation", roundi(6 * factor))
 		body.add_theme_constant_override("separation", roundi(16 * factor))
@@ -276,11 +282,12 @@ func _fit_panel() -> void:
 			column.move_child(context, 0)
 		scroll.scroll_vertical = 0
 		context_scroll.scroll_vertical = 0
-	var limit := Vector2(850 if wide else 500, 355 if screen == "gate" else 556)
+	var limit := Vector2(850 if wide else 500, 420 if screen == "gate" else 556)
 	surface.size = (available - Vector2(16, 12)).min(limit) * factor
 	surface.position = ((panel.size - surface.size) * 0.5).round()
 
 func _closed() -> void:
+	screening.cancel()
 	active_order = ""
 	receipt_shown = false
 	UI.hold(main, "life_checkout", false)
@@ -354,7 +361,7 @@ func _wallet() -> void:
 		heading.text = str(seller.get("seller", "Gate attendant"))
 		if heading.text == "":
 			heading.text = "Gate attendant"
-		greeting.text = "Please show your mobile ticket."
+		greeting.text = screening.READY if screening.progress == 1.0 else screening.GREETING
 		if has_ticket(venue, selected_event):
 			_ticket_card(venue, selected_event)
 			_choice("Show ticket", _present_ticket)
@@ -385,6 +392,7 @@ func _render() -> void:
 	nav.visible = screen == "sale" and channel == "phone"
 	notice.visible = notice.text != ""
 	greeting.visible = true
+	screening.visible = screen == "gate"
 	if screen != "sale":
 		_wallet()
 		return
@@ -555,7 +563,10 @@ func _result(action: String, ok: bool, err: String, _state: Dictionary) -> void:
 		_render()
 
 func stats() -> Dictionary:
-	return {"screen": screen if panel.visible else "", "channel": channel, "venue": venue if panel.visible else "", "room": ("kiosk" if ticket else "concessions") if panel.visible else "",
+	var gate_step := ""
+	if screen == "gate" and panel.visible:
+		gate_step = "awaiting_ticket" if screening.progress == 1.0 else "bag_check"
+	return {"screen": screen if panel.visible else "", "screening": gate_step, "channel": channel, "venue": venue if panel.visible else "", "room": ("kiosk" if ticket else "concessions") if panel.visible else "",
 		"open": panel.visible, "event_id": selected_event, "section": ticket_section(venue, selected_event),
 		"balance_cents": economy.money() if economy else 0, "pending": not pending.is_empty() or not journal.entry.is_empty(),
 		"completed": completed, "message": notice.text, "mode": economy.mode if economy else ""}

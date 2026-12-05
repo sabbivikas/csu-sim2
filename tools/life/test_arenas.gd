@@ -18,6 +18,8 @@ class Service extends Node:
 	signal gate_presented(venue_id, event_id)
 	var calendar := Calendar.new()
 	var purchases = self
+	var screening := preload("res://scripts/life/sports/gate_screening.gd").new()
+	func _ready() -> void: add_child(screening)
 	var wallet := {"money":100000,"ledger":[]}
 	var venues := Shelf.read_file("venues")
 	var windows := []
@@ -30,6 +32,8 @@ class Service extends Node:
 	func open_seller(id: String, _context: Dictionary) -> void: windows.append("ticket/"+id)
 	func open_gate_wallet(id: String, eid: String, _seller: String) -> void:
 		windows.append("scan/"+id)
+		screening.begin(id, eid)
+		screening.confirm(id, eid)
 		gate_presented.emit(id,eid)
 	func open_concessions(id: String) -> void: windows.append("food/"+id)
 
