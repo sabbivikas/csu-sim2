@@ -5,6 +5,8 @@ const Entrances := preload("res://scripts/polish/entrances.gd")
 class Stream extends Node:
 	signal chunk_loaded(id: String)
 	var loaded := {}
+	var phone := true
+	var outdoor_limit := 66.0
 
 class Game extends Node:
 	var streamer := Stream.new()
@@ -23,6 +25,21 @@ func _check() -> void:
 	var fronts := 0
 	var expected_fronts := 0
 	var errors := 0
+	# A newly streamed street tile must also restore the detail it showed before entry.
+	var tile: Node3D = load("res://world/chunks/t_-2_0.scn").instantiate()
+	game.streamer.add_child(tile)
+	var benches: Node3D = tile.get_node("furniture_benches")
+	var racks: Node3D = tile.get_node("furniture_racks")
+	racks.hide()
+	game.streamer.loaded["t_-2_0"] = tile
+	game.streamer.chunk_loaded.emit("t_-2_0")
+	if benches.visible or not tile.get_node("Buildings").visible:
+		errors += 1
+	preload("res://scripts/polish/window_detail.gd").update(tile, false)
+	if not benches.visible or racks.visible:
+		errors += 1
+	game.streamer.loaded.erase("t_-2_0")
+	tile.free()
 	for path in DirAccess.get_files_at("res://world/chunks"):
 		if not path.begins_with("in_") or not path.ends_with(".scn"):
 			continue

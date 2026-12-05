@@ -314,6 +314,10 @@ func _set_outdoor(on: bool, near := false, at := Vector3.ZERO) -> void:
 	if on == outdoor_on and near == outdoor_near and (not near or at.distance_to(_near_at) < 20.0):
 		return
 	var shadows_were := outdoor_on and not outdoor_near
+	if streamer.phone and near != outdoor_near: # polish: restore street detail on exiting the windowed interior.
+		for id in streamer.loaded:
+			if String(id).begins_with("t_"):
+				preload("res://scripts/polish/window_detail.gd").update(streamer.loaded[id], near)
 	outdoor_on = on
 	outdoor_near = near
 	_near_at = at

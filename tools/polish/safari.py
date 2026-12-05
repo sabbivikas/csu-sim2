@@ -1,4 +1,4 @@
-import os,json,time,urllib.request,urllib.error,subprocess,sys,base64,math
+import os,json,time,urllib.request,urllib.error,subprocess,sys,base64
 from pathlib import Path
 os.chdir(Path(__file__).resolve().parents[2])
 name,device=sys.argv[1:3]
@@ -30,32 +30,6 @@ def rotate(target):
     if (w>h)==(target=='Landscape'):return
     subprocess.run(['xcodebuild','-quiet','test-without-building','-xctestrun',os.environ['POLISH_ROTATION_TEST'],'-destination','id='+device,'-parallel-testing-enabled','NO','-only-testing:RotateTests/Rotation/test'+target],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
     wait('innerWidth '+('>' if target=='Landscape' else '<')+' innerHeight');time.sleep(1)
-def run_native_drag(w,h):
-    # The simulator tool sends two concurrent digitizer contacts, including release.
-    # Use the central play area away from system chrome and the game's action buttons.
-    argv=[os.environ['POLISH_AXE'],'gesture','two-finger-swipe','--udid',device]
-    for flag,value in [('-x',w*.18),('-y',h*.66),('--x2',w*.57),('--y2',h*.55),
-                       ('--end-x',w*.18),('--end-y',h*.48),('--end-x2',w*.70),('--end-y2',h*.55)]:
-        argv.extend([flag,str(round(value))])
-    subprocess.run(argv+['--duration','1.0'],check=True,stdout=subprocess.DEVNULL)
-def dual_drag():
-    w,h=js('[innerWidth,innerHeight]')
-    before=js('csuPolish')
-    js('(()=>{window.polishEvents=[]; if (!window.polishListeners){for(const t of ["touchstart","touchmove","touchend","touchcancel"]){document.addEventListener(t,e=>polishEvents.push([e.type,e.touches.length]),true);}window.polishListeners=true;}})()')
-    def finger(label,start,end):
-        pts=[{'type':'pointerMove','duration':0,'x':int(start[0]*w),'y':int(start[1]*h)},{'type':'pointerDown','button':0}]
-        for i in range(1,9):
-            pts.append({'type':'pointerMove','duration':70,'x':int(w*(start[0]+(end[0]-start[0])*i/8)),'y':int(h*(start[1]+(end[1]-start[1])*i/8))})
-        pts+=[{'type':'pause','duration':350},{'type':'pointerUp','button':0}]
-        return {'type':'pointer','id':label,'parameters':{'pointerType':'touch'},'actions':pts}
-    if os.environ.get('POLISH_AXE'):
-        run_native_drag(w,h)
-    else:
-        req(base+'/actions',{'actions':[finger('left',(.16,.68),(.16,.49)),finger('right',(.61,.46),(.77,.46))]})
-        req(base+'/actions',method='DELETE')
-    time.sleep(1.0)
-    after=js('csuPolish')
-    return {'yawChange':round(abs(after['yaw']-before['yaw']),3),'movement':round(math.dist(after['xy'],before['xy']),3),'released':after['stick']==0,'events':js('[...new Set(polishEvents.map(v=>v.join("/")))]')}
 def named_tap(label,condition):
     for attempt in range(2):
         pt=js('csuPolish.controls['+json.dumps(label)+']')
@@ -64,6 +38,7 @@ def named_tap(label,condition):
         try: return bool(wait(condition,4))
         except TimeoutError: continue
     return False
+failures = []
 try:
     req(base+'/url',{'url':os.environ.get('POLISH_WEB','http://127.0.0.1:8964')+'/?polish-qa&server=off&notitle&touch&weather=off&time=2026-12-02T12:15'})
     wait('window.csuPolish?.touch && window.csuPlayableAt',160)
@@ -75,7 +50,12 @@ try:
             old=js(expr);tap(js('csuPolish.buttons.'+action))
             try: result[action]=bool(wait('('+expr+')!== '+json.dumps(old),4))
             except TimeoutError: result[action]=False
-        result['gesture']=dual_drag()
+        ground=js('csuPolish.height')
+        tap(js('csuPolish.buttons.jump'))
+        try: result['jump']=bool(wait('csuPolish.height > '+str(ground+.10),2))
+        except TimeoutError: result['jump']=False
+        script=Path('tools/polish/webkit_touch.js').read_text()
+        result['browserTouchReplay']=req(base+'/execute/async',{'script':script+'; const done = arguments[arguments.length-1]; checkTwoThumbs().then(done,e=>done({error:String(e)}));','args':[]})
         result['menu']=named_tap('Campus menu','csuPolish.frozen && csuPolish.controls["Close menu"]')
         shot(orientation+'-menu')
         result['settings']=named_tap('Settings','csuPolish.controls.Resume')
@@ -83,6 +63,8 @@ try:
         result['resume']=named_tap('Resume','csuPolish.touch && !csuPolish.frozen')
         if not result['resume']: named_tap('Close menu','csuPolish.touch')
         print(json.dumps(result),flush=True)
+        if not all(result[k] for k in ['run','view','jump','menu','settings','resume']) or not result['browserTouchReplay'].get('passed'):
+            failures.append(orientation)
     if '--fps' in sys.argv or '--fps-only' in sys.argv:
         rotate('Landscape')
         for v in json.load(open('shots/polish/views.json')):
@@ -100,3 +82,6 @@ try:
             print(json.dumps({'device':name,'name':v['name'],'samples':samples,'height':js('csuPolish.height'),'inside':js('csuPolish.indoor')}),flush=True)
 finally:
     req(base,method='DELETE')
+
+if failures:
+    sys.exit("Failed touch checks in " + ", ".join(failures))

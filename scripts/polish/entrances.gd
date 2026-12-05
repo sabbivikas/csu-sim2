@@ -19,6 +19,8 @@ func setup(main: Node) -> void:
 
 func _loaded(id: String) -> void:
 	if id.begins_with("t_"):
+		if _streamer.phone and _streamer.outdoor_limit > 0.0:
+			preload("res://scripts/polish/window_detail.gd").update(_streamer.loaded[id], true)
 		# The tile's generic opaque storefront door would otherwise sit on top of the actual shop window.
 		var old_front: MeshInstance3D = _streamer.loaded[id].get_node_or_null("places_fronts")
 		if old_front:
