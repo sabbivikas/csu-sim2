@@ -352,6 +352,7 @@ var draw_calls := 0
 var drawn := 0
 
 
+var _near_batches: Array[Dictionary] = [] # wardrobe2: only these batches need a foreground pose upload.
 var _changed := true       # someone joined, left or changed shape: write every entry this frame
 
 
@@ -481,14 +482,20 @@ func _process(dt: float) -> void:
 		_camera_id = camera_id
 		_background_elapsed = 0.0
 		_changed = false
+	if not refresh: # wardrobe2: distant buffers and their visibility counts are still current.
+		for batch in _near_batches:
+			_upload_people(batch.near, batch, "buf_n", batch.near_ids)
+		return
+	_near_batches.clear()
 	draw_calls = 0
 	drawn = 0
 	for key in _shapes:
 		var s: Dictionary = _shapes[key]
-		if refresh:
-			_classify(s, xf.origin, planes)
-			_upload_people(s.far, s, "buf_f", s.far_ids)
+		_classify(s, xf.origin, planes)
+		_upload_people(s.far, s, "buf_f", s.far_ids)
 		_upload_people(s.near, s, "buf_n", s.near_ids)
+		if not s.near_ids.is_empty():
+			_near_batches.append(s)
 		drawn += s.far_ids.size() + s.near_ids.size()
 		draw_calls += int(not s.far_ids.is_empty()) + int(not s.near_ids.is_empty())
 
