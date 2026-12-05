@@ -1354,7 +1354,7 @@
 		"about": "Doors a student's Viking Card opens outside walk-in hours (state 'card'), with the CSU page that says so. A place not listed gets no card access for the player (owner, 3 Dec 2026: 'The player has no after-hours card access unless a CSU source says students do for that door; record the source.'). Card-access-only buildings with no such page (Business, Music and Communication, Urban Affairs, College of Health, Theater Arts, Ceramics, Film and Media Arts, Union, Wolstein, Cole Center, Mather Mansion) stay locked to the player.",
 		"innerlink": {
 			"src": "S1",
-			"viewed": "2026-12-03",
+			"viewed": "2026-12-03; re-viewed 2026-12-04 (owner, bug 4: the Student Center Euclid door opens by card until midnight)",
 			"doors": "the three Innerlink access points: West Garage level 2 into the Business Building, the Student Center's Euclid Ave. entrance, East Garage level 3 into the Rec Center",
 			"quote": "All students, faculty, and staff may enter through ... with their CSU Viking Cards.",
 			"hours": "6 am to midnight; locked overnight (S1: 'not accessible to individuals apart from Police and Facilities')"
