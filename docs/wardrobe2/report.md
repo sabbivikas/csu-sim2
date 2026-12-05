@@ -22,12 +22,19 @@ The crowd test counted 77 seated diners in Viking Marketplace at 12:15 on Wednes
 
 ## Browser performance and download
 
-Foreground Chrome 158 on this Mac, an Apple M4 Pro with 48 GiB, rendered at 1280 × 720. The lawn fixture verified each person's visible pixels before reporting speed. With all 200 dressed people in the distance tier it averaged 100.03 FPS at normal speed and 35.20 FPS at 4× CPU throttle. The lowest one-second samples were 94 and 30 FPS respectively.
+Foreground Chrome 158 on this Mac, an Apple M4 Pro with 48 GiB, rendered at 1280 × 720. The lawn fixture verified each person's visible pixels before reporting speed. All 200 dressed people were visible in the distance-tier run and in the mixed run with 13 nearer actors. The mixed run dipped to 29 FPS for one second at 4× CPU throttle. It missed the benchmark's 30 FPS floor. [Chrome samples and per-person pixel counts](characters/crowd-benchmark.json)
 
-The optional character stream totals 6,303,772 bytes including motion, meshes, faces, textures and the wardrobe manifest. The initial raw download shrank by 408,292 bytes relative to merged main. The Brotli download shrank by 406,732 bytes. The startup pack inspection found the streamed assets excluded. [Byte measurements](characters/downloads.json)
+| Scene | Visible people | Throttle | Mean FPS | Lowest one-second sample |
+| --- | ---: | ---: | ---: | ---: |
+| Lawn | 200 | 1× | 117.46 | 108 |
+| Lawn | 200 | 4× | 35.14 | 32 |
+| Mixed-distance lawn | 200 | 4× | 32.79 | 29 |
+| Rec Center | 16 | 1× | 120.00 | 120 |
+
+The optional character stream totals 6,303,772 bytes including motion, meshes, faces, textures and the wardrobe manifest. The initial raw download shrank by 407,348 bytes relative to merged main. The Brotli download shrank by 405,355 bytes. The startup pack inspection found the streamed assets excluded. [Byte measurements](characters/downloads.json)
 
 ## Verification
 
-The ordinary-week run passed all 433,776 checks, including 91 class meetings and 22 shifts. There were zero closed-venue samples. The motion run recorded zero overlaps in 5,040 frames. All 84 Chrome legacy-save checks passed. The asset validator checked 115 selections, 155,759 weighted vertices and the near and medium face meshes. The coat-over-gown repair passed all 270 layer sightlines. The seated-and-standing pose check across the named cast found a maximum edge extension of 0.153 m.
+The ordinary-week run passed all 433,776 checks, including 91 class meetings and 22 shifts. There were zero closed-venue samples. The motion run recorded zero overlaps in 5,040 frames. Two Chrome clients with different cameras and visitor limits matched all 64 named positions and activities at three clock samples. All 84 Chrome legacy-save checks passed. The asset validator checked 115 selections, 155,759 weighted vertices and the near and medium face meshes. The coat-over-gown repair passed all 270 layer sightlines. The seated-and-standing pose check across the named cast found a maximum edge extension of 0.153 m.
 
 The complete repository suite and final fit verification are in progress. The geometry tests sample movement, extremities, visibility and critical garment sightlines. An exhaustive claim about every intermediate animation frame would exceed that coverage.
