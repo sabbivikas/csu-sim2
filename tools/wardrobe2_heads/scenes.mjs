@@ -5,7 +5,7 @@ import { join } from 'node:path';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const [before, after, fixture, folder, only] = process.argv.slice(2);
 const scenes = JSON.parse(readFileSync(fixture));
-const cameras = { lawn: [7, 5, 10], 'lawn-close': [2.5, 1.7, 3.5], lunch: [-4, 2.7, 5], group: [2.4, 1.6, 3.6] };
+const cameras = { lawn: [7, 5, 10], 'lawn-close': [2.5, 1.7, 3.5], 'lawn-seat': [-.3, 1.5, -3.13], lunch: [-4, 2.7, 5], group: [2.4, 1.6, 3.6] };
 mkdirSync(folder, { recursive: true });
 const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--enable-gpu'] });
 try {
@@ -15,8 +15,8 @@ try {
     await context.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
     for (const [key, offset] of Object.entries(cameras)) {
       if (only && key !== only) continue;
-      const outdoor = key === 'lawn' || key === 'lawn-close';
-      const scene = scenes[outdoor ? 'lawn' : key];
+      const outdoor = key.startsWith('lawn');
+      const scene = scenes[key === 'lawn-close' ? 'lawn' : key];
       const page = await context.newPage();
       const errors = [];
       page.on('console', msg => { if (/SCRIPT ERROR|SHADER ERROR|Parse Error/.test(msg.text())) errors.push(msg.text()); });
@@ -30,8 +30,12 @@ try {
       // wardrobe2: reproduce the historical noon dining-room view across both builds.
       const pos = key === 'lunch' ? [-31.92, 4.7, 36.17] : scene.p;
       const eye = key === 'lunch' ? [-42.72, 6.6, 30.48] : pos.map((n, i) => n + offset[i]);
-      const aim = [pos[0], pos[1] + .95, pos[2]];
+      const aim = [pos[0], pos[1] + (key === 'lawn-seat' ? .48 : .95), pos[2]];
       const params = new URLSearchParams({notitle:'',nohud:'',server:'off','econ-offline':'',weather:'off',cam:[...eye,...aim].join(','),fov:'63',at:[eye[0],eye[2]].join(',')});
+      if (key === 'lawn-seat') {
+        params.set('fov', '34');
+        params.set('at', [eye[0] - 2, eye[2] + 1].join(','));
+      }
       if (key === 'lunch') {
         params.set('time','2026-12-02T12:15');
         params.set('fov','70');
