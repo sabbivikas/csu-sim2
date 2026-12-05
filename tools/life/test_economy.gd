@@ -11,6 +11,7 @@ class Game extends Node:
 	var features := {}
 	var player := Player.new()
 	var _hud_layer := CanvasLayer.new()
+	var _hud_scale := 1.0
 	var _args := {}
 	var _playable_ms := 0
 class Service extends Node:
@@ -139,6 +140,14 @@ func run() -> void:
 	wallet._on_msg({"t":"res","rid":net.wire.back().rid,"ok":true,"st":st})
 	await process_frame
 	check(shop.journal.entry.is_empty() and wallet.money()==500 and shop.has_ticket("rockhall",event), "only server state opens gate")
+	shop.panel.hide()
+	wallet._on_msg({"t":"st","st":st.merged({"money":5000}, true)})
+	net.position_ready = false
+	shop.open_phone()
+	shop._browse("guardians")
+	await buy_first()
+	check(net.wire.size() == 3 and net.wire.back().p.channel == "phone", "remote phone sends without an ordered position")
+	check(not shop.has_ticket("guardians", shop.selected_event), "phone waits for authoritative ticket")
 	check(UI.load_json(Wallet.STORE) == saved, "online never writes offline account")
 	shop.panel.hide()
 	shop.Rules.position = Callable()
@@ -164,9 +173,12 @@ func sports() -> void:
 		var before := wallet.money()
 		var section_price := int(sections.filter(func(s): return s.price_cents != null)[0].price_cents)
 		Clock._offset_s = opens + 1 - Time.get_unix_time_from_system()
-		var a: Array = Shelf.catalog.venues[g.venue].kiosk
+		var offices: Dictionary = Shelf.catalog.venues[g.venue].box_offices
+		var office: Dictionary = offices.values()[0].duplicate()
+		office.office_id = offices.keys()[0]
+		var a: Array = office.point
 		main.player.global_position = Vector3(a[0],a[1],a[2])
-		shop.open_kiosk(g.venue)
+		shop.open_seller(g.venue, office)
 		for i in shop.games.item_count:
 			if shop.games.get_item_metadata(i) == g.id:
 				shop.games.select(i)
@@ -200,15 +212,22 @@ func sports() -> void:
 func dated_presale() -> void:
 	Clock.set_local("2026-12-05T12:00")
 	const ID := "guardians-853879"
-	var kiosk: Array = Shelf.catalog.venues.guardians.kiosk
-	main.player.global_position = Vector3(kiosk[0], kiosk[1], kiosk[2])
-	shop.open_kiosk("guardians")
+	main.player.global_position = Vector3.ZERO
+	shop.open_phone()
+	check(shop.screen == "wallet" and shop.panel.visible, "phone opens away from venues")
+	shop._browse("guardians")
 	check(shop.selected_event == ID, "first published Cleveland home date selected in December")
 	check(shop.games.get_item_text(0).begins_with("2027-04-01 · Time TBD"), "untimed game displays published date")
 	check("Simulated advance ticket" in shop.balance.text, "advance ticket explicitly labeled")
 	var published := life.calendar.games.filter(Calendar.dated_presale)
 	check(shop.games.item_count == published.size() and published.size() == 81, "81 announced dates in December kiosk")
 	var before := wallet.money()
+	var probe := {"catalog":Shelf.version(),"venue":"guardians","event_id":ID,"item":"lower_bleachers","order_id":"invalid"}
+	for invalid in [{"channel":"counter"},{"channel":"assisted_mobile"},{"channel":"phone","office_id":"left_field"},{"channel":"elsewhere"},{"channel":"phone","cents":1},{"channel":"phone","venue":"browns"}]:
+		var attempt := probe.merged(invalid, true)
+		wallet.request("life.ticket", attempt)
+	check(wallet.money() == before and not shop.has_ticket("guardians", ID), "invalid origins refused offline")
+	await process_frame
 	await buy_first()
 	check(shop.ticket_section("guardians", ID)=="lower_bleachers" and wallet.money()==before-2202, "advance sale and debit")
 	var p := {"catalog":Shelf.version(),"venue":"guardians","event_id":ID,"item":"lower_bleachers","order_id":"another"}
@@ -217,6 +236,9 @@ func dated_presale() -> void:
 	shop.panel.hide()
 	attach(true)
 	check(shop.has_ticket("guardians",ID), "saved advance ticket restored")
+	shop.open_phone()
+	check(shop.choices.find_children("*","Label",true,false).any(func(c): return "bleachers" in c.text.to_lower()), "phone shows restored ticket section")
+	shop.panel.hide()
 
 	var cutoff := int(Shelf.catalog.presales[ID].until)
 	check(cutoff == Time.get_unix_time_from_datetime_string("2027-04-01T04:00:00"), "midnight Cleveland in daylight time")

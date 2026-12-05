@@ -71,11 +71,16 @@ try {
   worker.stderr.on('data',d=>{log+=d;});
   for(let i=0; !log.includes('Ready on') && i<1200; i++) await delay(100);
   assert.ok(log.includes('Ready on'),'Worker startup timed out: '+log);
-  await datedPresale();
-  for (const team of ['rockhall',...teams]) {
-    await checkout(team);
+  if (process.argv.includes('--phone')) {
+    await datedPresale();
+    await nativePhone();
+  } else {
+    await datedPresale();
+    for (const team of ['rockhall',...teams]) {
+      await checkout(team);
+    }
+    for (const team of teams) await promotions(team);
   }
-  for (const team of teams) await promotions(team);
 } finally {
   for(const c of clients)c.close();
   if(worker) {try{process.kill(-worker.pid,'SIGTERM');}catch{} await delay(300);}
@@ -98,11 +103,14 @@ async function checkout(team) {
   const rows = sport && catalog.data.teams[sport[1].team];
   const section = sport ? rows.sections.find(r=>Number.isInteger(r.price_cents)) : {id:'adult',price_cents:4500};
   const order = {catalog:catalog.version,order_id:'ticket_1',event_id:sport ? sport[0] : 'rockhall-2026-12-05',venue,item:section.id};
-  const gate = catalog.data.venues[venue].kiosk;
+  const seller = sport && Object.entries(catalog.data.venues[venue].box_offices)[0];
+  const gate = sport ? seller[1].point : catalog.data.venues[venue].kiosk;
+  if (sport) Object.assign(order,{office_id:seller[0],channel:seller[1].channel});
   assert.equal((await act(c,'life.ticket',{...order,position:gate,cents:1})).ok,false);
   sample(c,gate);
   assert.equal((await act(c,'life.ticket',{...order,catalog:'old'})).ok,false);
-  const bought = await act(c,'life.ticket',{...order,cents:1});
+  assert.equal((await act(c,'life.ticket',{...order,cents:1})).err,'Unsupported order field.');
+  const bought = await act(c,'life.ticket',order);
   assert.ok(bought.ok,bought.err);
   assert.equal(bought.receipt.cents,section.price_cents);
   assert.equal(bought.st.money,acct.st.money-section.price_cents);
@@ -119,13 +127,14 @@ async function checkout(team) {
   assert.equal((await act(resumed,'life.ticket',{...order,order_id:'other'})).ok,false);
   if (sport) {
     const snack = rows.concessions.find(r=>Number.isInteger(r.price_cents) && !r.eligible_game_ids);
-    const p = {...order,order_id:'snack',item:snack.id};
+    const p = {...order,channel:'counter',office_id:'',order_id:'snack',item:snack.id};
     const counter = catalog.data.venues[venue].concession;
     assert.equal((await act(resumed,'life.concession',p)).ok,false);
     const [counterPeer] = await connect(cred,'z-interiors');
     const [unauthorized] = await connect({},'z-interiors');
     sample(counterPeer,counter);
     sample(unauthorized,counter);
+    assert.equal((await act(counterPeer,'life.concession',{...p,channel:'phone'})).ok,false);
     assert.equal((await act(unauthorized,'life.concession',p)).ok,false);
     for (const promo of rows.concessions.filter(r=>r.eligible_game_ids)) {
       const denied = await act(counterPeer,'life.concession',{...p,item:promo.id,order_id:'promo_'+promo.id});
@@ -176,8 +185,7 @@ async function promotions(team) {
       item:inventory.sections.find(row=>Number.isInteger(row.price_cents)).id};
     await clockAt((game.opens-60)*1000);
     const [c,account] = await connect();
-    sample(c,venue.kiosk);
-    const ticket = await act(c,'life.ticket',order);
+    const ticket = await act(c,'life.ticket',{...order,channel:'phone'});
     assert.ok(ticket.ok,ticket.err);
     const [inside] = await connect({id:account.id,key:account.key},'z-interiors');
     const p = {...order,order_id:'promo',item:promo.id};
@@ -203,14 +211,27 @@ async function datedPresale() {
   const [event_id, presale] = Object.entries(catalog.data.presales).sort((a,b)=>a[1].until-b[1].until)[0];
   assert.equal(catalog.data.events[event_id],undefined);
   const {venue,until} = presale;
-  const {kiosk,concession} = catalog.data.venues[venue];
+  const {concession} = catalog.data.venues[venue];
   const {sections,concessions} = catalog.data.teams[presale.team];
   const section = sections.find(row=>Number.isInteger(row.price_cents));
   const snack = concessions.find(row=>Number.isInteger(row.price_cents) && !row.eligible_game_ids);
-  const order = {venue,event_id,catalog:catalog.version,order_id:'advance',item:section.id};
+  const order = {venue,event_id,catalog:catalog.version,order_id:'advance',item:section.id,channel:'phone'};
   await clockAt(Date.parse('2026-12-05T12:00:00-05:00'));
   const [c,account] = await connect();
-  sample(c,kiosk);
+  for (const [action,fields,error] of [
+    ['life.ticket',{venue:'rocket'},'Unavailable for this event.'],
+    ['life.ticket',{item:'unlisted-section'},'Unavailable for this event.'],
+    ['life.ticket',{channel:'counter'},'Unavailable through this channel.'],
+    ['life.ticket',{cents:1},'Unsupported order field.'],
+    ['life.ticket',{price_cents:1},'Unsupported order field.'],
+  ]) {
+    const denied = await act(c,action,{...order,...fields});
+    assert.equal(denied.err,error);
+    assert.equal(denied.st.money,account.st.money);
+    assert.deepEqual(denied.st.life_tickets,account.st.life_tickets);
+    assert.deepEqual(denied.st.ledger,account.st.ledger);
+    console.log('PASS WebSocket rejected',fields,'without debit or ticket');
+  }
   const buy = await act(c,'life.ticket',order);
   assert.ok(buy.ok,buy.err);
   assert.equal(buy.st.money,account.st.money-section.price_cents);
@@ -220,18 +241,35 @@ async function datedPresale() {
   assert.deepEqual(duplicate.st.ledger,buy.st.ledger);
   await clockAt(until*1000);
   const [other,newAccount] = await connect();
-  sample(other,kiosk);
+
   const stopped = await act(other,'life.ticket',order);
   assert.equal(stopped.err,'Unavailable for this event.');
   assert.equal(stopped.st.money,newAccount.st.money);
   const [inside,back] = await connect({id:account.id,key:account.key},'z-interiors');
   assert.deepEqual(back.st.life_tickets,buy.st.life_tickets);
   sample(inside,concession);
-  const closed = await act(inside,'life.concession',{...order,order_id:'food',item:snack.id});
+  const closed = await act(inside,'life.concession',{...order,channel:'counter',order_id:'food',item:snack.id});
   assert.equal(closed.err,'Unavailable for this event.');
   const replay = await act(inside,'life.ticket',order);
   assert.deepEqual(replay.receipt,buy.receipt);
   assert.deepEqual(replay.st.ledger,buy.st.ledger);
   console.log('PASS dated Guardians advance ticket',event_id,section.price_cents,'cents: recover, duplicate, cutoff, concessions closed');
   for (const client of clients.splice(0)) client.close();
+}
+
+// Use one persistent native account across two app launches and two Cleveland dates.
+async function nativePhone() {
+  const profile = mkdtempSync(join(dir,'phone-profile-'));
+  const root = process.cwd();
+  for (const [phase,date,offset] of [
+    ['buy','2026-12-05T12:00','-05:00'],['scan','2026-12-06T18:02','-05:00'],
+  ]) {
+    await clockAt(Date.parse(date+':00'+offset));
+    const display = process.argv.includes('--shots') ? ['--resolution','402x800'] : ['--headless'];
+    execFileSync('godot',[...display,'--path',root,'--log-file',join(profile,phase+'.log'),
+      '--script','res://tools/life/test_phone_relay.gd','--','--server='+url,'--notitle','--weather=off',
+      '--phone','--time='+date,'--at=-865,730'],{stdio:'inherit',timeout:150000,
+      env:{...env,HOME:profile,CFFIXED_USER_HOME:profile,XDG_DATA_HOME:join(profile,'data'),
+        CSU_LIFE_TEST_PROFILE:profile,CSU_LIFE_TEST_URL:url,CSU_PHONE_PHASE:phase}});
+  }
 }

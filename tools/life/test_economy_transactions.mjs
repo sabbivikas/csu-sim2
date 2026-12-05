@@ -8,12 +8,14 @@ import {runLife} from './server/purchase.mjs';
 const sqlText = name => readFileSync(new URL(name,import.meta.url),'utf8');
 const museum = JSON.parse(sqlText('../../data/life/museum.json'));
 const catalog = {version:'fixture',data:{venues:{rockhall:{name:'Museum',kiosk:[1,0,1]},
-  rocket:{name:'Arena',kiosk:[2,0,2],concession:[4,8,4]}},museum,
+  rocket:{name:'Arena',kiosk:[0,0,0],concession:[4,8,4],
+    box_offices:{lab:{point:[2,0,2],channel:'counter',shifts:[[90,200,'match']]}}}},museum,
   events:{match:{team:'team',venue:'rocket',opens:100,ends:200}},
   teams:{team:{venue:'rocket',sections:[{id:'basic',label:'Upper bowl',price_cents:1500}],
     concessions:[{id:'snack',label:'Snack',price_cents:250},{id:'unknown',label:'Unpriced',price_cents:null},
       {id:'promo',label:'Promotion',price_cents:100,eligible_game_ids:['other']}]}}}};
-const ticket = {catalog:'fixture',venue:'rocket',event_id:'match',item:'basic',order_id:'t'};
+const base = {catalog:'fixture',venue:'rocket',event_id:'match',item:'basic',order_id:'t'};
+const ticket = {...base,office_id:'lab',channel:'counter'};
 function fixture(money=2000) {
   const sql = new DatabaseSync(':memory:');
   sql.exec(sqlText('../../relay/schema.sql'));
@@ -42,7 +44,7 @@ test('same request races, different orders race, duplicate after consumption', a
   assert.deepEqual(results[0].receipt,results[1].receipt);
   assert.ok(results[0].ok);
   assert.equal(results[2].ok,false);
-  const snack={...ticket,item:'snack',order_id:'snack'};
+  const snack={...base,item:'snack',order_id:'snack'};
   const sell=p=>f.act(p,150000,[4,8,4],'life.concession');
   const sales=await Promise.all([sell(snack),sell({...snack,order_id:'different'})]);
   assert.equal(sales.filter(r=>r.ok).length,1);
@@ -63,15 +65,16 @@ test('same request races, different orders race, duplicate after consumption', a
 
 test('authority, service point, age, window, ticket, empty hand, insufficient balance',async()=>{
   const f=fixture();
-  const snack={...ticket,item:'snack',order_id:'new'};
+  const snack={...base,item:'snack',order_id:'new'};
   for (const r of [
     f.act({...ticket,catalog:'old'}), f.act({...ticket,event_id:'elsewhere'}),
     f.act(ticket,150000,[2,4,2]), f.act(ticket,200000), f.act(ticket,150000,[2,0,2],'life.ticket',10001),
     f.act({...ticket,item:'different'}), f.act(snack,150000,[4,8,4],'life.concession'),
-    f.act(ticket,150000,null), f.act({...ticket,venue:'rockhall'}),
+    f.act(ticket,150000,null), f.act({...base,venue:'rockhall'}),
   ]) assert.equal((await r).ok,false);
   assert.equal(f.state().money,2000);
-  assert.ok((await f.act({...ticket,cents:1,refund:true},99000)).ok);
+  assert.equal((await f.act({...ticket,cents:1},99000)).error,'Unsupported order field.');
+  assert.ok((await f.act(ticket,99000)).ok);
   const after=f.state();
   for(const r of [f.act(snack,99999,[4,8,4],'life.concession'),f.act(snack,200000,[4,8,4],'life.concession'),
     f.act(snack,150000,[4,0,4],'life.concession'),f.act({...snack,item:'unknown'},150000,[4,8,4],'life.concession'),
@@ -90,7 +93,7 @@ test('museum local date, weekly hours, special early closure, free day and summe
     ['2027-11-25T12:00:00-05:00',null],
   ]) {
     const f=fixture(5000);
-    const r=await f.act({...ticket,venue:'rockhall',event_id:'rockhall-'+stamp.slice(0,10),item:'adult'},Date.parse(stamp),[1,0,1]);
+    const r=await f.act({...base,venue:'rockhall',event_id:'rockhall-'+stamp.slice(0,10),item:'adult'},Date.parse(stamp),[1,0,1]);
     assert.equal(r.ok,expected!==null,stamp);
     assert.equal(r.receipt?.cents??null,expected);
   }
@@ -106,7 +109,7 @@ test('published start upgrades the schedule while preserving the original ticket
     teams:{guardians:{...catalog.data.teams.team,venue}},
     events:{},presales:{[event_id]:{team:'guardians',venue,until:90}},
   }};
-  const p = {...ticket,venue,event_id,catalog:presale.version};
+  const p = {...base,channel:'phone',venue,event_id,catalog:presale.version};
   const buy = await f.act(p,89000,[2,0,2],'life.ticket',0,presale);
   assert.ok(buy.ok,buy.err);
   const timed = {version:'after',data:{...presale.data,presales:{},
@@ -115,8 +118,34 @@ test('published start upgrades the schedule while preserving the original ticket
   assert.deepEqual(prior.receipt,buy.receipt);
   const second = await f.act({...p,order_id:'new',catalog:timed.version},150000,[2,0,2],'life.ticket',0,timed);
   assert.equal(second.error,'You already have a ticket.');
-  const food = await f.act({...p,item:'snack',order_id:'food',catalog:timed.version},150000,[4,8,4],'life.concession',0,timed);
+  const food = await f.act({...p,channel:'counter',item:'snack',order_id:'food',catalog:timed.version},150000,[4,8,4],'life.concession',0,timed);
   assert.ok(food.ok,food.err);
   assert.equal(f.state().money,250);
   assert.equal(JSON.parse(f.state().extra).life_tickets[event_id].section,'basic');
+});
+
+test('phone and staffed sales bind channel to receipt and enforce service boundaries', async()=>{
+  const f = fixture();
+  const phone = {...base,channel:'phone'};
+  const food = {...base,order_id:'snack',item:'snack'};
+  const buy = await f.act(phone,80000,null);
+  assert.ok(buy.ok);
+  assert.equal(buy.receipt.cents,1500);
+  assert.deepEqual((await f.act(phone,201000,null)).receipt,buy.receipt);
+  assert.equal((await f.act(ticket)).error,'Order ID already used.');
+  const after = f.state();
+  for (const channel of ['phone','assisted_mobile',null,'']) {
+    assert.equal((await f.act({...food,channel},150000,[4,8,4],'life.concession')).ok,false);
+  }
+  assert.equal((await f.act(food,150000,null,'life.concession')).ok,false);
+  assert.deepEqual(f.state(),after);
+  const fresh = fixture();
+  for (const order of [base,{...ticket,channel:'phone'},{...ticket,channel:'assisted_mobile'},
+    {...phone,channel:null},{...phone,channel:'unknown'},{...ticket,office_id:'elsewhere'}]) {
+    assert.equal((await fresh.act(order)).ok,false);
+  }
+  assert.equal((await fresh.act(ticket,80000)).ok,false);
+  assert.equal((await fresh.act({...base,channel:'phone',venue:'rockhall',item:'student',
+    event_id:'rockhall-2026-12-05'}, Date.parse('2026-12-05T12:00:00-05:00'),[1,0,1])).ok,false);
+  assert.equal(fresh.state().money,2000);
 });
