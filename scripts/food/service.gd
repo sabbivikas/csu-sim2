@@ -120,10 +120,7 @@ func _update_prop(held: Dictionary) -> void:
 		avatar.person.remove_meta("food_in_hand")
 
 func _follow_hand() -> void:
-	var person = carried.get_parent()
-	var skeleton: Skeleton3D = person.skeleton
-	var wrist := skeleton.get_bone_global_pose(4) * Vector3(0,-0.30,-0.01)
-	carried.global_position = skeleton.to_global(wrist)
+	carried.get_parent().follow_food(carried, carried_kind, bite_time)
 
 func pose(base: String) -> String:
 	if base not in ["idle","sit","walk"]: return base

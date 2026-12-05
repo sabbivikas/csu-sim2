@@ -26,6 +26,9 @@ extends Node3D
 ## The person measures its own motion (vertical speed, turn rate), so the player, NPCs, roommates and remote
 ## players all get it without extra calls.
 
+const HandAttachment = preload("res://scripts/food/hand_attachment.gd")
+var _food_hand: HandAttachment
+
 const Look := preload("res://scripts/people/look.gd")
 const Anim := preload("res://scripts/people/anim.gd")
 const BodyMesh := preload("res://scripts/people/body_mesh.gd")
@@ -267,6 +270,12 @@ func _rebuild() -> void:
 	var h := 1.075 if l.height == "tall" else (0.92 if l.height == "short" else 1.0)
 	_visual.scale = Vector3(w, h, d)
 	_lod = lod
+
+
+func follow_food(mesh: MeshInstance3D, kind: String, remaining: float) -> void:
+	if not _food_hand:
+		_food_hand = HandAttachment.new()
+	_food_hand.follow(skeleton, mesh, kind, remaining)
 
 
 func _set_prop() -> void:
@@ -574,6 +583,8 @@ func _apply(dt: float) -> void:
 			_lock[side].w = 0.0
 			_gnd[side] = 0.0
 		_gnd_hips = 0.0
+	if _food_hand and g in ["eat", "drink"]:
+		_food_hand.reach_mouth(_out)
 	_prev_speed = speed
 	for b in Rig.N:
 		skeleton.set_bone_pose_rotation(b, Rig.q(_out, b))
