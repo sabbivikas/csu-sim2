@@ -12,10 +12,16 @@ var _batches := {}
 var _poses := {}                 # atlas frame -> local prop transform
 var _atlas: ImageTexture
 var _with_clips := false
+var _until_sync := 0.0
 var _grips := {}                 # baked walk frame -> pair of hand positions
 
 
 func sync(crowd: Crowd, sites: Dictionary, walkers: Array, dt: float) -> void:
+	# The crowd shader samples discrete baked poses; refresh held props at most 30 Hz.
+	# Calls with zero dt place props immediately after a teleport or in a static test.
+	_until_sync -= dt
+	if dt > 0.0 and _until_sync > 0.0: return
+	_until_sync = maxf(0.0, _until_sync + 1.0 / 30.0) if dt > 0.0 else 0.0
 	if _atlas and not _with_clips and Clips.ready():
 		_prepare(crowd)
 	for b in _batches.values():
@@ -44,7 +50,10 @@ func sync(crowd: Crowd, sites: Dictionary, walkers: Array, dt: float) -> void:
 					var venue := "" if serving.is_empty() else str(serving[posmod(hash(id), serving.size())].key)
 					p.food_dish = dish_for_counter(venue, id)
 				var dish: String = p.food_dish
-				var drink := Props.drink_for(dish)
+				if p.get("drink_for_dish", "") != dish:
+					p.food_drink = Props.drink_for(dish)
+					p.drink_for_dish = dish
+				var drink: String = p.food_drink
 				_put("meal_" + dish, p.xf.translated_local(table))
 				var cup := DRINK + Vector3.UP * (table.y - PLATE.y)
 				if p.anim != "sit_eat":
