@@ -22,7 +22,8 @@ const STEEL := 0xc3c9c5
 const CHARCOAL := 0x34413f
 const BOARD := 0x203531
 static var _fixtures := {}
-static var _glass: Mesh
+const FULL_DETAIL_END := 4.0
+const SILHOUETTE_END := 12.0
 
 static func make(parent: Node3D, venue: String, anchor: Array, period := "") -> Node3D:
 	var root := Node3D.new()
@@ -30,7 +31,7 @@ static func make(parent: Node3D, venue: String, anchor: Array, period := "") -> 
 	root.global_position = anchor[0]
 	root.global_basis = Basis.looking_at(-Vector3(anchor[1]), Vector3.UP)
 	var style: Style = STYLES.get(venue, Style.COUNTER)
-	var menu := Catalog.items(venue)
+	var menu := [] if period == "closed" else Catalog.items(venue)
 	if venue.begins_with("market_") and period != "":
 		menu = menu.filter(func(row): return not str(row[0]).ends_with("entry") or str(row[0]).to_lower().contains(period))
 	root.set_meta("serving_period", period)
@@ -42,7 +43,7 @@ static func make(parent: Node3D, venue: String, anchor: Array, period := "") -> 
 			if row not in rows and Catalog.Signatures.category(row[2]) in ["sandwich", "coffee", "cup"]:
 				rows.append(row)
 				if rows.size() == 3: break
-	if rows.is_empty():
+	if rows.is_empty() and not menu.is_empty():
 		style = Style.COUNTER
 		rows = menu.slice(0, 3)
 
@@ -51,34 +52,30 @@ static func make(parent: Node3D, venue: String, anchor: Array, period := "") -> 
 		_fixtures[venue] = _bake(rows, style, anchor[3])
 		_fixtures[venue].period = period
 	var fixture: Dictionary = _fixtures[venue]
-	_instance(root, fixture.frame)
-	for id in fixture.stock:
-		var positions: Array = fixture.stock[id]
-		var batch := MultiMesh.new()
-		batch.transform_format = MultiMesh.TRANSFORM_3D
-		batch.mesh = Props.mesh(id)
-		batch.instance_count = positions.size()
-		for i in positions.size():
-			batch.set_instance_transform(i, Transform3D(Basis(), positions[i]))
-		var servings := MultiMeshInstance3D.new()
-		servings.multimesh = batch
-		servings.visibility_range_end = 14
-		servings.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		root.add_child(servings)
-	if fixture.far != null:
-		_instance(root, fixture.far).visibility_range_begin = 14
-	if rows.is_empty():
+	root.set_meta("stock", fixture.stock)
+	if fixture.stock.is_empty():
+		_instance(root, "Frame", fixture.frame)
 		return root
-	if style in [Style.PASTRY, Style.CHILLED]:
-		if _glass == null:
-			_glass = _case_glass()
-		_instance(root, _glass)
+
+	# Identical bounds keep the three mutually exclusive ranges centred on the same point.
+	var lod_bounds: AABB = fixture.detail.get_aabb().merge(fixture.frame.get_aabb())
+	var near_mesh := _instance(root, "StockedCounter", fixture.detail)
+	near_mesh.custom_aabb = lod_bounds
+	near_mesh.visibility_range_end = FULL_DETAIL_END
+	var silhouettes := _instance(root, "CounterSilhouettes", fixture.silhouettes)
+	silhouettes.custom_aabb = lod_bounds
+	silhouettes.visibility_range_begin = FULL_DETAIL_END
+	silhouettes.visibility_range_end = SILHOUETTE_END
+	var frame := _instance(root, "Frame", fixture.frame)
+	frame.custom_aabb = lod_bounds
+	frame.visibility_range_begin = SILHOUETTE_END
 
 	var lines := PackedStringArray([Catalog.title(venue)])
 	for row in rows:
 		lines.append("%s   %s%s" % [row[0], "~" if row[3] else "", Catalog.dollars(row[1])])
 	var label := Label3D.new()
 	label.text = "\n".join(lines)
+	label.visibility_range_end = FULL_DETAIL_END
 	label.outline_size = 0
 	label.font_size = 40
 	var bounds := ThemeDB.fallback_font.get_multiline_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.font_size)
@@ -87,8 +84,9 @@ static func make(parent: Node3D, venue: String, anchor: Array, period := "") -> 
 	root.add_child(label)
 	return root
 
-static func _instance(root: Node3D, mesh: Mesh) -> MeshInstance3D:
+static func _instance(root: Node3D, node_name: String, mesh: Mesh) -> MeshInstance3D:
 	var node := MeshInstance3D.new()
+	node.name = node_name
 	node.mesh = mesh
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(node)
@@ -120,51 +118,35 @@ static func _bake(rows: Array, style: Style, streetfront: bool) -> Dictionary:
 				props.append([rows[i][2], Vector3((i - 1) * 0.44, 0.026, 0.06)])
 	b.surface.index()
 	b.surface.set_material(Props.MATERIAL)
+	var frame := b.surface.commit()
 	var stock := {}
 	var distant := Props.Builder.new()
 	distant.surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for prop in props:
 		var id: String = prop[0]
-		if not stock.has(id): stock[id] = []
-		stock[id].append(prop[1])
-		var mesh := Props.mesh(id)
-		if mesh == null: continue
-		var bounds := mesh.get_aabb()
+		var position: Vector3 = prop[1]
+		var dish := Props.mesh(id)
+		if dish == null: continue
+		b.surface.append_from(dish, 0, Transform3D(Basis.IDENTITY, position))
+		if stock.has(id):
+			stock[id].append(position)
+			continue
+		stock[id] = [position]
+		# Only the first serving of each kind remains at middle distance.
+		var bounds := dish.get_aabb()
 		var outline := distant.circle(6, 1.0)
 		for i in outline.size():
 			outline[i] *= Vector2(bounds.size.x, bounds.size.z) * 0.46
-		var top: Color = mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR][-1]
+		var top: Color = dish.surface_get_arrays(0)[Mesh.ARRAY_COLOR][-1]
 		var color := top.linear_to_srgb().to_rgba32() >> 8
-		distant.shell(prop[1], outline, [[0.78,0,0xcab799],[1,bounds.size.y * 0.72,color],
-			[0.8,bounds.size.y,color]], color)
-	var low: Mesh
-	if not props.is_empty():
-		distant.surface.index()
-		distant.surface.set_material(Props.MATERIAL)
-		low = distant.surface.commit()
-	return {"frame":b.surface.commit(), "far":low, "stock":stock}
-
-static func _case_glass() -> Mesh:
-	# One open-backed shell. Use single quads so the contents stay visible through the front.
-	var s := SurfaceTool.new()
-	s.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var left := -0.76
-	var right := 0.76
-	var a := Vector3(left, 0.07, 0.24)
-	var b := Vector3(left, 0.42, 0.16)
-	var c := Vector3(left, 0.42, -0.19)
-	var d := Vector3(left, 0.07, -0.19)
-	var width := Vector3(right - left, 0, 0)
-	for face in [[a,b,b+width,a+width], [b,c,c+width,b+width], [a,d,c,b], [a+width,b+width,c+width,d+width]]:
-		for i in [0, 1, 2, 0, 2, 3]:
-			s.add_vertex(face[i])
-	var glass := StandardMaterial3D.new()
-	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	glass.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	glass.cull_mode = BaseMaterial3D.CULL_DISABLED
-	glass.albedo_color = Color(0.72, 0.90, 0.94, 0.14)
-	s.set_material(glass)
-	return s.commit()
+		distant.shell(position + Vector3(bounds.get_center().x, bounds.position.y, bounds.get_center().z),
+			outline, [[0.88,0,0xcab799],[1,bounds.size.y,color]], color)
+	if stock.is_empty():
+		return {"frame":frame, "stock":stock}
+	distant.surface.index()
+	distant.surface.append_from(frame, 0, Transform3D.IDENTITY)
+	distant.surface.set_material(Props.MATERIAL)
+	return {"frame":frame, "detail":b.surface.commit(), "silhouettes":distant.surface.commit(), "stock":stock}
 
 class Fixture extends Props.Builder:
 	# All origins are at the base of the part, in countertop coordinates.
@@ -201,6 +183,10 @@ class Fixture extends Props.Builder:
 		if chilled:
 			for i in 8:
 				block(Vector3(-0.65 + i * 0.047, 0.041, 0.251), Vector3(0.029, 0.014, 0.003), CHARCOAL)
+		# Slim front corner rails describe the glass case without a transparent draw.
+		for x in [-0.76, 0.76]:
+			block(Vector3(x, 0.074, 0.16), Vector3(0.013, 0.35, 0.013), trim)
+		if rows.is_empty(): return
 		for i in 3:
 			var row: Array = rows[i % rows.size()]
 			var x := (i - 1) * 0.46

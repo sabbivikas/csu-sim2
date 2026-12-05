@@ -1,5 +1,6 @@
 extends SceneTree
 ## Export the same food anchors that the runtime reads, in JSON for Chrome.
+const Availability := preload("res://scripts/food/availability.gd")
 const Locations := preload("res://data/food/locations.gd")
 const Signatures := preload("res://scripts/food/signatures.gd")
 const Displays := preload("res://scripts/food/displays.gd")
@@ -12,10 +13,14 @@ func _init() -> void:
 
 func _export_views() -> void:
 	var rows := []
+	# Wednesday 12:15 in Cleveland (EST) is 17:15 UTC.
+	var lunch := Time.get_unix_time_from_datetime_string("2026-12-02T17:15:00")
+	var period := Availability.period_at(lunch)
 	var preview := Node3D.new()
 	root.add_child(preview)
 	for venue in Locations.ALL:
 		var anchor: Array = Locations.ALL[venue]
+		var serving := Availability.open_at(venue, lunch)
 		var counter: Vector3 = anchor[0]
 		var outward: Vector3 = anchor[1]
 		# Both food-court floors share the hall chunk. Counters are about a metre above their slab.
@@ -32,7 +37,8 @@ func _export_views() -> void:
 		var target := counter + Vector3.UP * 0.17
 		var player := counter + outward * 2.95
 		rows.append({
-			"venue": venue, "detail": _dish_view(venue, anchor, preview),
+			"venue": venue, "open_at_lunch": serving,
+			"detail": _dish_view(venue, anchor, preview, period) if serving else {},
 			"menu_pack": Signatures.pack_name(venue) if not Signatures.items(venue).is_empty() else "",
 			"chunk": anchor[2], "streetfront": anchor[3], "floor": floor_y,
 			"spawn": [player.x, player.z],
@@ -43,16 +49,14 @@ func _export_views() -> void:
 	quit()
 
 ## Use a real serving from the game's fixture so the close-up follows the chosen menu and mesh.
-func _dish_view(venue: String, anchor: Array, preview: Node3D) -> Dictionary:
+func _dish_view(venue: String, anchor: Array, preview: Node3D, period: String) -> Dictionary:
 	var items := Signatures.items(venue)
 	if items.is_empty():
 		return {}
-	var period := "lunch" if venue.begins_with("market_") else ""
-	var display := Displays.make(preview, venue, anchor, period)
+	var display := Displays.make(preview, venue, anchor, period if venue.begins_with("market_") else "")
 	var detail := {}
-	# The headless dummy renderer does not preserve MultiMesh instance transforms. Read the
-	# cached stock positions that Displays.make passed to the real renderer.
-	var stock: Dictionary = Displays._fixtures[venue].stock
+	# Local positions include every serving baked into the counter's near mesh.
+	var stock: Dictionary = display.get_meta("stock")
 	for row in items:
 		var id: String = row[2]
 		if not stock.has(id) or stock[id].is_empty():

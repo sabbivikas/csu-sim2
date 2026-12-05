@@ -87,7 +87,7 @@ func _run() -> void:
 		if menu.size() < 6 or menu.size() > 12:
 			_fail("%s has %d menu rows; expected 6–12" % [venue, menu.size()])
 		var valid := true
-		var menu_meshes := []
+		var menu_meshes := {}
 		for row in menu:
 			if row.size() < 5 or not row[2] is String or not Sig.signature(row[2]):
 				_fail("Malformed signature row in %s: %s" % [venue, row])
@@ -100,21 +100,67 @@ func _run() -> void:
 				continue
 			ids[id] = venue
 			if _check_mesh(id):
-				menu_meshes.append(Props.mesh(id))
+				menu_meshes[id] = Props.mesh(id)
 			else:
 				valid = false
 		if valid:
-			var fixture := Displays.make(parent, venue, Catalog.Locations.ALL[venue])
-			var meshes := fixture.find_children("*", "MeshInstance3D", true, false)
-			if meshes.is_empty() or meshes[0].mesh == null or meshes[0].mesh.get_faces().is_empty():
-				_fail("Empty counter display: " + venue)
-			var batches := fixture.find_children("*", "MultiMeshInstance3D", true, false)
-			if batches.is_empty(): _fail("Missing stocked dishes: " + venue)
-			for batch in batches:
-				if batch.multimesh == null or batch.multimesh.instance_count < 1 or batch.multimesh.mesh not in menu_meshes:
-					_fail("Display stock does not match the menu: " + venue)
-			fixture.free()
+			_check_fixture(parent, venue, menu_meshes)
 	parent.free()
 	print("Signature models: %d venues, %d model IDs, largest %d triangles, %d failures" % [
 			venues.size(), ids.size(), max_triangles, failures])
 	quit(int(failures > 0 or ids.is_empty()))
+
+func _check_fixture(parent: Node3D, venue: String, menu: Dictionary) -> void:
+	var anchor: Array = Catalog.Locations.ALL[venue]
+	var fixture := Displays.make(parent, venue, anchor)
+	var full := fixture.get_node_or_null("StockedCounter") as MeshInstance3D
+	var mid := fixture.get_node_or_null("CounterSilhouettes") as MeshInstance3D
+	var frame := fixture.get_node_or_null("Frame") as MeshInstance3D
+	var stock: Dictionary = fixture.get_meta("stock", {})
+	if stock.is_empty() or fixture.get_child_count() != 4 or full == null or mid == null or frame == null:
+		_fail("Missing merged stock, distance levels or price label: " + venue)
+	else:
+		for node in [full, mid, frame]:
+			if node.mesh.get_surface_count() != 1 or node.mesh.surface_get_material(0) != Props.MATERIAL:
+				_fail("Counter must use one opaque food surface at each distance: " + venue)
+		if full.visibility_range_end != 4.0 or mid.visibility_range_begin != full.visibility_range_end \
+				or frame.visibility_range_begin != mid.visibility_range_end or mid.visibility_range_end <= 4.0 \
+				or full.custom_aabb != mid.custom_aabb or mid.custom_aabb != frame.custom_aabb:
+			_fail("Counter distance levels overlap or leave a gap: " + venue)
+		var labels := fixture.find_children("*", "Label3D", false, false)
+		if labels.size() != 1 or not labels[0].text.contains("$"):
+			_fail("Stocked counter needs its price label: " + venue)
+		var expected := frame.mesh.get_faces().size()
+		var vertices: PackedVector3Array = full.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		for id in stock:
+			if not menu.has(id) or stock[id].is_empty():
+				_fail("Unknown or empty stock: %s / %s" % [venue, id])
+				continue
+			var serving: Mesh = menu[id]
+			expected += serving.get_faces().size() * stock[id].size()
+			var first: Vector3 = serving.surface_get_arrays(0)[Mesh.ARRAY_VERTEX][0]
+			for position in stock[id]:
+				var target: Vector3 = first + position
+				var present := false
+				for vertex in vertices:
+					if vertex.distance_squared_to(target) < 0.00000001:
+						present = true
+						break
+				if not present: _fail("Serving missing at its shelf position: %s / %s" % [venue, id])
+		if full.mesh.get_faces().size() != expected:
+			_fail("Full detail must contain the frame and every serving: " + venue)
+		if mid.mesh.get_faces().size() <= frame.mesh.get_faces().size() or mid.mesh.get_faces().size() >= expected:
+			_fail("Middle distance needs simpler stock: " + venue)
+	fixture.free()
+
+	var closed := Displays.make(parent, venue, anchor, "closed")
+	var bare := closed.get_node_or_null("Frame") as MeshInstance3D
+	if closed.get_meta("serving_period") != "closed" or not closed.get_meta("stock").is_empty() \
+			or closed.get_child_count() != 1 or bare == null or bare.mesh.get_surface_count() != 1 \
+			or bare.mesh.get_faces().is_empty() or bare.visibility_range_begin != 0 or bare.visibility_range_end != 0:
+		_fail("Closed counter needs only its empty fixture: " + venue)
+	closed.free()
+	var reopened := Displays.make(parent, venue, anchor)
+	if reopened.get_meta("stock") != stock:
+		_fail("Reopening did not restore the original servings: " + venue)
+	reopened.free()

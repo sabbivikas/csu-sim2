@@ -2,8 +2,8 @@ extends SceneTree
 ## In a fresh CSU_TEST_PROFILE, run --headless --max-fps 30 --script tools/food/test_counter_locations.gd
 ## with -- --server=off --econ-offline --weather=off --time=2026-12-04T12:15 --notitle.
 ## Approach each counter from its customer side in the normal streamed campus; no change to the save.
+const Availability = preload("res://scripts/food/availability.gd")
 const Catalog = preload("res://scripts/food/catalog.gd")
-const Props = preload("res://scripts/food/props.gd")
 var main: Node
 var food: Node
 var failures := 0
@@ -47,6 +47,29 @@ func _run() -> void:
 				_error(venue, "interior chunk failed to stream")
 				continue
 			_place(point)
+		if venue == "Barrio":
+			# Let the service process the visitor's position before checking its absence.
+			await create_timer(0.4).timeout
+			if food.displays.has(venue) or food.nearby == venue:
+				_error(venue, "former counter still offers food service")
+			continue
+		if not await _wait(func(): return is_instance_valid(food.displays.get(venue)), 6):
+			_error(venue, "counter fixture missing at the customer position")
+			continue
+		var display: Node3D = food.displays[venue]
+		var frame := display.get_node_or_null("Frame") as MeshInstance3D
+		var full := display.get_node_or_null("StockedCounter") as MeshInstance3D
+		var stock: Dictionary = display.get_meta("stock", {})
+		if not display.is_visible_in_tree() or frame == null or frame.mesh.get_surface_count() != 1:
+			_error(venue, "counter fixture is missing")
+		if not Availability.open_at(venue):
+			if display.get_meta("serving_period") != "closed" or full != null or not stock.is_empty() \
+					or not display.find_children("*", "Label3D", false, false).is_empty():
+				_error(venue, "closed counter still has food or a price label")
+			print("Visited closed counter ", venue)
+			continue
+		if full == null or full.mesh.get_surface_count() != 1 or stock.is_empty():
+			_error(venue, "open counter has no merged food stock")
 		if not await _wait(func(): return food.nearby == venue and food.button.is_visible_in_tree(), 6):
 			_error(venue, "counter out of reach at %s (nearest %s)" % [main.player.global_position, food.nearby])
 			continue
@@ -54,10 +77,6 @@ func _run() -> void:
 		var choices: Array = food.choices.get_children().filter(func(node): return node is Button and node.text != "Close")
 		if not food.panel.visible or choices.size() != Catalog.items(venue).size():
 			_error(venue, "menu has the wrong number of choices")
-		var display: Node3D = food.displays[venue]
-		var batches := display.find_children("*", "MultiMeshInstance3D", true, false)
-		if not display.is_visible_in_tree() or batches.is_empty():
-			_error(venue, "visible counter has no food models")
 		food.panel.hide()
 		print("Visited ", venue, " with ", choices.size(), " menu choices")
 	var balance: int = main.features.economy.money()
