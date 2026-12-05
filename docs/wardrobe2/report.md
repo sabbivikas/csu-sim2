@@ -26,7 +26,7 @@ The first run overlapped native fit tests. At 4× it measured 28.77 FPS on the d
 
 A second local export of the same runtime confirmed the result. At 4×, the 200-person distant lawn averaged 44.47 FPS (one-second low 41), the mixed-distance lawn 37.04 (low 35), and Marketplace lunch 35.11 (low 33). Both lawn captures verified visible pixels for all 200 people.
 
-The 24-entry repository suite passed on the reviewed runtime, including 708 stair crossings and all animation checks. Its near-person timing was 67 µs per frame. Two local Chrome clients connected to the mock relay also agreed on the positions and activities of all 64 named residents at three clock samples. The mesh validator loaded all 115 selections and checked 165,933 weighted vertices. The refreshed archive contains 120 sheets with 18 views each. [Fit sheets](fit-sheets.zip)
+The 24-entry repository suite passed on the reviewed runtime, including 708 stair crossings and all animation checks. Its near-person timing was 67 µs per frame. Two local Chrome clients connected to the mock relay also agreed on the positions and activities of all 64 named residents at three clock samples. The mesh validator loaded all 115 selections and checked 165,933 weighted vertices. The supplemental fit run passed 8,320 headwear combinations, 82,140 pairwise cases across four builds, three heights and five poses, and 20,430 sightlines. The refreshed archive contains 120 sheets with 18 views each. [Fit sheets](fit-sheets.zip)
 
 ## Previous wardrobe round
 
