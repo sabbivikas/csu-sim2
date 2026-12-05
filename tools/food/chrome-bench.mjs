@@ -38,17 +38,27 @@ const cases = anchors.map(anchor => {
   const station = /^market_(\d+)$/.exec(venue);
   const name = station ? 'Viking Marketplace station ' + (Number(station[1]) + 1) : titles[venue] ?? venue;
   const id = venue.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/_$/, '');
-  return { id, name, camera, chunk, floor, streetfront, spawn, detail: anchor.detail, menuPack: anchor.menu_pack };
+  const view = { id, name, camera, chunk, floor, streetfront, spawn, openAtLunch: anchor.open_at_lunch };
+  // Closed counters are room-only views. Keep the camera and let the game decide what to stream.
+  if (view.openAtLunch === false) return { ...view, roomMenus: [], closedMenuPack: anchor.menu_pack };
+  return { ...view, detail: anchor.detail, menuPack: anchor.menu_pack };
 });
+function roomMenus(ids) {
+  return ids.flatMap(id => {
+    const counter = cases.find(view => view.id === id);
+    if (!counter) throw new Error('Unknown counter in dining room: ' + id);
+    return counter.openAtLunch === false ? [] : [counter.menuPack];
+  });
+}
 // Two wider views also capture the diners, seating and serving area at lunch.
 cases.unshift(
   { id: 'viking_marketplace', name: 'Viking Marketplace (dining room)', camera: [-42.72, 6.6, 30.48, -31.92, 5.6, 36.17],
     chunk: 'in_SC_hall', floor: 4.7, streetfront: false,
-    roomMenus: ['market_0', 'market_1', 'market_2', 'market_3'].map(id => cases.find(c => c.id === id)?.menuPack) },
+    roomMenus: roomMenus(['market_0', 'market_1', 'market_2', 'market_3']) },
   // Across the front booth, looking toward the seated guest and their plate.
   { id: 'yourstruly', name: 'Yours Truly (occupied booth)', camera: [-717.251, 1.62, 223.622, -715.258, 0.95, 221.09],
     chunk: 'in_R_yourstruly', floor: 0.1, streetfront: false,
-    roomMenus: [cases.find(c => c.name === 'Yours Truly')?.menuPack] },
+    roomMenus: roomMenus(['yours_truly']) },
 );
 if (new Set(cases.map(c => c.id)).size !== cases.length) throw new Error('Duplicate screenshot names');
 const quick = options.includes('--quick');
@@ -128,10 +138,11 @@ async function frameSample(page) {
         p99Ms: +intervals[Math.ceil(intervals.length * 0.99) - 1].toFixed(2),
         worstMs: +intervals.at(-1).toFixed(2),
         over60Budget: intervals.filter(dt => dt > 1000 / 60).length,
+        over30Budget: intervals.filter(dt => dt > 1000 / 30).length,
         engineMinFps: Math.min(...engineSamples),
         stayedForeground, engineTimings, engineSamples, engineMeanFps: +(engineSamples.reduce((sum, fps) => sum + fps, 0) / engineSamples.length).toFixed(1),
         engineFps: stats.fps, draws: stats.draw_calls, primitives: stats.primitives,
-        renderer: stats.renderer, online: stats.net?.online, visibility: document.visibilityState,
+        renderer: stats.renderer, shadows: stats.shadows, loadedChunks: stats.chunks, online: stats.net?.online, visibility: document.visibilityState,
       });
     }
     requestAnimationFrame(frame);
@@ -155,6 +166,12 @@ async function measure(browser, venue) {
       }
     });
     const page = await context.newPage();
+    const requestedMenuPacks = new Set();
+    page.on('request', request => {
+      const url = new URL(request.url());
+      const match = url.pathname.match(/\/chunks\/(menu_[0-9a-f]{16})\.pck$/);
+      if (url.origin === base.origin && match) requestedMenuPacks.add(match[1]);
+    });
     const errors = [];
     const profileLines = [];
     page.on('pageerror', error => errors.push(error.message));
@@ -237,7 +254,7 @@ async function measure(browser, venue) {
       if (errors.length) throw new Error(errors.join('\n'));
     }
     const [normal, throttled] = measurements;
-    return { ...venue, served, dishSha256, ...normal, ...(throttled && { throttled }), chunkSha256: chunk ? await hashAsset(chunkPath) : null,
+    return { ...venue, served, requestedMenuPacks: [...requestedMenuPacks].sort(), dishSha256, ...normal, ...(throttled && { throttled }), chunkSha256: chunk ? await hashAsset(chunkPath) : null,
       menuSha256: paired && menuPath ? await hashAsset(menuPath) : null };
   } finally {
     await context.close();
@@ -268,7 +285,11 @@ try {
     try {
       const row = await measure(browser, venue);
       run.cases.push(row);
-      console.log(venue.name, row.fps, 'FPS at 1x', paired ? row.throttled.fps + ' FPS at 4x' : '');
+      console.log(venue.name, row.fps, 'FPS at 1x (engine min ' + row.engineMinFps + ')',
+        paired ? row.throttled.fps + ' FPS at 4x (engine min ' + row.throttled.engineMinFps + ')' : '');
+      if (row.engineMinFps < 60 || (paired && row.throttled.engineMinFps < 30)) {
+        console.warn('Engine minimum below target at ' + venue.name);
+      }
     } catch (error) {
       run.errors.push({ id: venue.id, error: error.message });
       console.error(venue.name, error.message);
