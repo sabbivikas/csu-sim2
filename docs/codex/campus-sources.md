@@ -1,5 +1,7 @@
 # Student Center menu and price sources
 
+These notes describe the initial campus catalog. The [dated field notes](../../research/food-menus-2026-12-04.md) cover the current items, verified floors, prices and photographic evidence.
+
 Checked December 4, 2026 (Cleveland). The catalog covers seven modeled counters at 2121 Euclid Avenue. Prices are in US cents. The fourth field flags the price: `false` means a published CSU charge, `true` means an estimate for CSU. The food shapes are display props. [CSU Student Center](https://www.csuohio.edu/student-center)
 
 ## Viking Marketplace

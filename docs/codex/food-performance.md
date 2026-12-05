@@ -1,5 +1,7 @@
 # Food-place Chrome measurements
 
+This records the original 25-counter build. The signature-dish build has a new per-venue table with normal and 4× CPU measurements in the [food report](food-report.md).
+
 The 27 lunch views cover every one of the 25 food-service counters and two dining-room scenes. The table uses the 25 unchanged views from the full run on `0c210eb` and the two front-view retests on `d274236`. Subway and Rascal House Pizza are the only anchor changes between the two exports.
 
 All 27 views exceeded 60 FPS. Chrome averaged 101.91–120.02 FPS across the individual views, and their mean Godot readings ranged from 102.0 to 120.0 FPS. The longest observed frame interval was 18.6 ms in the Marketplace dining room.
