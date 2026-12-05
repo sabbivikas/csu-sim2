@@ -34,14 +34,15 @@ var _spawn_ids: Array = []
 var _last_us := 0
 var _fixed_cam: Camera3D
 var _args := {}
+const MobileQuality := preload("res://scripts/life/mobile_quality.gd") # downtown-life
 var _stats_visible := true
 var _names: Array = []
 
 
 func _ready() -> void:
-	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
 	print("ready start %d ms" % Time.get_ticks_msec())
 	_args = _parse_args()
+	_touch_web = int(MobileQuality.touch_browser()) # downtown-life: detect desktop-mode iPad before setting up the renderer.
 	# polish: use CSS points on mobile. A square base follows the short side
 	# in either orientation, keeping the same control scale after rotation.
 	if _is_phone():
@@ -51,6 +52,7 @@ func _ready() -> void:
 			short_side = maxi(320, int(JavaScriptBridge.eval("Math.min(innerWidth, innerHeight)", true)))
 		get_window().content_scale_size = Vector2i(short_side, short_side)
 	Prof.on = _args.has("prof")
+	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), not _is_phone() or Prof.on) # downtown-life: avoid synchronous GPU timer readback in mobile play.
 	Clock.init_from_args(OS.get_cmdline_user_args())
 	if _args.has("time") and String(_args.time).contains(":"):   # preset names (morning, night...) go to weather
 		Clock.set_local(_args.time)
@@ -61,7 +63,7 @@ func _ready() -> void:
 	RenderingServer.global_shader_parameter_set("look_labels", 1.0 if _args.has("labels") else 0.0)
 	sky = preload("res://scripts/world/sky.gd").new()
 	add_child(sky)
-	sky.setup(_shadows_ok())
+	sky.setup(_shadows_ok(), _is_phone() or _args.has("phone"))
 	if _args.has("shadow"):    # A/B: --shadow=SPLITS,MAX_DISTANCE (step 3 performance work)
 		var sp := String(_args.shadow).split(",")
 		sky.sun.directional_shadow_mode = {"1": DirectionalLight3D.SHADOW_ORTHOGONAL, "2": DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS}.get(sp[0], DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS)
@@ -82,9 +84,10 @@ func _ready() -> void:
 	print("sky+setting %d ms" % Time.get_ticks_msec())
 
 	streamer = preload("res://scripts/world/streamer.gd").new()
-	if _is_phone():
-		streamer.load_radius = 400.0
-		streamer.landmark_bonus = 200.0
+	if _is_phone() or _args.has("phone"): # downtown-life: switch sooner to the baked distant stadium shells.
+		streamer.load_radius = MobileQuality.STREAM_METRES
+		streamer.landmark_bonus = MobileQuality.LANDMARK_BONUS
+		streamer.interior_radius = MobileQuality.INTERIOR_METRES
 	streamer.timing = _args.has("timing")
 	streamer.phone = _is_phone() or _args.has("phone")
 	if _args.has("noproxy"):    # A/B: no merged sun-shadow casters (scripts/world/shadow_proxy.gd)
@@ -115,7 +118,7 @@ func _ready() -> void:
 		player.yaw = ia[3] if ia.size() > 3 else 0.0
 	add_child(player)
 	streamer.target = player
-	_spawn_ids = streamer.ids_near(start, 150.0)
+	_spawn_ids = streamer.ids_near(start, minf(150.0, streamer.load_radius)) # downtown-life: wait only for planned tiles.
 
 	if _args.has("cam") and _args.cam.size() < 6:
 		push_warning("--cam needs x,y,z,tx,ty,tz: ignored")
@@ -235,16 +238,16 @@ func _is_web_webkit() -> bool:
 var _touch_web := -1
 
 func _is_phone() -> bool:
-	# polish: iPad Safari can request the desktop site and identify as a Mac.
+	# polish + downtown-life: iPad Safari can request the desktop site and identify as a Mac.
 	if OS.has_feature("web") and _touch_web == -1:
-		_touch_web = int(bool(JavaScriptBridge.eval("navigator.maxTouchPoints > 1 && navigator.platform === 'MacIntel'", true)))
+		_touch_web = int(MobileQuality.touch_browser())
 	return _args.has("touch") or _args.has("phone") or _touch_web == 1 or OS.has_feature("web_ios") or OS.has_feature("web_android") or OS.has_feature("mobile")
 
 
 ## Dynamic sun shadows: off in Safari/WebKit, where Godot 4.7.2's Compatibility renderer draws the whole
 ## shadow-map area dark (step 1 finding, DESIGN.md). Off with ?noshadow too.
 func _shadows_ok() -> bool:
-	return not _args.has("noshadow") and not _is_web_webkit()
+	return not (_is_phone() or _args.has("phone") or _args.has("noshadow") or _is_web_webkit()) # downtown-life
 
 
 func _build_ground() -> void:

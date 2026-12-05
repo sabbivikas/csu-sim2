@@ -18,6 +18,7 @@ run() {
 for group in calendar schedules streets shops museum_hours arenas concourses; do
   run "$group" godot --headless --fixed-fps 60 --path . --script "res://tools/life/test_$group.gd"
 done
+run phone_quality godot --headless --fixed-fps 60 --path . --script res://tools/life/test_phone_quality.gd -- --phone --notitle --server=off --at=-1928,-327 --time=2026-12-06T12:35
 run economy tools/life/test_economy.sh
 run transactions node tools/life/test_economy_transactions.mjs
 run websocket node tools/life/test_economy_server.mjs --game

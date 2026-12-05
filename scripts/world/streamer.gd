@@ -98,6 +98,8 @@ func _process(_delta: float) -> void:
 	RenderingServer.global_shader_parameter_set("look_far_switch_lm", sw_lm)
 	var t := Time.get_ticks_usec()
 	if Engine.get_process_frames() % 15 == 0:
+		if phone: # downtown-life: baked far city takes over from detailed stadium shells.
+			preload("res://scripts/life/mobile_quality.gd").update_shells(self, p, sw_lm)
 		_plan(p)
 	Prof.add("plan", Time.get_ticks_usec() - t)
 	t = Time.get_ticks_usec()
@@ -397,6 +399,8 @@ func _instance(c: Dictionary, ps: PackedScene) -> void:
 	var trees := n.get_node_or_null("Trees") as MultiMeshInstance3D
 	if trees:
 		trees.multimesh.mesh = _leafy if Clock.in_leaf() else _bare
+	if phone: # downtown-life: use the authored lightweight meshes before populating the draw buffers.
+		preload("res://scripts/life/mobile_quality.gd").simplify_chunk(n)
 	add_child(n)
 	loaded[c.id] = n
 	if not String(c.id).begins_with("in_"):

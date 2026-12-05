@@ -39,14 +39,16 @@ const KEYS := [
 ]
 
 
-func setup(shadows: bool) -> void:
+func setup(shadows: bool, mobile := false) -> void:
 	env = Environment.new()
 	env.background_mode = Environment.BG_SKY
 	var sky_mat := ShaderMaterial.new()
-	sky_mat.shader = preload("res://shaders/sky.gdshader")
+	sky_mat.shader = preload("res://scripts/life/mobile_sky.gdshader") if mobile else preload("res://shaders/sky.gdshader") # downtown-life
 	var sky := Sky.new()
 	sky.sky_material = sky_mat
-	sky.process_mode = Sky.PROCESS_MODE_REALTIME
+	sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL if mobile else Sky.PROCESS_MODE_REALTIME
+	if mobile: # downtown-life: scene lighting uses the sun directly.
+		sky.radiance_size = Sky.RADIANCE_SIZE_32
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color.BLACK

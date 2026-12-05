@@ -52,7 +52,7 @@ func setup(m: Node) -> void:
 	lake.name = "Lake"
 	add_child(lake)
 	lake.setup(main)
-	if String(main._args.get("dt-tree-shadows", "")) != "off":       # (off: the trees' own full shadows, to compare)
+	if not (main._is_phone() or main._args.has("phone")) and String(main._args.get("dt-tree-shadows", "")) != "off": # downtown-life       # (off: the trees' own full shadows, to compare)
 		var ts := TreeShadows.new()
 		ts.name = "TreeShadows"
 		add_child(ts)

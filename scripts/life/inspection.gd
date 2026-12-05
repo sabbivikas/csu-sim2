@@ -15,6 +15,10 @@ func _process(delta: float) -> void:
 	var state := {"player": [p.x, p.y, p.z], "frame": Engine.get_frames_drawn(), "ticks_us": Time.get_ticks_usec(),
 		"yaw": life.main.player.yaw, "clock": int(Clock.unix()),
 		"viewport": [viewport.x, viewport.y], "controls": [], "labels": [], "components": {}}
+	var main: Node = life.main
+	var quality: Dictionary = main.features.settings.quality_state()
+	quality.merge({"phone":main._is_phone(), "camera_far":main.player.cam.far, "stream_radius":main.streamer.load_radius, "msaa":get_viewport().msaa_3d})
+	state["quality"] = quality
 	for component in life.get_children():
 		if component.has_method("stats"):
 			state.components[str(component.name)] = component.stats()
