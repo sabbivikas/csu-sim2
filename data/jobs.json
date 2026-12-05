@@ -139,9 +139,9 @@
    "tipped": false,
    "campus": true,
    "at": [
-    4.28,
-    4.6,
-    27.55
+    -20.98,
+    0,
+    50.91
    ],
    "open": {
     "mon": "10:30-22:00",
@@ -167,9 +167,9 @@
     }
    ],
    "task": "orders",
-   "src": "Aramark Chick-fil-A at CSU Food Production Worker $15-16/h (S21, snippet); hours data/hours.json chick_fil_a (S3)",
+   "src": "Aramark Chick-fil-A at CSU Food Production Worker $15-16/h (S21, snippet); hours data/hours.json chick_fil_a (S3). codex/food: CSU Conference Services and the Wolstein Center place Chick-fil-A on floor 1. The cafe atrium bay is approximate.",
    "status": "approximate (pay from a job-board snippet)",
-   "where": "Student Center food court",
+   "where": "Student Center, floor 1, cafe atrium",
    "hours_key": "chick_fil_a"
   },
   {

@@ -142,7 +142,18 @@ func _run() -> void:
 	if not await walk(first + normal * 1.36 + along * 6): return
 	for venue in ["chick_fil_a", "starbucks"]:
 		var loc: Array = Catalog.Locations.ALL[venue]
-		if not await walk(loc[0] + loc[1] * 1.36) or not await pickup(venue): return
+		if not await walk(loc[0] + loc[1] * 1.36): return
+		if venue == "chick_fil_a":
+			var jobs: Node = main.features.jobs
+			if not await until(func(): return jobs._near.get("id") == "cfa" and jobs._prompt.is_visible_in_tree() and jobs._prompt.text.contains("Chick-fil-A"), "Missing Chick-fil-A job prompt at the counter"):
+				return
+			var at: Array = jobs._near.at
+			var check_in := Vector3(at[0], at[1], at[2])
+			if player.global_position.distance_to(check_in) > 0.25:
+				fail("Walk-up ended away from the job check-in at " + str(check_in))
+				return
+			print("CAFE JOB CHECK-IN ", check_in, " prompt=", jobs._prompt.text)
+		if not await pickup(venue): return
 	# Probe the former physical counters and visit their old customer positions on floor two.
 	for top in FORMER_TOPS:
 		var hit := surface(top + Vector3.UP * 0.3, 1.65)
@@ -152,6 +163,9 @@ func _run() -> void:
 		player.global_position = Vector3(top.x - 1.4, 4.65, top.z + 0.18)
 		player.velocity = Vector3.ZERO
 		await create_timer(0.65).timeout
+		if main.features.jobs._near.get("id") == "cfa":
+			fail("Chick-fil-A job check-in still available upstairs")
+			return
 		if absf(player.global_position.y - 4.6) > 0.1 or food.nearby != "" or food.button.is_visible_in_tree():
 			fail("Unexpected upstairs purchase point or missing floor at " + str(player.global_position))
 			return
