@@ -51,10 +51,12 @@ static func build(id: String, b) -> bool:
 			_fruit(b, id)
 		"b_brownie", "b_cookie", "b_raisin", "b_croissant", "b_muffin":
 			_bakery(b, id)
-		"b_nuggets", "b_strips", "b_waffle":
+		"b_waffle": _waffle_carton(b)
+		"b_nuggets", "b_strips":
 			_fried(b, id)
-		"b_latte", "b_coffee", "b_cold_brew", "b_boba", "b_smoothie", "b_lemonade", "b_caramel_frappuccino":
+		"b_latte", "b_coffee", "b_cold_brew", "b_smoothie", "b_lemonade", "b_caramel_frappuccino":
 			_beverage(b, id)
+		"b_boba": _milk_tea(b)
 		"b_chips":
 			var bag := _rect(0.065, 0.019)
 			b.shell(Vector3.ZERO, bag, [[0.90,0,0xd3ac25],[0.82,0.009,0xffda42],
@@ -276,12 +278,49 @@ static func _bakery(b, id: String) -> void:
 			if raisin:
 				for i in 9: b.strip(_spot(i,9,0.042,0.014),Vector2(0.005,0.002),0.001,i,0xe1be86)
 
+static func _quad(b, a: Vector3, c: Vector3, d: Vector3, e: Vector3, color: Color) -> void:
+	b.triangle(a, c, d, color)
+	b.triangle(a, d, e, color)
+
+static func _waffle_carton(b) -> void:
+	_boat(b, 0.056, 0.031, 0.060, 0xfaf6ed)
+	b.strip(Vector3(0, 0.033, 0.029), Vector2(0.017, 0.0007), 0.004, 0, RED)
+	# Fan the oval slices out of the carton, as in the medium fries product photo.
+	_waffle_slice(b, Vector3(-0.022, 0.068, -0.010), Vector3(-0.43, -0.28, 0.33))
+	_waffle_slice(b, Vector3(0.021, 0.071, -0.008), Vector3(-0.29, 0.31, -0.35))
+	_waffle_slice(b, Vector3(0.001, 0.062, 0.004), Vector3(-0.33, 0.18, 0.25))
+
+static func _waffle_point(uv: Vector2, depth: float) -> Vector3:
+	# Round the corners of the grid into the elliptical edge of a potato slice.
+	return Vector3(0.032 * uv.x * sqrt(1.0 - 0.5 * uv.y * uv.y),
+		0.041 * uv.y * sqrt(1.0 - 0.5 * uv.x * uv.x), depth)
+
+static func _waffle_slice(b, at: Vector3, angles: Vector3) -> void:
+	var pose := Transform3D(Basis.from_euler(angles), at)
+	var gold := Color("#f2c771").srgb_to_linear()
+	var toast := Color("#bc853b").srgb_to_linear()
+	var corners := [Vector2(-1,-1), Vector2(-1,1), Vector2(1,1), Vector2(1,-1)]
+	for y in 3:
+		for x in 3:
+			var center := Vector2(x-1, y-1) * (2.0/3.0)
+			var outer := PackedVector3Array()
+			var inner := PackedVector3Array()
+			var back := pose.basis.z * -0.004
+			for corner: Vector2 in corners:
+				outer.append(pose * _waffle_point(center + corner / 3.0, 0.003))
+				inner.append(pose * _waffle_point(center + corner * Vector2(0.19, 0.18), 0.002))
+			for k in 4:
+				var j := (k + 1) % 4
+				_quad(b, outer[k], outer[j], inner[j], inner[k], gold)
+				_quad(b, inner[k]+back, inner[j]+back, outer[j]+back, outer[k]+back, gold)
+				_quad(b, inner[k], inner[j], inner[j]+back, inner[k]+back, toast)
+				if (k==0 and x==0) or (k==1 and y==2) or (k==2 and x==2) or (k==3 and y==0):
+					_quad(b, outer[j], outer[k], outer[k]+back, outer[j]+back, toast)
+
 static func _fried(b, id: String) -> void:
-	_boat(b,0.077,0.051,0.024 if id=="b_waffle" else 0.018,0xf1e8d8)
+	_boat(b,0.077,0.051,0.018,0xf1e8d8)
 	b.strip(Vector3(0,0.015,0.049),Vector2(0.029,0.001),0.004,0,RED)
 	match id:
-		"b_waffle":
-			b.waffle_fries(Vector3(0,0.013,0))
 		"b_nuggets":
 			for i in 8:
 				var p := Vector3(((i%4)-1.5)*0.031,0.009,(floori(i/4.0)-0.5)*0.036)
@@ -294,9 +333,46 @@ static func _fried(b, id: String) -> void:
 					crust[j]*=Vector2(0.016+crust[j].y*0.006,0.044-i*0.003)
 				b.shell(p,crust,[[0.78,0,TOAST],[1,0.013,0xb77c3c],[0.70,0.026,0xd6a15f]],0xdfab62)
 
+static func _tea_panel_point(a: Vector3, c: Vector3, row: int, uv: Vector2) -> Vector3:
+	var height := (row + uv.y) * 0.014
+	return a.lerp(c, uv.x) * (0.030 + 0.12 * height) + Vector3.UP * height
+
+## Build each pearl into a cup facet so the milk and pearl share an exact silhouette.
+static func _milk_tea(b) -> void:
+	var tea := Color("#c9a17d").srgb_to_linear()
+	var pearl := Color("#493736").srgb_to_linear()
+	var sides := 12
+	var h := 0.145
+	var rim := 0xe8e0ca
+	var ring: PackedVector2Array = b.circle(sides, 1.0)
+	var border := [Vector2(0,0),Vector2(0.5,0),Vector2(1,0),Vector2(1,0.5),
+		Vector2(1,1),Vector2(0.5,1),Vector2(0,1),Vector2(0,0.5)]
+	for face in sides:
+		var a := Vector3(ring[face].x, 0, ring[face].y)
+		var next := (face+1) % sides
+		var c := Vector3(ring[next].x, 0, ring[next].y)
+		b.triangle(Vector3.ZERO, c * 0.030, a * 0.030, tea)
+		for row in 2:
+			var offset := Vector2(0.5 + 0.09*sin(face*2.4+row*3.0), 0.5+0.10*cos(face+row))
+			var outer := PackedVector3Array()
+			var inner := PackedVector3Array()
+			for uv: Vector2 in border:
+				var disk := offset + (uv-Vector2(0.5,0.5)).normalized() * Vector2(0.30,0.31)
+				outer.append(_tea_panel_point(a, c, row, uv))
+				inner.append(_tea_panel_point(a, c, row, disk))
+			for k in 8:
+				var j := (k+1)%8
+				_quad(b, outer[k], outer[j], inner[j], inner[k], tea)
+			for k in range(1,7):
+				b.triangle(inner[0], inner[k], inner[k+1], pearl)
+	# The bottom ring meets the decorated panels along their shared top edge.
+	b.shell(Vector3.ZERO,ring,[[0.03336,0.028,0xc9a17d],[0.044,h-0.004,0xc9a17d],
+		[0.046,h,rim],[0.042,h+0.001,rim]],0xc9a17d)
+	_piece(b, Vector3(0.015,h,0), 0.006, 0.049, 0x493b3d, 8)
+
 static func _beverage(b, id: String) -> void:
-	var iced := id in ["b_boba","b_smoothie","b_cold_brew","b_lemonade","b_caramel_frappuccino"]
-	var liquid: int = {"b_boba":0xbe9779,"b_smoothie":0xf8b92d,"b_cold_brew":0x58382c,
+	var iced := id in ["b_smoothie","b_cold_brew","b_lemonade","b_caramel_frappuccino"]
+	var liquid: int = {"b_smoothie":0xf8b92d,"b_cold_brew":0x58382c,
 		"b_lemonade":0xf1db82,"b_caramel_frappuccino":0xd29d71,"b_latte":0xc08d5e,"b_coffee":0x422e28}[id]
 	var edge := 0xe8e0ca if iced else PAPER
 	var h := 0.145 if iced else 0.131
@@ -314,12 +390,6 @@ static func _beverage(b, id: String) -> void:
 		"b_cold_brew":
 			for i in 5:
 				b.strip(_spot(i,5,0.030,h+0.001),Vector2(0.009,0.008),0.006,i,0xba9f85)
-		"b_boba":
-			for i in 14:
-				var a := i*2.39996
-				var r := 0.033+(i%3)*0.001
-				_piece(b,Vector3(cos(a)*r,0.013+(i%3)*0.006,sin(a)*r),0.005,0.007,0x443332,6)
-			_piece(b,Vector3(0.015,h,0),0.006,0.049,0x554c51,8)
 		"b_lemonade":
 			for i in 7:
 				b.strip(_spot(i,7,0.030,h+0.001),Vector2(0.007,0.009),0.005+i%3*0.001,i,0xffedb8)
