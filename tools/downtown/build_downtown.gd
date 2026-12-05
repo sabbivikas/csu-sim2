@@ -21,7 +21,7 @@ extends "res://tools/build_world.gd"
 ##   - areas: plazas, piers, breakwaters, rail beds.
 
 const DT := "res://data/downtown"
-const DT_MODULES := ["streets", "dt_lamps", "dt_flora"]      # tools/outdoor/streets.gd, tools/downtown/outdoor/*.gd
+const DT_MODULES := ["streets", "dt_lamps", "dt_flora", "dt_rail", "dt_shops"]      # tools/outdoor/streets.gd, tools/downtown/outdoor/*.gd
 const LandmarkList := "res://tools/downtown/landmarks/index.json"
 const LM := preload("res://tools/downtown/landmarks/lm.gd")
 const LakeShape := preload("res://tools/downtown/lake_shape.gd")

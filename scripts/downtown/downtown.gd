@@ -6,11 +6,22 @@ extends Node
 ##     far copy (dt_far_city) is always loaded.
 ##   - The minimap gets a second image for downtown (minimap_dt.gd).
 ##   - Lake Erie: the water, its ice in winter and the cut ground plane (lake.gd).
+##   - Street life (stage 4): traffic and buses (street_traffic.gd), people on foot (street_crowd.gd) and the rapid
+##     transit trains (street_rail.gd), all on scripts/downtown/street.res. --dt-street=off leaves them out.
 
 const MinimapDt := preload("res://scripts/downtown/minimap_dt.gd")
 const Lake := preload("res://scripts/downtown/lake.gd")
+const StreetTraffic := preload("res://scripts/downtown/street_traffic.gd")
+const StreetCrowd := preload("res://scripts/downtown/street_crowd.gd")
+const StreetRail := preload("res://scripts/downtown/street_rail.gd")
+const STREET := "res://scripts/downtown/street.res"
 
 var main: Node
+var street_traffic: Node
+var street_crowd: Node
+var street_rail: Node
+var _shop_mat: ShaderMaterial
+var _shop_t := 0.0
 
 
 func setup(m: Node) -> void:
@@ -28,3 +39,46 @@ func setup(m: Node) -> void:
 	lake.name = "Lake"
 	add_child(lake)
 	lake.setup(main)
+	if String(main._args.get("dt-street", "")) != "off" and ResourceLoader.exists(STREET):
+		_street.call_deferred()
+
+
+## After every feature is set up (crowds comes before downtown, traffic and weather after it).
+func _street() -> void:
+	var res: Resource = load(STREET)
+	var phone: bool = main._is_phone() or main._args.has("phone")
+	if String(main._args.get("dt-traffic", "")) != "off":
+		street_traffic = StreetTraffic.new()
+		street_traffic.name = "StreetTraffic"
+		add_child(street_traffic)
+		street_traffic.setup(main, res.get_meta("net"), res.get_meta("life", {}))
+	if String(main._args.get("dt-rail", "")) != "off":
+		street_rail = StreetRail.new()
+		street_rail.name = "StreetRail"
+		add_child(street_rail)
+		street_rail.setup(main, res.get_meta("rail", []), res.get_meta("life", {}))
+	var cr = main.features.get("crowds")
+	if cr != null and "out_crowd" in cr and cr.out_crowd != null and String(main._args.get("dt-crowd", "")) != "off":
+		street_crowd = StreetCrowd.new()
+		street_crowd.name = "StreetCrowd"
+		add_child(street_crowd)
+		street_crowd.setup_dt(main, cr.out_crowd, phone, res.get_meta("nav"), res.get_meta("life", {}), street_traffic)
+		if main._args.has("crowds-hour"):
+			street_crowd.force_hour = float(main._args["crowds-hour"])
+
+
+func _process(dt: float) -> void:
+	# The shop windows' clock (scripts/downtown/shop_window.gdshader): lights on in each shop's opening hours.
+	_shop_t -= dt
+	if _shop_t <= 0.0:
+		_shop_t = 5.0
+		if _shop_mat == null:
+			_shop_mat = load("res://scripts/downtown/shop_window.tres")
+		var d := Clock.local_dict()
+		_shop_mat.set_shader_parameter("hour", d.hour + d.minute / 60.0)
+		_shop_mat.set_shader_parameter("weekend", 1.0 if d.weekday == 0 or d.weekday == 6 else 0.0)
+	if street_crowd == null or main.player == null or main.player.frozen or main.streamer.starting:
+		return
+	var t0 := Time.get_ticks_usec()
+	street_crowd.tick_dt(dt, main.interiors.outdoor_on, main.interiors.inside and main.interiors.outdoor_on)
+	Prof.add("dt_crowd", Time.get_ticks_usec() - t0)

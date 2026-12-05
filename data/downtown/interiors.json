@@ -1,0 +1,461 @@
+{
+  "meta": {
+    "title": "Downtown Cleveland walk-in interiors: The Arcade, Tower City Center Skylight Concourse, Cordelia, Butcher and the Brewer",
+    "researched": "2026-12-05",
+    "report": "research/downtown-2026-12-05-interiors.md",
+    "units": "metres; heights are y above the stated level-zero of each place",
+    "world": "x = (lon + 81.6752) * 83370.53224677072, z = -(lat - 41.5025) * 110574; +x east, +z south",
+    "labels": {
+      "verified": "named, dated source: measured drawing, owner's or architect's page, or a dated photo that was opened",
+      "approximate": "scaled from a drawing or map, or judged from photos that were opened",
+      "no_reference": "no source found; a suggested value for the builder"
+    },
+    "rules": "flat colours only, plain-text signs, no logos, no real people; photos are reference only and stay under private/downtown/photos/interiors/",
+    "flat_ground_note": "The game ground is flat. Real street levels differ at both big interiors (Arcade: Euclid door 3.66 m above Superior door; Tower City: Public Square about 5 m above the Level 2 floor). Each place states which interior level each street door meets and the builder must take up the difference inside (steps or ramp) or sink the lower levels below y = 0."
+  },
+  "places": [
+    {
+      "id": "arcade",
+      "name": "The Arcade",
+      "address": "401 Euclid Avenue / 420 Superior Avenue East",
+      "built": 1890,
+      "status_2026_12": "open to the public daily 7am-7pm (owner's hours page, read 2026-12-05); may close early for private events",
+      "plan_confidence": "high: HABS measured drawings of 1962 checked against photos of 2021-2026",
+      "frame": {
+        "note": "same frame as tools/downtown/landmarks/arcade.gd: world = W0 + E*p + A*q",
+        "W0_world": [-1338.3, 202.0],
+        "p_axis": [0.827, -0.562],
+        "q_axis": [0.562, 0.827],
+        "p_meaning": "east along the Superior Avenue front",
+        "q_meaning": "south along the arcade from the Superior street face",
+        "axis_p": 31.0,
+        "y0": "floor of the Superior Avenue level (level 1)"
+      },
+      "dims": {
+        "arcade_interior_length": {"m": 71.0, "label": "verified", "src": "HABS OH-2119 data pages 1966: 'approximately 233 ft long'; equals centre-to-centre of the two rotundas (q 20.2 to 91.0) on sheet 4"},
+        "building_length_street_to_street": {"m": 91.4, "label": "verified", "src": "HABS data pages: 'arcade 300 feet long'; lot depth 378 ft (115.2 m) along the bent axis"},
+        "height_floor_to_roof": {"m": 30.5, "label": "verified", "src": "HABS data pages: '100 ft high'; sheet 15 scales to 30.5 m at the louvre top"},
+        "level_1_hall_width": {"m": 7.6, "label": "verified", "src": "HABS data pages: 'Superior Avenue level passage is 25 ft wide'; 7.2-7.5 m scaled on sheets 4 and 15"},
+        "level_2_between_shopfronts": {"m": 12.7, "label": "approximate", "src": "scaled, sheets 6 and 15 (41-42 ft)"},
+        "level_2_well_width": {"m": 7.1, "label": "approximate", "src": "scaled, sheets 6 and 15 (23 ft)"},
+        "level_2_walkway_width": {"m": 2.7, "label": "approximate", "src": "scaled, sheet 6; HABS text: set back 3 ft and cantilevered"},
+        "level_3_between_fronts": {"m": 15.3, "label": "approximate", "src": "scaled, sheet 15"},
+        "level_3_void_width": {"m": 11.1, "label": "approximate", "src": "scaled, sheet 15"},
+        "level_3_balcony_width": {"m": 2.1, "label": "approximate", "src": "scaled, sheet 15 (about 7 ft; HABS text says 5 ft for 'third and fourth floor balconies')"},
+        "level_4_5_between_fronts": {"m": 18.3, "label": "approximate", "src": "scaled, sheet 15"},
+        "level_4_5_void_width": {"m": 15.2, "label": "verified", "src": "HABS data pages: truss span 49 ft 10 in; sheet 15 scales to the same"},
+        "level_4_5_balcony_width": {"m": 1.5, "label": "verified", "src": "HABS data pages: 'each five feet wide'"},
+        "bay_spacing": {"m": 4.8, "label": "approximate", "src": "scaled, sheets 4 and 6 (15.7 ft); 15 skylight bays"},
+        "roof_truss": {"span_m": 15.19, "rise_m": 7.0, "louvre_h_m": 3.05, "louvre_w_m": 6.1, "label": "verified", "src": "HABS data pages: three-hinge arches 49 ft 10 in span, 23 ft rise, louvre 10 ft high and 20 ft wide"},
+        "street_level_difference": {"m": 3.66, "label": "verified", "src": "HABS data pages: 'Euclid Avenue entrance is 12 feet higher than the Superior Avenue entrance'"}
+      },
+      "levels": [
+        {"n": 1, "name": "Superior Avenue level", "y": 0.0, "label": "verified", "use": "shops, post office, hotel fitness centre; event floor"},
+        {"n": 2, "name": "Euclid Avenue level", "y": 4.5, "label": "approximate", "src": "sheet 18 dimensions the north stair at 15 ft 1 in (4.60 m); sheet 15 scales to 4.5 m; the lower floor is 'slightly ramped' so the street difference is only 3.66 m", "use": "shops and food on both walkways, bridge at mid-length"},
+        {"n": 3, "name": "third level gallery", "y": 9.0, "label": "approximate", "src": "scaled, sheet 15", "use": "hotel rooms (not public)"},
+        {"n": 4, "name": "fourth level gallery", "y": 13.4, "label": "approximate", "src": "scaled, sheet 15", "use": "hotel rooms (not public)"},
+        {"n": 5, "name": "fifth level gallery", "y": 17.3, "label": "approximate", "src": "scaled, sheet 15", "use": "hotel rooms (not public)"},
+        {"n": "eaves", "name": "truss springing", "y": 20.4, "label": "approximate", "src": "scaled, sheet 15"},
+        {"n": "ridge", "name": "main roof ridge", "y": 27.4, "label": "approximate", "src": "eaves + 23 ft rise"},
+        {"n": "top", "name": "top of louvre monitor", "y": 30.5, "label": "verified", "src": "HABS data pages, 100 ft"}
+      ],
+      "entrances": [
+        {"name": "Superior Avenue door", "street": "Superior Avenue East", "end": "north", "world": [-1312.7, 184.6], "pq": [31.0, 0.0], "meets_level": 1, "label": "approximate", "note": "semicircular arch 34 ft (10.4 m) wide in a 55 ft (16.8 m) tower (HABS, verified); vestibule q 0 to 4.3"},
+        {"name": "Euclid Avenue door", "street": "Euclid Avenue", "end": "south", "world": [-1257.2, 286.8], "pq": [19.4, 115.7], "meets_level": 2, "label": "approximate", "note": "passage 7.0 m wide and about 26.6 m long runs from the door to the Euclid rotunda, turned 23 degrees from the arcade axis (23 degrees verified, HABS)"}
+      ],
+      "elements": [
+        {"id": "north_rotunda", "kind": "rotunda", "level": 1, "pq": [31.0, 20.2], "dia": 11.7, "label": "approximate", "note": "round floor ring; horseshoe of columns radius about 8.2 m open to the hall; apsidal radial glazing above"},
+        {"id": "north_stair", "kind": "stair", "from_level": 1, "to_level": 2, "pq_foot": [31.0, 18.5], "pq_landing": [31.0, 24.5], "rise": 4.6, "label": "verified", "src": "HABS sheet 18 (1962) and photo of 2026-05-31", "note": "two side flights 1.22 m wide, 14 risers each, start with curled newels on the Superior side and rise toward the hall to a landing 2.36 m up with a bowed front; one central flight 2.4 m wide returns toward Superior, 1.22 m then a flat then 1.02 m, to the level-2 gallery over the entrance. Marble treads, cast-iron scroll railing, lantern lamp standards on the newels. Installed 1930. The q positions are approximate."},
+        {"id": "hall", "kind": "hall", "level": 1, "q": [27.8, 74.5], "width": 7.6, "label": "verified", "note": "shopfronts both sides in 4.8 m bays, recessed splayed doorways"},
+        {"id": "well", "kind": "void", "level": 2, "q": [27.8, 74.5], "width": 7.1, "label": "approximate"},
+        {"id": "walkways_l2", "kind": "balcony", "level": 2, "offset_from_axis": [3.55, 6.35], "both_sides": true, "railing_h": 1.05, "label": "approximate", "note": "scroll ironwork railing; brass lamp standard with amber lantern head at each bay (about every 4.8 m)"},
+        {"id": "bridge", "kind": "bridge", "level": 2, "pq": [31.0, 50.8], "width": 1.9, "span": 7.1, "label": "approximate", "note": "clock panel at mid-span (photo 2026-05-31)"},
+        {"id": "balconies_l3", "kind": "balcony", "level": 3, "offset_from_axis": [5.55, 7.65], "both_sides": true, "label": "approximate"},
+        {"id": "balconies_l4_l5", "kind": "balcony", "levels": [4, 5], "offset_from_axis": [7.6, 9.15], "both_sides": true, "label": "verified", "note": "1.5 m wide on slender iron columns at 4.8 m"},
+        {"id": "grand_stair", "kind": "stair", "from_level": 1, "to_level": 2, "pq_foot": [31.0, 74.5], "pq_head": [31.0, 86.0], "width": 5.3, "length": 11.5, "flights": 4, "landings": 3, "label": "approximate", "note": "Euclid end; rebuilt narrower in 1909 with a passage either side at level 1 (HABS, verified)"},
+        {"id": "euclid_rotunda", "kind": "rotunda", "level": 2, "pq": [31.0, 91.0], "world": [-1261.5, 259.8], "dia_inner": 10.7, "dia_outer": 12.9, "label": "approximate", "note": "radial 8-part floor pattern; columned space with semicircular end wall below at level 1"},
+        {"id": "euclid_passage", "kind": "passage", "level": 2, "from_pq": [31.0, 91.0], "to_pq": [19.4, 115.7], "width": 7.0, "label": "approximate"},
+        {"id": "skylight", "kind": "skylight", "q": [20.2, 92.0], "half_width_at_eaves": 7.6, "eaves_y": 20.4, "ridge_y": 27.4, "monitor_top_y": 30.5, "bays": 15, "bay": 4.8, "label": "approximate", "note": "white trusses with pointed-arch lower chords, small panes, central louvre monitor 6.1 m wide; apsidal radial glazing at both ends; 44 cast-iron gryphons at the truss feet (verified count, HABS)"},
+        {"id": "flag", "kind": "hanging", "pq": [31.0, 80.0], "y": [17.0, 23.0], "label": "approximate", "note": "large flag on the axis near the Euclid end (photos 2026-05-31)"},
+        {"id": "string_lights", "kind": "lights", "level": 2, "label": "verified", "note": "warm bulbs zigzag across the well at level 2 and along the railings; present 2022-11-05 and 2026-05-31, not seasonal"},
+        {"id": "cafe_tables_l2", "kind": "furniture", "level": 2, "label": "approximate", "note": "black cafe tables and chairs on the walkways (photo 2026-05-31); potted palms"},
+        {"id": "event_tables_l1", "kind": "furniture", "level": 1, "label": "approximate", "note": "round banquet tables on the hall floor on event days only (photo 2022-11-05)"}
+      ],
+      "colours": {
+        "floor_terrazzo": "#cfc9bd",
+        "stair_marble": "#e3ded2",
+        "shopfront_frames_bronze": "#a8843f",
+        "shopfront_base_stone": "#8d8478",
+        "sign_panel": "#2b2622",
+        "sign_letters_gold": "#c9a24a",
+        "railing_iron": "#3a2f2a",
+        "lamp_standard_brass": "#b8923e",
+        "lamp_glow": "#ffcf7a",
+        "upper_columns": "#2f2530",
+        "oak_frames": "#9a6b3c",
+        "upper_panels": "#ece6d6",
+        "balcony_soffit": "#efe8d8",
+        "trusses": "#e9e4d6",
+        "glass_day": "#cfe0ea",
+        "glass_blue_hour": "#3f5f8f",
+        "label": "approximate (judged from Commons photos of 2021-2026)"
+      },
+      "lighting": {
+        "day": "daylight from the whole glass roof; shopfronts warm from inside",
+        "night": "amber lantern heads on brass standards at every bay of level 2, round downlights in balcony soffits, warm string lights across the well; roof reads dark blue",
+        "label": "approximate"
+      },
+      "arrival": {
+        "sees": "from Superior: the 1930 marble stair first, blocking the long view, then the narrow hall under five tiers of ironwork; from Euclid: a level passage to the rotunda at balcony height, the whole glass-roofed well opening ahead and the grand stair falling away to the lower floor",
+        "hears": "long reverberation, footsteps on stone, low voices, cafe sounds; live holiday music on some December days (owner's hours page)",
+        "label": "approximate"
+      },
+      "tenants": [
+        {"text": "US POSTAL SERVICE", "level": 1, "side": "west", "status": "open", "evidence": "sign in photo 2026-05-31; owner's retail list read 2026-12-05", "label": "verified"},
+        {"text": "FITNESS CENTER", "level": 1, "side": "east", "status": "open (hotel)", "evidence": "sign in photo 2026-05-31", "label": "verified"},
+        {"text": "Marengo Luxury Spa", "status": "listed", "evidence": "owner's retail list read 2026-12-05", "position": "no_reference"},
+        {"text": "Erie Insurance", "status": "listed", "evidence": "owner's retail list read 2026-12-05 (agent's name left out)", "position": "no_reference"},
+        {"text": "Cuyahoga County Soldiers and Sailors", "status": "listed", "evidence": "owner's retail list read 2026-12-05", "position": "no_reference"},
+        {"text": "The Library Shop", "status": "listed", "evidence": "owner's retail list read 2026-12-05", "position": "no_reference"},
+        {"text": "The Arcade Chiropractic", "status": "listed", "evidence": "owner's retail list read 2026-12-05", "position": "no_reference"},
+        {"text": "Cilia Lash and Brow Academy", "status": "listed", "evidence": "owner's retail list read 2026-12-05", "position": "no_reference"},
+        {"text": "Pizza216", "status": "listed", "evidence": "owner's food list read 2026-12-05", "position": "no_reference"},
+        {"text": "Flight Social", "status": "listed", "evidence": "owner's food list read 2026-12-05", "position": "no_reference"},
+        {"text": "Rising Star Coffee", "status": "listed", "evidence": "owner's food list read 2026-12-05", "position": "no_reference"},
+        {"text": "Zen Cuisine", "status": "listed", "evidence": "owner's food list read 2026-12-05", "position": "no_reference"},
+        {"text": "1890 Restaurant", "status": "listed (hotel restaurant)", "evidence": "owner's food list read 2026-12-05", "position": "no_reference"},
+        {"text": "Pammy's Ice Cream Shop", "status": "listed", "evidence": "owner's food list read 2026-12-05", "position": "no_reference"},
+        {"text": "Hyatt Regency Cleveland at The Arcade", "status": "open", "evidence": "hotel in the two towers and the top three gallery levels; map POI at 420 Superior Avenue East", "position": "lobby at the Superior end", "label": "approximate"}
+      ],
+      "seasonal": [
+        {"season": "December only", "item": "evergreen garlands with warm lights and red bows on the stair and gallery railings", "evidence": "Commons photo dated 2021-12-14 (opened)", "label": "verified for 2021; no 2025 or 2026 dated source"},
+        {"season": "December only", "item": "decorated tree about 6 m tall at the head of the grand stair in the Euclid rotunda, pq [31, 88]; gold and champagne baubles, warm lights; lit stair risers", "evidence": "Commons photos dated 2012-12-07 and 2021-12-14 (opened)", "label": "verified for 2012 and 2021; height approximate; no 2026 dated source"}
+      ],
+      "open_questions": [
+        "which unit each named tenant occupies (owner's lists give no level or suite)",
+        "no dated 2025 or 2026 source for the December decorations",
+        "HABS sheet 17 (long section) disagrees with sheets 15 and 18 on storey heights; sheets 15 and 18 used"
+      ]
+    },
+    {
+      "id": "tower_city",
+      "name": "Tower City Center: Skylight Concourse, Station Court and Tower Court",
+      "address": "230 West Huron Road / 50 Public Square",
+      "built": "station 1930; mall interior opened 1990-03-26",
+      "status_2026_12": "open Mon-Sat 11am-7pm, Sun 12-5pm (owner's site read 2026-12-05); fountain and Skylight Park removed early 2026, concourse floor levelled for events",
+      "plan_confidence": "medium: owner's directory maps (2024) scaled against OSM and aerial imagery; no measured drawings; storey heights judged from photos",
+      "frame": {
+        "note": "same frame as tools/downtown/landmarks/terminal_tower.gd: world = O + U*a + N*b",
+        "O_world": [-1559.7, 467.7],
+        "a_axis": [0.99689, 0.07879],
+        "b_axis": [0.07879, -0.99689],
+        "a_meaning": "east along the Public Square front",
+        "b_meaning": "north toward Public Square (the concourse is at negative b)",
+        "y0": "street grade = owner's Level 3 (Prospect, Huron, West 2nd and West 3rd doors)"
+      },
+      "dims": {
+        "concourse_block": {"a": [-52, 52], "b": [-152, -78], "m": [104, 74], "label": "approximate", "src": "OSM building outline"},
+        "atrium_void": {"a": [-12.0, 9.0], "b": [-151, -99], "m": [21, 52], "label": "approximate", "src": "owner's Level 2 map scaled at about 0.128 m per pixel"},
+        "atrium_between_shopfronts": {"m": 35, "label": "approximate", "src": "owner's Level 2 map"},
+        "gallery_walkway_width": {"m": [6, 8], "label": "approximate", "src": "owner's Level 2 map"},
+        "concourse_floor_area": {"m2": 1858, "label": "verified", "src": "Cleveland Magazine 2026-01-29: 'nearly 20,000 square feet'"},
+        "glass_vault": {"length_m": 57, "central_barrel_width_m": 19, "overall_glazed_width_m": 32, "label": "approximate", "src": "Esri World Imagery tiles measured in world metres"},
+        "vault_crown_above_level_1": {"m": 25, "label": "approximate", "src": "judged from photos: three storeys plus arches of about 9.5 m radius"},
+        "prospect_rotunda": {"centre_world": [-1569.0, 553.2], "dia_m": 17, "label": "approximate", "src": "aerial imagery"},
+        "tower_court": {"a": [-14.6, 14.8], "b": [-48.5, -14.8], "label": "approximate", "src": "OSM building part"},
+        "tower_court_dome": {"centre_ab": [-0.6, -27.5], "centre_world": [-1562.5, 495.1], "dia_m": 17.6, "label": "approximate", "src": "OSM building part and aerial"},
+        "holiday_tree_height": {"m": 10.7, "label": "verified", "src": "owner's holidays page 2026: '35-foot holiday tree'"}
+      },
+      "levels": [
+        {"n": 3, "name": "Skylight Level 3 / Tower Court Level 3", "y": 0.0, "label": "approximate", "use": "street doors on Prospect, Huron, West 2nd, West 3rd; upper gallery; steakhouse unit 307"},
+        {"n": 2, "name": "Public Square Level 2", "y": -4.5, "label": "approximate", "src": "storey height judged from photos", "use": "reached from the Public Square portico through the tower lobby; gallery round the atrium; casino entrance at the north stair"},
+        {"n": 1, "name": "Concourse Level 1", "y": -9.5, "label": "approximate", "src": "storey height judged from photos", "use": "atrium floor (event floor since March 2026), The Eatery food court at the south end, Station Court with the RTA fare gates, walkway east to the arena"},
+        {"n": 0, "name": "RTA platforms", "y": -14.5, "label": "no_reference", "use": "below Station Court; not researched"}
+      ],
+      "entrances": [
+        {"name": "Public Square portico", "street": "Public Square", "end": "north", "world": [-1557.4, 438.9], "ab": [0.0, 28.9], "meets_level": 2, "label": "approximate", "note": "five arches at about 7.3 m centres; the real floor falls from the portico to Level 2 by ramps (not verified in a source)"},
+        {"name": "Prospect Avenue west door", "street": "West Prospect Avenue", "end": "north face of the concourse block", "world": [-1581.4, 545.2], "ab": [-15.5, -79.0], "meets_level": 3, "label": "approximate"},
+        {"name": "Prospect Avenue east door", "street": "West Prospect Avenue", "end": "north face of the concourse block", "world": [-1555.5, 547.3], "ab": [10.5, -79.0], "meets_level": 3, "label": "approximate"},
+        {"name": "Huron Road west door", "street": "West Huron Road", "end": "south", "world": [-1585.7, 619.1], "ab": [-14.0, -153.0], "meets_level": 3, "label": "approximate"},
+        {"name": "Huron Road east door (250 Huron Road)", "street": "West Huron Road", "end": "south", "world": [-1560.8, 621.1], "ab": [11.0, -153.0], "meets_level": 3, "label": "approximate"},
+        {"name": "West 2nd Street door", "street": "West 2nd Street", "end": "east", "world": [-1517.2, 589.4], "ab": [52.0, -118.0], "meets_level": 3, "label": "approximate"},
+        {"name": "West 3rd Street door", "street": "West 3rd Street", "end": "west (by the hotel)", "world": [-1620.8, 581.2], "ab": [-52.0, -118.0], "meets_level": 3, "label": "approximate"}
+      ],
+      "elements": [
+        {"id": "tower_lobby", "kind": "hall", "level": 2, "b": [-14.8, 28.2], "label": "approximate", "note": "portico hall and tower elevator lobby on the axis"},
+        {"id": "tower_court", "kind": "atrium", "levels": [1, 2, 3], "a": [-14.6, 14.8], "b": [-48.5, -14.8], "label": "approximate", "note": "void with a stair and escalator pair each side; round glass dome 17.6 m with radial ribs in a coffered ring; elevator on the west side"},
+        {"id": "station_court", "kind": "hall", "level": 1, "ab_centre": [0.0, -63.0], "world": [-1564.7, 530.5], "label": "approximate", "note": "under West Prospect Avenue; RTA customer service booth on the axis, fare gates left (Blue and Green lines) and right (Red Line) seen from the south, ticket machines, tall glowing lamp pylons, round floor medallion, galleries above; escalator and elevator at its south end"},
+        {"id": "cross_corridor", "kind": "corridor", "levels": [1, 2], "b": -80.0, "label": "approximate", "note": "west to the post office plaza and state office building, east to the Landmark office tower"},
+        {"id": "prospect_rotunda", "kind": "rotunda", "level": 3, "ab": [-2.5, -86.0], "dia": 17.0, "label": "approximate", "note": "half-round glass bay with an elevator between the two Prospect doors"},
+        {"id": "north_stair", "kind": "stair", "from_level": 1, "to_level": 2, "ab": [-1.5, -104.0], "world": [-1569.4, 571.3], "label": "approximate", "note": "double curved marble stair wrapping a round green-marble platform about 8 m across (stage and December tree stand); kept in the 2026 works"},
+        {"id": "atrium_floor", "kind": "floor", "level": 1, "a": [-12.0, 9.0], "b": [-151, -108], "label": "approximate", "note": "open level marble floor since March 2026; the former fountain and the 2022-2025 'Skylight Park' turf, boardwalks and chairs must NOT be modelled"},
+        {"id": "galleries", "kind": "balcony", "levels": [2, 3], "width": 7.0, "railing_h": 1.1, "label": "approximate", "note": "walkways all round the void; black picket railing, wood and brass top rail, gold lattice panels"},
+        {"id": "columns", "kind": "columns", "rows_at_a": [-12.0, 9.0], "spacing": 7.4, "count_per_row": 8, "dia": 1.2, "label": "approximate", "note": "giant round cream columns rising through all three levels with gold bands; spacing and count judged, not measured"},
+        {"id": "vault", "kind": "skylight", "b": [-153, -97], "a_centre": -1.5, "barrel_radius": 9.5, "springing_y": 6.0, "crown_y": 15.5, "label": "approximate", "note": "white semicircular transverse arches on the columns; coffered grey-beige panels with a glazed strip at the crown and an arched glazed lunette in every bay; large arched glass wall at the north end with the tower group visible through it"},
+        {"id": "eatery", "kind": "food_court", "level": 1, "ab": [-1.5, -146.0], "world": [-1572.7, 613.1], "label": "approximate", "note": "south end; two escalators up; walkway east to the arena and ballpark starts here"},
+        {"id": "escalators", "kind": "escalator", "label": "approximate", "note": "pairs flanked by stairs with lamp posts and black granite ball finials (photo 2018-07-14): each side of Tower Court, south end of Station Court, and at The Eatery"},
+        {"id": "pendants", "kind": "lights", "label": "approximate", "note": "Art Deco cylindrical lantern pendants in the atrium; bowl pendants in the corridors"}
+      ],
+      "colours": {
+        "columns_cream": "#e8dcc4",
+        "column_bands_gold": "#c9a646",
+        "arches_white": "#f2efe8",
+        "vault_coffers": "#b9b1a3",
+        "floor_marble_cream": "#e6dccb",
+        "floor_band_grey": "#9a9690",
+        "floor_band_maroon": "#7a3b3b",
+        "railing_black": "#1c1c1c",
+        "railing_top_wood": "#8a5a2b",
+        "railing_lattice_gold": "#c8a24a",
+        "platform_green_marble": "#2f5a48",
+        "pier_base_brown_granite": "#6b4b3e",
+        "finials_black_granite": "#1f1f1f",
+        "lantern_glow": "#ffd98a",
+        "hoardings_now_leasing": "#2a2a2a",
+        "label": "approximate (judged from Commons photos of 2018-2023 and the owner's January 2026 renderings)"
+      },
+      "lighting": {
+        "day": "daylight from the crown strip, lunettes and the north glass wall; warm lantern pendants always on",
+        "night": "lantern pendants, lit lamp posts at stairs and escalators, glowing pylons in Station Court; coloured event lighting on show days",
+        "label": "approximate"
+      },
+      "arrival": {
+        "sees": "from Public Square: portico arches, tower lobby, then Tower Court under its glass dome with escalators dropping each side; from Prospect or Huron at street grade: the top gallery, looking down two storeys to the open marble floor under the long vault",
+        "hears": "big hard-surfaced echo, escalator hum, station announcements and train rumble from Station Court, food-court noise from the south end; no fountain sound since early 2026",
+        "label": "approximate"
+      },
+      "tenants": [
+        {"text": "The Eatery", "level": 1, "status": "open", "evidence": "owner's map", "units": "Dunkin' 115, Kelly's Cajun Grill 120, Mixed Greens 127, Tower Pizza 128, Charleys Philly Steaks 131, Yihi Japan 132, Susy's Soup & Deli 147"},
+        {"text": "Playball Sports & Fashion", "level": 1, "unit": "110", "status": "listed"},
+        {"text": "Exclusive Jewelry", "level": 1, "unit": "112", "status": "listed"},
+        {"text": "Rainbow", "level": 1, "unit": "116", "status": "listed"},
+        {"text": "360 Clothing Studios", "level": 1, "unit": "118", "status": "listed"},
+        {"text": "Magic Clothier", "level": 1, "unit": "119", "status": "listed"},
+        {"text": "DTLR", "level": 1, "unit": "133", "status": "listed"},
+        {"text": "A Dollar", "level": 1, "unit": "134", "status": "listed"},
+        {"text": "The Feet Geeks", "level": 1, "unit": "135", "status": "listed"},
+        {"text": "The English Oak Room", "level": 1, "unit": "137", "status": "event room"},
+        {"text": "The Blush Gallery", "level": 1, "unit": "142", "status": "listed"},
+        {"text": "Shoe MGK", "level": 1, "unit": "161", "status": "listed"},
+        {"text": "Designer Perfumes", "level": 2, "unit": "205", "status": "listed"},
+        {"text": "Echelon Barbershop", "level": 2, "unit": "210", "status": "listed"},
+        {"text": "Darlafoxx", "level": 2, "unit": "226", "status": "listed"},
+        {"text": "United States Postal Service", "level": 2, "unit": "228", "status": "listed"},
+        {"text": "Gateway Newstands", "level": 2, "unit": "231", "status": "listed"},
+        {"text": "Portico Shoe Shine", "level": 2, "unit": "232", "status": "listed"},
+        {"text": "Milk + Honey", "level": 2, "unit": "233", "status": "listed"},
+        {"text": "CASINO ENTRANCE", "level": 2, "status": "open", "evidence": "signs at the north stair in photos; casino in the directory"},
+        {"text": "Morton's The Steakhouse", "level": 3, "unit": "307", "status": "listed"},
+        {"text": "RTA Customer Service", "level": 1, "status": "open", "evidence": "photo 2023-03-26"},
+        {"text": "NOW LEASING", "level": 2, "status": "vacant units behind hoardings", "evidence": "photo 2023-03-26; many unit numbers have no tenant on the 2026 directory"}
+      ],
+      "tenants_evidence": "owner's directory and directory-map pages read 2026-12-05 (undated pages; map files dated 2024-04-22). Unit numbers are verified; unit positions on the plan are only on the owner's map images.",
+      "seasonal": [
+        {"season": "28 Nov - 31 Dec 2026", "item": "holiday tree 35 ft (10.7 m) on the round platform at the north stair, ab [-1.5, -104]", "evidence": "owner's holidays page read 2026-12-05 (height); position and look from Commons photo dated 2020-12-30: teal, gold, silver and white ornaments, starburst topper", "label": "height verified for 2026; position and ornaments verified for 2020 only"},
+        {"season": "weekends to 31 Dec 2026, 12pm and 4pm", "item": "Snow Shows: indoor snowfall, music and lighting effects round the tree in the Skylight Concourse", "evidence": "owner's holidays page", "label": "verified"},
+        {"season": "weekends 28 Nov - 31 Dec 2026", "item": "talking holiday tree 'Bruce the Spruce's Forest' in Tower Court", "evidence": "owner's holidays page", "label": "verified; look no_reference"},
+        {"season": "weekends 28 Nov - 19 Dec 2026", "item": "Holiday Headquarters (Santa photos) in the Portico", "evidence": "owner's holidays page", "label": "verified; show a set without a real person"},
+        {"season": "4, 11, 18 Dec 2026", "item": "pop-up bar carts", "evidence": "owner's holidays page", "label": "verified"},
+        {"season": "31 Dec 2026", "item": "Noon Year's Eve, 6,000-balloon drop", "evidence": "owner's holidays page", "label": "verified"}
+      ],
+      "open_questions": [
+        "no photograph of the concourse after the fountain was removed; only the owner's January 2026 renderings",
+        "storey heights, column spacing and vault height are judged from photos",
+        "portico to Level 2 ramps not confirmed in a source",
+        "platform level below Station Court not researched"
+      ]
+    },
+    {
+      "id": "cordelia",
+      "name": "Cordelia",
+      "address": "2058 East 4th Street (west side)",
+      "status_2026_12": "open: own site live with hours Tue-Sat 4pm-10pm, Sun brunch 11am-3pm, closed Monday (read 2026-12-05); in the district directory (read 2026-12-05)",
+      "plan_confidence": "low to medium: room contents are well photographed and described (2022), footprint is from OSM, but no floor plan was found so the arrangement of rooms is a suggestion",
+      "frame": {
+        "note": "local frame on the street face: world = door + IN*x + ALONG*y",
+        "origin_world": [-1247.5, 408.9],
+        "x_axis": [-0.9793, 0.2026],
+        "y_axis": [0.2026, 0.9793],
+        "x_meaning": "into the building (west)",
+        "y_meaning": "along the street toward Prospect Avenue (south)",
+        "y0": "ground floor"
+      },
+      "dims": {
+        "frontage": {"m": 18.2, "y": [-11.1, 7.1], "label": "approximate", "src": "OSM building way 366381010 in the east_4th.gd street frame"},
+        "depth": {"m": 22.3, "label": "approximate", "src": "OSM"},
+        "area_total": {"m2": 743, "label": "verified", "src": "Cleveland Magazine 2022-07-20: '8,000-square-foot, 200-seat space' (ground floor plus basement)"},
+        "dining_room_ceiling": {"m": 4.57, "label": "verified", "src": "Cleveland Scene 2022-07-11: '15-foot coffered ceiling'"},
+        "bar_stools": {"count": 20, "label": "verified", "src": "Cleveland Scene"},
+        "bar_communal_table_seats": {"count": 12, "label": "verified", "src": "Cleveland Scene"},
+        "kitchen_counter_seats": {"count": 12, "label": "verified", "src": "Cleveland Scene"},
+        "bar_length": {"m": 9.0, "label": "approximate", "src": "judged from photos: eight or more stools on the long side at about 0.65 m plus a return"},
+        "platform_height": {"m": 0.15, "label": "approximate", "src": "Cleveland Scene: 'slightly elevated platform'"}
+      },
+      "levels": [
+        {"n": 1, "name": "ground floor", "y": 0.0, "label": "verified", "use": "bar room, dining room, open kitchen"},
+        {"n": 0, "name": "basement", "y": -3.2, "label": "no_reference", "use": "reached by a stair lined with framed pictures (Cleveland Magazine); not public in the game"}
+      ],
+      "entrances": [
+        {"name": "street door '2058'", "street": "East 4th Street", "side": "west", "world": [-1247.5, 408.9], "meets_level": 1, "label": "approximate", "note": "position is the map POI projected onto the building face; the door stands beside the wide garage-door window bay (front photo 2022)"}
+      ],
+      "elements": [
+        {"id": "front", "kind": "shopfront", "label": "verified", "src": "front photo 2022", "note": "white-painted brick ground floor under buff brick upper storeys; wide dark glazed hydraulic garage-door window with raw timber jambs that opens to the patio; a second garage-door window to the second dining room; plain-text words FOOD and SPIRITS in dark letters on the wall; projecting teal-and-gold speech-bubble sign edged with bulbs (model as a plain bulb-edged panel with the name in text)"},
+        {"id": "entry_floor", "kind": "floor", "x": [0, 2.5], "label": "verified", "note": "original terrazzo at the entrance"},
+        {"id": "bar", "kind": "bar", "room": "bar room at the street front", "x": [3.0, 12.0], "y": [-9.5, -6.0], "label": "approximate", "note": "L-shaped wraparound bar, black top and dark front, 20 blue tufted stools with nail-head trim on dark legs with brass tips; back bar of open timber shelves on exposed brick and ochre plaster with concrete piers; framed screen in a gold frame; black-and-white penny-tile floor with a Greek-key border at the bar base. Facing the back bar the street is on the left. Room position within the footprint is a suggestion."},
+        {"id": "bar_communal_table", "kind": "table", "seats": 12, "x": [4.0, 8.0], "y": [-5.0, -3.8], "label": "approximate", "note": "position suggested"},
+        {"id": "dining_room", "kind": "room", "x": [3.0, 15.0], "y": [-2.0, 7.0], "h": 4.57, "label": "approximate", "note": "white coffered ceiling; navy channel-tufted banquettes on a raised platform round the walls; black tables, cane-back timber chairs; sage chinoiserie floral wallpaper; globe pendants; exposed spiral ducts. Position suggested."},
+        {"id": "open_kitchen", "kind": "kitchen", "x": [15.5, 22.0], "y": [-6.0, 7.0], "label": "approximate", "note": "at the back; 12-seat dinner counter: black top on dark oak panelling, light-blue tufted stools on walnut legs; stainless hood with exposed spiral duct; four milk-glass schoolhouse pendants on long cords; dark square wall tile; timber plank floor. Position suggested."},
+        {"id": "basement_stair", "kind": "stair", "label": "no_reference", "note": "exists (Cleveland Magazine); position not found"},
+        {"id": "patio", "kind": "patio", "seats": 60, "label": "verified", "note": "on the street in the warm months only; not in December"}
+      ],
+      "colours": {
+        "bar_top_black": "#1b1b1b",
+        "bar_stools_blue": "#2f7fb0",
+        "counter_stools_light_blue": "#9cc3d6",
+        "banquettes_navy": "#1f2a44",
+        "wallpaper_sage": "#b9c7b1",
+        "wallpaper_blossom": "#f1efe6",
+        "ceiling_white": "#f4f3ee",
+        "brick": "#b08a6e",
+        "plaster_ochre": "#c9a24f",
+        "concrete_pier": "#a9a498",
+        "floor_wood": "#8a6240",
+        "mosaic_white": "#efeee8",
+        "mosaic_black": "#1a1a1a",
+        "terrazzo_entry": "#8b8b84",
+        "walnut": "#5a3b28",
+        "brass": "#b9954a",
+        "hood_stainless": "#bfc3c6",
+        "kitchen_tile_dark": "#2d3436",
+        "pendant_milk_glass": "#f6f1e3",
+        "facade_white_brick": "#e9e7e1",
+        "sign_teal": "#1fa37a",
+        "sign_gold": "#c9a24a",
+        "label": "approximate (judged from Cleveland Scene first-look photos, July 2022)"
+      },
+      "lighting": {
+        "day": "opens at 4pm, so mostly evening; daylight only through the garage-door windows",
+        "night": "warm and low: milk-glass and globe pendants, track spots on the back bar, bulb-edged sign outside",
+        "label": "approximate"
+      },
+      "arrival": {
+        "sees": "terrazzo threshold, the blue stools of the long bar against rough brick and plaster, then the white coffered dining room with navy banquettes and the open kitchen counter at the back",
+        "hears": "bar chatter, glassware, kitchen calls from the open line, background music",
+        "label": "approximate"
+      },
+      "tenants": [
+        {"text": "Cordelia", "status": "open", "evidence": "cordeliacle.com read 2026-12-05; district directory read 2026-12-05"}
+      ],
+      "seasonal": [],
+      "open_questions": [
+        "no floor plan: the positions of bar room, dining room and kitchen within the footprint are suggested",
+        "which end of the frontage the door is at",
+        "interior photos are from the July 2022 opening; no 2026 interior photo was opened",
+        "no December decoration source"
+      ]
+    },
+    {
+      "id": "butcher_brewer",
+      "name": "Butcher and the Brewer",
+      "address": "2043 East 4th Street (east side), McCrory Building",
+      "status_2026_12": "open: in the district directory (read 2026-12-05), own site live, an event listing for 2026-02-15 appears in search results (page not opened); no closure news found. One listing site marks it closed, which looks like an hours flag (it opens at 4pm; closed Sunday and Monday per OSM)",
+      "plan_confidence": "medium: ten architect's photos fix the arrangement of bar, kitchen, brewhouse and tables; width from OSM; depth and bay sizes judged",
+      "frame": {
+        "note": "local frame on the street face: world = door + IN*x + ALONG*y",
+        "origin_world": [-1242.3, 371.0],
+        "x_axis": [0.9793, -0.2026],
+        "y_axis": [0.2026, 0.9793],
+        "x_meaning": "into the building (east)",
+        "y_meaning": "along the street toward Prospect Avenue (south)",
+        "y0": "ground floor"
+      },
+      "dims": {
+        "frontage": {"m": 11.6, "y": [-5.8, 5.8], "label": "approximate", "src": "OSM building way 366390728; about 12 m judged from the architect's front photo"},
+        "hall_depth": {"m": 36, "label": "approximate", "src": "judged from photos: bar about 15 m, kitchen about 9 m, brewhouse about 6 m, front zone about 5 m; the lot allows up to about 44 m"},
+        "area_total": {"m2": 1269, "label": "verified", "src": "architect's page: '13,657 square feet over two levels'"},
+        "ceiling": {"m": 4.4, "label": "approximate", "src": "judged from photos against bar-stool height"},
+        "bar_length": {"m": 15, "label": "approximate", "src": "about 22 stools counted in the architect's photo at about 0.65 m"},
+        "column_grid": {"along_m": 5.5, "rows_at_y": [-2.0, 2.0], "label": "approximate", "src": "judged from photos"},
+        "brewhouse_platform_height": {"m": 0.6, "label": "approximate", "src": "judged: a few steps behind an iron railing"}
+      },
+      "levels": [
+        {"n": 1, "name": "ground floor", "y": 0.0, "label": "verified", "use": "bar, dining hall, open kitchen, brewhouse"},
+        {"n": 0, "name": "basement", "y": -3.5, "label": "approximate", "use": "fermenting tanks behind green tile and an event room with long tables; reached by the original carved timber stair (architect's page; Cleveland Magazine 2017-11-07)"}
+      ],
+      "entrances": [
+        {"name": "street door", "street": "East 4th Street", "side": "east", "world": [-1242.3, 371.0], "meets_level": 1, "label": "approximate", "note": "double door in a recessed bay at the centre of the frontage (architect's front photo); world point is the centre of the OSM frontage"}
+      ],
+      "elements": [
+        {"id": "front", "kind": "shopfront", "label": "verified", "src": "architect's photos", "note": "black steel-and-glass window walls full height between cream terracotta piers; display shelves of brown growler jugs in the windows either side of the recessed door; dark green fascia with a dark grey sign panel and cream block letters, small panels left and right reading OLD-WORLD CUTS and HAND-BUILT BREWS; upper storeys cream terracotta with crimson window frames; the building name is cut into the terracotta above"},
+        {"id": "bar", "kind": "bar", "x": [4.0, 19.0], "y": [-3.4, -2.6], "label": "approximate", "note": "one straight bar along the north side: dark metal top and dark front, about 22 stools of bare steel with dark timber seats and backs; behind it white subway tile, rows of tap handles on steel fonts, pendant lamps with ribbed glass shades; overhead a rusted steel I-beam on the concrete columns carrying small chalkboard beer signs, a row of dark screens above it; a wall rack of glass mugs at the street end; open shelves of bottles at the kitchen end"},
+        {"id": "back_bar_wall", "kind": "wall", "x": [4.0, 19.0], "y": -5.6, "label": "approximate"},
+        {"id": "open_kitchen", "kind": "kitchen", "x": [19.0, 28.0], "y": [-5.8, -2.0], "label": "approximate", "note": "directly beyond the bar on the same side, open to the hall across a white-tiled pass; stainless hoods, white subway tile"},
+        {"id": "brewhouse", "kind": "brewery", "x": [30.0, 36.0], "y": [-3.0, 3.5], "floor_y": 0.6, "label": "approximate", "note": "closes the long view from the door: stainless brewing vessels on a raised platform behind a black iron railing, walls in glossy green subway tile; two timber barrels used as stand-up tables in front"},
+        {"id": "high_tables", "kind": "tables", "x": [5.0, 18.0], "y": [1.6, 3.0], "label": "approximate", "note": "long high communal tables of reclaimed timber on dark trestle legs along the south side of the aisle; round-seat stools with grey-green metal legs and pale timber seats"},
+        {"id": "front_south_corner", "kind": "tables", "x": [1.0, 5.0], "y": [2.5, 5.6], "label": "approximate", "note": "two high communal tables at right angles to the south wall under a wall-size chalkboard drawing of the brewing process (draw as plain white line diagram); timber-plank dado; the underside of the stair shows beside it"},
+        {"id": "dining_area", "kind": "tables", "x": [19.0, 29.0], "y": [0.5, 5.6], "label": "approximate", "note": "opposite the kitchen: long dark communal dining tables with cross-back timber chairs, and grey button-tufted leather booths behind a timber-capped half wall"},
+        {"id": "columns", "kind": "columns", "label": "approximate", "note": "square raw board-marked concrete columns about 0.6 m in two rows; plain white capitals"},
+        {"id": "ceiling_fittings", "kind": "lights", "label": "approximate", "note": "round ring chandeliers about 1.2 m with cream shades on chains; large wire-cage ceiling fans; track spots; cage pendants; exposed pipes and a white ribbed vaulted soffit over the dining area"},
+        {"id": "stair", "kind": "stair", "x": [5.0, 10.0], "y": 5.0, "label": "approximate", "note": "original carved timber stair on the south side behind the chalkboard wall, down to the basement; exact position not found"},
+        {"id": "patio", "kind": "patio", "label": "verified", "note": "railed patio with barrel tables on the street in the warm months only; not in December"}
+      ],
+      "colours": {
+        "floor_reclaimed_wood": "#6b4a32",
+        "columns_concrete": "#b9b2a3",
+        "ceiling_cream": "#e6e0d2",
+        "subway_tile_white": "#eeeeea",
+        "tile_grout_dark": "#6a6a66",
+        "steel_beam_rust": "#5a4335",
+        "bar_top": "#2e2c2b",
+        "bar_front": "#2a2625",
+        "bar_stool_steel": "#8c8c8c",
+        "bar_stool_seat": "#3d2a1e",
+        "high_stool_legs_green": "#7d8f7c",
+        "high_stool_seat": "#d9a25e",
+        "communal_table": "#5b3a29",
+        "booth_leather_grey": "#5f5d57",
+        "brewhouse_tile_green": "#3f8f3a",
+        "tanks_stainless": "#c9ccd0",
+        "chandelier_shade": "#f1e3b8",
+        "iron_black": "#1d1d1d",
+        "fan_cage": "#b5b5b5",
+        "chalkboard": "#2f3331",
+        "fascia_green": "#2f4a36",
+        "sign_panel_grey": "#4b4a48",
+        "sign_letters_cream": "#e9e2cf",
+        "upper_window_frames_crimson": "#a33a48",
+        "terracotta_cream": "#e9dfcf",
+        "label": "approximate (judged from the architect's project photos)"
+      },
+      "lighting": {
+        "day": "opens at 4pm; daylight from the full-height front glazing reaches about a third of the hall",
+        "night": "warm ring chandeliers and filament cage pendants, bright white kitchen, brewhouse lit as the focal point; basement tanks washed in teal light",
+        "label": "approximate"
+      },
+      "arrival": {
+        "sees": "a straight view down a long timber-floored hall to the green-tiled brewhouse, the bar running away on the left, high communal tables on the right, the kitchen open beyond the bar",
+        "hears": "loud: a hard room with communal tables where people raise their voices (Cleveland Magazine review), bar and kitchen noise, music",
+        "label": "approximate"
+      },
+      "tenants": [
+        {"text": "Butcher and the Brewer", "status": "open", "evidence": "district directory read 2026-12-05; own site read 2026-12-05"}
+      ],
+      "seasonal": [],
+      "open_questions": [
+        "true depth of the hall and the column spacing (judged)",
+        "the architect's photos are undated (page published 2018-03-13, modified 2025-07-03); no 2026 interior photo was opened",
+        "exact position of the basement stair; the butcher shop and cocktail lounge named by the architect were not located",
+        "no December decoration source"
+      ]
+    }
+  ],
+  "reserve": {
+    "id": "mabels_bbq",
+    "name": "Mabel's BBQ",
+    "address": "2050 East 4th Street (west side)",
+    "door_world": [-1250.8, 393.1],
+    "footprint_m": [10.2, 22.4],
+    "label": "approximate (OSM way 122815158)",
+    "reason": "one simple rectangular hall with communal tables and a bar, between the two chosen places; in the district directory read 2026-12-05. No interior photo was opened in this research, so nothing inside is described."
+  }
+}
