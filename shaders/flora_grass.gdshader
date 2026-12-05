@@ -75,6 +75,14 @@ void vertex() {
 		vec3 ip = vec3(x, 0.0, z);
 		mat3 to_local = transpose(rs);
 		vec3 t = VERTEX;
+		// wardrobe2: maintain short turf in the five lawn seating circles.
+		float d2 = 1e6;
+		d2 = min(d2, dot(ip.xz-vec2(-20.75,-11.49), ip.xz-vec2(-20.75,-11.49)));
+		d2 = min(d2, dot(ip.xz-vec2(13.69,-38.38), ip.xz-vec2(13.69,-38.38)));
+		d2 = min(d2, dot(ip.xz-vec2(-37.68,-23.22), ip.xz-vec2(-37.68,-23.22)));
+		d2 = min(d2, dot(ip.xz-vec2(-43.82,-10.83), ip.xz-vec2(-43.82,-10.83)));
+		d2 = min(d2, dot(ip.xz-vec2(-40.01,-28.4), ip.xz-vec2(-40.01,-28.4)));
+		t.y *= mix(.10, 1.0, smoothstep(9.0, 23.0, d2));
 		t.y *= 1.0 - 0.72 * look_snow;                                                  // snow buries all but the tips
 		t.y *= 1.0 - smoothstep(0.6, 0.95, look_snow);    // not in flora.js: deep snow (over 0.6) buries the tips too
 		float hgt = t.y, gust = look_wind_gust(ip.xz);

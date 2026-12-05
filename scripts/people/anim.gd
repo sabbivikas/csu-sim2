@@ -129,8 +129,9 @@ static func pose(anim: String, phase: float, t: float, speed: float, out: Packed
 		hip_l = 1.5; hip_r = 1.5; knee_l = 1.5; knee_r = 1.5; sh_l = 0.5; sh_r = 0.5; elbow = -0.5; lean = -0.05
 		drop = 0.4; bob = sin(t * W * 2.0) * 0.003
 	elif legs == "floor":
-		hip_l = 1.45; hip_r = 1.3; knee_l = 0.25; knee_r = 0.7; sh_l = -0.35; sh_r = -0.35; elbow = -0.1; lean = -0.08
-		drop = 0.8; bob = 0.0
+		# wardrobe2: extend one leg and raise the opposite knee so both soles clear the ground.
+		hip_l = 1.67; hip_r = 1.95; knee_l = 0.18; knee_r = 0.70; sh_l = -0.35; sh_r = -0.35; elbow = -0.1; lean = -0.08
+		drop = 0.816; bob = 0.0
 	# Queueing: the weight shifts from one foot to the other every few seconds.
 	var shift := 0.0
 	if g_name == "queue" and blend < 0.2:

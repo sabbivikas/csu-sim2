@@ -15,7 +15,7 @@ func run() -> void:
 	var longest := 0.0
 	var note := ""
 	for profile in roster:
-		var look := Crowd.resident_look(profile.look_seed)
+		var look := Crowd.resident_look(profile)
 		for lod in [0, 1]:
 			var mesh := Body.crowd_mesh(look, lod)
 			var array := mesh.surface_get_arrays(0)

@@ -117,7 +117,12 @@ static func install(file: String, data: PackedByteArray) -> bool:
 		for i in n:
 			slots.append(codes[4 * i])
 			regions.append(codes[4 * i + 1])
-			fabric.append(codes[4 * i + 2] + 1 if codes[4 * i] not in [0, 1] else 0)
+			var grain := int(codes[4*i+2])
+			# A negative value preserves the close hair card UV until mesh assembly.
+			if codes[4*i] == 1 and grain >= 16:
+				fabric.append(-grain)
+			else:
+				fabric.append(grain + 1 if codes[4*i] not in [0, 1] else 0)
 			spring.append(codes[4 * i + 3])
 		levels.append(
 			{
@@ -150,6 +155,39 @@ static func fetch(key: String) -> bool:
 		needed[file] = true
 		return false
 	return install(file, FileAccess.get_file_as_bytes("res://assets/wardrobe2/" + file))
+
+
+static var jaw_tables := {}
+
+static func fit_beard(b, start: int, look: Dictionary) -> void:
+	var face: String = look.face
+	if not jaw_tables.has(face):
+		jaw_tables[face] = Marshalls.base64_to_raw(preload("res://scripts/wardrobe2_heads/jaws.gd").RADII[face])
+	var radii: PackedByteArray = jaw_tables[face]
+	for i in range(start, b.pos.size()):
+		var p: Vector3 = b.pos[i]
+		var angle := atan2(p.x, -p.z)
+		var u := clampf((angle / 3.36 + .5) * 40.0, 0.0, 39.999)
+		var v := clampf((p.y - 1.528) / .004, 0.0, 24.999)
+		var k := floori(v) * 41 + floori(u)
+		var lo := lerpf(radii[k], radii[k+1], fmod(u,1.0))
+		var hi := lerpf(radii[k+41], radii[k+42], fmod(u,1.0))
+		var radius := lerpf(lo, hi, fmod(v,1.0)) / 1800.0
+		var cheek := absf(sin(angle))
+		var lower := 1.539 + .050*cheek*cheek
+		if look.facialHair == "fullbeard":
+			lower -= .020*(1.0-.5*cheek)
+		var upper := 1.574+.060*cheek*cheek
+		var edge := minf(upper-p.y,p.y-lower)
+		var strength := smoothstep(0.0,.011,edge)
+		if absf(angle)<.45 and p.y>1.588:
+			strength = .7
+		b.slot[i] = 39 + roundi(strength * (1.0 if look.facialHair=="stubble" else 3.0))
+		var depth := .0025 if look.facialHair == "stubble" else (.014 if look.facialHair == "fullbeard" else .006)
+		# Cling to the selected model's cheeks; preserve relief round the lip.
+		if absf(angle) < .45 and p.y > 1.588:
+			depth = .004 + .002*b.nrm[i].dot(Vector3(sin(angle),0,-cos(angle)))
+		b.pos[i] = Vector3(sin(angle)*(radius+depth),1.54+(p.y-1.54)*b.face_length,-cos(angle)*(radius+depth))
 
 
 static func append(b, look: Dictionary, group: String, override_id := "") -> bool:
@@ -189,6 +227,12 @@ static func append(b, look: Dictionary, group: String, override_id := "") -> boo
 	for i in indices.size():
 		indices[i] += base
 	b.idx.append_array(indices)
+	if group == "hair" and id == "tips":
+		for i in range(base, b.slot.size()):
+			if b.slot[i] == 8:
+				b.slot[i] = 43
+	if group == "facialHair":
+		fit_beard(b, base, look)
 	if group == "top" and id == "flannel" and look.get("textile", "plain") == "plain":
 		for i in range(base, b.slot.size()):
 			if b.slot[i] == 2:

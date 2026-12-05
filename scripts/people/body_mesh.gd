@@ -23,7 +23,7 @@ const BodyWeights := preload("res://scripts/people/body_weights.gd")
 
 enum { SLOT_SKIN, SLOT_HAIR, SLOT_TOP, SLOT_TRIM, SLOT_PANTS, SLOT_SHOES, SLOT_HAT, SLOT_DARK, SLOT_WHITE,
 	SLOT_BAG, SLOT_LIP, SLOT_BADGE, SLOT_IRIS, SLOT_SOLE, SLOT_TRAY, SLOT_FOOD }
-const N_SLOTS := 39 # styles: eight individually dyed accessory slots
+const N_SLOTS := 56 # styles: eight individually dyed accessory slots
 const Pieces := preload("res://scripts/wardrobe/pieces.gd") # styles
 const HeadDetail := preload("res://scripts/wardrobe2_heads/head.gd") # wardrobe2
 const Clothing := preload("res://scripts/wardrobe2/library.gd") # wardrobe2
@@ -71,6 +71,11 @@ static func palette(look: Dictionary) -> PackedColorArray:
 	var top := Look.rgb(look.topColor)
 	p[SLOT_SKIN] = skin
 	p[SLOT_HAIR] = Look.rgb(look.hairColor)
+	for band in 4: # wardrobe2: feather facial hair into the selected skin tone.
+		p[39+band] = skin.lerp(p[SLOT_HAIR], [.25,.49,.73,.93][band])
+	for band in 12:
+		p[44+band] = skin.lerp(p[SLOT_HAIR], (band+1)*.039)
+	p[43] = p[SLOT_HAIR].lerp(Color("#d4ad72"),.66)
 	p[SLOT_TOP] = top
 	p[SLOT_TRIM] = top * 0.71
 	p[SLOT_PANTS] = Look.rgb(look.pants)
@@ -126,14 +131,17 @@ static func _skinned(r: Dictionary, pal: PackedColorArray, animate := false) -> 
 		if i < r.face_shade.size() and r.face_shade[i] > 0: # wardrobe2: linear-light CC0 skin detail
 			var shade: float = r.face_shade[i] / 160.0
 			col[i] = Color(col[i].r * shade, col[i].g * shade, col[i].b * shade, 1.0)
-		fabric[i] = Vector2(clampi(r.slot[i] - 24, 0, 4), -1.0 if r.slot[i] == SLOT_SKIN else (-2.0 if r.slot[i] == SLOT_HAIR else r.fabric[i]))
+		fabric[i] = Vector2(0 if r.slot[i]>=39 else clampi(r.slot[i] - 24, 0, 4), -1.0 if r.slot[i] == SLOT_SKIN else (-2.0 if r.slot[i] == SLOT_HAIR else r.fabric[i]))
+		if r.fabric[i] <= -16:
+			var uv_code := -int(r.fabric[i]) - 16
+			fabric[i] = Vector2(8.0 + (uv_code % 16)/15.0, (uv_code / 16)/14.0)
 	var swing := PackedVector2Array() # wardrobe2
 	swing.resize(n)
 	for i in n:
 		var chain: int = r.spring[i]
 		if chain > 0:
-			var start: float = [0,1.475,.965,1.68,1.44][chain]
-			var span: float = [1,.14,.32,.18,.24][chain]
+			var start: float = [0,1.475,.965,1.81,1.44][chain]
+			var span: float = [1,.14,.32,.32,.24][chain]
 			swing[i] = Vector2(chain,clampf((start-r.pos[i].y)/span,0,1))
 	var a := []
 	a.resize(Mesh.ARRAY_MAX)
@@ -237,7 +245,10 @@ static func _body(b: Builder, l: Dictionary) -> void:
 	Fit.finish_hair(b,hair_start,l)
 	if not Clothing.append(b,l,"hat") and l.hat in ["cap","beanie","hijab","turban"]: # styles: other hats come from the kit
 		_hat(b, l)
-	if not masked and l.facialHair != "none" and l.hat != "niqab" and not Clothing.append(b,l,"facialHair"): # styles
+	if not masked and l.facialHair == "stubble" and l.hat != "niqab":
+		HeadDetail.stubble(b)
+		b.modeled["facialHair-stubble"] = true
+	elif not masked and l.facialHair != "none" and l.hat != "niqab" and not Clothing.append(b,l,"facialHair"): # styles
 		_facial_hair(b, l)
 	if not masked and l.glasses != "none" and not Clothing.append(b,l,"glasses"):
 		var first := b.pos.size() # styles

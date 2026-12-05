@@ -50,17 +50,29 @@ func capture() -> void:
 		label.add_theme_color_override("font_outline_color", Color("#25343e"))
 		root.add_child(label)
 		labels.append(label)
-	for page in 5:
+	var studies := OS.get_cmdline_user_args().has("--grooming")
+	var cuts := ["curly","coily","afro","taper","crop","tips","long","bob","wolf","butterfly","flow","curtain"]
+	var beards := ["stubble","beard","fullbeard","pencil","moustache","goatee"]
+	for page in (3 if studies else 5):
 		for i in people.size():
 			var profile: Dictionary = roster[((page * 6 + i % 6) * 19 + 3) % roster.size()]
-			var look := Crowd.resident_look(profile.look_seed)
+			var look := Crowd.resident_look(profile)
 			var p: Node3D = people[i]
+			if studies:
+				look.hat = "none"
+				look.ceremony = "none"
+				look.glasses = "none"
+				look.audio = "none"
+				look.hatclip = "none"
+				look.hairColor = [0x241c18,0x4a3324,0x0e0d0f,0x7d5a3a,0xb58a4e,0x8e3f26][i]
+				look.hair = cuts[page*6+i] if page < 2 else "buzz"
+				look.facialHair = "none" if page < 2 else beards[i]
 			p.set_look(look)
 			p.play("idle", 0.0)
 			p._apply(0.0)
 			var scale_y: float = p._visual.scale.y
 			p.position.y = .020 - 1.658 * scale_y
-			labels[i % 6].text = profile.name
+			labels[i % 6].text = (look.hair if page < 2 else look.facialHair) if studies else profile.name
 		for side in ["front", "three-quarter", "side"]:
 			for p in people:
 				p.rotation.y = PI + (.57 if side == "three-quarter" else PI/2.0 if side == "side" else 0.0)

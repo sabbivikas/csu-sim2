@@ -21,12 +21,12 @@ class Pattern:
         self.region = 1
         self.spring = 0
 
-    def surface(self, rows, sides, point, closed=True):
+    def surface(self, rows, sides, point, closed=True, silhouette=False):
         if self.far:
             if sides >= 8:
-                sides = 6
+                sides = 10 if silhouette else 6
             if rows >= 5:
-                rows = 4
+                rows = 7 if silhouette else 4
         elif self.family in ("top", "bottom", "shoes"):
             sides = max(4, round(sides * 0.83))
             rows = max(2, round(rows * 0.90))
@@ -61,7 +61,7 @@ class Pattern:
             p = [x + (w + wave) * cos(a), y, z + (d + wave) * sin(a)]
             return custom(p, a, v) if custom else p
 
-        self.surface(min(steps, 5) if self.far else steps, min(n, 8) if self.far else n, point)
+        self.surface(steps, n, point, silhouette=self.family in ("top","bottom") and steps >= 12)
 
     def cord(self, path, radius, width=None, sides=6):
         pts = [Vector(p) for p in path]
@@ -155,15 +155,8 @@ def top(m, id):
 
     def panel(p, a, v):
         m.slot = 2
-        if openfront and sin(a) < -0.6:
-            # Exposed under-tee and facing share the front panel boundary.
-            # The joined topology cannot flicker as the torso bends.
-            opening = 0.034 + 0.042 * min(1, abs(p[1] - 1.18) * 3.2)
-            if abs(p[0]) < opening:
-                m.slot = 8
-                p[2] += 0.009
-            elif abs(p[0]) < opening + 0.012:
-                m.slot = 3
+        # Sewn front and facings use the garment dye. Interpolating white
+        # vertex slots across coarse LOD triangles produced jagged white bands.
         if id == "slip" or id == "aodai":
             p[0] *= 1 - 0.12 * exp(-(((p[1] - 1.09) / 0.12) ** 2))
             p[2] *= 1 - 0.07 * exp(-(((p[1] - 1.09) / 0.12) ** 2))
@@ -1295,27 +1288,26 @@ def detail(m, g, id):
             m.ell(-0.253, 0.924, 0, 0.009, 0.018, 0.017, 6, 14)
     else:
         m.part(1, 2)
-        must = id in ("pencil", "moustache", "chevron")
-        if must or id in ("beard", "fullbeard", "goatee"):
-            for s in (-1, 1):
-                m.cord(
-                    [(s * 0.002, 1.605, -0.109), (s * 0.014, 1.607, -0.108), (s * 0.031, 1.60, -0.103)],
-                    0.002 if id == "pencil" else 0.005,
-                )
-        if not must:
-            n = 10 if m.far else 32
-            for j in range(n):
-                a = pi * j / (n - 1)
-                x = 0.082 * cos(a)
-                z = -0.096 * sin(a)
-                y = 1.602 - 0.032 * sin(a)
-                if id == "goatee" and abs(x) > 0.027:
-                    continue
-                m.cord(
-                    [
-                        (x, y + 0.02, z),
-                        (x * 0.95, y + 0.004, z - 0.004),
-                        (x * 0.81, y - (0.018 if id == "fullbeard" else 0.006), z * 0.91),
-                    ],
-                    0.008 if id != "stubble" else 0.005,
-                )
+        if id in ("pencil", "moustache", "chevron", "beard", "fullbeard", "goatee"):
+            for side in (-1, 1):
+                def moustache(u, v):
+                    a = TAU*u
+                    width = .033 if id != "pencil" else .028
+                    thickness = (.003 if id == "pencil" else .007) * (.18+.82*sin(pi*v)**.65)
+                    return (side*(.001+width*v), 1.605-.006*v*v+thickness*cos(a),
+                            -.112+.011*v*v+thickness*.62*sin(a))
+                m.surface(10, 10, moustache)
+        if id not in ("pencil", "moustache", "chevron"):
+            def jaw(u, v):
+                a = (u-.5)*(1.00 if id == "goatee" else 3.18)
+                cheek = abs(sin(a))
+                upper = 1.574 + .060*cheek**2
+                lower = 1.539 + .050*cheek**2
+                if id == "fullbeard":
+                    lower -= .020*(1-.5*cheek)
+                y = lower+(upper-lower)*v
+                volume = (.005 if id=="stubble" else .011)*sin(pi*v)
+                radius = .079 + .014*v + volume
+                depth = .086 + .019*v + volume
+                return (sin(a)*radius, y, -.002-cos(a)*depth)
+            m.surface(10, 44, jaw, False)

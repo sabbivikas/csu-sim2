@@ -109,8 +109,11 @@ void vertex() {
 	int skin = g / 128, hair = (g / 8) - (g / 128) * 16, pants = g - (g / 8) * 8;
 	int top = b / 128, shoes = (b / 16) - (b / 128) * 8, hat = (b / 2) - (b / 16) * 8;
 	vec3 c = fixed_pal[min(slot, 15)];
-	styles_tile = float(clamp(slot - 24, 0, 4));
-	if (slot == 37) c = mix(skin_pal[skin], vec3(0.402, 0.082, 0.110), 0.55);
+	styles_tile = (slot >= 39 ? 0.0 : float(clamp(slot - 24, 0, 4)));
+	if (slot >= 44) c = mix(skin_pal[skin], hair_pal[hair], float(slot-43)*.039); // wardrobe2 stubble
+	else if (slot == 43) c = mix(hair_pal[hair],vec3(.66,.42,.17),.66); // wardrobe2
+	else if (slot >= 39) c = mix(skin_pal[skin],hair_pal[hair],.25+.225*float(slot-39));
+	else if (slot == 37) c = mix(skin_pal[skin], vec3(0.402, 0.082, 0.110), 0.55);
 	else if (slot == 38) c = mix(skin_pal[skin], vec3(0.191, 0.025, 0.063), 0.64);
 	else if (slot >= 29) c = hat_pal[slot - 29]; // styles: woven dye
 	else if (slot == 28) c = fixed_pal[8];

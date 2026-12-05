@@ -212,20 +212,38 @@ static func wardrobe_look(seed_value: int, place := "") -> Dictionary:
 	var pr := r.randf()
 	l.pattern = 2 if l.top == "shirt" and pr < 0.5 else (1 if l.top in ["tee", "sweater"] and pr < 0.2 else 0)
 	l.wcoatColor = Look.pick(Look.COAT_W, r.randf())
+	# wardrobe2: repeatable outfit dyes shared by the full rig and both crowd tiers.
+	# Alternate coordinated seasonal layers with the full existing palette.
+	if seed_value % 2 == 0:
+		var colours: Array = CAMPUS_DYES[r.randi_range(0, CAMPUS_DYES.size()-1)]
+		l.topColor = colours[0]
+		l.pants = colours[1]
+		l.wcoatColor = colours[2]
+		l.outerColor = colours[2]
 	return Look.Styles.campus(l, i, place) # styles
 
 
 ## wardrobe2: persistent residents have individual faces and hair on every client.
 ## Background visitors retain their shared mesh batches.
-static func resident_look(seed_value: int, place := "") -> Dictionary:
-	var look := wardrobe_look(seed_value, place)
-	var person := Look.random_look(seed_value ^ 0x1f93)
-	for key in ["face", "features", "body", "hair", "facialHair", "height", "build"]:
-		if person.has(key):
-			look[key] = person[key]
+static var resident_designs: Dictionary = preload("res://data/npc/appearance.json").data
+
+static func resident_look(resident: Dictionary, place := "") -> Dictionary:
+	var look := wardrobe_look(resident.look_seed, place)
+	var design: Dictionary = resident_designs[resident.id].look
+	look.merge(design, true)
 	return look
 
 
+const CAMPUS_DYES := [
+	[0xf2efe7, 0x3b5a80, 0x6b1f2e], # cream, denim, oxblood
+	[0x4a6a8f, 0x1c1d21, 0xb08a5e], # slate, charcoal, camel
+	[0x6a4c8c, 0x6d88a8, 0x27406b], # violet, pale denim, navy
+	[0xe0a3b6, 0x2c3646, 0x70757d], # rose, indigo, grey
+	[0xc7673c, 0x3d4f3a, 0xf2efe7], # clay, olive, ecru
+	[0x70757d, 0xb9a582, 0x5d6237], # grey, sand, moss
+	[0xd7a739, 0x1c1d21, 0x4a6a8f], # ochre, charcoal, washed blue
+	[0x1e2024, 0x6b6f76, 0x6a4c8c], # black, stone, plum
+]
 const WARDROBE_TOPS := ["hoodie", "tee", "sweater", "jacket", "shirt", "hoodie", "sweater"]
 ## Look fields kept beside the csu.look ones (Look.clean drops them): crowd-only clothing details.
 const EXTRA := ["innerTop","innerColor","tights","pattern", "wcoat", "wcoatColor", "indoorCoat"]

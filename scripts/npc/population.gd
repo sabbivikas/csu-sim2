@@ -94,7 +94,7 @@ func _look(i: int, place: String) -> Dictionary:
 	var key := "%d/%s" % [i, place]
 	if not _looks.has(key):
 		var seed_value: int = day.cast[i].look_seed
-		_looks[key] = CrowdMM.resident_look(seed_value, place) if i < day.identities.size() else CrowdMM.wardrobe_look(seed_value, place)
+		_looks[key] = CrowdMM.resident_look(day.cast[i], place) if i < day.identities.size() else CrowdMM.wardrobe_look(seed_value, place)
 	return _looks[key]
 
 

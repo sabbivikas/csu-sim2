@@ -162,6 +162,8 @@ for group, items in {**INVENTORY, "kit": adapted}.items():
             local_materials = {}
             for face in mesh.polygons:
                 slot, _, grain, _ = codes[face.vertices[0]]
+                if slot == 1 and grain >= 16:
+                    grain = 0
                 if (slot, grain) not in local_materials:
                     local_materials[(slot, grain)] = len(mesh.materials)
                     mesh.materials.append(materials.get(slot, grain))

@@ -1,151 +1,151 @@
 {
  "top-hoodie": [
   3190,
-  492
+  768
  ],
  "top-sweater": [
   2566,
-  300
+  576
  ],
  "top-quarterzip": [
   2526,
-  288
+  564
  ],
  "top-fleece": [
   2606,
-  352
+  628
  ],
  "top-puffer": [
   3108,
-  352
+  628
  ],
  "top-longpuffer": [
   3508,
-  384
+  660
  ],
  "top-jacket": [
   2818,
-  420
+  696
  ],
  "top-varsity": [
   2818,
-  420
+  696
  ],
  "top-shirt": [
   2638,
-  384
+  660
  ],
  "top-flannel": [
   2638,
-  384
+  660
  ],
  "top-tee": [
   2546,
-  360
+  636
  ],
  "top-graphic": [
   3086,
-  432
+  708
  ],
  "top-coat": [
   3086,
-  448
+  724
  ],
  "top-longcoat": [
   2526,
-  288
+  564
  ],
  "top-slip": [
   2562,
-  376
+  652
  ],
  "top-kurta": [
   2386,
-  264
+  540
  ],
  "top-kameez": [
   2386,
-  264
+  540
  ],
  "top-sari": [
   2562,
-  376
+  652
  ],
  "top-dashiki": [
   2586,
-  384
+  660
  ],
  "top-aodai": [
   2386,
-  264
+  540
  ],
  "top-jeogori": [
   2582,
-  316
+  592
  ],
  "top-thobe": [
   2386,
-  264
+  540
  ],
  "top-gown": [
   2558,
-  320
+  596
  ],
  "top-blazer": [
   2638,
-  384
+  660
  ],
  "top-polo": [
   2546,
-  360
+  636
  ],
  "bottom-trousers": [
   2168,
-  300
+  484
  ],
  "bottom-baggy": [
   2168,
-  300
+  484
  ],
  "bottom-wide": [
   2168,
-  300
+  484
  ],
  "bottom-cargo": [
   2392,
-  492
+  676
  ],
  "bottom-jogger": [
   2008,
-  228
+  412
  ],
  "bottom-legging": [
   2008,
-  228
+  412
  ],
  "bottom-track": [
   2008,
-  228
+  412
  ],
  "bottom-shorts": [
   2372,
-  324
+  508
  ],
  "bottom-skirt": [
   2312,
-  228
+  320
  ],
  "bottom-midi": [
   2312,
-  228
+  320
  ],
  "bottom-salwar": [
   2008,
-  228
+  412
  ],
  "bottom-chima": [
   2312,
-  228
+  320
  ],
  "shoes-sneakers": [
   1960,
@@ -432,60 +432,60 @@
   112
  ],
  "facialHair-beard": [
-  816,
+  1280,
   144
  ],
  "facialHair-moustache": [
-  48,
-  24
+  400,
+  96
  ],
  "facialHair-stubble": [
-  768,
-  120
- ],
- "facialHair-goatee": [
-  192,
+  880,
   48
  ],
+ "facialHair-goatee": [
+  1280,
+  144
+ ],
  "facialHair-chevron": [
-  48,
-  24
+  400,
+  96
  ],
  "facialHair-pencil": [
-  48,
-  24
+  400,
+  96
  ],
  "facialHair-fullbeard": [
-  816,
+  1280,
   144
  ],
  "kit-afro": [
-  3600,
-  690
+  5752,
+  596
  ],
  "kit-bob": [
-  2906,
-  280
+  4804,
+  932
  ],
  "kit-butterfly": [
-  2906,
-  280
+  4804,
+  932
  ],
  "kit-buzz": [
   830,
   279
  ],
  "kit-coily": [
-  3599,
-  496
+  5752,
+  596
  ],
  "kit-crop": [
-  3599,
-  279
+  5752,
+  596
  ],
  "kit-curly": [
-  3599,
-  468
+  5752,
+  596
  ],
  "kit-curtain": [
   1301,
@@ -496,23 +496,23 @@
   280
  ],
  "kit-long": [
-  2906,
-  280
+  4804,
+  932
  ],
  "kit-space": [
   3284,
   280
  ],
  "kit-taper": [
-  3600,
-  432
+  5752,
+  596
  ],
  "kit-tips": [
-  3600,
-  482
+  5752,
+  596
  ],
  "kit-wolf": [
-  2906,
-  280
+  4804,
+  932
  ]
 }

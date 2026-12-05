@@ -135,6 +135,21 @@ const BUILD_BREADTH := [
 ]
 
 
+## Short growth follows the actual cheek and chin vertices, including expressions.
+static func stubble(b) -> void:
+	for i in b.pos.size():
+		if b.slot[i] != 0 or b.detail[i] != HEAD_SKIN:
+			continue
+		var p: Vector3 = b.pos[i]
+		var y: float = 1.54+(p.y-1.54)/b.face_length
+		var cheek := smoothstep(.022,.094,absf(p.x))
+		var front := 1.0-smoothstep(-.043,.008,p.z)
+		var lip := (1.0-smoothstep(.022,.040,absf(p.x)))*smoothstep(1.568,1.579,y)
+		var cover := front*(1.0-lip)*smoothstep(1.51,1.546,y)*(1.0-smoothstep(1.566+.059*cheek,1.582+.059*cheek,y))
+		if cover>.04:
+			b.slot[i] = 44+clampi(roundi(cover*11.0),0,11)
+
+
 static func proportions(b, look: Dictionary) -> void:
 	var shoulder := 0.0
 	var hip := 0.0
