@@ -38,6 +38,9 @@ const ITEMS := {
 		["Waffle Fries", 349, "bag", false],
 		["Side Salad", 399, "salad", false],
 		["Roman Wrap", 799, "sandwich", false],
+		# https://rascalhouse.com/pricing/downtown-cleveland/
+		["Rascal Burger", 899, "burger", false],
+		["Rascal Crispy Chicken Sandwich", 849, "sandwich", false],
 	],
 	"Dunkin'": [
 		["Original Blend Coffee (medium)", 330, "coffee", true],
@@ -66,11 +69,13 @@ const ITEMS := {
 		["HB Side Salad", 799, "salad", false],
 	],
 	"Moe's Tavern & Brewing": [
-		["Meat at Moe's (10-inch pizza)", 1800, "pizza", false],
+		# https://moes-cle.com/menu (current operator listing)
+		["Meat at Moe's (10-inch pizza)", 1900, "pizza", false],
 		["Margherita (10-inch pizza)", 1700, "pizza", false],
 		["Gyro", 1400, "sandwich", false],
 		["Sourdough Pretzel", 1100, "pastry", false],
-		["House Salad", 800, "salad", false],
+		["House Salad", 900, "salad", false],
+		["Basket of Waffle Fries", 600, "fries", false],
 	],
 	"Corbo's Bakery": [
 		["Cassata Cake (slice)", 650, "pastry", true],
