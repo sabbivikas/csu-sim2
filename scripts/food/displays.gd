@@ -33,7 +33,7 @@ static func make(parent: Node3D, venue: String, anchor: Array) -> Node3D:
 	var menu := Catalog.items(venue)
 	var rows := menu.slice(0, 3)
 	if style != Style.COUNTER:
-		rows = menu.filter(func(row): return row[2] in STOCK[style]).slice(0, 3)
+		rows = menu.filter(func(row): return Catalog.Signatures.category(row[2]) in STOCK[style]).slice(0, 3)
 	if rows.is_empty():
 		style = Style.COUNTER
 		rows = menu.slice(0, 3)
@@ -41,7 +41,23 @@ static func make(parent: Node3D, venue: String, anchor: Array) -> Node3D:
 	# Anchors and menus are static. Reuse the baked fixture when the venue streams back in.
 	if not _fixtures.has(venue):
 		_fixtures[venue] = _bake(rows, style, anchor[3])
-	_instance(root, _fixtures[venue])
+	var fixture: Dictionary = _fixtures[venue]
+	_instance(root, fixture.frame)
+	for id in fixture.stock:
+		var positions: Array = fixture.stock[id]
+		var batch := MultiMesh.new()
+		batch.transform_format = MultiMesh.TRANSFORM_3D
+		batch.mesh = Props.mesh(id)
+		batch.instance_count = positions.size()
+		for i in positions.size():
+			batch.set_instance_transform(i, Transform3D(Basis(), positions[i]))
+		var servings := MultiMeshInstance3D.new()
+		servings.multimesh = batch
+		servings.visibility_range_end = 14
+		servings.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(servings)
+	if fixture.far != null:
+		_instance(root, fixture.far).visibility_range_begin = 14
 	if rows.is_empty():
 		return root
 	if style in [Style.PASTRY, Style.CHILLED]:
@@ -62,16 +78,17 @@ static func make(parent: Node3D, venue: String, anchor: Array) -> Node3D:
 	root.add_child(label)
 	return root
 
-static func _instance(root: Node3D, mesh: Mesh) -> void:
+static func _instance(root: Node3D, mesh: Mesh) -> MeshInstance3D:
 	var node := MeshInstance3D.new()
 	node.mesh = mesh
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(node)
+	return node
 
 static func _sign_height(style: Style) -> float:
 	return 0.57 if style != Style.COUNTER else 0.22
 
-static func _bake(rows: Array, style: Style, streetfront: bool) -> Mesh:
+static func _bake(rows: Array, style: Style, streetfront: bool) -> Dictionary:
 	var b := Fixture.new()
 	b.surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	if streetfront:
@@ -92,12 +109,31 @@ static func _bake(rows: Array, style: Style, streetfront: bool) -> Mesh:
 		_:
 			for i in rows.size():
 				props.append([rows[i][2], Vector3((i - 1) * 0.44, 0.026, 0.06)])
-	# The frame, pans, food and outdoor counter share one opaque surface.
 	b.surface.index()
-	for prop in props:
-		b.surface.append_from(Props.mesh(prop[0]), 0, Transform3D(Basis(), prop[1]))
 	b.surface.set_material(Props.MATERIAL)
-	return b.surface.commit()
+	var stock := {}
+	var distant := Props.Builder.new()
+	distant.surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for prop in props:
+		var id: String = prop[0]
+		if not stock.has(id): stock[id] = []
+		stock[id].append(prop[1])
+		var mesh := Props.mesh(id)
+		if mesh == null: continue
+		var bounds := mesh.get_aabb()
+		var outline := distant.circle(6, 1.0)
+		for i in outline.size():
+			outline[i] *= Vector2(bounds.size.x, bounds.size.z) * 0.46
+		var top: Color = mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR][-1]
+		var color := top.linear_to_srgb().to_rgba32() >> 8
+		distant.shell(prop[1], outline, [[0.78,0,0xcab799],[1,bounds.size.y * 0.72,color],
+			[0.8,bounds.size.y,color]], color)
+	var low: Mesh
+	if not props.is_empty():
+		distant.surface.index()
+		distant.surface.set_material(Props.MATERIAL)
+		low = distant.surface.commit()
+	return {"frame":b.surface.commit(), "far":low, "stock":stock}
 
 static func _case_glass() -> Mesh:
 	# One open-backed shell. Use single quads so the contents stay visible through the front.
@@ -136,34 +172,7 @@ class Fixture extends Props.Builder:
 				Vector2(-0.20,0.18), Vector2(-0.23,0.15), Vector2(-0.23,-0.15)])
 			shell(pan, rim, [[0.99,0,STEEL],[1,0.024,0xe0e4e2],[0.94,0.026,STEEL],
 				[0.88,0.009,0x858c89]], 0x737975)
-			var label: String = rows[i][0]
-			if rows[i][2] == "bowl":
-				var broth := 0xa56236
-				if label.contains("chili") or label.contains("Bean"):
-					broth = 0x893e2a
-				elif label.contains("noodle") or label.contains("Curry"):
-					broth = 0xdca248
-				shell(pan + Vector3.UP * 0.01, rim, [[0.87,0,broth],[0.89,0.006,broth]], broth)
-				for j in 15:
-					var spread := Vector2.from_angle(j * 2.4) * sqrt((j + 0.5) / 15.0)
-					var at := pan + Vector3(spread.x * 0.158, 0.017, spread.y * 0.117)
-					if label.contains("noodle"):
-						strip(at, Vector2(0.023,0.004), 0.004, j * 1.4, 0xf2d99c)
-					elif label.contains("chili") or label.contains("Bean"):
-						shell(at, circle(7,0.011), [[0.8,0,0x803f2b],[1,0.005,0x9f533b],
-							[0.6,0.011,0xb46348]], 0xac614a)
-					elif j % 3 == 0:
-						portion(at)
-			elif label.contains("pancake"):
-				for layer in 3:
-					shell(pan + Vector3.UP * (0.009 + layer * 0.009), circle(14,0.085),
-						[[0.95,0,0xc38a49],[1,0.005,0xe8bf78],[0.92,0.009,0xd7a461]], 0xd7a461)
-				for j in 5:
-					var berry := Vector2.from_angle(j * 2.4) * sqrt(float(j)) * 0.02
-					shell(pan + Vector3(berry.x,0.036,berry.y), circle(6,0.009),
-						[[1,0,0x555369],[0.72,0.009,0x48465e]], 0x48465e)
-			else:
-				props.append([rows[i][2], pan + Vector3.UP * 0.009])
+			props.append([rows[i][2], pan + Vector3.UP * 0.027])
 			block(Vector3(x, 0.044, 0.246), Vector3(0.045, 0.025, 0.012), STEEL)
 		# Heat lamps and the amber strip underneath are part of the same mesh.
 		block(Vector3(0, 0.365, -0.046), Vector3(1.52, 0.041, 0.20), STEEL)
@@ -187,47 +196,4 @@ class Fixture extends Props.Builder:
 			var row: Array = rows[i % rows.size()]
 			var x := (i - 1) * 0.46
 			for base in [Vector3(x, 0.074, 0.10), Vector3(x, 0.189, -0.105)]:
-				if chilled:
-					cold_drink(base, row[0])
-				else:
-					block(base, Vector3(0.28, 0.005, 0.17), 0xf4e5c6)
-					pastry(base + Vector3.UP * 0.005, row[0], props)
-
-	func cold_drink(base: Vector3, label: String) -> void:
-		if label == "Sikhye Rice Punch":
-			shell(base, circle(12, 0.035), [[0.9,0,STEEL],[1,0.006,STEEL],[1,0.10,0xe8d6aa],
-				[0.9,0.111,STEEL]], STEEL)
-			return
-		var tea := label.contains("boba")
-		var color := 0xcc9869 if tea else 0xf2ad4c
-		shell(base, circle(12, 0.047), [[0.72,0,0xe9eeee],[0.78,0.018,color],[1,0.117,color],
-			[1.06,0.12,0xe9eeee],[0.94,0.128,0xedebe0]], 0xf3f0e0)
-		strip(base + Vector3(0.005,0.128,0), Vector2(0.003,0.003), 0.042, 0, 0x478782)
-		if tea:
-			for i in 7:
-				var p := Vector2.from_angle(i * TAU / 7) * 0.035
-				shell(base + Vector3(p.x,0.014,p.y), circle(5,0.005), [[1,0,0x503728],[1,0.006,0x503728]], 0x503728)
-
-	func pastry(base: Vector3, label: String, props: Array) -> void:
-		if label.contains("Cookie"):
-			shell(base, circle(12,0.07), [[0.94,0,0xb9783d],[1,0.008,0xe3ad68],[0.87,0.015,0xecc186]], 0xe3ad68)
-			for i in 6:
-				var p := Vector2.from_angle(i * 2.4) * sqrt(float(i)) * 0.022
-				shell(base + Vector3(p.x,0.014,p.y), circle(5,0.005), [[1,0,0x684937],[0.85,0.003,0x684937]], 0x684937)
-		elif label.contains("Cassata"):
-			var wedge := PackedVector2Array([Vector2(-0.076,-0.05), Vector2(0.076,-0.05), Vector2(0.025,0.078)])
-			shell(base, wedge, [[1,0,0xd99e63],[1,0.021,0xe3af75],[1,0.033,0xc76855],
-				[1,0.052,0xe3af75],[1,0.072,0xffecce]], 0xffecce)
-		elif label.contains("Donut"):
-			# Open centre with a glazed upper ring.
-			for i in 12:
-				var a := Vector2.from_angle(-i * TAU / 12)
-				var b := Vector2.from_angle(-(i + 1) * TAU / 12)
-				var segment := PackedVector2Array([a*0.025, b*0.025, b*0.067, a*0.067])
-				var middle := (segment[0] + segment[1] + segment[2] + segment[3]) * 0.25
-				for j in 4:
-					segment[j] -= middle
-				shell(base + Vector3(middle.x,0,middle.y), segment, [[1,0,0xc8874c],[1,0.023,0xe6a66e],
-					[1,0.030,0xf1c58e]], 0xf1c58e)
-		else:
-			props.append(["pastry", base])
+				props.append([row[2], base])

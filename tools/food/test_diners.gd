@@ -53,7 +53,8 @@ func _run() -> void:
 	diners.sync(crowd, sites, [], 0)
 	_expect_count("tray_" + dish, 0)
 	_expect_count("meal_" + dish, 1)
-	_expect_count("soda", 1)
+	var drink := diners.Props.drink_for(dish)
+	_expect_count(drink, 3 if drink == "cup" else 1)
 
 	room.eat[2] = 4.0
 	diners.sync(crowd, sites, [], 0)

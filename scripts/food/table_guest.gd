@@ -7,6 +7,9 @@ var diner := Person.new()
 var serving := MeshInstance3D.new()
 var plate := MeshInstance3D.new()
 var cup := MeshInstance3D.new()
+var held := MeshInstance3D.new()
+var serving_kind: String
+var drink_kind := "cup"
 var elapsed := 0.0
 var last_phase := -1
 var item: String
@@ -57,16 +60,24 @@ static func at_counter(parent: Node3D, venue: String, rows: Array) -> Node3D:
 	guest.diner.look = Look.random_look(venue.hash())
 	guest.diner.indoor = true
 	for row in rows:
-		if row[2] in ["box", "bag", "drink", "cup", "coffee"]: continue
+		if Props.Signatures.category(row[2]) in ["drink", "cup", "coffee"]: continue
 		guest.item = row[2]
 		break
 	if guest.item.is_empty(): guest.item = rows[0][2]
 	guest.elapsed = posmod(venue.hash(),12)
+	guest.serving_kind = Props.Signatures.category(guest.item)
+	guest.diner.set_meta("food_in_hand", true)
 	guest.add_child(guest.diner)
+	guest.add_child(guest.held)
 	guest.add_child(guest.plate)
 	guest.add_child(guest.serving)
 	guest.add_child(guest.cup)
 	guest.cup.mesh = Props.mesh("cup")
+	for row in rows:
+		if Props.Signatures.category(row[2]) in ["drink", "cup", "coffee"]:
+			guest.drink_kind = Props.Signatures.category(row[2])
+			guest.cup.mesh = Props.mesh(row[2])
+			break
 	guest.cup.position = Vector3(0.18, 0.76, -0.52)
 	guest.plate.mesh = Props.mesh("empty_plate")
 	guest.plate.position = Vector3(0,0.76,-0.56)
@@ -82,11 +93,21 @@ func _process(delta: float) -> void:
 		last_phase = phase
 		diner.visible = phase < 2
 		serving.visible = phase == 0
-		plate.visible = phase < 3
+		plate.visible = phase < 3 and (phase > 0 or not Props.Signatures.signature(item))
 	if phase == 0:
-		var sipping := fmod(elapsed, 17.0) < 3.0
-		cup.visible = not sipping
+		var gesture := fmod(elapsed, 5.0)
+		var sipping := floori(elapsed / 5.0) % 3 == 0
+		var lifting := gesture < 1.75
+		var handheld := serving_kind in ["burger", "sandwich", "pastry"]
+		cup.visible = not (sipping and lifting)
+		serving.visible = not (lifting and handheld and not sipping)
+		held.visible = lifting
 		diner.play("sit_drink" if sipping else "sit_eat")
+		if lifting:
+			var kind := drink_kind if sipping else (serving_kind if handheld else "bite")
+			held.mesh = cup.mesh if sipping else (serving.mesh if handheld else Props.mesh("bite"))
+			diner.follow_food(held, kind, 1.75 - gesture)
 	else:
+		held.hide()
 		cup.visible = phase < 3
 		if phase == 1: diner.play("sit_talk")

@@ -95,6 +95,11 @@ func sync(crowd: Crowd, sites: Dictionary, walkers: Array, dt: float) -> void:
 
 
 static func dish_for_counter(venue: String, id: int) -> String:
+	var counter := "market_%d" % posmod(id,4) if venue == "viking_marketplace" else venue
+	var menu := Props.Signatures.items(counter)
+	if not menu.is_empty():
+		var foods := menu.filter(func(row): return row[4] not in ["drink","cup","coffee"])
+		if not foods.is_empty(): return foods[posmod(id, foods.size())][2]
 	match venue:
 		"chick_fil_a": return ["chicken_sandwich", "nuggets"][id % 2]
 		"starbucks": return ["croissant", "breakfast_sandwich"][id % 2]
@@ -106,6 +111,7 @@ func _put(kind: String, xf: Transform3D) -> void:
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.mesh = Props.mesh(kind)
+		if mm.mesh == null: return # Nearby counter pack is still loading.
 		var node := MultiMeshInstance3D.new()
 		node.name = kind
 		node.multimesh = mm

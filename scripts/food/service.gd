@@ -77,6 +77,7 @@ func _process(dt: float) -> void:
 			if is_instance_valid(guests.get(venue)): guests[venue].queue_free()
 			guests.erase(venue)
 			continue
+		if not Catalog.Signatures.ready_for(venue, main): continue
 		if not exists and not Catalog.items(venue).is_empty():
 			displays[venue] = Display.make(parent,venue,a)
 			if chunk.begins_with("in_R_"):
@@ -91,7 +92,7 @@ func _process(dt: float) -> void:
 	var held := meal()
 	button.visible = not nearby.is_empty() or not held.is_empty()
 	button.disabled = pending != "" or bite_time > 0
-	button.text = ("Drink" if held.get("shape") in ["drink","coffee","cup"] else "Eat") if not held.is_empty() else "Menu"
+	button.text = ("Drink" if Catalog.Signatures.category(held.get("shape","")) in ["drink","coffee","cup"] else "Eat") if not held.is_empty() else "Menu"
 	_update_prop(held)
 	if panel.visible and browsing != nearby:
 		panel.hide()
@@ -110,6 +111,9 @@ func _update_prop(held: Dictionary) -> void:
 	var kind := str(held.get("shape",""))
 	if bite_time > 0 and kind == "": kind = bite_shape
 	carried.visible = kind != ""
+	if Catalog.Signatures.signature(kind) and not Catalog.Signatures.ready_for(Catalog.Signatures.info(kind).venue, main):
+		carried.hide()
+		return
 	if kind != carried_kind and kind != "":
 		carried.mesh = Props.mesh(kind)
 	carried_kind = kind
@@ -120,7 +124,7 @@ func _update_prop(held: Dictionary) -> void:
 		avatar.person.remove_meta("food_in_hand")
 
 func _follow_hand() -> void:
-	carried.get_parent().follow_food(carried, carried_kind, bite_time)
+	carried.get_parent().follow_food(carried, Catalog.Signatures.category(carried_kind), bite_time)
 
 func pose(base: String) -> String:
 	if base not in ["idle","sit","walk"]: return base
@@ -180,9 +184,9 @@ func _interact() -> void:
 	if not meal().is_empty():
 		var food := meal()
 		bite_shape = food.shape
-		if bite_shape in ["bag", "box", "bowl", "chaat", "plate", "salad"]:
+		if Catalog.Signatures.category(bite_shape) in ["bag", "box", "bowl", "chaat", "plate", "salad"]:
 			bite_shape = "pizza" if str(food.name).to_lower().contains("pizza") else "bite"
-		bite_pose = "drink" if food.shape in ["drink","coffee","cup"] else "eat"
+		bite_pose = "drink" if Catalog.Signatures.category(food.shape) in ["drink","coffee","cup"] else "eat"
 		if swipe_meal.is_empty():
 			pending = "food.eat"
 			economy.request(pending,{})

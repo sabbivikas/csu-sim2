@@ -11,9 +11,19 @@ const CERAMIC := 0xf1e9d5
 const PAPER := 0xf8ebd4
 const STEEL := 0xb7babc
 static var _cache := {}
+static var _beverages := {}
 
 
 static func drink_for(dish: String) -> String:
+	var venue: String = Signatures.info(dish).get("venue", "")
+	if not venue.is_empty():
+		if not _beverages.has(venue):
+			_beverages[venue] = "cup"
+			for row in Signatures.items(venue):
+				if row[4] in ["coffee", "drink", "cup"]:
+					_beverages[venue] = row[2]
+					break
+		return _beverages[venue]
 	if dish in ["chicken_sandwich", "nuggets"]:
 		return "soda"
 	if dish in ["croissant", "breakfast_sandwich"]:
@@ -43,6 +53,19 @@ static func mesh(kind: String) -> Mesh:
 	if kind.begins_with("meal_") or kind.begins_with("tray_"):
 		var on_tray := kind.begins_with("tray_")
 		var dish := kind.substr(kind.find("_") + 1)
+		if Signatures.signature(dish):
+			var full := mesh(dish)
+			if not full: return null
+			if not on_tray: return full
+			b.tray()
+			var drink := mesh(drink_for(dish))
+			if not drink: return null
+			b.surface.index()
+			b.surface.append_from(drink, 0, Transform3D(Basis.IDENTITY, Vector3(0.15,0.012,-0.075)))
+			b.surface.append_from(full, 0, Transform3D(Basis(), Vector3(-0.038,0.012,0.005)))
+			b.surface.set_material(MATERIAL)
+			_cache[kind] = b.surface.commit()
+			return _cache[kind]
 		if dish not in DISHES and dish not in RETAIL_DISHES:
 			return null
 		if on_tray:
