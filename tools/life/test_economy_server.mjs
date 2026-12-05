@@ -1,0 +1,198 @@
+// node tools/life/test_economy_server.mjs — loopback WebSocket, real Worker, isolated local D1.
+import assert from 'node:assert/strict';
+import {readFileSync, writeFileSync, rmSync, mkdtempSync} from 'node:fs';
+import {spawn, execFileSync} from 'node:child_process';
+import {createServer} from 'node:net';
+import {once} from 'node:events';
+import {dirname, join} from 'node:path';
+import {setTimeout as delay} from 'node:timers/promises';
+import {stage} from './server/stage.mjs';
+import {Client, LOOK} from '../../relay/test/client.mjs';
+
+const dir = stage();
+const catalog = JSON.parse(readFileSync(join(dir,'src/life.json')));
+const teams = ['browns','guardians','cavaliers','monsters'];
+// Test-only clock control for the isolated worker. No action can change a ticket or balance here.
+writeFileSync(join(dir,'fixture.js'), `import actual from './src/index.js';
+import {Shard as Base} from './src/shard.js';
+import {shards} from './src/zones.js';
+export default {async fetch(req,env){
+  const u=new URL(req.url);
+  if(u.pathname==='/fixture-clock' && u.hostname==='127.0.0.1' && req.method==='POST'){
+    const at=Number(await req.text());
+    await Promise.all(shards('zones').map(s=>env.SHARD.get(env.SHARD.idFromName(s)).setFixtureClock(at)));
+    return new Response('ok');
+  }
+  return actual.fetch(req,env);
+}};
+export class Shard extends Base {
+  constructor(ctx,env){
+    super(ctx,env);
+    this.offset=0;
+    ctx.blockConcurrencyWhile(async()=>{this.offset=await ctx.storage.get('fixture-offset') || 0;});
+    this.foodClock=()=>Date.now()+this.offset;
+  }
+  async setFixtureClock(at){this.offset=at-Date.now();await this.ctx.storage.put('fixture-offset',this.offset);}
+  async readClevelandWeather(){return {t:'weather',current:null};}
+}`);
+const portServer = createServer();
+portServer.listen(0,'127.0.0.1');
+await once(portServer,'listening');
+const port = portServer.address().port;
+await new Promise(r=>portServer.close(r));
+const url = 'ws://127.0.0.1:'+port;
+const env = {...process.env,npm_config_offline:'true',WRANGLER_SEND_METRICS:'false'};
+const clients = [];
+let worker;
+let rid = 0;
+async function connect(credentials = {}, shard='z-playhouse') {
+  const c = await new Client(url+'/?shard='+shard).open();
+  clients.push(c);
+  c.send({t:'acct',...credentials});
+  const acct = await c.wait('acct',8000,true);
+  assert.equal(acct.st.life_catalog,catalog.version);
+  c.send({t:'hello',look:LOOK});
+  await c.wait('welcome',8000,true);
+  return [c,acct];
+}
+async function act(c,a,p) {
+  await delay(260);
+  const id = ++rid;
+  const result = c.wait(m=>m.t==='res' && m.rid===id,8000);
+  c.send({t:'act',rid:id,a,p});
+  return result;
+}
+function sample(c,[x,y,z]) {c.send({t:'s',x,y,z,h:0,v:0,r:0});}
+try {
+  execFileSync('npx',['-y','wrangler@4','d1','migrations','apply','life-test','--local'],{cwd:dir,env,stdio:'pipe'});
+  worker = spawn('npx',['-y','wrangler@4','dev','fixture.js','--local','--ip','127.0.0.1','--port',String(port),'--var','SHARDS:zones'],{cwd:dir,env,detached:true,stdio:['ignore','pipe','pipe']});
+  let log = '';
+  worker.stdout.on('data',d=>{log+=d;});
+  worker.stderr.on('data',d=>{log+=d;});
+  for(let i=0; !log.includes('Ready on') && i<1200; i++) await delay(100);
+  assert.ok(log.includes('Ready on'),'Worker startup timed out: '+log);
+  for (const team of ['rockhall',...teams]) {
+    await checkout(team);
+  }
+  for (const team of teams) await promotions(team);
+} finally {
+  for(const c of clients)c.close();
+  if(worker) {try{process.kill(-worker.pid,'SIGTERM');}catch{} await delay(300);}
+  rmSync(dirname(dir),{recursive:true,force:true});
+}
+
+async function checkout(team) {
+  const rowsForTeam = catalog.data.teams[team];
+  const sport = Object.entries(catalog.data.events).find(([id,g]) => g.team === team &&
+    !rowsForTeam.concessions.some(r=>r.eligible_game_ids?.includes(id)));
+  if (team !== 'rockhall') {
+    assert.ok(sport,'Missing nonpromotion fixture for '+team);
+    assert.ok(rowsForTeam.concessions.some(r=>Number.isInteger(r.price_cents) && !r.eligible_game_ids),
+      'Missing regular concession for '+team);
+  }
+  const instant = sport ? (sport[1].opens+60)*1000 : Date.parse('2026-12-05T12:00:00-05:00');
+  await clockAt(instant);
+  const [c,acct] = await connect();
+  const venue = sport ? sport[1].venue : 'rockhall';
+  const rows = sport && catalog.data.teams[sport[1].team];
+  const section = sport ? rows.sections.find(r=>Number.isInteger(r.price_cents)) : {id:'adult',price_cents:4500};
+  const order = {catalog:catalog.version,order_id:'ticket_1',event_id:sport ? sport[0] : 'rockhall-2026-12-05',venue,item:section.id};
+  const gate = catalog.data.venues[venue].kiosk;
+  assert.equal((await act(c,'life.ticket',{...order,position:gate,cents:1})).ok,false);
+  sample(c,gate);
+  assert.equal((await act(c,'life.ticket',{...order,catalog:'old'})).ok,false);
+  const bought = await act(c,'life.ticket',{...order,cents:1});
+  assert.ok(bought.ok,bought.err);
+  assert.equal(bought.receipt.cents,section.price_cents);
+  assert.equal(bought.st.money,acct.st.money-section.price_cents);
+  assert.equal(bought.st.life_tickets[order.event_id].section,section.id);
+  const cred = {id:acct.id,key:acct.key};
+  c.close();
+  await delay(200);
+  const [resumed,back] = await connect(cred);
+  assert.deepEqual(back.st.life_tickets,bought.st.life_tickets);
+  const replay = await act(resumed,'life.ticket',order);
+  assert.deepEqual(replay.receipt,bought.receipt);
+  assert.deepEqual(replay.st.ledger,bought.st.ledger);
+  sample(resumed,gate);
+  assert.equal((await act(resumed,'life.ticket',{...order,order_id:'other'})).ok,false);
+  if (sport) {
+    const snack = rows.concessions.find(r=>Number.isInteger(r.price_cents) && !r.eligible_game_ids);
+    const p = {...order,order_id:'snack',item:snack.id};
+    const counter = catalog.data.venues[venue].concession;
+    assert.equal((await act(resumed,'life.concession',p)).ok,false);
+    const [counterPeer] = await connect(cred,'z-interiors');
+    const [unauthorized] = await connect({},'z-interiors');
+    sample(counterPeer,counter);
+    sample(unauthorized,counter);
+    assert.equal((await act(unauthorized,'life.concession',p)).ok,false);
+    for (const promo of rows.concessions.filter(r=>r.eligible_game_ids)) {
+      const denied = await act(counterPeer,'life.concession',{...p,item:promo.id,order_id:'promo_'+promo.id});
+      assert.equal(denied.ok,false);
+      assert.equal(denied.st.money,bought.st.money);
+    }
+    const r = await act(counterPeer,'life.concession',p);
+    assert.ok(r.ok,r.err);
+    assert.equal(r.st.meal.serving_id,p.order_id);
+    assert.equal(r.st.money,bought.st.money-snack.price_cents);
+    const eat = await act(counterPeer,'food.eat',{catalog:r.st.food_catalog,order_id:'eat',serving_id:p.order_id});
+    assert.ok(eat.ok,eat.err);
+    const again = await act(resumed,'life.concession',p);
+    assert.deepEqual(again.receipt,r.receipt);
+    assert.equal(again.st.meal,undefined);
+    assert.deepEqual(again.st.ledger,r.st.ledger);
+  }
+  if (process.argv.includes('--game')) {
+    const root = process.cwd();
+    const profile = mkdtempSync(join(dir,'game-profile-'));
+    const local = Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',
+      year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})
+      .formatToParts(instant).map(p=>[p.type,p.value]));
+    const date = local.year+'-'+local.month+'-'+local.day+'T'+local.hour+':'+local.minute;
+    execFileSync('godot',['--headless','--path',root,'--log-file',join(profile,'game.log'),
+      '--script','res://tools/life/test_economy_game.gd','--','--server='+url,'--notitle','--weather=off',
+      '--time='+date,'--at='+[gate[0],gate[2]].join(',')],{cwd:root,stdio:'inherit',timeout:210000,
+      env:{...env,HOME:profile,CFFIXED_USER_HOME:profile,XDG_DATA_HOME:join(profile,'data'),
+        CSU_LIFE_TEST_PROFILE:profile,CSU_LIFE_TEST_URL:url,CSU_LIFE_TEST_VENUE:venue,CSU_LIFE_TEST_EVENT:order.event_id,CSU_LIFE_SECTION_CENTS:String(section.price_cents),
+        CSU_LIFE_SNACK_CENTS:String(sport ? rows.concessions.find(r=>Number.isInteger(r.price_cents) && !r.eligible_game_ids).price_cents : 0)}});
+  }
+  console.log('PASS loopback D1 '+team+' ticket, position, version, one debit, persisted gate, duplicate and reconnect'+(sport?', concessions, account isolation, food.eat and replay':''));
+  for(const c of clients.splice(0)) c.close();
+}
+
+async function clockAt(instant) {
+  const res = await fetch('http://127.0.0.1:'+port+'/fixture-clock',{method:'POST',body:String(instant)});
+  assert.equal(res.status,200);
+}
+
+async function promotions(team) {
+  const inventory = catalog.data.teams[team];
+  for (const promo of inventory.concessions.filter(r=>r.eligible_game_ids?.length)) {
+    const event_id = promo.eligible_game_ids[0];
+    const game = catalog.data.events[event_id];
+    const venue = catalog.data.venues[game.venue];
+    const order = {catalog:catalog.version,event_id,venue:game.venue,order_id:'ticket',
+      item:inventory.sections.find(row=>Number.isInteger(row.price_cents)).id};
+    await clockAt((game.opens-60)*1000);
+    const [c,account] = await connect();
+    sample(c,venue.kiosk);
+    const ticket = await act(c,'life.ticket',order);
+    assert.ok(ticket.ok,ticket.err);
+    const [inside] = await connect({id:account.id,key:account.key},'z-interiors');
+    const p = {...order,order_id:'promo',item:promo.id};
+    sample(inside,venue.concession);
+    assert.equal((await act(inside,'life.concession',p)).ok,false);
+    await clockAt(game.opens*1000);
+    sample(inside,venue.concession);
+    const sale = await act(inside,'life.concession',p);
+    assert.ok(sale.ok,sale.err);
+    assert.equal(sale.st.money,ticket.st.money-promo.price_cents);
+    assert.equal(sale.receipt.cents,promo.price_cents);
+    assert.ok((await act(inside,'food.eat',{catalog:sale.st.food_catalog,order_id:'eat',serving_id:'promo'})).ok);
+    await clockAt(game.ends*1000);
+    sample(inside,venue.concession);
+    assert.equal((await act(inside,'life.concession',{...p,order_id:'after'})).ok,false);
+    console.log('PASS promotion',promo.id,event_id,promo.price_cents,'cents, both service boundaries');
+    for(const client of clients.splice(0)) client.close();
+  }
+}

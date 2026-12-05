@@ -1,0 +1,97 @@
+// Exercise normalized receipt uniqueness and the real player version trigger in SQLite.
+import assert from 'node:assert/strict';
+import {DatabaseSync} from 'node:sqlite';
+import {readFileSync} from 'node:fs';
+import test from 'node:test';
+import {runLife} from './server/purchase.mjs';
+
+const sqlText = name => readFileSync(new URL(name,import.meta.url),'utf8');
+const museum = JSON.parse(sqlText('../../data/life/museum.json'));
+const catalog = {version:'fixture',data:{venues:{rockhall:{name:'Museum',kiosk:[1,0,1]},
+  rocket:{name:'Arena',kiosk:[2,0,2],concession:[4,8,4]}},museum,
+  events:{match:{team:'team',venue:'rocket',opens:100,ends:200}},
+  teams:{team:{venue:'rocket',sections:[{id:'basic',label:'Upper bowl',price_cents:1500}],
+    concessions:[{id:'snack',label:'Snack',price_cents:250},{id:'unknown',label:'Unpriced',price_cents:null},
+      {id:'promo',label:'Promotion',price_cents:100,eligible_game_ids:['other']}]}}}};
+const ticket = {catalog:'fixture',venue:'rocket',event_id:'match',item:'basic',order_id:'t'};
+function fixture(money=2000) {
+  const sql = new DatabaseSync(':memory:');
+  sql.exec(sqlText('../../relay/schema.sql'));
+  sql.exec(sqlText('./server/receipts.sql'));
+  const insert = sql.prepare("INSERT INTO players(pid,created,money,extra) VALUES(?,0,?,'{\"saved\":true}')");
+  insert.run('test',money);
+  const db = {
+    prepare(s) {
+      const q=sql.prepare(s);
+      return {bind(...args){ return {first:async()=>q.get(...args),run:()=>q.run(...args)};}};
+    },
+    async batch(stmts) {
+      sql.exec('BEGIN');
+      try { for (const stmt of stmts) stmt.run(); sql.exec('COMMIT'); }
+      catch (e) { sql.exec('ROLLBACK'); throw e; }
+    },
+  };
+  return {sql, state:()=>sql.prepare("SELECT * FROM players WHERE pid='test'").get(),
+    act:(p=ticket,at=150000,xyz=[2,0,2],action='life.ticket',age=0)=>
+      runLife(db,'test',action,p,()=>xyz && ({x:xyz[0],y:xyz[1],z:xyz[2],at:at-age}),()=>at,catalog)};
+}
+
+test('same request races, different orders race, duplicate after consumption', async()=>{
+  const f=fixture();
+  const results=await Promise.all([f.act(),f.act(),f.act({...ticket,order_id:'other'})]);
+  assert.deepEqual(results[0].receipt,results[1].receipt);
+  assert.ok(results[0].ok);
+  assert.equal(results[2].ok,false);
+  const snack={...ticket,item:'snack',order_id:'snack'};
+  const sell=p=>f.act(p,150000,[4,8,4],'life.concession');
+  const sales=await Promise.all([sell(snack),sell({...snack,order_id:'different'})]);
+  assert.equal(sales.filter(r=>r.ok).length,1);
+  assert.equal((await f.act({...ticket,item:'unknown'})).ok,false);
+  const row=f.state();
+  assert.equal(row.money,250);
+  assert.equal(JSON.parse(row.ledger).length,2);
+  const extra=JSON.parse(row.extra);
+  assert.equal(extra.saved,true);
+  assert.equal(extra.meal.serving_id,'snack');
+  delete extra.meal;
+  f.sql.prepare('UPDATE players SET ver=ver+1,extra=?').run(JSON.stringify(extra));
+  const replay=await f.act(snack,205000,null,'life.concession');
+  assert.deepEqual(replay.receipt,sales[0].receipt);
+  assert.equal(JSON.parse(f.state().extra).meal,undefined);
+  assert.equal(f.sql.prepare('SELECT COUNT(*) n FROM life_receipts').get().n,2);
+});
+
+test('authority, service point, age, window, ticket, empty hand, insufficient balance',async()=>{
+  const f=fixture();
+  const snack={...ticket,item:'snack',order_id:'new'};
+  for (const r of [
+    f.act({...ticket,catalog:'old'}), f.act({...ticket,event_id:'elsewhere'}),
+    f.act(ticket,150000,[2,4,2]), f.act(ticket,200000), f.act(ticket,150000,[2,0,2],'life.ticket',10001),
+    f.act({...ticket,item:'different'}), f.act(snack,150000,[4,8,4],'life.concession'),
+    f.act(ticket,150000,null), f.act({...ticket,venue:'rockhall'}),
+  ]) assert.equal((await r).ok,false);
+  assert.equal(f.state().money,2000);
+  assert.ok((await f.act({...ticket,cents:1,refund:true},99000)).ok);
+  const after=f.state();
+  for(const r of [f.act(snack,99999,[4,8,4],'life.concession'),f.act(snack,200000,[4,8,4],'life.concession'),
+    f.act(snack,150000,[4,0,4],'life.concession'),f.act({...snack,item:'unknown'},150000,[4,8,4],'life.concession'),
+    f.act({...snack,item:'promo'},150000,[4,8,4],'life.concession')])
+    assert.equal((await r).ok,false);
+  assert.deepEqual(f.state(),after);
+  assert.equal((await fixture(1499).act()).error,'Insufficient funds.');
+});
+
+test('museum local date, weekly hours, special early closure, free day and summer',async()=>{
+  for (const [stamp,expected] of [
+    ['2026-12-05T09:59:00-05:00',null],['2026-12-05T10:00:00-05:00',4500],
+    ['2026-12-17T15:59:00-05:00',4500],['2026-12-17T16:00:00-05:00',null],
+    ['2026-12-25T12:00:00-05:00',null],['2027-01-18T09:00:00-05:00',0],
+    ['2027-07-02T19:59:00-04:00',4500],['2027-07-02T20:00:00-04:00',null],
+    ['2027-11-25T12:00:00-05:00',null],
+  ]) {
+    const f=fixture(5000);
+    const r=await f.act({...ticket,venue:'rockhall',event_id:'rockhall-'+stamp.slice(0,10),item:'adult'},Date.parse(stamp),[1,0,1]);
+    assert.equal(r.ok,expected!==null,stamp);
+    assert.equal(r.receipt?.cents??null,expected);
+  }
+});
