@@ -10,11 +10,18 @@ extends SceneTree
 ##     Waterfront Line runs on a Browns game day and not on an ordinary day
 ##   - people on foot: Public Square is busiest at weekday lunch, East 4th in the evening, the stadium on a game
 ##     day; every level stays within 0..1
+##   - skaters on Public Square's rink (scripts/downtown/skaters.gd): none while the rink is shut or away, 2 to 14
+##     in every open half hour of the season; their oval is the rink module's; 14 of them moved for 90 s keep to
+##     their lanes, go round counter-clockwise, never touch each other or a player standing on the ice
 ## Prints "TEST street: ..." lines and "STREET TEST PASS" or "STREET TEST FAIL".
 const StreetSim := preload("res://scripts/downtown/street_sim.gd")
 const Life := preload("res://scripts/downtown/street_life.gd")
+const Skaters := preload("res://scripts/downtown/skaters.gd")
+const Seasons := preload("res://scripts/downtown/seasons.gd")
+const Rink := preload("res://tools/downtown/landmarks/se_square_rink.gd")
 
 var fails := 0
+var _pool_test := false
 
 
 func ok(cond: bool, what: String) -> void:
@@ -127,7 +134,183 @@ func _initialize() -> void:
 		var without := Life.people(life, 12.0, 0, stadium, t, [])
 		ok(ev.size() >= 1 and with_game > without + 0.4, "the stadium an hour before kick-off: %.2f (an ordinary Sunday noon %.2f)" % [with_game, without])
 		ok(Life.events_now(life, game - 86400.0 * 3.0 + 7200.0).filter(func(e): return String(e.k) == "nfl").is_empty(), "no game three days earlier")
-	_end()
+	_skaters()
+	_pool_test = true            # on the first frame: its camera has to be in the tree
+
+
+func _process(_dt: float) -> bool:
+	if _pool_test:
+		_pool_test = false
+		_skater_pool()
+		_end()
+	return false
+
+
+## Skaters on Public Square's rink: how many by day and hour, and the motion on its own (no pool, no crowd).
+func _skaters() -> void:
+	var want := func(when: String) -> int: return Skaters.wanted(Seasons.local_unix(when))
+	ok(want.call("2026-12-05T19:30") == 14 and want.call("2026-12-06T15:00") == 14, "skaters: 14 on a Saturday evening and a Sunday afternoon")
+	ok(want.call("2026-12-08T19:30") == 6 and want.call("2026-12-23T19:30") == 14, "skaters: 6 on a Tuesday evening, 14 on Wed 23 Dec")
+	ok(want.call("2026-12-07T19:30") == 0 and want.call("2026-12-08T13:00") == 0 and want.call("2026-12-05T11:00") == 0 and want.call("2026-12-05T22:00") == 0,
+		"skaters: none on a Monday, on a Tuesday at 1 pm, before noon or at closing time on a Saturday")
+	ok(want.call("2026-07-10T13:00") == 0 and want.call("2026-11-20T19:30") == 0 and want.call("2027-02-20T15:00") == 0, "skaters: none while the rink is away")
+	var lo := 99
+	var hi := 0
+	var agree := true
+	var t := Seasons.local_unix("2026-11-20T00:00")
+	while t < Seasons.local_unix("2027-02-20T00:00"):
+		var k := Skaters.wanted(t)
+		if (k > 0) != Seasons.rink_open(t):
+			agree = false
+		if k > 0:
+			lo = mini(lo, k)
+			hi = maxi(hi, k)
+		t += 900.0
+	ok(agree and lo >= 2 and hi == 14, "skaters: some exactly while the rink is open, all season (%d to %d)" % [lo, hi])
+	ok(Skaters.C.is_equal_approx(Rink.C) and is_equal_approx(Skaters.A, Rink.A) and is_equal_approx(Skaters.B, Rink.B) and is_equal_approx(Skaters.YAW, Rink.YAW),
+		"skaters: the oval is the rink module's")
+	ok(Skaters.point(PI, 1.0).distance_to(Vector2(-1534.4, 348.7)) < 0.1, "skaters: the west tip is where the gate is")
+	# The motion: 14 skaters for 90 s at 60 frames a second, a player standing still on the ice in an outer lane.
+	var sk = Skaters.new()
+	var player := Vector3(Skaters.point(1.2, 0.62).x, 0.1, Skaters.point(1.2, 0.62).y)
+	for i in 14:
+		sk._join(player, true)
+	var start: PackedFloat64Array = sk._th.duplicate()
+	var turned := PackedFloat64Array()
+	turned.resize(14)
+	var near_each := 1e9
+	var near_player := 1e9
+	var in_lane := true
+	var ccw := true
+	var fastest := 0.0
+	var stopped := 0
+	for f in 5400:
+		var before: PackedFloat64Array = sk._th.duplicate()
+		sk.step(1.0 / 60.0, player)
+		for i in sk.n:
+			var q := Vector2(sk._x[i], sk._z[i])
+			var d: float = wrapf(before[i] - sk._th[i], -PI, PI)
+			turned[i] += d
+			if d < -1e-9:
+				ccw = false
+			if not Rink.inside(q, -1.45) or sk._s[i] < Skaters.S_MIN - 1e-6 or sk._s[i] > Skaters.S_OUT + 1e-6:
+				in_lane = false
+			if sk._home[i] < Skaters.S_MIN or sk._home[i] > Skaters.S_MAX:
+				in_lane = false
+			fastest = maxf(fastest, sk._cv[i])
+			if sk._cv[i] < 0.05:
+				stopped += 1
+			near_player = minf(near_player, q.distance_to(Vector2(player.x, player.z)))
+			for j in i:
+				near_each = minf(near_each, q.distance_to(Vector2(sk._x[j], sk._z[j])))
+	var laps := 1e9
+	for i in 14:
+		laps = minf(laps, turned[i] / TAU)
+	ok(sk.n == 14, "skaters: 14 found room on the ice")
+	ok(in_lane, "skaters: every lane is 2.5 to 8 m inside the boards (short axis), and nobody comes within 1.5 m of them")
+	ok(ccw and laps > 2.0, "skaters: all go round counter-clockwise (the slowest made %.1f laps in 90 s)" % laps)
+	ok(fastest <= 5.0 and fastest > 3.5, "skaters: the fastest went %.1f m/s" % fastest)
+	ok(near_each > 0.6, "skaters: never closer than %.2f m to each other" % near_each)
+	ok(near_player > 0.75, "skaters: never closer than %.2f m to a player standing on the ice (%d skater-frames stopped)" % [near_player, stopped])
+	# seen from above, counter-clockwise: at the east tip they head north (towards smaller z along the grid)
+	var e := Skaters.point(0.0, 0.5)
+	var e2 := Skaters.point(-0.01, 0.5)
+	ok((e2 - e).dot(Vector2(sin(Skaters.YAW), cos(Skaters.YAW))) < 0.0, "skaters: at the east tip they head the grid's north")
+	sk.put_away()
+	ok(sk.n == 0, "skaters: all off the ice when put away")
+
+
+## A stand-in for the shared crowd and for street_crowd.gd's pool: what skaters.gd reads and writes of them.
+class FakeCrowd extends Node3D:
+	var xf := {}
+	var speed := {}
+	func set_xform(id: int, x: Transform3D) -> void:
+		xf[id] = x
+	func set_speed(id: int, v: float) -> void:
+		speed[id] = v
+
+
+class FakePool extends Node:
+	var walkers: Array = []
+	var crowd: Node3D
+	var state := {}
+	func _far_xf() -> Transform3D:
+		return Transform3D(Basis(), Vector3(1e6, -100.0, 1e6))
+
+
+## Taking walkers from the pool and handing them back: at once when the camera comes near, out of sight only while
+## it stays, everyone back when it leaves; a walker's rank is its own again afterwards.
+func _skater_pool() -> void:
+	var pool := FakePool.new()
+	pool.crowd = FakeCrowd.new()
+	for i in 170:
+		pool.walkers.append({"i": i, "id": i + 1, "rank": i / 170.0, "on": i < 60, "placed": i < 60, "x": Skaters.C.x + 60.0, "z": Skaters.C.y + 300.0})
+	var cam := Camera3D.new()
+	root.add_child(cam)
+	var towards := func(from: Vector3, to: Vector3) -> void: cam.look_at_from_position(from, to)
+	var rink := Vector3(Skaters.C.x, 0.0, Skaters.C.y)
+	var here := rink + Vector3(40.0, 6.0, 30.0)
+	var away := here + (here - rink)
+	var sk = Skaters.new(pool)
+	var run := func(seconds: float, cap: float) -> void:
+		for f in int(seconds * 20.0):
+			sk.tick(0.05, cam, Vector3(0, 0, 0), cap)
+	var ranks_back := func() -> bool:
+		for i in 170:
+			if not is_equal_approx(pool.walkers[i].rank, i / 170.0):
+				return false
+		return true
+	Clock.set_local("2026-12-05T19:30")
+	towards.call(here, rink)
+	run.call(1.0, 1.0)
+	var taken := 0
+	var street := 0
+	for w in pool.walkers:
+		if w.rank >= Skaters.OUT:
+			taken += 1
+			if w.on or w.i < 156:
+				street += 1
+	ok(sk.n == 14 and taken == 14 and street == 0, "skater pool: 14 walkers taken at once when the camera comes near, from the end of the pool (%d, %d)" % [sk.n, taken])
+	var on_ice := true
+	for i in sk.n:
+		var o: Vector3 = pool.crowd.xf[sk._id[i]].origin
+		if not Rink.inside(Vector2(o.x, o.z), -1.45) or not is_equal_approx(o.y, Skaters.ICE_Y) or float(pool.crowd.speed[sk._id[i]]) > 1.5:
+			on_ice = false
+	ok(on_ice, "skater pool: each is written to the shared crowd on the ice (y %.3f), with a walking stride" % Skaters.ICE_Y)
+	run.call(6.0, 0.5)
+	ok(sk.want == 7 and sk.n == 14, "skater pool: at half the frame-rate cap 7 are wanted; nobody leaves while watched (%d on the ice)" % sk.n)
+	towards.call(here, away)
+	run.call(1.0, 0.5)
+	ok(sk.n == 7, "skater pool: ... and 7 leave when the camera looks away (%d left)" % sk.n)
+	Clock.set_local("2026-12-07T19:30")
+	run.call(6.0, 1.0)
+	ok(sk.want == 0 and sk.n == 0 and ranks_back.call(), "skater pool: a Monday: nobody wanted, everyone a walker again with its own rank")
+	var parked := true
+	for w in pool.walkers:
+		if w.rank > 150.0 / 170.0 and (pool.crowd.xf.has(w.id) and pool.crowd.xf[w.id].origin.x < 1e5 or w.on):
+			parked = false
+	ok(parked, "skater pool: handed back parked, for the pool's own relocation")
+	Clock.set_local("2026-12-05T19:30")
+	towards.call(here, rink)
+	run.call(8.0, 1.0)
+	ok(sk.want == 14 and sk.n == 0, "skater pool: the rink opens while watched: nobody pops onto the ice (%d)" % sk.n)
+	towards.call(here, away)
+	run.call(9.0, 1.0)
+	ok(sk.n >= 4 and sk.n <= 6, "skater pool: ... they come one every two seconds while the camera looks away (%d after 9 s)" % sk.n)
+	towards.call(rink + Vector3(400, 6, 0), rink)
+	run.call(1.0, 1.0)
+	ok(sk.n == 0 and ranks_back.call(), "skater pool: all walkers again when the camera is 400 m away")
+	sk.forced = 9
+	sk._want_t = 0.0             # (the game sets `forced` before the first frame)
+	Clock.set_local("2026-07-10T13:00")
+	towards.call(here, rink)
+	run.call(1.0, 0.3)
+	ok(sk.n == 9, "skater pool: --dt-skaters=9 puts 9 on the ice whatever the day and the cap (%d)" % sk.n)
+	sk.put_away()
+	ok(sk.n == 0 and ranks_back.call(), "skater pool: put away with the pool")
+	cam.queue_free()
+	pool.crowd.free()
+	pool.free()
 
 
 func _end() -> void:

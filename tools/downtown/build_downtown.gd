@@ -572,6 +572,55 @@ func _crowns() -> MeshInstance3D:
 	return mi
 
 
+## Seasonal (stage 5; key "terminal_crown" in scripts/downtown/seasons.gd): the Terminal Tower's crown floodlit red
+## with a green lantern and green loggia windows, the usual December scheme (photos of 24 Dec 2023, 3 Dec 2024 and
+## 15 Dec 2025, research/downtown-2026-12-05-holiday.md section 4). APPROXIMATE: the real colours change night by
+## night and December 2026's list was not found. A shell just outside the crown's stone (the landmark model's and
+## the far copy's), drawn additively at night only (scripts/downtown/season_glow.gdshader). It is in the always-loaded
+## far city so that it shows from across the city; downtown.gd shows the node only in its dates.
+func _season_crown() -> MeshInstance3D:
+	var kit := PropKit.new()
+	kit.collide = false
+	var o := Vector3(-1559.7, 0.0, 467.7)
+	var u := Vector3(0.99689, 0.0, 0.07879)
+	var n := Vector3(0.07879, 0.0, -0.99689)
+	var red := Color("#ff2a12")
+	var green := Color("#19e04a")
+	# the loggia's five arches on each face of the shaft: green
+	for f in [[u, n, 15.6], [n, -u, 15.1], [-u, -n, 15.6], [-n, u, 15.1]]:
+		var out: Vector3 = f[0]
+		var right: Vector3 = f[1]
+		var c: Vector3 = o + out * float(f[2])
+		kit.add_quad(c - right * 7.6 + Vector3.UP * 134.0, c + right * 7.6 + Vector3.UP * 134.0, c + right * 7.6 + Vector3.UP * 140.4,
+			c - right * 7.6 + Vector3.UP * 140.4, green, 0.0, 1.0, out)
+	# the square stage and its four turrets: red
+	for f in [[u, n], [n, -u], [-u, -n], [-n, u]]:
+		var out: Vector3 = f[0]
+		var right: Vector3 = f[1]
+		var c: Vector3 = o + out * 13.5
+		kit.add_quad(c - right * 13.5 + Vector3.UP * 149.4, c + right * 13.5 + Vector3.UP * 149.4, c + right * 13.5 + Vector3.UP * 159.9,
+			c - right * 13.5 + Vector3.UP * 159.9, red, 0.0, 1.0, out)
+	for sa in [-1.0, 1.0]:
+		for sb in [-1.0, 1.0]:
+			var c: Vector3 = o + u * (sa * 9.8) + n * (sb * 9.8)
+			kit.add_cyl(c + Vector3.UP * 159.9, c + Vector3.UP * 166.0, 2.9, 2.9, red, 8, 0.0, 1.0, false)
+			kit.add_cone(c + Vector3.UP * 166.0, c + Vector3.UP * 170.0, 2.9, red, 8, 0.0, 1.0)
+	# the eight-sided stage, the round colonnade and the drum: red
+	for st in [[159.9, 170.6, 10.5], [170.6, 182.4, 9.6], [182.4, 189.1, 6.6]]:
+		kit.add_cyl(o + Vector3.UP * float(st[0]), o + Vector3.UP * float(st[1]), st[2], st[2], red, 12, 0.0, 1.0, false)
+	# the cupola, the attic drum and the cone roof: green
+	kit.add_cyl(o + Vector3.UP * 189.1, o + Vector3.UP * 196.8, 5.7, 5.7, green, 12, 0.0, 1.0, false)
+	kit.add_cyl(o + Vector3.UP * 196.8, o + Vector3.UP * 201.3, 5.0, 5.0, green, 12, 0.0, 1.0, false)
+	kit.add_cyl(o + Vector3.UP * 201.3, o + Vector3.UP * 208.6, 5.0, 2.0, green, 12, 0.0, 1.0, false)
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://scripts/downtown/season_glow.gdshader")
+	var mi := MeshInstance3D.new()
+	mi.name = "Season_terminal_crown"
+	mi.mesh = kit.mesh(mat)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return mi
+
+
 func _save_dt_far() -> void:
 	var root := Node3D.new()
 	root.name = "dt_far_city"
@@ -584,6 +633,7 @@ func _save_dt_far() -> void:
 	var crowns := _crowns()
 	if crowns != null:
 		root.add_child(crowns)
+	root.add_child(_season_crown())
 	_own(root, root)
 	var ps := PackedScene.new()
 	ps.pack(root)

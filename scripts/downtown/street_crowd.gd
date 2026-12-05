@@ -10,9 +10,12 @@ extends "res://scripts/crowds/outdoor.gd"
 ##   - busier streets get more of the walkers: East 4th, Euclid, Public Square (street_life.gd weight()).
 ## The walkers share the campus crowd's body shapes (features/crowds.gd out_crowd: no new draw calls) and its
 ## solid bodies. The pool sleeps while the camera is away from every downtown footway (all the time on campus).
+## While Public Square's rink is open some of the pool's walkers skate on it (skaters.gd; --dt-skaters=off leaves
+## them out, --dt-skaters=N forces N of them whatever the hour).
 ## Labels: footways verified as mapped; the numbers are a rule (no count of people was used), see the report.
 
 const Life := preload("res://scripts/downtown/street_life.gd")
+const Skaters := preload("res://scripts/downtown/skaters.gd")
 
 var _indoors := false          # the outdoor world is hidden: the pool is put away
 var life: Dictionary = {}
@@ -29,6 +32,7 @@ var _pool_cell := Vector2i(1 << 20, 0)
 var _events: Array = []                # the events on now (Life.events_now), looked up once a minute
 var _events_t := 0.0
 var event := ""                        # the name of the one that fills the streets here most, or ""
+var skaters: Skaters                   # the walkers skating on Public Square's rink, or null (--dt-skaters=off)
 
 
 func setup_dt(m: Node, c: Node3D, is_phone: bool, nav: Dictionary, life_data: Dictionary, traffic_node: Node) -> void:
@@ -79,6 +83,11 @@ func setup_dt(m: Node, c: Node3D, is_phone: bool, nav: Dictionary, life_data: Di
 			w.side = walkers[i - 1].side + (0.55 + _rng.randf() * 0.25) * (1.0 if _rng.randf() < 0.6 else -1.0)
 		w.id = crowd.add(CrowdMM.wardrobe_look(61000 + i), _far_xf(), "walk", 0.0)
 		walkers.append(w)
+	var sk := String(main._args.get("dt-skaters", ""))
+	if sk != "off":
+		skaters = Skaters.new(self)
+		if sk.is_valid_int():
+			skaters.forced = clampi(int(sk), 0, Skaters.MAX)
 	var stands: PackedVector2Array = nav.stands
 	for si in stands.size():
 		var size := 2 + _rng.randi() % 3
@@ -171,10 +180,14 @@ func tick_dt(dt: float, outdoors: bool, windowed: bool) -> void:
 	_indoors = false
 	_hidden = false
 	tick(dt, true, windowed)
+	if skaters != null:
+		skaters.tick(dt, cam, main.player.global_position, cap)
 
 
 ## Every walker and standing group off the streets (asleep, or the outdoors hidden).
 func _put_away() -> void:
+	if skaters != null:
+		skaters.put_away()
 	for w in walkers:
 		if w.on:
 			w.on = false

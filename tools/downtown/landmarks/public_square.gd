@@ -13,7 +13,8 @@ extends RefCounted
 ##   Avenue (reported installed in the 2024 Superior Crossing works: no photo of the finished row was found);
 ##   the statues are plain massing with no likeness; the cafe's facets are simplified to its mapped outline.
 ## No reference: the shelters' exact form; bench and table positions.
-## Left out on purpose: the hills (the ground is flat), the winter rink, the seasonal stage and tents.
+## Left out on purpose: the hills (the ground is flat), the seasonal stage and tents. The fountain's jets, the winter
+## rink and the holiday tree are seasonal chunks of their own (se_square_*.gd, shown by scripts/downtown/seasons.gd).
 ## Nothing here crosses a mapped path: kerbs, bollards and poles within 1.9 to 2.3 m of a path centre line were
 ## dropped when the lists below were made (see the research file), and kerbs are low enough to step over.
 const LM := preload("res://tools/downtown/landmarks/lm.gd")
@@ -124,28 +125,7 @@ func _fountain() -> void:
 		inner.append(p.lerp(WATER_C, k))
 	for i in outer.size() - 1:
 		lm.flat.add_quad(v3(outer[i], 0.055), v3(outer[i + 1], 0.055), v3(inner[i + 1], 0.055), v3(inner[i], 0.055), WET, 0.0, 0.0, Vector3.UP)
-	# jets: two rows, each a thin arch of water thrown towards the middle
-	for row in 2:
-		var t0: float = 0.1 + row * 0.16
-		var acc := 0.0
-		for i in outer.size() - 1:
-			var seg := outer[i].distance_to(outer[i + 1])
-			while acc < seg:
-				var e := outer[i].lerp(outer[i + 1], acc / seg)
-				var toc := (WATER_C - e)
-				var reach := toc.length()
-				toc /= reach
-				var a := e + toc * (reach * t0)
-				var span: float = 2.3 - row * 0.5
-				var top: float = 1.7 - row * 0.4
-				var prev := v3(a, 0.06)
-				for s in 6:
-					var f: float = (s + 1) / 6.0
-					var q := v3(a + toc * (span * f), 0.06 + top * 4.0 * f * (1.0 - f))
-					lm.flat.add_cyl(prev, q, 0.04, 0.04, 0xe6f0f6, 3, 0.25, 1.0, false)
-					prev = q
-				acc += 2.7
-			acc -= seg
+	# (the jets run only in the fountain's season: tools/downtown/landmarks/se_square_fountain.gd)
 
 
 # --- the cafe pavilion --------------------------------------------------------------------------------------------

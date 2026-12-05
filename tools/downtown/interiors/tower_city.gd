@@ -48,8 +48,17 @@ extends SceneTree
 ## No reference: the south end wall's glazing; the tower passage's finishes, ceiling heights and elevator core
 ##   (laid out from the owner's Level 2 map only); the inside of every shop; the look after the 2026 floor works
 ##   (only the owner's January 2026 renderings).
-## Not built on purpose: the December 2026 programme (the 10.7 m tree, snow shows, WinterLand); a later stage adds
-##   seasonal things. Clear spots left for the tree: the top of the round platform (TREE_SPOT) and the open floor.
+## Seasonal (stage 5; key "tower_city_tree", dates in scripts/downtown/seasons.gd: 28 Nov to 31 Dec 2026, verified):
+##   the holiday tree and a lit garland, all under one node "Season_tower_city_tree" that is a direct child of the
+##   chunk's root (scripts/downtown/downtown.gd shows it, and switches its StaticBody3D's shapes on, only inside the
+##   dates). One mesh with the kit's material (lights are UV.x 2.0: they glow in their own colour like the lamps) and
+##   ready-made cylinder and box shapes, which tools/bake_collision.gd leaves alone (it only reworks triangle meshes).
+##   Verified: a 35 ft (10.7 m) tree in the Skylight Concourse. No reference: where it stands in 2026 (here: the top
+##   of the round platform, TREE_SPOT, as in a photo of 30 Dec 2020). Approximate (photo descriptions of 2020 and
+##   undated): its look (dark green artificial cone, warm white lights, gold, silver and red balls, a silver starburst
+##   on top, oversized red gift boxes with white ribbon at its foot) and the lit garland on the Level 2 railing.
+##   Build note: research/downtown-2026-12-05-seasons-build-interiors.md. See _seasonal() at the end of this file.
+## Not built: the snow shows, WinterLand, Bruce the Spruce's Forest (Tower Court), Holiday Headquarters (portico).
 const Parts := preload("res://tools/interiors/lg_parts.gd")
 const Kit := preload("res://tools/interiors/kit.gd")
 const PropKit := preload("res://tools/outdoor/prop_kit.gd")
@@ -141,12 +150,13 @@ func _init() -> void:
 	var path := "res://world/chunks/%s.scn" % ID
 	var tree_w: Vector3 = P.w3(TREE_SPOT)
 	var entry: Dictionary = P.save(ID, path, {"tree_spot": tree_w, "research": RESEARCH}, 20.0)
+	var n_season := _season_save(path, _seasonal())
 	var f := FileAccess.open("res://world/manifest_parts/dt_in_tower_city.json", FileAccess.WRITE)
-	f.store_string(JSON.stringify({"about": "Tower City Center: the Skylight Concourse and the passage from Public Square through the Terminal Tower's base (tools/downtown/interiors/tower_city.gd). tree_spot: a clear spot for the seasonal tree (world x, y, z), not built here.",
+	f.store_string(JSON.stringify({"about": "Tower City Center: the Skylight Concourse and the passage from Public Square through the Terminal Tower's base (tools/downtown/interiors/tower_city.gd). tree_spot: where the seasonal tree stands (world x, y, z): node Season_tower_city_tree in the chunk, shown 28 Nov to 31 Dec.",
 		"chunks": [entry], "tree_spot": [snappedf(tree_w.x, 0.01), snappedf(tree_w.y, 0.01), snappedf(tree_w.z, 0.01)]}, "\t"))
 	f.close()
-	print("TOWER CITY: concourse %d + tower %d + own MultiMesh %d = %d triangles; %d bytes; %d ms" % [n_conc, n_tower, _own_tris,
-		n_conc + n_tower + _own_tris, FileAccess.get_file_as_bytes(path).size(), Time.get_ticks_msec() - t0])
+	print("TOWER CITY: concourse %d + tower %d + own MultiMesh %d = %d triangles, and %d seasonal (Season_%s); %d bytes; %d ms" % [n_conc, n_tower, _own_tris,
+		n_conc + n_tower + _own_tris, n_season, SEASON, FileAccess.get_file_as_bytes(path).size(), Time.get_ticks_msec() - t0])
 	for e in P.entrances:
 		print("  entrance %s at world (%.1f, %.1f)" % [e.name, e.portal.x, e.portal.y])
 	print("  tree spot world (%.1f, %.1f, %.1f); floor centre world %s" % [tree_w.x, tree_w.y, tree_w.z, str(P.w3(Vector3(XC, 0, 125.0)))])
@@ -1043,7 +1053,7 @@ func _concourse() -> void:
 	# ---- zones and entrances ----
 	var outline := PackedVector2Array([Vector2(-22, ZDOOR), Vector2(BW, ZDOOR), Vector2(BW, ZHALL), Vector2(BE, ZHALL), Vector2(BE, ZDOOR),
 		Vector2(21, ZDOOR), Vector2(21, ZN), Vector2(XE, ZN), Vector2(XE, ZEND), Vector2(XW, ZEND), Vector2(XW, ZN), Vector2(-22, ZN)])
-	P.zone(outline, -0.5, 26.0, "Tower City Center, the Skylight Concourse (%s section 2; data/downtown/interiors.json). VERIFIED: three public levels; the fountain and Skylight Park removed early 2026 and the floor levelled; the tenants and unit numbers on the owner's directory read 2026-12-05 (plain text; units with no tenant shown vacant); the look from dated photos: giant cream columns with gold bands, white arches, a coffered vault glazed along its crown, a lunette in every bay, the arched glass wall to the north, the double curved stair round a green marble platform, picket railings with gold lattice panels, lantern pendants, escalators flanked by stairs. APPROXIMATE: every size and height; where each unit sits; colours; the levels: the game's ground is flat, so the concourse floor (the real Level 1, about 9.5 m below Prospect Avenue) is at street height here and the two galleries are above it; the street doors lead straight onto the concourse floor. NO REFERENCE: the south end wall's glazing, the inside of the shops, the floor after the 2026 works (owner's renderings only). Not built: Station Court and the RTA station (under Prospect Avenue), The Eatery beyond the south bay, the walkways to the arena, the hotels, the casino and the office towers, the December 2026 tree and shows." % RESEARCH, true)
+	P.zone(outline, -0.5, 26.0, "Tower City Center, the Skylight Concourse (%s section 2; data/downtown/interiors.json). VERIFIED: three public levels; the fountain and Skylight Park removed early 2026 and the floor levelled; the tenants and unit numbers on the owner's directory read 2026-12-05 (plain text; units with no tenant shown vacant); the look from dated photos: giant cream columns with gold bands, white arches, a coffered vault glazed along its crown, a lunette in every bay, the arched glass wall to the north, the double curved stair round a green marble platform, picket railings with gold lattice panels, lantern pendants, escalators flanked by stairs. APPROXIMATE: every size and height; where each unit sits; colours; the levels: the game's ground is flat, so the concourse floor (the real Level 1, about 9.5 m below Prospect Avenue) is at street height here and the two galleries are above it; the street doors lead straight onto the concourse floor. NO REFERENCE: the south end wall's glazing, the inside of the shops, the floor after the 2026 works (owner's renderings only). Not built: Station Court and the RTA station (under Prospect Avenue), The Eatery beyond the south bay, the walkways to the arena, the hotels, the casino and the office towers, the December snow shows. Seasonal (28 Nov to 31 Dec 2026, verified dates): the 10.7 m holiday tree (height verified; its place on the round platform and its look approximate, from photos of 2020 and undated) and a lit garland on the Level 2 railing (approximate)." % RESEARCH, true)
 	P.entrance("Tower City Center, Prospect Avenue west door", Vector2(-18.0, ZDOOR), Vector2(0, -1), 1.6, 3.0, "")
 	P.entrance("Tower City Center, Prospect Avenue east door", Vector2(17.2, ZDOOR), Vector2(0, -1), 1.6, 3.0, "")
 	P.entrance("Tower City Center, Huron Road west door", Vector2(-14.4, ZEND), Vector2(0, 1), 1.6, 3.0, "")
@@ -1265,3 +1275,266 @@ func _tower() -> void:
 	P.zone(Parts.rect(-10.5, ZP, 10.5, ZL), -0.5, HP + 0.4, "Tower City Center, the portico hall behind the Public Square arches (%s section 2). VERIFIED: the Public Square entrance through the arched portico; tenants from the owner's directory read 2026-12-05 in plain text (United States Postal Service 228, parcel drop box and bank machine 229, Gateway Newstands 231, Portico Shoe Shine 232). APPROXIMATE: the hall's size and where each unit sits (owner's Level 2 map). NO REFERENCE: its ceiling and finishes (no interior photo of the portico was opened)." % RESEARCH, false)
 	P.entrance("Tower City Center, Public Square portico", Vector2(0, ZPD), Vector2(0, -1), 2.0, 3.2, "")
 	P.entrance("Tower City Center, Tower Court door on Prospect Avenue", Vector2(0, ZT), Vector2(0, 1), 1.6, 3.0, "")
+
+
+# --- seasonal: the holiday tree and the gallery garland (node Season_tower_city_tree) ---------------------------------
+# Sources and labels: research/downtown-2026-12-05-holiday.md section 5; build note
+# research/downtown-2026-12-05-seasons-build-interiors.md. Everything here goes into one PropKit (local metres, the
+# chunk's frame), meshed with the kit's material: no collision from the mesh (collide off), ready-made shapes instead.
+
+const SEASON := "tower_city_tree"
+const TREE_H := 10.7             # 35 ft (verified), platform top to the starburst's tip
+const TREE_R := 2.25             # radius of the lowest branches (4.5 m across; the platform top is 7.2 m)
+const S_GREEN := 0x1d4a2b        # dark green artificial tree (approximate)
+const S_GREEN2 := 0x163d24
+const S_UNDER := 0x0f2c1a
+const S_GARLAND := 0x24552f
+const S_GARLAND2 := 0x1c4726
+const S_TRUNK := 0x3a2a1c
+const S_STAND := 0x2a2a2c
+const S_LIGHT := 0xffe2a8        # warm white points, glow 2.0
+const S_GOLD := 0xd2a63c
+const S_SILVER := 0xdfe3e6
+const S_RED := 0xb3202a
+const S_RED2 := 0x8f1820
+const S_RIBBON := 0xf4f1ea
+const S_STAR := 0xeef2f6
+
+
+## The seasonal things: [PropKit, [[Shape3D, Transform3D], ...]].
+func _seasonal() -> Array:
+	var k := PropKit.new()
+	k.collide = false
+	var shapes: Array = []
+	# The tree on the round platform. The green cone ends 0.85 m under the full height; the starburst makes it up.
+	var apex := TREE_H - 0.85
+	s_tree(k, TREE_SPOT, apex, TREE_R, 0.7, 11, 16, 640, 0.055, [[S_GOLD, 0.15], [S_SILVER, 0.13], [S_RED, 0.14]], 150, 11)
+	var star := TREE_SPOT + Vector3.UP * (apex + 0.1)
+	k.add_sphere(star, 0.13, S_SILVER, 0.0, 1.0, 6, 4)
+	s_spikes(k, star, 20, 0.4, 0.75, 0.045, [S_STAR], 1.9, false, 5)
+	for c in [[TREE_R, 3.5, 1.2 + 1.75], [1.4, 3.5, 4.7 + 1.75], [0.7, 3.0, 8.2 + 1.5]]:
+		var cyl := CylinderShape3D.new()
+		cyl.radius = c[0]
+		cyl.height = c[1]
+		shapes.append([cyl, Transform3D(Basis(), Vector3(TREE_SPOT.x, c[2], TREE_SPOT.z))])
+	# Oversized red gift boxes with white ribbon on the platform, round the tree's foot (most on the atrium's side).
+	# [angle (degrees, 90 = south), distance from the centre, size, turn]
+	for g in [[38.0, 2.8, Vector3(0.95, 0.85, 0.95), 0.5], [74.0, 2.9, Vector3(0.7, 0.55, 0.7), 0.1], [108.0, 2.75, Vector3(1.1, 0.95, 1.0), -0.35],
+			[146.0, 2.9, Vector3(0.8, 0.7, 0.8), 0.7], [197.0, 2.85, Vector3(0.9, 0.6, 0.9), 0.2], [333.0, 2.85, Vector3(0.85, 0.9, 0.75), -0.6]]:
+		var a := deg_to_rad(g[0])
+		var c := TREE_SPOT + Vector3(cos(a), 0, sin(a)) * float(g[1])
+		var sz: Vector3 = g[2]
+		s_gift(k, c, sz, g[3], S_RED, S_RIBBON)
+		var bx := BoxShape3D.new()
+		bx.size = sz
+		shapes.append([bx, Transform3D(Basis(Vector3.UP, g[3]), c + Vector3.UP * sz.y * 0.5)])
+	# A lit green garland in swags along the Level 2 railing, on the side of the void (the rails stand 0.12 m in
+	# from the gallery edges: see _edge). No collision.
+	var y := Y2 + 1.04
+	var off := 0.12 - 0.13
+	for r in [[Vector3(G2W - off, y, ZN), Vector3(G2W - off, y, ZS), Vector3(1, 0, 0)],
+			[Vector3(G2E + off, y, ZN), Vector3(G2E + off, y, ZS), Vector3(-1, 0, 0)],
+			[Vector3(G2W, y, ZN - off), Vector3(STAIR_C.x - 1.25, y, ZN - off), Vector3(0, 0, 1)],
+			[Vector3(STAIR_C.x + 1.25, y, ZN - off), Vector3(G2E, y, ZN - off), Vector3(0, 0, 1)],
+			[Vector3(G2W, y, ZS + off), Vector3(-4.98, y, ZS + off), Vector3(0, 0, -1)],
+			[Vector3(1.98, y, ZS + off), Vector3(G2E, y, ZS + off), Vector3(0, 0, -1)]]:
+		s_garland(k, s_run(r[0], r[1], r[2], 2.5), 0.3, 0.1, 4, 5, 7, 0.05, true, 0.0)
+	return [k, shapes]
+
+
+## Put the seasonal node into the saved chunk: "Season_<key>" directly under the root (the rule of
+## scripts/downtown/downtown.gd), in the chunk's frame, holding one mesh and one StaticBody3D with the shapes.
+## lg_parts.gd's save() puts everything under "Frame", so the chunk is loaded again and saved with the node added
+## (as tools/bake_collision.gd does). Returns the triangles added.
+func _season_save(path: String, made: Array) -> int:
+	var k = made[0]
+	var root: Node3D = (ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as PackedScene).instantiate()
+	var sn := Node3D.new()
+	sn.name = "Season_" + SEASON
+	sn.transform = P.frame
+	root.add_child(sn)
+	var mi := MeshInstance3D.new()
+	mi.name = "SeasonMesh"
+	mi.mesh = k.mesh(Kit.material())
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	sn.add_child(mi)
+	var body := StaticBody3D.new()
+	body.name = "SeasonSolid"
+	body.collision_layer = Kit.LAYER
+	body.collision_mask = 0
+	for s in made[1]:
+		var cs := CollisionShape3D.new()
+		cs.shape = s[0]
+		cs.transform = s[1]
+		body.add_child(cs)
+	sn.add_child(body)
+	Kit._own(sn, root)
+	var ps := PackedScene.new()
+	ps.pack(root)
+	if ResourceSaver.save(ps, path, ResourceSaver.FLAG_COMPRESS) != OK:
+		push_error("tower_city: cannot save the seasonal node into " + path)
+	root.free()
+	return k.v.size() / 3
+
+
+## A small glowing point: an octahedron (8 triangles). glow 2.0: it shines in its own colour (shaders/interior_kit).
+func s_spark(k, c: Vector3, r: float, col, glow := 2.0) -> void:
+	var ax := [Vector3(r, 0, 0), Vector3(0, 0, r), Vector3(-r, 0, 0), Vector3(0, 0, -r)]
+	for i in 4:
+		for t: Vector3 in [Vector3(0, r, 0), Vector3(0, -r, 0)]:
+			var a: Vector3 = ax[i]
+			var b: Vector3 = ax[(i + 1) % 4]
+			k.add_tri(c + a, c + b, c + t, col, glow, 1.0, (a + b + t).normalized())
+
+
+## One tier of a tree: a cone frustum about the upright line through c, from (y0, r0) up to (y1, r1), turned by rot,
+## with a darker underside.
+func s_frustum(k, c: Vector3, y0: float, r0: float, y1: float, r1: float, sides: int, rot: float, col, under) -> void:
+	for j in sides:
+		var a0 := rot + TAU * j / sides
+		var a1 := rot + TAU * (j + 1) / sides
+		var d0 := Vector3(cos(a0), 0, sin(a0))
+		var d1 := Vector3(cos(a1), 0, sin(a1))
+		var nr := ((d0 + d1).normalized() * (y1 - y0) + Vector3.UP * (r0 - r1)).normalized()
+		var p0 := c + d0 * r0 + Vector3.UP * y0
+		var p1 := c + d1 * r0 + Vector3.UP * y0
+		if r1 > 0.001:
+			k.add_quad(p0, p1, c + d1 * r1 + Vector3.UP * y1, c + d0 * r1 + Vector3.UP * y1, col, 0.0, 1.0, nr)
+		else:
+			k.add_tri(p0, p1, c + Vector3.UP * y1, col, 0.0, 1.0, nr)
+		k.add_tri(c + Vector3.UP * y0, p0, p1, under, 0.0, 1.0, Vector3.DOWN)
+
+
+## A holiday tree standing on `base`: a saw-tooth cone of `tiers` dark green tiers from `foot` over the base up to
+## `apex`, r its radius at the lowest branches, on a short trunk and a stand. n_lights warm white glowing points and
+## n_balls ornaments (balls: [[colour, radius, upright stretch (optional)], ...], picked by chance) are spread evenly
+## over it on a golden-angle spiral.
+func s_tree(k, base: Vector3, apex: float, r: float, foot: float, tiers: int, sides: int, n_lights: int, light_r: float, balls: Array, n_balls: int, seed: int) -> void:
+	var H := apex - foot
+	var env := func(f: float) -> float: return r * (1.0 - f) * (1.0 + 0.3 * f)       # a little fuller than a straight cone
+	var surf := func(f: float) -> Vector2:                                          # the green at height fraction f: (radius, y)
+		var i := mini(int(f * tiers), tiers - 1)
+		var r0: float = env.call(float(i) / tiers)
+		var r1: float = env.call(float(i + 1) / tiers) * 0.6
+		return Vector2(lerpf(r0, r1, (f * tiers - i) / 1.35), foot + H * f)
+	k.add_cyl(base, base + Vector3.UP * 0.2, r * 0.3, r * 0.3, S_STAND, 10, 0.0, 1.0)
+	k.add_cyl(base + Vector3.UP * 0.2, base + Vector3.UP * (foot + H * 0.2), 0.05 + r * 0.04, 0.05 + r * 0.03, S_TRUNK, 6, 0.0, 1.0, false)
+	for i in tiers:
+		var f0 := float(i) / tiers
+		var f1 := float(i + 1) / tiers
+		var r1: float = env.call(f1) * 0.6 if i < tiers - 1 else 0.0
+		s_frustum(k, base, foot + H * f0, env.call(f0), foot + H * minf(f1 + 0.35 / tiers, 1.0), r1, sides, PI / sides * (i % 2),
+			S_GREEN if i % 2 == 0 else S_GREEN2, S_UNDER)
+	var rng := PropKit.Rng.new(seed)
+	for i in n_lights:
+		var s: Vector2 = surf.call(1.0 - sqrt(1.0 - (i + 0.5) / n_lights * 0.998))
+		var a := i * 2.39996 + rng.next() * 0.6
+		s_spark(k, base + Vector3(cos(a), 0, sin(a)) * (s.x + light_r * 0.5) + Vector3.UP * s.y, light_r, S_LIGHT)
+	for i in n_balls:
+		var s: Vector2 = surf.call(1.0 - sqrt(1.0 - (i + 0.5) / n_balls * 0.985))
+		var a := i * 2.39996 + 1.3 + rng.next() * 0.6
+		var b: Array = balls[int(rng.next() * balls.size()) % balls.size()]
+		var br: float = b[1]
+		var ys: float = b[2] if b.size() > 2 else 1.0
+		k.add_sphere(base + Vector3(cos(a), 0, sin(a)) * (s.x + br * 0.3) + Vector3.UP * (s.y - br * 0.3 * ys), br, b[0], 0.0, 1.0, 6, 4, Vector3(1, ys, 1))
+
+
+## Thin spikes from c (three-sided, w half wide at the root, len0 to len1 long): all round (a starburst) or, with
+## spray, leaning up and out (a spray of branches). cols are taken in turn.
+func s_spikes(k, c: Vector3, n: int, len0: float, len1: float, w: float, cols: Array, glow: float, spray: bool, seed: int) -> void:
+	var rng := PropKit.Rng.new(seed)
+	for i in n:
+		var a := i * 2.39996
+		var d: Vector3
+		if spray:
+			var tilt := deg_to_rad(6.0 + 40.0 * rng.next())
+			d = Vector3(sin(tilt) * cos(a), cos(tilt), sin(tilt) * sin(a))
+		else:
+			var z := 1.0 - 2.0 * (i + 0.5) / n
+			var s := sqrt(1.0 - z * z)
+			d = Vector3(s * cos(a), z, s * sin(a))
+		var e1 := d.cross(Vector3.RIGHT if absf(d.x) < 0.8 else Vector3.UP).normalized()
+		var e2 := d.cross(e1)
+		var tip := c + d * lerpf(len0, len1, rng.next())
+		var b := [c + e1 * w, c + (e1 * -0.5 + e2 * 0.866) * w, c + (e1 * -0.5 - e2 * 0.866) * w]
+		for j in 3:
+			var p0: Vector3 = b[j]
+			var p1: Vector3 = b[(j + 1) % 3]
+			k.add_tri(p0, p1, tip, cols[i % cols.size()], glow, 1.0, ((p0 + p1) * 0.5 - c).normalized())
+
+
+## Swag points along a straight rail from a to b: [[point, the way the garland faces], ...], swags about `swag` long.
+func s_run(a: Vector3, b: Vector3, out: Vector3, swag: float) -> Array:
+	var n := maxi(1, roundi(a.distance_to(b) / swag))
+	var pts: Array = []
+	for i in n + 1:
+		pts.append([a.lerp(b, float(i) / n), out])
+	return pts
+
+
+## Garland hung in swags between the points of pts ([[point on the rail's top, the way it faces], ...]): a green tube
+## of `sides` faces and `segs` pieces a swag, sagging `sag` at most (less on a short swag), with nl warm white glowing
+## points a swag (the tube's pieces are two greens in turn, so that it reads as tufts). bow > 0: a red bow that wide
+## at every point, with a knot when `fine` (bow_last false: none at the last point, on a closed loop).
+func s_garland(k, pts: Array, sag: float, rad: float, sides: int, segs: int, nl: int, lr: float, fine: bool, bow: float, bow_last := true) -> void:
+	for i in pts.size() - 1:
+		var a: Vector3 = pts[i][0]
+		var b: Vector3 = pts[i + 1][0]
+		var oa: Vector3 = pts[i][1]
+		var ob: Vector3 = pts[i + 1][1]
+		var L := a.distance_to(b)
+		if L < 0.05:
+			continue
+		var sg := minf(sag, L * 0.09)
+		var cen := func(f: float) -> Vector3: return a.lerp(b, f) - Vector3.UP * (sg * 4.0 * f * (1.0 - f))
+		var prev: Array = []
+		for j in segs + 1:
+			var f := float(j) / segs
+			var c: Vector3 = cen.call(f)
+			var o := oa.lerp(ob, f).normalized()
+			var ring: Array = []
+			for m in sides:
+				var an := TAU * m / sides
+				ring.append(c + (o * cos(an) + Vector3.UP * sin(an)) * rad)
+			if j > 0:
+				for m in sides:
+					var m1 := (m + 1) % sides
+					var nr: Vector3 = (((ring[m] as Vector3) + (ring[m1] as Vector3)) * 0.5 - c).normalized()
+					k.add_quad(prev[m], ring[m], ring[m1], prev[m1], S_GARLAND if j % 2 == 1 else S_GARLAND2, 0.0, 1.0, nr)
+			prev = ring
+		for j in nl:
+			var f := (j + 0.5) / nl
+			var o := oa.lerp(ob, f).normalized()
+			var an: float = deg_to_rad([55.0, -20.0, 25.0, -50.0, 5.0][j % 5])
+			var c: Vector3 = cen.call(f)
+			s_spark(k, c + (o * cos(an) + Vector3.UP * sin(an)) * (rad + lr * 0.4), lr, S_LIGHT)
+	if bow > 0.0:
+		for i in pts.size() - (0 if bow_last else 1):
+			s_bow(k, (pts[i][0] as Vector3) + (pts[i][1] as Vector3) * (rad + 0.03), pts[i][1], bow, fine)
+
+
+## A red bow, w wide, at c, facing o: two loops and two tails (flat, drawn on both sides), a knot when fine.
+func s_bow(k, c: Vector3, o: Vector3, w: float, fine: bool) -> void:
+	var r := o.cross(Vector3.UP).normalized()
+	for s: float in [-1.0, 1.0]:
+		var p1 := c + r * (s * w * 0.5) + Vector3.UP * (w * 0.24)
+		var p2 := c + r * (s * w * 0.5) - Vector3.UP * (w * 0.16)
+		var t1 := c + r * (s * w * 0.1) - Vector3.UP * (w * 0.62)
+		var t2 := c + r * (s * w * 0.34) - Vector3.UP * (w * 0.5)
+		for nn: Vector3 in [o, -o]:
+			k.add_tri(c, p1, p2, S_RED, 0.0, 1.0, nn)
+			k.add_tri(c, t1, t2, S_RED2, 0.0, 1.0, nn)
+	if fine:
+		s_spark(k, c + o * 0.02, w * 0.11, S_RED2, 0.0)
+
+
+## A gift box standing on c (the middle of its foot), turned by yaw: a box with a ribbon round it both ways and a bow.
+func s_gift(k, c: Vector3, sz: Vector3, yaw: float, col, ribbon) -> void:
+	var b := Basis(Vector3.UP, yaw)
+	var mid := c + Vector3.UP * sz.y * 0.5
+	k.add_box(mid, sz * 0.5, col, b, 0.0, 1.0)
+	k.add_box(mid, Vector3(sz.x * 0.09, sz.y * 0.5 + 0.012, sz.z * 0.5 + 0.012), ribbon, b, 0.0, 1.0)
+	k.add_box(mid, Vector3(sz.x * 0.5 + 0.012, sz.y * 0.5 + 0.012, sz.z * 0.09), ribbon, b, 0.0, 1.0)
+	for s: float in [-1.0, 1.0]:
+		k.add_box(c + Vector3.UP * (sz.y + 0.09) + b * Vector3(s * sz.x * 0.15, 0, 0), Vector3(sz.x * 0.15, 0.035, sz.z * 0.08), ribbon,
+			b * Basis(Vector3.BACK, s * 0.55), 0.0, 1.0)

@@ -28,6 +28,15 @@
 			"top": 27.504711151123
 		},
 		{
+			"cx": -1691.3837890625,
+			"cz": -850.57470703125,
+			"id": "dt_lm_harbor_office",
+			"kind": "landmark",
+			"path": "res://world/chunks/dt_lm_harbor_office.scn",
+			"r": 11.0510454177856,
+			"top": 3.785888671875
+		},
+		{
 			"cx": -940.639282226562,
 			"cz": 168.050033569336,
 			"id": "dt_lm_huntington_building",
@@ -116,6 +125,78 @@
 			"path": "res://world/chunks/dt_lm_science_center.scn",
 			"r": 145.292098999023,
 			"top": 43.8157424926758
+		},
+		{
+			"cx": -1740.15942382812,
+			"cz": -773.081115722656,
+			"id": "dt_lm_se_harbor_boats",
+			"kind": "landmark",
+			"path": "res://world/chunks/dt_lm_se_harbor_boats.scn",
+			"r": 60.5529479980469,
+			"top": 11.4660882949829
+		},
+		{
+			"cx": -1702.54113769531,
+			"cz": -882.469787597656,
+			"id": "dt_lm_se_harbor_goodtime",
+			"kind": "landmark",
+			"path": "res://world/chunks/dt_lm_se_harbor_goodtime.scn",
+			"r": 29.1196613311768,
+			"top": 13.1149559020996
+		},
+		{
+			"cx": -1787.94946289062,
+			"cz": -821.762573242188,
+			"id": "dt_lm_se_harbor_goodtime_winter",
+			"kind": "landmark",
+			"path": "res://world/chunks/dt_lm_se_harbor_goodtime_winter.scn",
+			"r": 29.4881916046143,
+			"top": 13.1166610717773
+		},
+		{
+			"cx": -1525.55541992188,
+			"cz": 340.67822265625,
+			"id": "dt_lm_se_square_fountain",
+			"kind": "landmark",
+			"path": "res://world/chunks/dt_lm_se_square_fountain.scn",
+			"r": 14.0395498275757,
+			"top": 1.7910749912262
+		},
+		{
+			"cx": -1539.087890625,
+			"cz": 320.226898193359,
+			"id": "dt_lm_se_square_lights",
+			"kind": "landmark",
+			"path": "res://world/chunks/dt_lm_se_square_lights.scn",
+			"r": 130.175811767578,
+			"top": 16.0391025543213
+		},
+		{
+			"cx": -1524.82763671875,
+			"cz": 341.104156494141,
+			"id": "dt_lm_se_square_rink",
+			"kind": "landmark",
+			"path": "res://world/chunks/dt_lm_se_square_rink.scn",
+			"r": 23.0038414001465,
+			"top": 3.45000004768372
+		},
+		{
+			"cx": -1551.5,
+			"cz": 297.195709228516,
+			"id": "dt_lm_se_square_tree",
+			"kind": "landmark",
+			"path": "res://world/chunks/dt_lm_se_square_tree.scn",
+			"r": 6.42267799377441,
+			"top": 16.4200000762939
+		},
+		{
+			"cx": -1696.67858886719,
+			"cz": -752.769653320312,
+			"id": "dt_lm_se_voinovich_tree",
+			"kind": "landmark",
+			"path": "res://world/chunks/dt_lm_se_voinovich_tree.scn",
+			"r": 155.732543945312,
+			"top": 6.09999990463257
 		},
 		{
 			"cx": -1581.39990234375,

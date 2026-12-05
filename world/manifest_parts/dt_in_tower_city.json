@@ -1,5 +1,5 @@
 {
-	"about": "Tower City Center: the Skylight Concourse and the passage from Public Square through the Terminal Tower's base (tools/downtown/interiors/tower_city.gd). tree_spot: a clear spot for the seasonal tree (world x, y, z), not built here.",
+	"about": "Tower City Center: the Skylight Concourse and the passage from Public Square through the Terminal Tower's base (tools/downtown/interiors/tower_city.gd). tree_spot: where the seasonal tree stands (world x, y, z): node Season_tower_city_tree in the chunk, shown 28 Nov to 31 Dec.",
 	"chunks": [
 		{
 			"cx": -1564.99,

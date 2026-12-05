@@ -35,9 +35,23 @@ extends SceneTree
 ##   the 1962 plan, its fitting out is not known); the Euclid passage's walls, ceiling and stair; the side of the
 ##   entrance hall the hotel lobby opens from; where any other tenant on the owner's lists is (they are not named:
 ##   those shopfronts are plain); which units are vacant.
-## NOT BUILT: December decorations (dated 2012 and 2021 only, and there is no season switch); the 44 iron gryphons
-##   at the truss feet (a plain bracket stands for each); banquet tables (event days only); a way up to levels 3-5
-##   (hotel floors, not public: they are drawn to look right from below and have no collision).
+## SEASONAL (stage 5; key "arcade_holiday", dates in scripts/downtown/seasons.gd: the usual weeks, 27 Nov to 2 Jan,
+##   approximate: no 2026 source): the holiday decorations, all under one node "Season_arcade_holiday" that is a
+##   direct child of the chunk's root (scripts/downtown/downtown.gd shows it, and switches its StaticBody3D's shapes
+##   on, only inside the dates). One mesh with the kit's material (lights are UV.x 2.0, like the string lights' bulbs)
+##   and ready-made cylinder shapes for the tree, which tools/bake_collision.gd leaves alone (it only reworks
+##   triangle meshes). Approximate (an article of 18 Dec 2023 and photos of 27 Nov and 14 Dec 2021, CC BY 2.0,
+##   looked at only): green garland in shallow swags along the railing of every balcony level with a red bow at each
+##   swag point (here: one a bay) and warm white mini lights; heavier garland with bows on the bridge rail either
+##   side of the clock; a 15 ft (4.6 m) tree with warm white lights, gold balls, silver and champagne finials and a
+##   spray of silver and gold branches on top (no star). No reference: which rotunda the tree stands in. Here: the
+##   middle of the Euclid rotunda's round floor (level 2, under the glass roof). The room under it on level 1 has a
+##   4.2 m ceiling, and the Superior rotunda's level-1 floor holds the 1930 stair. The string lights across the well
+##   are not seasonal (see _lights). Build note: research/downtown-2026-12-05-seasons-build-interiors.md.
+##   See _seasonal() at the end of this file.
+## NOT BUILT: the 44 iron gryphons at the truss feet (a plain bracket stands for each); banquet tables (event days
+##   only); a way up to levels 3-5 (hotel floors, not public: they are drawn to look right from below and have no
+##   collision).
 ## Tests (5 Dec 2026): tools/test/stair_test.gd (12 flights, 48 walks) and tools/test/furniture_check.gd pass. Stair
 ##   landings are soft blocks under flat floors (see soft() and landing()): a solid block's riser face would be baked
 ##   into a 10 cm wall box that stands proud at the head of the flight below.
@@ -148,6 +162,7 @@ func _init() -> void:
 	_furniture()
 	_zones()
 	var entry: Dictionary = P.save(ID, "res://world/chunks/%s.scn" % ID, {"place": "arcade", "arcade_levels": [0.0, L2, L3, L4, L5]}, 14.0)
+	print("arcade: %d seasonal triangles (Season_%s)" % [_season_save("res://world/chunks/%s.scn" % ID, _seasonal()), SEASON])
 	var ents := []
 	for e in P.entrances:
 		ents.append({"name": e.name, "x": snappedf(e.portal.x, 0.01), "y": 0.0, "z": snappedf(e.portal.y, 0.01)})
@@ -1278,8 +1293,283 @@ func _furniture() -> void:
 
 func _zones() -> void:
 	var cu := door_n.x - AX
-	var txt := "The Arcade (1890): the five-level iron and glass atrium, 71 m long. Verified (HABS drawings of 1962, photos of 2022 and 2026): the length, the 7.6 m hall, the roof arches and louvre monitor, 30.5 m to the top, the two stairs' form, the two named signs, the string lights, the flag. Approximate: level heights, the bays, colours, shopfront divisions, lamps. The floor is flat here; the real Euclid door is 3.66 m higher (not modelled). Levels 3 to 5 are hotel floors and cannot be reached. Other shopfronts are plain: no reference for their tenants."
+	var txt := "The Arcade (1890): the five-level iron and glass atrium, 71 m long. Verified (HABS drawings of 1962, photos of 2022 and 2026): the length, the 7.6 m hall, the roof arches and louvre monitor, 30.5 m to the top, the two stairs' form, the two named signs, the string lights, the flag. Approximate: level heights, the bays, colours, shopfront divisions, lamps. The floor is flat here; the real Euclid door is 3.66 m higher (not modelled). Levels 3 to 5 are hotel floors and cannot be reached. Other shopfronts are plain: no reference for their tenants. Seasonal (late November to the new year; approximate, from an article of 2023 and photos of 2021: no 2026 source): garland, red bows and mini lights on every balcony railing, and a 4.6 m tree in the Euclid rotunda (which rotunda: no reference)."
 	P.zone(rect(-WOUT, QN - W4O - 0.2, WOUT, QS + W4O + 0.2), -0.5, TOP + 1.0, txt, false)
 	P.zone(rect(cu - 5.2, door_n.y, cu + 5.2, QN - 6.0), -0.5, L3, "The Arcade: Superior Avenue entrance hall, and the gallery over it at the head of the 1930 stair. The doors are where the exterior model has them. Walls, doors and ceiling: no reference.", false)
 	P.zone(PackedVector2Array([pv(-3.5, jam_t - 0.6), pv(3.5, jam_t - 0.6), pv(3.5, door_t), pv(-3.5, door_t)]), -0.5, L3,
 		"The Arcade: the passage to Euclid Avenue, 7 m wide, turned 23 degrees (verified). In the building it is level with Euclid Avenue; the stair here is invented for the flat game world (no reference). Walls and ceiling: no reference.", false)
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# seasonal: garlands, bows, mini lights and the tree (node Season_arcade_holiday)
+# Sources and labels: research/downtown-2026-12-05-holiday.md section 6; build note
+# research/downtown-2026-12-05-seasons-build-interiors.md. Everything here goes into one PropKit (local metres, the
+# chunk's frame), meshed with the kit's material: no collision from the mesh (collide off), ready-made shapes instead.
+
+const SEASON := "arcade_holiday"
+const TREE_H := 4.6                       # 15 ft (approximate: article of 2023), floor to the top of the spray
+const TREE_R := 1.25                      # radius of the lowest branches
+const S_GREEN := 0x1d4a2b                 # dark green artificial tree (photo of 27 Nov 2021: approximate)
+const S_GREEN2 := 0x163d24
+const S_UNDER := 0x0f2c1a
+const S_GARLAND := 0x24552f
+const S_GARLAND2 := 0x1c4726
+const S_TRUNK := 0x3a2a1c
+const S_STAND := 0x2a2a2c
+const S_LIGHT := 0xffe2a8                 # warm white points, glow 2.0 (the string lights' bulbs: _bulb)
+const S_GOLD := 0xc9a035
+const S_SILVER := 0xd9dde0
+const S_CHAMPAGNE := 0xe6d3a8
+const S_RED := 0xb3202a
+const S_RED2 := 0x8f1820
+
+
+## The seasonal things: [PropKit, [[Shape3D, Transform3D], ...]].
+func _seasonal() -> Array:
+	var k := PropKit.new()
+	k.collide = false
+	var shapes: Array = []
+	# ---- level 2 (walked): garland on the well side of every railing, a swag a bay, a bow at each swag point ----
+	var y2 := L2 + 1.0
+	var qj := QN + sqrt(R_BULB * R_BULB - W2I * W2I)
+	var thj := rad_to_deg(atan2(qj - QN, W2I))
+	var ug := W2I - 0.04                                   # the rails stand at W2I + 0.06
+	for s: float in [-1.0, 1.0]:
+		var west := Vector3(-s, 0, 0)                      # towards the well
+		var diag := Vector3(-s, 0, -1).normalized()
+		# round the north stair's well (six short swags), then along the walkway to the bridge
+		var run: Array = []
+		for i in 7:
+			var p := arcp(QN, R_BULB - 0.04, lerpf(-78.0, thj, i / 6.0))
+			var pm := Vector3(AX + s * (p.x - AX), y2, p.y)
+			run.append([pm, (v3(0, y2, QN) - pm).normalized()])
+		for i in range(2, 7):
+			run.append([v3(s * ug, y2, QN + BAY * i), west])
+		run.append([v3(s * ug, y2, BRIDGE_Q - 0.95), west])
+		s_garland(k, run, 0.3, 0.09, 4, 6, 9, 0.04, true, 0.4)
+		# from the bridge to the grand stair, across to its side and along it to its head
+		run = [[v3(s * ug, y2, BRIDGE_Q + 0.95), west]]
+		for i in range(7, 12):
+			run.append([v3(s * ug, y2, QN + BAY * i), west])
+		run.append([v3(s * ug, y2, HALL1 - 0.04), diag])
+		run.append([v3(s * (GS_HW - 0.04), y2, HALL1 - 0.04), diag])
+		for i in range(1, 4):
+			run.append([v3(s * (GS_HW - 0.04), y2, lerpf(HALL1 - 0.04, STAIR_HEAD, i / 3.0)), west])
+		s_garland(k, run, 0.3, 0.09, 4, 6, 9, 0.04, true, 0.4)
+	# the bridge: heavier garland with larger bows on the outer side of both rails; on the north rail either side of
+	# the clock (photo of 14 Dec 2021)
+	var qn := BRIDGE_Q - 0.95 + 0.06 - 0.14
+	var qs := BRIDGE_Q + 0.95 - 0.06 + 0.14
+	for s: float in [-1.0, 1.0]:
+		var run: Array = []
+		for u: float in [0.62, 2.05, W2I - 0.06]:
+			run.append([v3(s * u, y2, qn), Vector3(0, 0, -1)])
+		s_garland(k, run, 0.34, 0.13, 4, 6, 9, 0.04, true, 0.56)
+	var south: Array = []
+	for i in 5:
+		south.append([v3(lerpf(-(W2I - 0.06), W2I - 0.06, i / 4.0), y2, qs), Vector3(0, 0, 1)])
+	s_garland(k, south, 0.34, 0.13, 4, 6, 9, 0.04, true, 0.56)
+	# ---- levels 3, 4 and 5 (seen from below): the same round the whole well, lighter geometry ----
+	for lv in [[L3, W3I], [L4, W4I], [L5, W4I]]:
+		var run: Array = []
+		for p: Vector2 in loop(float(lv[1]) - 0.05):
+			run.append([Vector3(p.x, float(lv[0]) + 1.0, p.y), inward(p)])
+		run.append(run[0])
+		s_garland(k, run, 0.3, 0.08, 3, 5, 6, 0.038, false, 0.46, false)
+	# ---- the tree: the middle of the Euclid rotunda's floor on level 2 ----
+	var base := v3(0, L2 + 0.004, QS)
+	var apex := TREE_H - 0.7
+	s_tree(k, base, apex, TREE_R, 0.4, 8, 12, 260, 0.04, [[S_GOLD, 0.085], [S_GOLD, 0.085], [S_SILVER, 0.05, 2.4], [S_CHAMPAGNE, 0.05, 2.4]], 76, 23)
+	s_spikes(k, base + Vector3.UP * (apex - 0.12), 16, 0.5, 0.82, 0.022, [S_SILVER, S_GOLD], 0.0, true, 9)
+	for c in [[TREE_R - 0.05, 2.4, 1.2], [0.6, 2.2, 3.5]]:
+		var cyl := CylinderShape3D.new()
+		cyl.radius = c[0]
+		cyl.height = c[1]
+		shapes.append([cyl, Transform3D(Basis(), base + Vector3.UP * float(c[2]))])
+	return [k, shapes]
+
+
+## Put the seasonal node into the saved chunk: "Season_<key>" directly under the root (the rule of
+## scripts/downtown/downtown.gd), in the chunk's frame, holding one mesh and one StaticBody3D with the shapes.
+## lg_parts.gd's save() puts everything under "Frame", so the chunk is loaded again and saved with the node added
+## (as tools/bake_collision.gd does). Returns the triangles added.
+func _season_save(path: String, made: Array) -> int:
+	var k = made[0]
+	var root: Node3D = (ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as PackedScene).instantiate()
+	var sn := Node3D.new()
+	sn.name = "Season_" + SEASON
+	sn.transform = P.frame
+	root.add_child(sn)
+	var mi := MeshInstance3D.new()
+	mi.name = "SeasonMesh"
+	mi.mesh = k.mesh(Kit.material())
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	sn.add_child(mi)
+	var body := StaticBody3D.new()
+	body.name = "SeasonSolid"
+	body.collision_layer = Kit.LAYER
+	body.collision_mask = 0
+	for s in made[1]:
+		var cs := CollisionShape3D.new()
+		cs.shape = s[0]
+		cs.transform = s[1]
+		body.add_child(cs)
+	sn.add_child(body)
+	Kit._own(sn, root)
+	var ps := PackedScene.new()
+	ps.pack(root)
+	if ResourceSaver.save(ps, path, ResourceSaver.FLAG_COMPRESS) != OK:
+		push_error("arcade: cannot save the seasonal node into " + path)
+	root.free()
+	return k.v.size() / 3
+
+
+## A small glowing point: an octahedron (8 triangles). glow 2.0: it shines in its own colour (shaders/interior_kit).
+func s_spark(k, c: Vector3, r: float, col, glow := 2.0) -> void:
+	var ax := [Vector3(r, 0, 0), Vector3(0, 0, r), Vector3(-r, 0, 0), Vector3(0, 0, -r)]
+	for i in 4:
+		for t: Vector3 in [Vector3(0, r, 0), Vector3(0, -r, 0)]:
+			var a: Vector3 = ax[i]
+			var b: Vector3 = ax[(i + 1) % 4]
+			k.add_tri(c + a, c + b, c + t, col, glow, 1.0, (a + b + t).normalized())
+
+
+## One tier of a tree: a cone frustum about the upright line through c, from (y0, r0) up to (y1, r1), turned by rot,
+## with a darker underside.
+func s_frustum(k, c: Vector3, y0: float, r0: float, y1: float, r1: float, sides: int, rot: float, col, under) -> void:
+	for j in sides:
+		var a0 := rot + TAU * j / sides
+		var a1 := rot + TAU * (j + 1) / sides
+		var d0 := Vector3(cos(a0), 0, sin(a0))
+		var d1 := Vector3(cos(a1), 0, sin(a1))
+		var nr := ((d0 + d1).normalized() * (y1 - y0) + Vector3.UP * (r0 - r1)).normalized()
+		var p0 := c + d0 * r0 + Vector3.UP * y0
+		var p1 := c + d1 * r0 + Vector3.UP * y0
+		if r1 > 0.001:
+			k.add_quad(p0, p1, c + d1 * r1 + Vector3.UP * y1, c + d0 * r1 + Vector3.UP * y1, col, 0.0, 1.0, nr)
+		else:
+			k.add_tri(p0, p1, c + Vector3.UP * y1, col, 0.0, 1.0, nr)
+		k.add_tri(c + Vector3.UP * y0, p0, p1, under, 0.0, 1.0, Vector3.DOWN)
+
+
+## A holiday tree standing on `base`: a saw-tooth cone of `tiers` dark green tiers from `foot` over the base up to
+## `apex`, r its radius at the lowest branches, on a short trunk and a stand. n_lights warm white glowing points and
+## n_balls ornaments (balls: [[colour, radius, upright stretch (optional)], ...], picked by chance) are spread evenly
+## over it on a golden-angle spiral.
+func s_tree(k, base: Vector3, apex: float, r: float, foot: float, tiers: int, sides: int, n_lights: int, light_r: float, balls: Array, n_balls: int, seed: int) -> void:
+	var H := apex - foot
+	var env := func(f: float) -> float: return r * (1.0 - f) * (1.0 + 0.3 * f)       # a little fuller than a straight cone
+	var surf := func(f: float) -> Vector2:                                          # the green at height fraction f: (radius, y)
+		var i := mini(int(f * tiers), tiers - 1)
+		var r0: float = env.call(float(i) / tiers)
+		var r1: float = env.call(float(i + 1) / tiers) * 0.6
+		return Vector2(lerpf(r0, r1, (f * tiers - i) / 1.35), foot + H * f)
+	k.add_cyl(base, base + Vector3.UP * 0.2, r * 0.3, r * 0.3, S_STAND, 10, 0.0, 1.0)
+	k.add_cyl(base + Vector3.UP * 0.2, base + Vector3.UP * (foot + H * 0.2), 0.05 + r * 0.04, 0.05 + r * 0.03, S_TRUNK, 6, 0.0, 1.0, false)
+	for i in tiers:
+		var f0 := float(i) / tiers
+		var f1 := float(i + 1) / tiers
+		var r1: float = env.call(f1) * 0.6 if i < tiers - 1 else 0.0
+		s_frustum(k, base, foot + H * f0, env.call(f0), foot + H * minf(f1 + 0.35 / tiers, 1.0), r1, sides, PI / sides * (i % 2),
+			S_GREEN if i % 2 == 0 else S_GREEN2, S_UNDER)
+	var rng := PropKit.Rng.new(seed)
+	for i in n_lights:
+		var s: Vector2 = surf.call(1.0 - sqrt(1.0 - (i + 0.5) / n_lights * 0.998))
+		var a := i * 2.39996 + rng.next() * 0.6
+		s_spark(k, base + Vector3(cos(a), 0, sin(a)) * (s.x + light_r * 0.5) + Vector3.UP * s.y, light_r, S_LIGHT)
+	for i in n_balls:
+		var s: Vector2 = surf.call(1.0 - sqrt(1.0 - (i + 0.5) / n_balls * 0.985))
+		var a := i * 2.39996 + 1.3 + rng.next() * 0.6
+		var b: Array = balls[int(rng.next() * balls.size()) % balls.size()]
+		var br: float = b[1]
+		var ys: float = b[2] if b.size() > 2 else 1.0
+		k.add_sphere(base + Vector3(cos(a), 0, sin(a)) * (s.x + br * 0.3) + Vector3.UP * (s.y - br * 0.3 * ys), br, b[0], 0.0, 1.0, 6, 4, Vector3(1, ys, 1))
+
+
+## Thin spikes from c (three-sided, w half wide at the root, len0 to len1 long): all round (a starburst) or, with
+## spray, leaning up and out (a spray of branches). cols are taken in turn.
+func s_spikes(k, c: Vector3, n: int, len0: float, len1: float, w: float, cols: Array, glow: float, spray: bool, seed: int) -> void:
+	var rng := PropKit.Rng.new(seed)
+	for i in n:
+		var a := i * 2.39996
+		var d: Vector3
+		if spray:
+			var tilt := deg_to_rad(6.0 + 40.0 * rng.next())
+			d = Vector3(sin(tilt) * cos(a), cos(tilt), sin(tilt) * sin(a))
+		else:
+			var z := 1.0 - 2.0 * (i + 0.5) / n
+			var s := sqrt(1.0 - z * z)
+			d = Vector3(s * cos(a), z, s * sin(a))
+		var e1 := d.cross(Vector3.RIGHT if absf(d.x) < 0.8 else Vector3.UP).normalized()
+		var e2 := d.cross(e1)
+		var tip := c + d * lerpf(len0, len1, rng.next())
+		var b := [c + e1 * w, c + (e1 * -0.5 + e2 * 0.866) * w, c + (e1 * -0.5 - e2 * 0.866) * w]
+		for j in 3:
+			var p0: Vector3 = b[j]
+			var p1: Vector3 = b[(j + 1) % 3]
+			k.add_tri(p0, p1, tip, cols[i % cols.size()], glow, 1.0, ((p0 + p1) * 0.5 - c).normalized())
+
+
+## Swag points along a straight rail from a to b: [[point, the way the garland faces], ...], swags about `swag` long.
+func s_run(a: Vector3, b: Vector3, out: Vector3, swag: float) -> Array:
+	var n := maxi(1, roundi(a.distance_to(b) / swag))
+	var pts: Array = []
+	for i in n + 1:
+		pts.append([a.lerp(b, float(i) / n), out])
+	return pts
+
+
+## Garland hung in swags between the points of pts ([[point on the rail's top, the way it faces], ...]): a green tube
+## of `sides` faces and `segs` pieces a swag, sagging `sag` at most (less on a short swag), with nl warm white glowing
+## points a swag (the tube's pieces are two greens in turn, so that it reads as tufts). bow > 0: a red bow that wide
+## at every point, with a knot when `fine` (bow_last false: none at the last point, on a closed loop).
+func s_garland(k, pts: Array, sag: float, rad: float, sides: int, segs: int, nl: int, lr: float, fine: bool, bow: float, bow_last := true) -> void:
+	for i in pts.size() - 1:
+		var a: Vector3 = pts[i][0]
+		var b: Vector3 = pts[i + 1][0]
+		var oa: Vector3 = pts[i][1]
+		var ob: Vector3 = pts[i + 1][1]
+		var L := a.distance_to(b)
+		if L < 0.05:
+			continue
+		var sg := minf(sag, L * 0.09)
+		var cen := func(f: float) -> Vector3: return a.lerp(b, f) - Vector3.UP * (sg * 4.0 * f * (1.0 - f))
+		var prev: Array = []
+		for j in segs + 1:
+			var f := float(j) / segs
+			var c: Vector3 = cen.call(f)
+			var o := oa.lerp(ob, f).normalized()
+			var ring: Array = []
+			for m in sides:
+				var an := TAU * m / sides
+				ring.append(c + (o * cos(an) + Vector3.UP * sin(an)) * rad)
+			if j > 0:
+				for m in sides:
+					var m1 := (m + 1) % sides
+					var nr: Vector3 = (((ring[m] as Vector3) + (ring[m1] as Vector3)) * 0.5 - c).normalized()
+					k.add_quad(prev[m], ring[m], ring[m1], prev[m1], S_GARLAND if j % 2 == 1 else S_GARLAND2, 0.0, 1.0, nr)
+			prev = ring
+		for j in nl:
+			var f := (j + 0.5) / nl
+			var o := oa.lerp(ob, f).normalized()
+			var an: float = deg_to_rad([55.0, -20.0, 25.0, -50.0, 5.0][j % 5])
+			var c: Vector3 = cen.call(f)
+			s_spark(k, c + (o * cos(an) + Vector3.UP * sin(an)) * (rad + lr * 0.4), lr, S_LIGHT)
+	if bow > 0.0:
+		for i in pts.size() - (0 if bow_last else 1):
+			s_bow(k, (pts[i][0] as Vector3) + (pts[i][1] as Vector3) * (rad + 0.03), pts[i][1], bow, fine)
+
+
+## A red bow, w wide, at c, facing o: two loops and two tails (flat, drawn on both sides), a knot when fine.
+func s_bow(k, c: Vector3, o: Vector3, w: float, fine: bool) -> void:
+	var r := o.cross(Vector3.UP).normalized()
+	for s: float in [-1.0, 1.0]:
+		var p1 := c + r * (s * w * 0.5) + Vector3.UP * (w * 0.24)
+		var p2 := c + r * (s * w * 0.5) - Vector3.UP * (w * 0.16)
+		var t1 := c + r * (s * w * 0.1) - Vector3.UP * (w * 0.62)
+		var t2 := c + r * (s * w * 0.34) - Vector3.UP * (w * 0.5)
+		for nn: Vector3 in [o, -o]:
+			k.add_tri(c, p1, p2, S_RED, 0.0, 1.0, nn)
+			k.add_tri(c, t1, t2, S_RED2, 0.0, 1.0, nn)
+	if fine:
+		s_spark(k, c + o * 0.02, w * 0.11, S_RED2, 0.0)

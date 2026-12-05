@@ -744,3 +744,238 @@ rewrites chunks it has not done before, which here are the four new interiors.
 - **The world is flat**, so every interior's street doors are at one level; real level changes (Euclid to
   Superior through the Arcade, Public Square down to Tower City's concourse) are not there.
 - December things (the Public Square tree and rink, Tower City's tree, the Arcade's decorations) are stage 5.
+
+## Stage 5: Christmas and seasons
+
+**In one line:** downtown now follows the calendar. On 5 Dec 2026 Public Square has its 50 ft tree, lit trees, two
+light tunnels and the skating rink with skaters; Tower City and the Arcade are decorated indoors; the Terminal
+Tower's crown is red and green; Voinovich Park has its tree. In July none of that is there: the fountain plays,
+the Goodtime III is at the pier and the marina has boats. Each thing appears only inside its real dates.
+
+Research (5 Dec 2026, every source and date in the files): `research/downtown-2026-12-05-holiday.md` (the
+2026-27 displays), `research/downtown-2026-12-05-seasons.md` (fountains, ships, marina, ice, leaves, events,
+snow), `research/downtown-2026-12-05-harbor-seasons.md` (the Goodtime III, the marina, Voinovich Park). Build
+notes with every dimension's label: `research/downtown-2026-12-05-seasons-build-{square,interiors,harbor}.md`.
+Reference photos were viewed (Wikimedia Commons, the organisers' own pages, news); none is in the game or in git.
+No photo dated in the 2026 season was found for the tree, so its look follows photos of 2024 and 2025.
+
+### The dates (`scripts/downtown/seasons.gd`)
+
+| Thing | Shown | Label |
+| --- | --- | --- |
+| Public Square tree, lit | from Sat 28 Nov 2026, 5:30 pm, to Tue 5 Jan 2027 | first lighting verified (the organisers' pages, news of 28 Nov); the last day approximate ("early January"; last season's removal days) |
+| Lights in the Square's trees, the two tunnels | 28 Nov 2026 to 15 Feb 2027 | approximate ("into February") |
+| Skating rink | Fri 27 Nov 2026 to Mon 15 Feb 2027, with its daily hours for the skaters | verified (the rink's own page); 27 Nov's hours were not listed |
+| Fountain jets | 1 May to 30 Sep | approximate ("daily May to September" for 2026; the first and last day not found) |
+| Tower City's tree and garland | 28 Nov to 31 Dec 2026 | verified |
+| The Arcade's tree, garlands, bows | 27 Nov to 2 Jan | approximate: no 2026 source; articles of 2021 and 2023 |
+| Terminal Tower crown red and green (night) | 28 Nov to 26 Dec | approximate: the usual scheme in photos of 2023 to 2025; the real colours change nightly and this December's list was not found |
+| Voinovich Park tree and pier lights | 28 Nov 2026 to 4 Jan 2027 | start verified; end approximate |
+| Goodtime III at the pier | 23 May to 10 Oct 2026; from 29 May 2027 | first sailings verified; the last day approximate |
+| Goodtime III at its off-season berth | the rest of the year | approximate (photos of March 2016 and April 2021; none of this winter) |
+| Marina boats, kayaks, pedal boats | 1 May to 31 Oct | approximate (listings) |
+| Lake ice | by date and the live temperature (stage 3) | none on 5 Dec 2026: verified (the lake is 49 F, open water) |
+| Leaves | 25 Apr to 4 Nov (the game's existing rule) | checked against Cleveland's usual dates: approximate, unchanged |
+
+For a year nobody has looked up, each thing uses its usual dates (always approximate). The coloured holiday
+lights outdoors are lit from dusk to 11:15 pm (the Square's shows run 5:30 to 11 pm: verified).
+
+### What was built
+
+| Piece | What | Labels |
+| --- | --- | --- |
+| The tree (`se_square_tree.gd`) | A 15.2 m cone at the middle of the big lawn's south edge, on the Ontario Street line; green lights with thin red bands, a white snowflake star, a ring of plain green fence panels | height and place verified (the 2026 site map); look approximate (photos of 2024-25; the 2026 lights change colour) |
+| Lit trees and tunnels (`se_square_lights.gd`) | Light strings on all 95 mapped trees of the Square, one colour a tree; "Prancer's Path" and "Rudolph's Run", white arched tunnels over two footpaths | names verified; Prancer's Path's quadrant verified; Rudolph's Run's place no reference (from an undated aerial); colours approximate |
+| The rink (`se_square_rink.gd`) | A 20.1 x 30.2 m oval on the fountain plaza, boards with a clear panel and rail, a gate, a skate-rental kiosk, the "Cheer Garden" tent | size and place verified; boards, kiosk and tent look approximate |
+| Skaters (`skaters.gd`, `street_crowd.gd`) | People taken from the existing downtown crowd pool circle the ice counter-clockwise while the rink is open: up to 14 at weekends and in the holiday week, up to 6 on a weekday evening, none when it is shut; they keep clear of each other and of the player | hours verified; how many approximate (no count was published; the rink holds 150) |
+| Terminal Tower crown | A red crown with a green lantern and loggia, at night, seen from across the city | approximate (above) |
+| Tower City (`in_DT_tower_city`) | The 10.7 m tree on the round platform between the stairs, gift boxes, lit garland on the gallery rail | height verified; its 2026 spot no reference (a 2020 photo's); look approximate |
+| The Arcade (`in_DT_arcade`) | Garland in swags with red bows on every balcony and the bridge, a 4.6 m tree in the Euclid rotunda | approximate (2021 photos, a 2023 article); which rotunda no reference |
+| Voinovich Park (`se_voinovich_tree.gd`) | A 6.1 m tree with warm white lights; warm white wraps on nine lamp posts along the pier | tree and "lights along the pier" verified; what the pier lights are is a guess |
+| Goodtime III (`se_harbor_goodtime*.gd`) | The 46 x 12.2 m, four-deck excursion ship: white with a blue band; at the pier's east face with its gangway in season, at the basin's north wall off season. Its ticket office stands all year (`harbor_office.gd`) | size, decks, colours, summer berth verified; winter berth approximate |
+| Marina (`se_harbor_boats.gd`) | Eleven boats in the slips and one larger yacht; orange kayaks, a swan and a duck pedal boat | boat types and the 2026 rentals verified; how full approximate |
+| Fountain (`se_square_fountain.gd`) | The jets, moved out of the year-round model | as stage 2 |
+
+Not photographs: every piece is flat colour and plain text. Sponsor panels are plain; no emblem is drawn.
+
+### Side by side
+
+| The game | The photo it was checked against |
+| --- | --- |
+| ![tree and tower](img/s5_tree_tower.jpg) 15 Dec 2026, 7 pm, from the lawn looking south | https://commons.wikimedia.org/wiki/File:Winterland_Cleveland_12-2025_3.jpg (15 Dec 2025, Erik Drost, CC BY 4.0): the same view. Matches: the cone in green with red bands, the star, the fence ring, one colour a tree, the tower's red crown and green top. Differs: no snow (none has fallen this season), the real trees are wrapped more finely, no coloured wash on the ground |
+| ![rink](img/s5_rink.jpg) Sat 5 Dec 2026, 7:30 pm | https://commons.wikimedia.org/wiki/File:Winterland_Cleveland_12-2025_1.jpg (10 Dec 2025, CC BY 4.0) and the organisers' aerial of Nov 2025: white boards with a green strip and clear panels, the kiosk with coloured edge lights. Differs: no projected pattern on the ice, far fewer skaters and no ring of spectators |
+| ![arcade](img/s5_arcade.jpg) | https://commons.wikimedia.org/wiki/File:Cleveland_Arcade_(51761467664).jpg (14 Dec 2021, CC BY 2.0): garland swags with a red bow at each post on every level, heavier on the bridge by the clock. Differs: about half the real length of garland |
+
+### The checks
+
+- **Dates** (`tools/downtown/seasons.sh`, new): the tree is not there a minute before 5:30 pm on 28 Nov 2026 and
+  is from that minute; gone on 6 Jan; the rink's dates and its hours on set days (shut Mondays, weekday evenings
+  only, the holiday hours); the fountain, the ship and the boats in July and not in December; the indoor trees;
+  the usual dates in a later year; and every seasonal piece in the baked world has dates (10 pieces).
+- Looked at in the game: December night and day, and 10 July, at the Square, the harbour and both interiors
+  (screenshots below). In July the tree, rink, lights, garlands and indoor trees are all absent.
+
+### Tests
+
+On the final stage 5 build (after the speed work below), 5 Dec 2026, 11:07 to 11:21:
+
+- `tools/test/all.sh`: **all 24 tests pass** (stairs: 201 flights, 804 walks, 0 failed; furniture: 43,661 things
+  in 43 interiors, 0 failures. The two interiors with seasonal sets are checked with the sets in place).
+- The new seasons test (`tools/downtown/seasons.sh`): pass. It checks every date window on both sides of its
+  first and last day, the rink's hours day by day, the rule for later years, and that each of the 10 seasonal
+  pieces in the baked world has a key in `scripts/downtown/seasons.gd`.
+- Street-life test: pass (26 new lines for the skaters: none when the rink is away or shut, all of them on the
+  ice and inside the boards when it is open).
+- Walk-in test: 31 door walks and the Terminal Tower passage, 0 failures.
+- The downtown walk test: 5 routes, 0 falls, 0 holes, 0 blocked by the map (held up by a standing vehicle six
+  times in all: once from campus to the Square, twice from the Square to the lake, three times from campus to
+  the lake; counted apart from map faults as in stage 4). The routes cross Public Square on 5 Dec with the
+  holiday set out.
+- The water's edge test: 19 cases, 0 failures.
+
+### Speed
+
+Same method as the earlier stages (`tools/downtown/fps.mjs`: Chrome, the real web export served locally, 1280x720
+at device pixel ratio 2, 8 s of frames at full speed and 8 s with the CPU throttled 4x). Five views were added:
+Public Square on a December night from the south-west, the rink at night, the harbour on a December night, the
+harbour in July and the Square in July: 35 views. Pass marks: 58 and 30.
+
+**The clean run (5 Dec 2026, 10:18 to 10:40, load average 6.4 falling to 5.0): all 35 views at the mark. The
+slowest is the rink at night, 59.4 fps; throttled 4x the slowest is the same view, 30.7.** That run was on the
+build one fix before the final one (the fix only removes drawing: see below). The final build could not be
+measured cleanly, as set out under "The final build" below; stage 6 measures the whole table again.
+
+**What this stage found.** The first two runs put three Public Square views 1 to 4 fps under the mark. Trying
+things one at a time on the slowest of them (the north view) showed it was not the holiday set, and not street
+life:
+
+| Tried on public_square_north | fps | primitives |
+| --- | --- | --- |
+| as built | 56 to 58 | 1,902,000 |
+| street life off | 58.5 | 1,806,000 |
+| sun shadow in 2 splits instead of 4 | 60.1 | 1,307,000 |
+| every street tree hidden | 60.1 | 611,000 |
+
+Two thirds of everything drawn at the Square was street trees, and most of that was their shadows: a tree within
+150 m is drawn as its full model, and the sun's shadow is drawn in four splits, so each such tree was drawn up to
+five times a frame. The Square has 95 trees. It had been at the limit since stage 2 (59.9 in stage 4's table).
+
+**What was changed** (all in `scripts/downtown/`, nothing shared):
+
+- The strings of lights in the Square's trees (60,000 triangles) no longer cast shadows.
+- Downtown's trees cast their shadows from lighter models (`scripts/downtown/tree_shadows.gd`): the full model
+  only for trees within 35 m, the far model (a tenth of the triangles) from there to 150 m, each holding only the
+  trees in its range. The trees look the same, and so do their shadows in before-and-after pictures of the Square
+  in December and July. `?dt-tree-shadows=off` gives the old shadows, to compare.
+- (The final fix.) A shadow model with no tree in range is hidden: an empty one was still being handed to the
+  renderer.
+
+The last two columns are what the renderer draws per frame, stage 4 against the final build. Over the 30 views
+of stage 4 it is down 27% (Public Square 1.58 M to 0.99 M, its north view 1.88 M to 1.15 M, the Mall 1.64 M to
+0.86 M), with the holiday set in place. Campus is unchanged; its trees are drawn the same costly way, which is
+the main build's to decide.
+
+| View | fps | worst frame ms | fps at 4x CPU | worst ms at 4x | draw calls | primitives, stage 4 | primitives, final build |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| campus_spawn | 60.1 | 18.8 | 36 | 98.4 | 733 | 979,320 | 979,260 |
+| euclid_seam | 60.1 | 18.7 | 36.6 | 51.4 | 639 | 605,917 | 632,447 |
+| playhouse_square | 60.1 | 18.8 | 33 | 51.9 | 607 | 493,777 | 538,589 |
+| euclid_e9 | 60.1 | 18.8 | 36.9 | 50.8 | 636 | 765,260 | 709,416 |
+| east_4th | 60.1 | 18.7 | 38.4 | 51.5 | 505 | 663,689 | 492,085 |
+| public_square | 60.1 | 18.7 | 34.7 | 68.4 | 645 | 1,575,483 | 992,092 |
+| public_square_north | 60.1 | 18.7 | 33.1 | 51.7 | 829 | 1,884,899 | 1,149,483 |
+| tower_city | 60.1 | 18.7 | 36.8 | 51.1 | 576 | 1,071,659 | 690,033 |
+| gateway | 60.1 | 18.7 | 41.4 | 51.1 | 440 | 602,832 | 480,700 |
+| mall | 60.1 | 18.7 | 36.2 | 50 | 790 | 1,643,186 | 857,618 |
+| e9_lakefront | 60.1 | 18.7 | 41.3 | 50 | 574 | 869,994 | 632,954 |
+| rock_hall | 60.1 | 18.7 | 42 | 48 | 487 | 1,073,852 | 669,734 |
+| harbor | 60.1 | 18.7 | 43.5 | 48.3 | 434 | 634,712 | 518,194 |
+| voinovich | 60.1 | 18.7 | 40.2 | 66 | 534 | 971,305 | 731,127 |
+| stadium | 60.1 | 18.6 | 44.2 | 51.1 | 325 | 559,179 | 318,917 |
+| warehouse | 59.9 | 35 | 36.2 | 51.6 | 750 | 1,386,937 | 907,265 |
+| progressive_field | 60.1 | 18.5 | 37.4 | 51.9 | 759 | 1,018,878 | 896,790 |
+| science_center | 60.1 | 18.7 | 38.8 | 65.9 | 538 | 1,138,801 | 670,967 |
+| superior_library | 60.1 | 18.7 | 33.5 | 82 | 710 | 1,123,792 | 908,540 |
+| lake_open | 60.1 | 18.7 | 43.7 | 66.8 | 205 | 596,574 | 422,026 |
+| harbor_mather | 60.1 | 18.8 | 45.3 | 67.7 | 256 | 638,742 | 455,646 |
+| euclid_shops | 60.1 | 18.6 | 34.3 | 51.8 | 732 | 639,748 | 486,582 |
+| east_4th_dinner | 60.1 | 18.7 | 37.9 | 66.6 | 500 | 636,813 | 470,281 |
+| public_square_rush | 59.9 | 33.5 | 32.9 | 68.2 | 641 | 1,620,029 | 986,561 |
+| stadium_game_day | 60.1 | 18.6 | 43.1 | 49.9 | 409 | 625,820 | 402,048 |
+| prospect_shops | 60.1 | 18.5 | 36.6 | 66.8 | 634 | 615,179 | 612,111 |
+| in_butcher_brewer | 60.1 | 18.5 | 60.1 | 33.3 | 41 | 23,588 | 23,588 |
+| in_cordelia | 60.1 | 18.7 | 60 | 32 | 44 | 25,920 | 96,234 |
+| in_arcade | 60 | 18.8 | 59.9 | 33 | 41 | 73,835 | 97,047 |
+| in_tower_city | 60.1 | 18.7 | 52.1 | 49 | 198 | 414,062 | 500,296 |
+| square_holiday_night | 59.7 | 33.3 | 36.3 | 83.3 | 693 | new view | 1,034,830 |
+| rink_night | 59.4 | 35 | 30.7 | 81.9 | 809 | new view | 1,174,124 |
+| harbor_winter_night | 60.1 | 18.8 | 42.7 | 65.3 | 499 | new view | 710,629 |
+| harbor_summer | 60.1 | 18.5 | 44.9 | 50 | 185 | new view | 438,242 |
+| square_summer | 60 | 33.3 | 32 | 66 | 811 | new view | 924,078 |
+
+Raw numbers: `docs/downtown/fps/stage5.json`.
+
+**The final build.** Three attempts to run the table on the final build were spoiled by the machine, not the
+game, and are not used:
+
+- 10:46: the laptop was on battery under 10%; Chrome's battery saver held every view, indoors too, at exactly
+  30.1 fps.
+- 11:48 and 12:16 to 13:20: the machine was busy with other work (load average 10 to 23: the system's file
+  indexing, other apps and sessions; on battery again from 13:06). The open-lake view, where nothing changed and
+  0.42 M triangles are drawn, ran at 45 fps; a minute before the second of these runs the same view on the same
+  build ran at 60.1 and 48. Its numbers are kept in `docs/downtown/fps/stage5_busy.json` for the record.
+
+`tools/downtown/fps_quiet.sh` was written for this: it waits for a light view to measure as it should, runs the
+table, and measures again any view under a mark, marking it.
+
+**Downloads.** First download: **9.64 MB** (wasm 6.90, pck 2.68; the limit is 25). All streamed chunks: 476
+files, 22.94 MB. Downtown's chunks: 207 files, 5.79 MB (198 files and 4.07 MB after stage 4). The seasonal
+pieces stream by distance like any landmark, in season or out (out of season they are hidden, not skipped):
+the Square's lights 1.29 MB, its tree 0.11 MB, the rink 0.04 MB, the fountain's jets 0.02 MB, Voinovich Park's
+tree and lights 0.10 MB, the marina's boats 0.05 MB, the ship at each berth 0.04 MB. The two interiors with
+holiday sets grew to 0.50 MB (the Arcade) and 0.37 MB (Tower City).
+
+### Screenshots (the game's own render)
+
+| | |
+| --- | --- |
+| ![](img/s5_square_night.jpg) Public Square, Sat 5 Dec 2026, 7 pm | ![](img/s5_square_july.jpg) the same view, 10 Jul 2026 |
+| ![](img/s5_tree.jpg) the tree from the lawn | ![](img/s5_tunnel.jpg) Rudolph's Run |
+| ![](img/s5_square_day.jpg) 5 Dec, 1 pm: lights off by day | ![](img/s5_fountain_july.jpg) the fountain in July |
+| ![](img/s5_tower_city.jpg) Tower City's tree | ![](img/s5_arcade_tree.jpg) the Arcade's tree |
+| ![](img/s5_harbor_night.jpg) Voinovich Park, 5 Dec, 7 pm: the tree, the ship at its winter berth, the tower's crown on the skyline | ![](img/s5_harbor_july.jpg) the harbour, 10 Jul: boats in the slips, the ship at the pier |
+| ![](img/s5_goodtime.jpg) the Goodtime III at its summer berth | |
+
+### Shared files
+
+None touched in this stage. `scripts/world/clock.gd`'s leaf rule was read and left as it is.
+
+### Known gaps after stage 5
+
+- **The show itself:** the real tree and the Square's lights change colour in a show every half hour, with
+  projections on Old Stone Church, the Terminal Tower's shaft and other buildings. Here the lights hold one look
+  and there are no projections.
+- **Superior Avenue** is closed through the Square on winter evenings for two street-curling rinks (verified
+  that they exist; this season's closure hours were not found). Not built: buses still run through.
+- **Not built:** the Holiday Market's stalls and fire pits (10 Dec; its crowd is in the street-life calendar), the
+  kickoff day's stage and tents, the tree standing unlit before 28 Nov, wreaths in the Terminal Tower's arches,
+  Tower City's snow shows and its other holiday corners, Playhouse Square's bauble and tree (on the campus map).
+- **Snow:** the game's snow follows the live weather; none has fallen this season (verified, 5 Dec), so the
+  December shots are bare. Nothing seasonal was added for snow.
+- **The tree lights on the Square's trees** are strips along the limbs of the game's own tree shapes: chunkier
+  than real strings, they do not sway with the branches, and beyond 150 m the simpler distant trees no longer
+  match them. Blue reads as cyan.
+- **The rink:** no projected pattern on the ice; the tent and kiosk are crowded into the one paved corner clear
+  of the footpaths. **Skaters** use the walking animation slowed down, with a lean (there is no skating
+  animation); seen from more than 25 m they move in small jumps (the shared crowd redraws distant people 10 times
+  a second); nobody uses the gate, and skaters in view at closing time stay until the camera looks away; a player
+  standing in the middle of the ice holds up the inner lanes. Not tried: a player running through a full rink.
+- **The Arcade** has about 715 m of garland and 185 bows; an article gives 1,524 m and 250. Its tree stands on
+  level 2 of the Euclid rotunda (level 1 there is a closed room in this model).
+- **The harbour:** the ship's emblem, flags and stern lettering are left out; the pier's railing has no gap at
+  the gangway; the wraps on five street lamps are placed by today's lamp rule and would not follow a change to it.
+- **Speed of the final build:** not measured on a quiet machine (see Speed); stage 6 runs the table again.
+- **Tree shadows:** between 35 and 150 m a tree's shadow is cast by its simpler far model, so a bare tree's
+  shadow gains its smaller branches as the player comes within 35 m.
+- **Other seasons' events** with dates found but nothing built: the Cleveland Marathon (15-16 May 2027), the
+  Air Show (4-6 Sep 2027), the summer markets and concerts on the Square (2027 dates not announced).

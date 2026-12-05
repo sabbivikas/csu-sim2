@@ -364,5 +364,70 @@
   ],
   "inside": 0.0,
   "note": "stage 4, indoors: Tower City's Skylight Concourse from the south end, looking north to the stair and the glass wall (the outdoors is drawn through it)"
+ },
+ {
+  "name": "square_holiday_night",
+  "at": [
+   -1560,
+   250
+  ],
+  "look": [
+   -1551.5,
+   297.2
+  ],
+  "time": "2026-12-05T19:00",
+  "note": "stage 5: the lit tree, the wrapped trees and the Terminal Tower's crown from the lawn, a Saturday evening"
+ },
+ {
+  "name": "rink_night",
+  "at": [
+   -1500,
+   356
+  ],
+  "look": [
+   -1522,
+   340
+  ],
+  "time": "2026-12-05T19:30",
+  "note": "stage 5: the rink with skaters, the kiosk and the tent"
+ },
+ {
+  "name": "harbor_winter_night",
+  "at": [
+   -1850,
+   -858
+  ],
+  "look": [
+   -1800,
+   -815
+  ],
+  "time": "2026-12-05T19:00",
+  "note": "stage 5: Voinovich Park's tree, the wrapped lamps and the ship at its off-season berth"
+ },
+ {
+  "name": "harbor_summer",
+  "at": [
+   -1690,
+   -800
+  ],
+  "look": [
+   -1700,
+   -880
+  ],
+  "time": "2026-07-10T13:00",
+  "note": "stage 5: July: the Goodtime III at the pier, boats in the marina, trees in leaf"
+ },
+ {
+  "name": "square_summer",
+  "at": [
+   -1545,
+   332
+  ],
+  "look": [
+   -1522,
+   341
+  ],
+  "time": "2026-07-10T13:00",
+  "note": "stage 5: July: the fountain's jets, trees in leaf"
  }
 ]

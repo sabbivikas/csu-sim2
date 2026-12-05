@@ -12,13 +12,19 @@ extends Node
 ##     where an interior stands (tools/downtown/shells.gd: CollisionShape3D "Shell_<n>" with meta "interiors"), and
 ##     a piece is off while one of its interiors is loaded. scripts/world/interiors.gd does the same for the campus
 ##     tiles; everything else about walking in (zones, doors, hours) is that script's, unchanged.
+##   - Seasons (stage 5): the holiday tree, the rink, the fountain's jets and the other dated things are shown only
+##     inside their real dates (seasons.gd).
+##   - The street trees' shadows come from lighter models (tree_shadows.gd).
 
 const MinimapDt := preload("res://scripts/downtown/minimap_dt.gd")
 const Lake := preload("res://scripts/downtown/lake.gd")
 const StreetTraffic := preload("res://scripts/downtown/street_traffic.gd")
 const StreetCrowd := preload("res://scripts/downtown/street_crowd.gd")
 const StreetRail := preload("res://scripts/downtown/street_rail.gd")
+const Seasons := preload("res://scripts/downtown/seasons.gd")
+const TreeShadows := preload("res://scripts/downtown/tree_shadows.gd")
 const STREET := "res://scripts/downtown/street.res"
+const LIT_KEYS := ["square_tree", "square_lights", "square_rink", "voinovich_tree"]      # their coloured lights are on in the evening only
 
 var main: Node
 var street_traffic: Node
@@ -27,6 +33,8 @@ var street_rail: Node
 var _shop_mat: ShaderMaterial
 var _shop_t := 0.0
 var _shells_dirty := true
+var _season_t := 0.0
+var _lit_mat: ShaderMaterial
 
 
 func setup(m: Node) -> void:
@@ -44,7 +52,14 @@ func setup(m: Node) -> void:
 	lake.name = "Lake"
 	add_child(lake)
 	lake.setup(main)
-	main.streamer.chunk_loaded.connect(func(_id): _shells_dirty = true)
+	if String(main._args.get("dt-tree-shadows", "")) != "off":       # (off: the trees' own full shadows, to compare)
+		var ts := TreeShadows.new()
+		ts.name = "TreeShadows"
+		add_child(ts)
+		ts.setup(main)
+	main.streamer.chunk_loaded.connect(func(id):
+		_shells_dirty = true
+		_season(String(id)))
 	main.streamer.chunk_unloaded.connect(func(_id): _shells_dirty = true)
 	if String(main._args.get("dt-street", "")) != "off" and ResourceLoader.exists(STREET):
 		_street.call_deferred()
@@ -95,10 +110,62 @@ func _shells() -> void:
 				cs.disabled = off
 
 
+## Seasonal things (stage 5; scripts/downtown/seasons.gd has the dates): a chunk "dt_lm_se_<key>" as a whole, and a
+## node "Season_<key>" directly under any downtown chunk's root (the holiday trees indoors), are shown, and solid,
+## only inside their real dates.
+func _season(id: String) -> void:
+	if not (id.begins_with("dt_") or id.begins_with("in_DT_")):
+		return
+	var root: Node3D = main.streamer.loaded.get(id)
+	if root == null:
+		return
+	var now := Clock.unix()
+	if id.begins_with(Seasons.PREFIX):
+		var key := id.trim_prefix(Seasons.PREFIX)
+		_season_set(root, Seasons.on(key, now))
+		# The holiday lights are lit in the evening only (season_prop.gdshader): the Square's shows run from 5:30 pm
+		# to 11 pm (verified); here from dusk to 11:15 pm.
+		if key in LIT_KEYS:
+			var props := root.get_node_or_null("Props") as MeshInstance3D
+			if props != null and props.material_override == null:
+				if _lit_mat == null:
+					_lit_mat = ShaderMaterial.new()
+					_lit_mat.shader = load("res://scripts/downtown/season_prop.gdshader")
+				props.material_override = _lit_mat
+				if key == "square_lights":             # 60,000 triangles of light string: no shadows from them
+					props.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+					var proxy := root.get_node_or_null("shadow_proxy") as Node3D      # (the desktop build's shadow copy)
+					if proxy != null:
+						proxy.visible = false
+			if _lit_mat != null:
+				var d := Clock.local_dict()
+				var h: float = d.hour + d.minute / 60.0
+				_lit_mat.set_shader_parameter("lit", 1.0 if h >= 15.0 and h < 23.25 else 0.0)
+		return
+	for n in root.get_children():
+		if n is Node3D and String(n.name).begins_with("Season_"):
+			_season_set(n, Seasons.on(String(n.name).trim_prefix("Season_"), now))
+
+
+func _season_set(n: Node3D, on: bool) -> void:
+	if n.visible != on:
+		n.visible = on
+	for c in n.get_children():
+		if c is CollisionObject3D:
+			for cs in c.get_children():
+				if cs is CollisionShape3D and cs.disabled == on:
+					cs.disabled = not on
+
+
 func _process(dt: float) -> void:
 	if _shells_dirty:
 		_shells_dirty = false
 		_shells()
+	_season_t -= dt
+	if _season_t <= 0.0:                    # a date can turn while the game runs (the tree is lit at a set minute)
+		_season_t = 20.0
+		for id in main.streamer.loaded:
+			_season(String(id))
 	# The shop windows' clock (scripts/downtown/shop_window.gdshader): lights on in each shop's opening hours.
 	_shop_t -= dt
 	if _shop_t <= 0.0:
