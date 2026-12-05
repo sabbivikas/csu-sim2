@@ -37,6 +37,8 @@ var _args := {}
 const MobileQuality := preload("res://scripts/life/mobile_quality.gd") # downtown-life
 var _stats_visible := true
 var _names: Array = []
+var _name_position := Vector2.INF
+var _name_at_position := ""
 
 
 func _ready() -> void:
@@ -137,8 +139,7 @@ func _ready() -> void:
 		var planned: Array = streamer.ids_near(Vector3(c[0], 0, c[2]), streamer.load_radius)
 		_spawn_ids = streamer.ids_near(Vector3(c[3], 0, c[5]), 400.0).filter(func(id): return id in planned)
 
-	for n in streamer.manifest.names:
-		_names.append(n)
+	_prepare_names(streamer.manifest.names)
 	_build_hud()
 	interiors = preload("res://scripts/world/interiors.gd").new()
 	add_child(interiors)
@@ -399,27 +400,38 @@ func _update_hud() -> void:
 			_js("fetch('/__report?stats=' + encodeURIComponent(JSON.stringify(window.csuStats)));")
 
 
+func _prepare_names(names: Array) -> void:
+	_names.clear()
+	_name_position = Vector2.INF
+	for n in names:
+		var polygon := PackedVector2Array()
+		for point in n.ring:
+			polygon.append(Vector2(point[0], point[1]))
+		_names.append({"center": Vector2(n.x, n.z), "polygon": polygon, "name": n.n})
+
+
 ## Name of the named building whose wall is within 12 m of the player (OSM name), else "".
 func _nearest_name() -> String:
 	if _fixed_cam:
 		return ""
 	var p := Vector2(player.global_position.x, player.global_position.z)
+	if p == _name_position:
+		return _name_at_position
 	var best := ""
 	var best_d := 12.0
 	for n in _names:
-		if Vector2(n.x, n.z).distance_to(p) > 300.0:
+		if n.center.distance_squared_to(p) > 300.0 * 300.0:
 			continue
-		var ring: Array = n.ring
-		var poly := PackedVector2Array()
-		for q in ring:
-			poly.append(Vector2(q[0], q[1]))
+		var poly: PackedVector2Array = n.polygon
 		var d := 0.0 if Geometry2D.is_point_in_polygon(p, poly) else INF
 		for i in poly.size():
 			var c := Geometry2D.get_closest_point_to_segment(p, poly[i], poly[(i + 1) % poly.size()])
 			d = minf(d, c.distance_to(p))
 		if d < best_d:
 			best_d = d
-			best = n.n
+			best = n.name
+	_name_position = p
+	_name_at_position = best
 	return best
 
 
