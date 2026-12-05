@@ -1,0 +1,38 @@
+Cleveland State University Simulator
+Copyright (c) 2026 Vikas Sabbi. All rights reserved.
+
+This repository is published so that people can read and learn from it. Publishing it does not
+give anyone a licence to use it.
+
+You may:
+  - view the source code and other files in this repository on GitHub;
+  - play the game at csusimulator.com.
+
+You may not, without written permission from Vikas Sabbi:
+  - copy, modify, merge, publish, distribute, sublicense or sell any part of this repository;
+  - use any part of it, or anything derived from it, in another project, game or service;
+  - host or deploy copies of the game or its assets.
+
+Forking on GitHub for the sole purpose of viewing or proposing changes back to this repository
+through a pull request is allowed, as GitHub's Terms of Service require. Contributions submitted
+through a pull request may be used in this project by Vikas Sabbi.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED. IN NO EVENT
+SHALL THE AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM THE SOFTWARE OR
+ITS USE.
+
+Third-party material
+--------------------
+Some data and assets in this repository belong to others and keep their own terms. This notice
+does not change those terms. Among them:
+  - Map data (c) OpenStreetMap contributors, available under the Open Database License (ODbL).
+  - Weather data from Open-Meteo (CC BY 4.0).
+  - Character and asset kits released under CC0 (for example Quaternius packs and characters
+    exported from MPFB2 / MakeHuman), as recorded in the research/ folder.
+  - Animations derived from Adobe Mixamo, used under Adobe's terms. They may not be extracted or
+    redistributed on their own.
+  - Names of real places, businesses, teams and organisations are used only to describe them. This
+    is an unofficial project, not affiliated with or endorsed by Cleveland State University or any
+    business, team or organisation shown.
+
+For permission requests, contact Vikas Sabbi.
