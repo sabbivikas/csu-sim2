@@ -115,7 +115,7 @@ func visit(life: Node) -> bool:
 	if not await until(func(): return office.lined_up,"join line"): return false
 	await picture("line")
 	if not await until(func(): return office.ahead==0,"agent calls next"): return false
-	if not await walk_world(office.global_position): return false
+	if not await walk_world(office.to_global(Arenas.Office.WINDOW)): return false
 	if not await until(func(): return gates.action=="seller","reach agent"): return false
 	press_use()
 	if not await until(func(): return shop.panel.visible,"ticket window"): return false
@@ -141,6 +141,8 @@ func visit(life: Node) -> bool:
 	await picture("issued")
 	shop.panel.hide()
 	if not await until(func(): return not main.player.frozen,"back to street"): return false
+	if not await walk_world(office.to_global(Arenas.Office.STEP_BACK)): return false
+	if not await walk_world(office.to_global(Arenas.Office.WINDOW_EXIT)): return false
 	if not await walk_world(office.to_global(Arenas.Office.SCAN)): return false
 	if not await until(func(): return gates.action=="gate","reach scanner"): return false
 	press_use()

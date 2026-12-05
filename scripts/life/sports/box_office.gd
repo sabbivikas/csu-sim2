@@ -5,6 +5,9 @@ const Kit := preload("res://scripts/life/sports/mesh.gd")
 const Crowd := preload("res://scripts/people/crowd_mm.gd")
 const Hours := preload("res://scripts/life/sports/box_office_hours.gd")
 const SCAN := Vector3(5.2,0,0.4)
+const WINDOW := Vector3(-1.2,0,0.65)
+const STEP_BACK := Vector3(-1.4,0,1.6)
+const WINDOW_EXIT := Vector3(3.1,0,1.35)
 const LINE := Vector3(0,0,3.9)
 const NAVY := Color("#233141")
 const ALUMINUM := Color("#adb7bb")
@@ -20,6 +23,7 @@ var status: Label3D
 var shutter: MeshInstance3D
 var hand: MeshInstance3D
 var lined_up := false
+var customer_leaving := false
 var ahead := 0
 var elapsed := 0.0
 var hand_time := 0.0
@@ -75,10 +79,12 @@ func build(id: String, key: String, office: Dictionary, trim: Color) -> void:
 	# across the front to the scanner.
 	k.box(Vector3(0.55,1.16,-0.54),Vector3(0.38,0.12,0.32),INK,Basis(Vector3.RIGHT,-0.25))
 	for x in [-0.92,0.92]:
-		for z in [0.65,2.55,4.45]:
+		var posts := [2.55,4.45]
+		for z in posts:
 			k.box(Vector3(x,0.05,z),Vector3(0.36,0.1,0.36),NAVY)
 			k.box(Vector3(x,0.49,z),Vector3(0.065,0.95,0.065),ALUMINUM)
-		k.beam(Vector3(x,0.87,0.65),Vector3(x,0.87,4.45),0.045,0.08,trim)
+		k.beam(Vector3(x,0.87,posts[0]),Vector3(x,0.87,4.45),0.045,0.08,trim)
+	k.box(WINDOW_EXIT+Vector3(0,0.025,0),Vector3(1.15,0.03,0.12),ALUMINUM)
 	for x in [SCAN.x-1.0,SCAN.x+1.0]:
 		k.box(Vector3(x,0.54,-0.6),Vector3(0.43,1.08,1.1),NAVY)
 		k.box(Vector3(x,1.14,-0.46),Vector3(0.32,0.08,0.45),Color("#70ceae"))
@@ -98,6 +104,7 @@ func build(id: String, key: String, office: Dictionary, trim: Color) -> void:
 		body.add_child(collider)
 	Kit.sign_at(self,Vector3(0,2.67,-0.12),office.label,0.26,1)
 	Kit.sign_at(self,Vector3(1.62,1.83,-0.64),"HOURS\n"+str(office.hours),0.09,1)
+	Kit.sign_at(self,Vector3(1.62,1.18,-0.64),"Ticket scan →",0.14,1)
 	Kit.sign_at(self,Vector3(SCAN.x,2.92,-1.05),"Ticket scan",0.25,1)
 	status = Kit.sign_at(self,Vector3(-0.64,0.61,-0.55),"",0.19,1)
 	var blind := Kit.new()
@@ -118,6 +125,7 @@ func join() -> void:
 	elapsed = 0.0
 
 func reset_line() -> void:
+	customer_leaving = false
 	lined_up = false
 	ahead = 0
 	elapsed = 0.0

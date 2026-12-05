@@ -20,8 +20,10 @@ await mkdir(out, { recursive: true });
 const browser = await chromium.launch({ channel: 'chrome', headless: false, args: [
   '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding', '--disable-background-timer-throttling'
 ] });
-const run = { started: new Date().toISOString(), cpu: cpus()[0].model, ramGiB: Math.round(totalmem() / 2**30),
-  chrome: browser.version(), pckSha256: createHash('sha256').update(await readFile('build/web/index.pck')).digest('hex'), views: [] };
+const exportedPack = await fetch(new URL('index.pck', base));
+assert.ok(exportedPack.ok, 'Could not read the served game package');
+const run = { base:base.href, started: new Date().toISOString(), cpu: cpus()[0].model, ramGiB: Math.round(totalmem() / 2**30),
+  chrome: browser.version(), pckSha256: createHash('sha256').update(new Uint8Array(await exportedPack.arrayBuffer())).digest('hex'), views: [] };
 
 async function inspect(page) {
   await page.evaluate(() => { window.csuLifeRequest = true; });

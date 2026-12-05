@@ -172,9 +172,11 @@ async function checkout(team) {
       year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})
       .formatToParts(instant).map(p=>[p.type,p.value]));
     const date = local.year+'-'+local.month+'-'+local.day+'T'+local.hour+':'+local.minute;
+    // Other connected customers still stand at office.point. Enter at the public end of the queue.
+    const entrance = sport ? [gate[0]+3.9*Math.sin(seller[1].yaw), gate[2]+3.9*Math.cos(seller[1].yaw)] : catalog.data.venues[venue].entrance;
     execFileSync('godot',['--headless','--path',root,'--log-file',join(profile,'game.log'),
       '--script','res://tools/life/test_economy_game.gd','--','--server='+url,'--notitle','--weather=off',
-      '--time='+date,'--at='+(sport ? [gate[0],gate[2]] : catalog.data.venues[venue].entrance).join(',')],{cwd:root,stdio:'inherit',timeout:210000,
+      '--time='+date,'--at='+entrance.join(',')],{cwd:root,stdio:'inherit',timeout:210000,
       env:{...env,HOME:profile,CFFIXED_USER_HOME:profile,XDG_DATA_HOME:join(profile,'data'),
         CSU_LIFE_TEST_PROFILE:profile,CSU_LIFE_TEST_URL:url,CSU_LIFE_TEST_VENUE:venue,CSU_LIFE_TEST_EVENT:order.event_id,CSU_LIFE_SECTION_CENTS:String(section.price_cents),
         CSU_LIFE_SNACK_CENTS:String(sport ? rows.concessions.find(r=>Number.isInteger(r.price_cents) && !r.eligible_game_ids).price_cents : 0)}});

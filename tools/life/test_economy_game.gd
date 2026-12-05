@@ -68,7 +68,10 @@ func run() -> void:
 		if not await until(func(): return "Talk to Mara" in museum.stats().prompt, "inside seller"): return
 		kiosk.pressed.emit()
 	else:
-		if not await until(func(): return arenas.action=="seller","seller calls next"): return
+		var office = arenas.offices[id]
+		if not await until(func(): return office.lined_up and office.ahead == 0, "seller calls next"): return
+		if not await walk_to(main.player, office.to_global(arenas.Office.WINDOW)): return
+		if not await until(func(): return arenas.action=="seller", "reach speaking window"): return
 		kiosk.pressed.emit()
 	if not await until(func(): return shop.panel.visible, "menu"): return
 	if id != "rockhall":
@@ -99,7 +102,7 @@ func run() -> void:
 		printerr("Wallet did not match receipt")
 		quit(1)
 		return
-	shop.panel.hide()
+	shop.close.pressed.emit()
 	var enter: Button = museum._button if id == "rockhall" else arenas.use
 	if id == "rockhall":
 		var origin: Vector3 = museum._rooms.global_position
@@ -107,7 +110,10 @@ func run() -> void:
 		if not await walk_to(main.player, origin+museum.Lobby.SCANNER): return
 		if not await until(func(): return enter.visible and enter.text=="Scan gallery ticket", "museum scanner"): return
 	else:
-		if not await walk_to(main.player,arenas.offices[id].to_global(arenas.Office.SCAN)): return
+		var office = arenas.offices[id]
+		if not await until(func(): return arenas.handoff.get("event_id")==event and not main.player.frozen, "leave staffed window"): return
+		for waypoint in [arenas.Office.STEP_BACK, arenas.Office.WINDOW_EXIT, arenas.Office.SCAN]:
+			if not await walk_to(main.player, office.to_global(waypoint)): return
 		if not await until(func(): return arenas.action=="gate", "paid gate"): return
 	enter.pressed.emit()
 	if id != "rockhall":

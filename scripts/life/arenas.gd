@@ -119,7 +119,8 @@ func _process(dt: float) -> void:
 		office.visible = close_by
 		if office.crowd: office.crowd.set_process(close_by)
 		if close_by:
-			if office.lined_up and office.to_local(main.player.global_position).length() > 6.5:
+			var customer := office.to_local(main.player.global_position)
+			if office.lined_up and (customer.length() > 6.5 or (office.customer_leaving and (customer.x > 3.8 or customer.z >= Office.LINE.z-0.4))):
 				office.reset_line()
 			office.update_service(now,gate_live,maxf(0.15,dt))
 		else:
@@ -190,6 +191,8 @@ func _update_prompt() -> void:
 		if not office.staffed:
 			action = "hours"
 			use.text = "Window hours"
+		elif office.customer_leaving:
+			use.text = ""
 		elif not office.lined_up:
 			action = "queue"
 			use.text = "Join ticket line"
@@ -235,7 +238,8 @@ func _seller_handoff(id: String, eid: String, item: String, order_id: String) ->
 	var office: Office = offices[id]
 	if not Shelf.near_office(id,office.office_id,main.player.global_position): return
 	office.hand_time = 2.4
-	office.reset_line()
+	# Keep the returning queue out of the buyer’s path until they clear the window.
+	office.customer_leaving = true
 	handoff = {"venue":id, "event_id":eid, "section":item, "order":order_id}
 	_feedback("Ticket delivered to your wallet · present it at the scanner")
 
@@ -390,7 +394,7 @@ func stats() -> Dictionary:
 				break
 	if not arena and id != "":
 		var office: Office = offices[id]
-		targets.merge({"window":_xyz(office.global_position),"queue":_xyz(office.to_global(Office.LINE)),
+		targets.merge({"window":_xyz(office.to_global(Office.WINDOW)),"step_back":_xyz(office.to_global(Office.STEP_BACK)),"window_exit":_xyz(office.to_global(Office.WINDOW_EXIT)),"queue":_xyz(office.to_global(Office.LINE)),
 			"scanner":_xyz(office.to_global(Office.SCAN))})
 
 	var current_game: Dictionary = life.game_at(id,int(Clock.unix())) if id!="" else {}

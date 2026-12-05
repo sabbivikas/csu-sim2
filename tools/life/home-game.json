@@ -15,6 +15,8 @@
   {"assert": {"path": "components.purchases.completed", "min": 1}},
   {"shot": "{team}-ticket-issued"},
   {"click": "^Close$"},
+  {"walkTo": "step_back"},
+  {"walkTo": "window_exit"},
   {"walkTo": "scanner"},
   {"click": "^Scan ticket$"},
   {"shot": "{team}-gate-wallet"},

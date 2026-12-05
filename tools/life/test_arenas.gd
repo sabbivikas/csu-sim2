@@ -113,8 +113,15 @@ func visit(team: String) -> void:
 	check(Rules.purchase(life.wallet,"life.ticket",order,now)=="",id+" wallet purchase")
 	life.seller_handoff.emit(id,game.id,"lower_endzone",order.order_id)
 	check(gates.handoff.get("order")==order.order_id,id+" wallet handoff")
+	for tick in 30:
+		office.update_service(now,true,0.15)
+	for fan in range(office.FAN_COUNT):
+		check(not office.actors.has(2+fan),id+" returning fan leaves the buyer clear")
 	gates._scan(id,game.id)
 	check(not gates.arena,id+" cannot scan at seller")
+	main.player.position = office.to_global(office.SCAN)
+	gates._process(0.25)
+	check(not office.customer_leaving and not office.lined_up,id+" window serves the next customer after exit")
 	main.player.position = door + Vector3.UP*0.1
 	gates._scan(id,game.id+"-other")
 	check(not gates.arena,id+" mismatch at scanner")
