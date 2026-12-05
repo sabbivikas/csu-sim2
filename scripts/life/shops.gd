@@ -161,4 +161,17 @@ func stats() -> Dictionary:
 	var presence := {}
 	for key in nearby:
 		presence[key] = {"open": opened.get(key,false), "people": cast.ids.get(key,[]).size()}
-	return {"venues":presence,"action":_last_action}
+	var state := {"venues":presence,"action":_last_action}
+	if "square" in nearby:
+		var square := {}
+		for key in ["tree","rink","lights","fountain"]:
+			var chunk: Node3D = main.streamer.loaded.get("dt_lm_se_square_" + key)
+			var mesh_name := "Flat" if key == "fountain" else "Props"
+			var props := chunk.get_node_or_null(mesh_name) as MeshInstance3D if chunk else null
+			square[key] = props != null and props.mesh != null and props.mesh.get_surface_count() > 0 and props.is_visible_in_tree()
+		var street = main.features.downtown.part.street_crowd
+		square.skaters = street.skaters.n if street and street.skaters else 0
+		var game: Dictionary = get_parent().game_at("rocket",int(Clock.unix()))
+		square.game = game.get("id","") if not game.is_empty() and int(game.start) <= Clock.unix() else ""
+		state.square = square
+	return state

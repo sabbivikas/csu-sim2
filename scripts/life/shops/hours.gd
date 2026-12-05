@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Seasons := preload("res://scripts/downtown/seasons.gd")
 const Food := preload("res://scripts/food/availability.gd")
 
 ## The observed holiday pattern is a simulation default for lobby staffing.
@@ -24,19 +25,10 @@ static func open(row: Dictionary, d: Dictionary, unix: int) -> bool:
 			return true
 	return false
 
-## Posted December 2026 rink sessions. These influence spectators on the plaza.
+## Use the same installation dates and sessions as the skaters, including holiday exceptions.
 static func winterland_busy(d: Dictionary) -> bool:
-	if d.year != 2026 or d.month != 12:
-		return false
-	if d.day in [24,31]:
-		return d.hour >= 12 and d.hour < 16
-	if d.day == 25:
-		return d.hour >= 15 and d.hour < 21
-	if d.day >= 21 or d.weekday == 6:
-		return d.hour >= 12 and d.hour < 22
-	if d.weekday == 0:
-		return d.hour >= 12 and d.hour < 20
-	return d.weekday != 1 and d.hour >= 17 and d.hour < 22
+	var civil := Time.get_unix_time_from_datetime_dict(d)
+	return Seasons.rink_open(civil - Clock.utc_offset_h(civil) * 3600)
 
 static func visitors(row: Dictionary, d: Dictionary) -> int:
 	var weekday: bool = d.weekday in range(1, 6)

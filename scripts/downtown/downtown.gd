@@ -19,7 +19,7 @@ extends Node
 const MinimapDt := preload("res://scripts/downtown/minimap_dt.gd")
 const Lake := preload("res://scripts/downtown/lake.gd")
 const StreetTraffic := preload("res://scripts/downtown/street_traffic.gd")
-const StreetCrowd := preload("res://scripts/downtown/street_crowd.gd")
+const StreetCrowd := preload("res://scripts/life/streets/square_walkers.gd") # downtown-life: winter path clearance
 const StreetRail := preload("res://scripts/downtown/street_rail.gd")
 const Seasons := preload("res://scripts/downtown/seasons.gd")
 const TreeShadows := preload("res://scripts/downtown/tree_shadows.gd")

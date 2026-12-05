@@ -108,6 +108,11 @@ static func _pose(key: String, kind: String, i: int, staff: int, now: float) -> 
 			var p := start.lerp(end,(phase-3.5)/3.5) if inward else end.lerp(start,phase/3.5)
 			return {"p":p,"yaw":-PI/2 if inward else PI/2,"anim":"walk","speed":0.86}
 		return visit(Vector3(x,0.09,4.25),Vector3(x,0.09,9.0),phase-7.0)
+	if kind == "square":
+		# Five pairs along the baked west promenade, clear of the rental hut and tent.
+		var side := -0.55 if i % 2 == 0 else 0.55
+		var along := 0.45 + floori(i / 2.0) * 2.5
+		return visit(Vector3(side,0,along),Vector3(side,0,along+1.65),t)
 	# The restaurant's own food counter, staff and dine-in seats stay under food/crowds.
 	var lane := (i%3-1)*0.95
 	var start := floori(i/3.0)*3.6
