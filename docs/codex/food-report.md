@@ -24,7 +24,7 @@ The Godot 4.7.2 game started offline at base commit 7b9131e. The full existing s
 
 The screenshots are local under `shots/codex/`. The rendered counter test saves `counter_menu.png` and `counter_meal.png`. The gesture check saves `diner-gesture.png`. The fixture close-ups are in `counter-displays/`.
 
-To reproduce the rules checks, run `godot --headless --path . --script tools/food/test_food.gd`. For the rendered check, use the disposable-profile command in [the counter flow test](../../tools/food/test_counter_flow.gd). The original suite runs with `tools/test/all.sh`.
+To reproduce the rules checks, run `godot --headless --path . --script tools/food/test_food.gd`. The independent [diner test](../../tools/food/test_diners.gd) checks the rendered bite, cup, tray, served dish, empty plate and cleared table. It passed headless with the same command using `tools/food/test_diners.gd`. For the rendered check, use the disposable-profile command in [the counter flow test](../../tools/food/test_counter_flow.gd). The original suite runs with `tools/test/all.sh`.
 
 ## Shared integration files
 
