@@ -322,6 +322,8 @@ func _flight(fl: Dictionary) -> void:
 				why.append("%d bounces" % r.bounce)
 			if r.cam_jerk > 0.015 or r.cam_turns > 0:
 				why.append("camera %.3f m jerk, %d turns" % [r.cam_jerk, r.cam_turns])
+			if r.view_jerk > 0.035: # polish: third difference of rendered eye height at 60 Hz.
+				why.append("view jerk %.4f m/frame³" % r.view_jerk)
 			if not r.arrived:
 				why.append("did not arrive (%.2f m short, %.2f m off its height)" % [r.short, r.dy])
 			if why.is_empty():
@@ -419,6 +421,10 @@ func _walk(path: Array, v: float) -> Dictionary:
 		r.cam_jerk = maxf(r.cam_jerk, absf(cs[i] - 2.0 * cs[i - 1] + cs[i - 2]))
 	# the third-person camera's own height as drawn: the spring arm shortens at once when a wall or the flight
 	# above comes between it and the head (reported, not a fail: that is the arm keeping the view out of walls)
+	r["view_jerk"] = 0.0
+	for i in range(3, arm_y.size()):
+		var jerk: float = arm_y[i] - 3.0 * arm_y[i-1] + 3.0 * arm_y[i-2] - arm_y[i-3]
+		r.view_jerk = maxf(r.view_jerk, absf(jerk))
 	r["arm_pops"] = 0
 	for i in range(1, arm_y.size()):
 		if absf(arm_y[i] - arm_y[i - 1]) > 0.1:

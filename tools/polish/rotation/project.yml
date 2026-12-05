@@ -1,0 +1,28 @@
+name: Rotate
+options:
+  bundleIdPrefix: local.csusim.polish
+targets:
+  Host:
+    type: application
+    platform: iOS
+    deploymentTarget: '18.0'
+    sources: [Host]
+    settings:
+      GENERATE_INFOPLIST_FILE: YES
+  RotateTests:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: '18.0'
+    sources: [Tests]
+    dependencies:
+      - target: Host
+    settings:
+      GENERATE_INFOPLIST_FILE: YES
+schemes:
+  Rotate:
+    build:
+      targets:
+        Host: all
+        RotateTests: [test]
+    test:
+      targets: [RotateTests]

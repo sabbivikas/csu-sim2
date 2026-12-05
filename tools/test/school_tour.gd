@@ -96,8 +96,14 @@ func _run() -> void:
 			await get_tree().process_frame
 		_note("arena chunk streamed in", grad._arena() != null)
 		await _wait(1.0)
-		_note("door offered near the building (%s)" % grad.door_btn.text, grad.door_btn.visible and grad.door_btn.text.begins_with("Enter"))
-		grad._door()
+		# polish: walk the public event entrance just as a player does, then through the concourse.
+		var entry: Dictionary = grad._arena().get_meta("entrances")[0]
+		var inward := -Vector3(entry.portal.z, 0, entry.portal.w).normalized()
+		_place(entry.at, atan2(-inward.x, -inward.z))
+		player.drive = inward * 4.0
+		for tick in 785:
+			await get_tree().physics_frame
+		player.drive = Vector3.ZERO
 		await _wait(2.0)
 		_note("inside the arena", grad.in_arena())
 		await _snap("05_arena")

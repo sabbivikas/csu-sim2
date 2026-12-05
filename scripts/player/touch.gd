@@ -23,10 +23,11 @@ var _stick_id := -1
 var _stick_origin := Vector2.ZERO
 var _stick_at := Vector2.ZERO
 var _look_id := -1
+var _look_at := Vector2.ZERO # polish: the previous position of the right thumb alone
 var _stick_r := 80.0
 var _rest := Vector2.ZERO       # where the stick ring rests when no thumb is on it
 var _font: Font
-var _px := 1.0                  # screen points per canvas unit
+
 
 
 func _ready() -> void:
@@ -34,7 +35,9 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_font = ThemeDB.fallback_font
-	get_viewport().size_changed.connect(_layout)
+	get_viewport().size_changed.connect(_resize) # polish
+	visibility_changed.connect(_release_all)
+	get_window().focus_exited.connect(_release_all)
 	_layout()
 
 
@@ -48,8 +51,7 @@ func _layout() -> void:
 	var sz := get_viewport().get_visible_rect().size
 	var portrait := sz.y > sz.x
 	var s := minf(sz.x, sz.y)
-	_px = float(DisplayServer.window_get_size().x) / sz.x / maxf(1.0, DisplayServer.screen_get_scale())
-	var r := s * (0.075 if portrait else 0.072)
+	var r := clampf(s * (0.075 if portrait else 0.072), 24, 48) if OS.has_feature("web") else s * 0.075 # polish
 	var rj := r * 1.3
 	var gap := r * 0.35
 	var m := s * 0.035
@@ -97,18 +99,38 @@ func _button_at(p: Vector2) -> String:
 	return ""
 
 
-## A smaller HUD control under the touch (a Button, the elevator bar): leave the touch to the GUI.
+# polish: touch indices can vanish on rotation, focus loss, or opening a panel.
+func _release_all() -> void:
+	if player == null:
+		return
+	for action in _touch_btn.values():
+		_press(action, false)
+	_touch_btn.clear()
+	_stick_id = -1
+	_look_id = -1
+	player.stick = Vector2.ZERO
+	queue_redraw()
+
+
+func _resize() -> void:
+	_release_all()
+	_layout()
+
+
 func _blocked(p: Vector2) -> bool:
-	if hud_layer == null:
-		return false
-	var area := get_viewport().get_visible_rect().get_area()
-	for c in hud_layer.get_children():
-		if c == self or not (c is Control) or c is Label or not c.visible:
+	return hud_layer != null and _over_control(hud_layer, p)
+
+
+func _over_control(parent: Node, p: Vector2) -> bool:
+	for child in parent.get_children():
+		if child == self or not child is Control or not child.is_visible_in_tree():
 			continue
-		if c.mouse_filter == Control.MOUSE_FILTER_IGNORE:
+		var within: bool = child.get_global_rect().has_point(p)
+		if child.clip_contents and not within:
 			continue
-		var rc: Rect2 = c.get_global_rect()
-		if rc.get_area() < area * 0.4 and rc.has_point(p):
+		if within and child.mouse_filter == Control.MOUSE_FILTER_STOP:
+			return true
+		if _over_control(child, p):
 			return true
 	return false
 
@@ -117,8 +139,8 @@ func _input(e: InputEvent) -> void:
 	if not is_visible_in_tree() or player == null:
 		return
 	if e is InputEventScreenTouch:
-		if e.pressed:
-			if _blocked(e.position):
+		if e.pressed and not e.canceled:
+			if player.frozen or _blocked(e.position):
 				return
 			var id := _button_at(e.position)
 			if id != "":
@@ -129,8 +151,9 @@ func _input(e: InputEvent) -> void:
 				_stick_origin = e.position
 				_stick_at = e.position
 				queue_redraw()
-			elif _look_id < 0:
+			elif _look_id < 0 and e.position.x >= get_viewport().get_visible_rect().size.x * 0.5:
 				_look_id = e.index
+				_look_at = e.position
 			else:
 				return
 			get_viewport().set_input_as_handled()
@@ -156,7 +179,9 @@ func _input(e: InputEvent) -> void:
 			queue_redraw()
 			get_viewport().set_input_as_handled()
 		elif e.index == _look_id:
-			player.look(e.relative * 0.005 * _px)          # old: 0.005 rad per CSS pixel
+			var delta: Vector2 = e.position - _look_at
+			_look_at = e.position
+			player.look(delta * (2.25 / minf(size.x, size.y)))
 			get_viewport().set_input_as_handled()
 		elif _touch_btn.has(e.index):
 			get_viewport().set_input_as_handled()

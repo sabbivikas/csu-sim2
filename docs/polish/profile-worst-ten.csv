@@ -1,0 +1,21 @@
+view,simulator,before_min_engine_fps,after_min_engine_fps,before_raf_fps,after_raf_fps,before_draws,after_draws,before_primitives,after_primitives,before_process_ms,after_process_ms,before_physics_ms,after_physics_ms,after_render_cpu_ms,after_render_gpu_ms,profile_observation_and_change
+in_R_gochu,phone,12,46,12.7,47.2,220,81,151647,106155,77,20,1,1,13,,"Four outdoor tiles plus exterior crowd batches. Glazing/frustum rejection, shorter window viewing distances and staff LOD."
+in_R_gochu,ipad,14,42,14.5,43.1,197,79,143457,100983,71,21,1,1,16,,"Four outdoor tiles plus exterior crowd batches. Glazing/frustum rejection, shorter window viewing distances and staff LOD."
+sc_atrium_floor3,phone,14,49,14.5,49.8,224,85,183200,96984,68,20,1,1,16,,"Furniture batches spanned all floors. Spatial batches, local street crowds, limited clock-hand and street-detail range."
+sc_atrium_floor3,ipad,15,45,16.1,45.5,205,83,171466,95546,60,20,1,1,16,,"Furniture batches spanned all floors. Spatial batches, local street crowds, limited clock-hand and street-detail range."
+in_SC_hall,phone,15,48,15.6,49.3,216,86,242801,98677,76,20,1,1,16,,One furniture batch per prop type for the entire building. Spatial furniture batches and distant counter culling.
+in_SC_hall,ipad,15,44,15.9,44.6,206,83,238047,98319,59,22,1,1,15,,One furniture batch per prop type for the entire building. Spatial furniture batches and distant counter culling.
+in_R_vikingpub,phone,16,55,16.9,56.4,192,71,110554,55731,59,18,1,1,11,,Street crowds and city geometry beyond the windows. Preserve the near street view with distant landmark silhouettes.
+in_R_vikingpub,ipad,15,52,15.7,57,175,70,108350,55722,63,16,1,1,11,,Street crowds and city geometry beyond the windows. Preserve the near street view with distant landmark silhouettes.
+in_G_WG,phone,15,50,17.5,50.3,192,88,130004,71264,64,19,1,1,15,,"Street labels, distant parked traffic and garage labels. Cull unreadable lettering and restrict the exterior draw distance."
+in_G_WG,ipad,18,48,19.1,49.7,170,86,129874,71186,52,17,1,1,12,,"Street labels, distant parked traffic and garage labels. Cull unreadable lettering and restrict the exterior draw distance."
+in_G_WG_roof,phone,16,49,17.3,50.4,195,89,137614,77308,53,19,1,1,15,,Street tiles and labels beyond the deck. Mobile exterior detail and capped traffic range.
+in_G_WG_roof,ipad,18,47,18.1,48.4,171,87,136110,77230,56,18,1,1,15,,Street tiles and labels beyond the deck. Mobile exterior detail and capped traffic range.
+in_R_corbo,phone,17,54,17.9,54.7,159,74,97097,58058,53,18,1,1,13,,Street tiles and nearby displays. Limit exterior details and switch staff to the shared distant pose renderer.
+in_R_corbo,ipad,19,52,20.3,55.1,140,70,92609,57529,49,16,1,1,11,,Street tiles and nearby displays. Limit exterior details and switch staff to the shared distant pose renderer.
+in_R_bin216,phone,18,60,18.5,60,154,65,106457,59514,52,14,1,1,9,,"Street tiles, landmarks and detailed restaurant staff. Glazed frontage culling and the mobile skyline."
+in_R_bin216,ipad,19,60,21.2,60,136,60,99562,57477,45,14,1,1,9,,"Street tiles, landmarks and detailed restaurant staff. Glazed frontage culling and the mobile skyline."
+in_R_sushien,phone,20,56,21,57.4,156,70,109589,62690,47,16,1,1,12,,"Adjacent restaurants and outdoor tile details. Mobile window, staff and sign detail limits."
+in_R_sushien,ipad,19,55,19.7,56.5,142,66,106864,62165,50,17,1,1,11,,"Adjacent restaurants and outdoor tile details. Mobile window, staff and sign detail limits."
+bombay_chaat,phone,19,56,20.5,57.7,134,75,98328,56225,47,16,1,1,13,,"Street props, outdoor crowd instances and dining details. Mobile silhouette and staff budgets."
+bombay_chaat,ipad,24,52,25.1,52.8,116,74,83986,56203,36,18,1,1,13,,"Street props, outdoor crowd instances and dining details. Mobile silhouette and staff budgets."

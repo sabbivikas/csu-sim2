@@ -216,6 +216,23 @@ func _run() -> void:
 	await _frames(60)
 	_check("indoor wall behind: camera on the player's side", p.cam.global_position.z > 290.15, "cam z %.2f" % p.cam.global_position.z)
 
+	# polish: slide laterally past an indoor jamb at a walk. Measure actual 3D
+	# camera jerk at 60 Hz and check head-to-lens visibility every tick.
+	p.drive = Vector3.RIGHT * 2.3
+	var eyes: Array[Vector3] = []
+	var worst := 0.0
+	var blocked := 0
+	for i in 245:
+		await physics_frame
+		var eye_at: Vector3 = p.cam.global_position
+		eyes.append(eye_at)
+		if i >= 3:
+			worst = maxf(worst, (eyes[i] - 3.0 * eyes[i-1] + 3.0 * eyes[i-2] - eyes[i-3]).length())
+		var sight := PhysicsRayQueryParameters3D.create(p._pivot.global_position, eye_at, 4)
+		if not p.get_world_3d().direct_space_state.intersect_ray(sight).is_empty():
+			blocked += 1
+	_check("indoor jamb: rendered eye jerk below 0.12 m/frame³ with clear sight", worst < 0.12 and blocked == 0, "%.4f m/frame³, %d blocked" % [worst,blocked])
+
 	# --- bike -------------------------------------------------------------------------------------------------
 	await _reset(Vector3(100, 0.1, 180), 0.0)
 	p.bike_pos = Vector3(102, 0, 180)

@@ -104,6 +104,7 @@ var F: Transform3D              # building frame -> world (u along the street wa
 var K                           # kit of the current part
 var parts := {}
 var order: Array = []
+var room_names: Array = [] # polish: player-facing labels in the model units
 var zones: Array = []
 var entrances: Array = []
 var S := {"ou": 0.0, "ov": 0.0, "sx": 1.0, "sz": 1.0}    # unit-local frame inside the building frame
@@ -155,6 +156,7 @@ func _reset() -> void:
 	parts = {}
 	order = []
 	zones = []
+	room_names = []
 	entrances = []
 	S = {"ou": 0.0, "ov": 0.0, "sx": 1.0, "sz": 1.0}
 	Y0 = 0.0
@@ -244,6 +246,18 @@ func rect_l(x0: float, x1: float, z0: float, z1: float) -> PackedVector2Array:
 	var a := L(x0, z0)
 	var b := L(x1, z1)
 	return rect(a.x, b.x, a.y, b.y)
+
+
+# polish: add a region using the same transform as the room's furniture.
+func room_name(title: String, x0: float, x1: float, z0: float, z1: float) -> void:
+	room_names.append({"title": title, "poly": rect_l(x0, x1, z0, z1), "floor": Y0})
+
+
+func bedroom_door(x: float, z: float, width: float, title: String) -> void:
+	var frame := atl(x, 0.0, z, 0, -1)
+	K.door(frame, {"frame_solid": false, "w": width, "h": 2.05, "open": 90.0,
+		"swing_in": true, "leaf": LK.get("door", WOOD), "vision": false})
+	_label(frame, Vector3(0, 2.22, 0.014), title, 0.08)
 
 
 func zone_poly(poly: PackedVector2Array, y0: float, y1: float, text: String, open := false) -> void:
@@ -749,6 +763,7 @@ func _upper(b: Dictionary, look: Dictionary, cu0: float, cu1: float) -> void:
 	K.door(at(-4.1, y0, 1.4, 1, 0), {"frame_solid": false, "w": 1.3, "h": 2.2, "open": 100.0, "swing_in": true, "hinge": "right" if SD > 0.0 else "left", "leaf": WOOD, "vision": false})
 	K.wall(P(4.1, 0.3), P(4.1, LOBBY_D), y0, yc, look.wall, [], true)
 	K.notice_board(at(4.1, y0, 3.5, -1, 0), {"w": 1.0, "h": 0.7, "y": 1.15, "papers": 4, "seed": 7})
+	_label(at(-4.1, y0, 1.4, 1, 0), Vector3(0, 2.36, 0.014), "Stairs to lobby", 0.09) # polish
 	K.exit_sign(at(-4.1, y0, 1.4, 1, 0), {"y": 2.62})
 	# Corridor: from photos where research/interiors-photos-2026-12-04.md has them (LOOK corr), else house style.
 	var co: Dictionary = look.get("corr", {})
@@ -798,6 +813,7 @@ func _unit(b: Dictionary, t: Dictionary, pl: Dictionary, look: Dictionary, key: 
 	var n := rooms.size()
 	var ens: bool = pl.ensuite
 	var nb: int = pl.baths
+	room_name("Living room" if pl.living else "Entry", 0, w, 0, fr if n else d) # polish
 	var wall_c: int = look.wall
 	var oc: int = look.get("outer", wall_c)
 	var of: float = look.get("outer_fin", 1.0)
@@ -822,6 +838,7 @@ func _unit(b: Dictionary, t: Dictionary, pl: Dictionary, look: Dictionary, key: 
 	WLL(w, -0.05, w, d + 0.05, 0.0, yc, oc, [], of)
 	var plate := atl(door_x + 0.75, 0.0, -0.01, 0, -1)
 	K.box(plate, Vector3(-0.17, 1.42, 0.0), Vector3(0.17, 1.62, 0.012), 0x3c3f42)
+	_label(plate, Vector3(0, 1.52, 0.016), "%d" % (int(t.units.floors[0]) * 100 + int(t.units.first)), 0.075) # polish
 	var hp := atl(door_x, 0.0, 1.2, 0, 1)
 	homes[key] = {"at": _a(hp.origin), "door": _a(atl(door_x, 0.0, -0.8, 0, -1).origin), "plate": _a(plate * Vector3(0, 1.52, 0.014)),
 		"face": _a(plate.basis.z), "building": b.id, "type": t.id}
@@ -928,6 +945,7 @@ func _ec_unit(b: Dictionary, t: Dictionary, pl: Dictionary, look: Dictionary, ke
 	var lv0 := 2.0 * bw
 	var lv1 := w - 2.0 * bw
 	var door_x := w / 2.0
+	room_name("Living room", 0, w, 0, d) # polish
 	K.flooring(rect_l(0.0, w, 0.0, d), Y0, look.apt_floor, look.apt_col)
 	K.ceiling(rect_l(0.0, w, 0.0, d), Y0 + yc, "plain", 0xf3f1ea)
 	for r in [[0.0, lv0], [lv1, w]]:
@@ -939,6 +957,7 @@ func _ec_unit(b: Dictionary, t: Dictionary, pl: Dictionary, look: Dictionary, ke
 	WLL(w, -0.05, w, d + 0.05, 0.0, yc, wall_c)
 	var plate := atl(door_x + 0.75, 0.0, -0.01, 0, -1)
 	K.box(plate, Vector3(-0.17, 1.42, 0.0), Vector3(0.17, 1.62, 0.012), 0x3c3f42)
+	_label(plate, Vector3(0, 1.52, 0.016), "%d" % (int(t.units.floors[0]) * 100 + int(t.units.first)), 0.075) # polish
 	var hp := atl(door_x, 0.0, 1.2, 0, 1)
 	homes[key] = {"at": _a(hp.origin), "door": _a(atl(door_x, 0.0, -0.8, 0, -1).origin), "plate": _a(plate * Vector3(0, 1.52, 0.014)),
 		"face": _a(plate.basis.z), "building": b.id, "type": t.id}
@@ -948,6 +967,7 @@ func _ec_unit(b: Dictionary, t: Dictionary, pl: Dictionary, look: Dictionary, ke
 	for side in [0, 1]:
 		var xo := 0.0 if side == 0 else w
 		var s := 1.0 if side == 0 else -1.0
+		room_name("Bathroom", minf(xo, xo + s * bw), maxf(xo, xo + s * bw), 0, hz0) # polish
 		var xi := xo + s * bw                         # the bath block's inner wall
 		WLL(xi, 0.0, xi, hz0, 0.0, yc, wall_c)
 		var t0 := 1.95 if side == 0 else 0.1
@@ -971,6 +991,9 @@ func _ec_unit(b: Dictionary, t: Dictionary, pl: Dictionary, look: Dictionary, ke
 	for xp in [bw, lv0, lv1, w - bw]:
 		WLL(xp, hz1, xp, d, 0.0, yc, wall_c)
 	for r in rooms_x:
+		var title := "Bedroom %d" % (rooms_x.find(r) + 1) # polish
+		room_name(title, r[0], r[1], hz1, d)
+		bedroom_door(r[2] + 0.375, hz1, 0.75, title)
 		_ec_bedroom(r[0], r[1], hz1, d, not r[3], r[2])
 		_window((r[0] + r[1]) / 2.0, d, 1.3)
 	# Living room (middle bay): dark brown sofa and armchair, cherry coffee table and TV shelf on black steel frames.
@@ -1041,7 +1064,10 @@ func _chair_ply(x: float, z: float, dx: int, dz: int) -> void:
 		BL(x - 0.2, x + 0.2, 0.48, 0.85, z - dz * 0.21, z - dz * 0.19, 0xb08a5a)
 
 
-func _bedroom(x0: float, x1: float, z0: float, z1: float, beds: int, ens: bool, _i: int) -> void:
+func _bedroom(x0: float, x1: float, z0: float, z1: float, beds: int, ens: bool, i: int) -> void:
+	var title := "Bedroom %d" % (i + 1) # polish
+	room_name(title, x0, x1, z0, z1)
+	bedroom_door(x1 - 0.7, z0, 0.9, title)
 	var yc := H - 0.3 if _unit_yc <= 0.0 else _unit_yc
 	if LK.has("bed_floor"):
 		var bz0 := z0 + 2.0 if ens else z0
@@ -1153,6 +1179,7 @@ func _window(x: float, zw: float, w: float) -> void:
 	var fr: int = LK.get("frame", 0xf4f3ef if st != "ftc" else 0x2a2a2c)
 	var at_w := atl(x, 0.0, zw, 0, -1)
 	K.panel(at_w, -w / 2, y0, w / 2, y1, 0.006, SKY, 1.0, 0.7)
+	preload("res://tools/polish/window_view.gd").paint(K, at_w, w, y0, y1) # polish
 	K.box(at_w, Vector3(-w / 2 - 0.05, y0 - 0.05, 0.0), Vector3(w / 2 + 0.05, y0, 0.06 if st != "strip" else 0.25), fr)
 	K.box(at_w, Vector3(-w / 2 - 0.05, y1, 0.0), Vector3(w / 2 + 0.05, y1 + 0.05, 0.06), fr)
 	K.box(at_w, Vector3(-w / 2 - 0.05, y0, 0.0), Vector3(-w / 2, y1, 0.06), fr)
@@ -1186,6 +1213,7 @@ func _duct(x0: float, x1: float, z: float, yc: float) -> void:
 ## (a parallel counter from the side wall). Colours: cab, top, appl (fridge, range, dishwasher). unit_w: the unit's
 ## width (for a peninsula from the side wall).
 func _kitchen(x0: float, x1: float, sgn := 1.0, unit_w := 0.0) -> void:
+	room_name("Kitchen", x0, x1, 0, 2.2) # polish
 	var cab: int = LK.get("cab", CAB)
 	var top: int = LK.get("top", COUNTER)
 	var appl: int = LK.get("appl", STEEL)
@@ -1269,6 +1297,7 @@ static func _shade(c: int, k: float) -> int:
 
 
 func _bath(x0: float, x1: float, z0: float, z1: float, _dir: float) -> void:
+	room_name("Bathroom", x0, x1, z0, z1) # polish
 	K.flooring(rect_l(x0 + 0.02, x1 - 0.02, z0 + 0.02, z1 - 0.02), Y0 + 0.012, "vct", TILE, false, 0.3)
 	var far := z0 + 0.05 if z1 - z0 < 2.1 else z0 + 0.05
 	BL(x0 + 0.05, x0 + 0.95, 0.0, 0.08, far, far + 0.9, WHITE, true)          # shower tray
@@ -1384,6 +1413,7 @@ func _lofts_unit(b: Dictionary, t: Dictionary, pl: Dictionary, look: Dictionary,
 		_bedroom(i * bw, (i + 1) * bw, fr, d, int(rooms[i]), true, i)
 	_unit_yc = 0.0
 	_kitchen(2.4, 5.6, -1.0)
+	room_name("Living room", 5.7, w, 0, fr) # polish
 	var so := L(7.4, fr - 0.55)
 	K.place("sofa", Transform3D(F.basis, W3(so.x, Y0, so.y)))
 	BL(6.95, 7.85, 0.0, 0.42, fr - 1.75, fr - 1.25, WOOD, true)
@@ -1426,6 +1456,7 @@ func _save(id: String, b: Dictionary) -> Dictionary:
 	root.set_meta("zones", zones)
 	root.set_meta("entrances", entrances)
 	root.set_meta("rooms", [])
+	root.set_meta("polish_rooms", room_names)
 	root.set_meta("housing", {"building": b.id})
 	var ps := PackedScene.new()
 	ps.pack(root)

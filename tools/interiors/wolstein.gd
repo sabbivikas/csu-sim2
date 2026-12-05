@@ -16,10 +16,9 @@ extends SceneTree
 ## west end over the upper tier, a maple court with green lanes and apron, no centre-hung board (scoreboards in the
 ## upper NE and SE corners, boards hung in front of the curtain), open black roof trusses with catwalks, a white
 ## fascia round the floor. The court is shown bare: a ceremony floor covering is not in the photos.
-## Meta on the root (scripts/world/interiors.gd contract): zones (one, open false: the outdoors is hidden inside),
-## entrances [] (you enter through scripts/features/graduation.gd's door prompt: the exterior shell has no baked
-## doorway), plus "graduation" {frame, spawn, exit, stage: [up_bottom, up_top, podium, down_top, down_bottom],
+## polish: streamed zones for the bowl and walk-in event concourse, the exterior door, and "graduation" {frame, spawn, exit, stage: [up_bottom, up_top, podium, down_top, down_bottom],
 ## grad_seats [[x,y,z,fx,fz]], crowd_seats [[x,y,z,fx,fz]], board} for scripts/features/graduation.gd.
+const ArenaEntry := preload("res://tools/polish/arena_entry.gd") # polish
 const Kit := preload("res://tools/interiors/kit.gd")
 const ID := "in_WC_arena"
 const O := Vector2(-152.5, 361.0)                  # bowl centre (world x, z)
@@ -57,6 +56,7 @@ var V: Vector2
 var K: Kit
 var FR: Transform3D
 var poly: PackedVector2Array      # bowl outline (local)
+var event_entry := {} # polish
 var grad_seats := []
 var crowd_seats := []
 
@@ -137,6 +137,7 @@ func _outline() -> void:
 		if fits:
 			break
 		s -= 0.03
+	event_entry = ArenaEntry.build(self, foot) # polish: a walk-in vestibule continuous with the event floor.
 	print("  bowl scale %.2f (footprint points %d)" % [s, foot.size()])
 
 
@@ -145,7 +146,10 @@ func _shell() -> void:
 	K.flooring(wp, 0.0, "terrazzo", C_CONC)
 	K.ceiling(wp, ROOF, "plain", C_CEIL)
 	for i in wp.size():
-		K.wall(wp[i], wp[(i + 1) % wp.size()], 0.0, ROOF, C_WALL, [], true, Kit.FINISH.block)
+		var openings := []
+		if i == 6: # polish: the west wall runs towards decreasing b.
+			openings.append(Kit.opening(poly[6].y - ArenaEntry.AISLE, 2.0 * ArenaEntry.HALF, 0.0, ArenaEntry.HEIGHT))
+		K.wall(wp[i], wp[(i + 1) % wp.size()], 0.0, ROOF, C_WALL, openings, true, Kit.FINISH.block)
 	# Light rigs: glowing bars hung under the trusses (the arena's lights; positions approximate).
 	for a in [-30.0, -15.0, 0.0, 15.0, 30.0]:
 		K.box(F(a, ROOF - 3.4, 0.0, 1, 0), Vector3(-28, -0.15, -0.5), Vector3(28, 0.15, 0.5), 0xfff6e0, 1.0, 2.2)
@@ -222,11 +226,12 @@ func _stage() -> void:
 	for gb in [[-11.0, -8.6, -6.2, -3.8], [3.8, 6.2, 8.6, 11.0]]:
 		for bb in gb:
 			var f := F(ba + 0.8, h, bb, 1, 0)
-			K.k.add_cyl(W3(ba + 0.8, h, bb), W3(ba + 0.8, h + 4.2, bb), 0.025, 0.025, 0xc8b070, 6)
-			K.box(f, Vector3(-0.42, h + 1.7, 0.03), Vector3(0.42, h + 3.9, 0.05), C_BANNER)
+			K.box(f, Vector3(-0.025, 0, -0.025), Vector3(0.025, 4.2, 0.025), 0xc8b070) # polish: supported by the stage
+			K.box(f, Vector3(-0.42, 1.7, 0.018), Vector3(0.42, 3.9, 0.05), C_BANNER)
 	for fb in [[-1.6, 0xb8202a], [-0.55, 0xc8202a], [0.55, 0x1a3a7a], [1.6, C_BANNER]]:
-		K.k.add_cyl(W3(ba + 1.0, h, fb[0]), W3(ba + 1.0, h + 4.0, fb[0]), 0.025, 0.025, 0xc8b070, 6)
-		K.box(F(ba + 1.0, h, fb[0] + 0.45, 0, 1), Vector3(-0.02, h + 2.9, -0.45), Vector3(0.02, h + 3.9, 0.45), fb[1])
+		var pole := F(ba + 1.0, h, fb[0], 0, 1)
+		K.box(pole, Vector3(-0.025, 0, -0.025), Vector3(0.025, 4, 0.025), 0xc8b070) # polish
+		K.box(pole, Vector3(-0.02, 2.9, 0), Vector3(0.02, 3.9, 0.9), fb[1])
 	# The LED screen hung centred above the stage: teal side panels round a dark centre (plain text only).
 	var sf := F(ba + 0.5, 0, 0.0, 1, 0)
 	K.box(sf, Vector3(-9.0, 9.0, -0.3), Vector3(9.0, 14.2, 0.0), 0x0a0a0a)
@@ -311,10 +316,15 @@ func _tiers() -> void:
 func _curtain() -> void:
 	var half := FLOOR_B + 1.5 + 2.0 * ROWS * STEP_D + RING
 	var f := F(CURTAIN_A, 0, 0, 1, 0)
-	K.box(f, Vector3(-half, 0.0, -0.08), Vector3(half, ROOF - 0.5, 0.0), C_CURTAIN, 1.0, 0.0, true)
+	# polish: this frame's x points toward -b. A gap in the curtain leads beside the stage.
+	var opening := -ArenaEntry.AISLE
+	K.box(f, Vector3(-half, 0.0, -0.08), Vector3(opening - ArenaEntry.HALF, ROOF - 0.5, 0.0), C_CURTAIN, 1.0, 0.0, true)
+	K.box(f, Vector3(opening + ArenaEntry.HALF, 0.0, -0.08), Vector3(half, ROOF - 0.5, 0.0), C_CURTAIN, 1.0, 0.0, true)
+	K.box(f, Vector3(opening - ArenaEntry.HALF, ArenaEntry.HEIGHT, -0.08), Vector3(opening + ArenaEntry.HALF, ROOF - 0.5, 0.0), C_CURTAIN)
 	var x := -half + 0.6
 	while x < half:                                  # folds
-		K.box(f, Vector3(x - 0.12, 0.0, 0.0), Vector3(x + 0.12, ROOF - 0.5, 0.08), 0x16301f)
+		if absf(x - opening) > ArenaEntry.HALF + 0.12:
+			K.box(f, Vector3(x - 0.12, 0.0, 0.0), Vector3(x + 0.12, ROOF - 0.5, 0.08), 0x16301f)
 		x += 1.6
 
 
@@ -380,8 +390,8 @@ func _save() -> Dictionary:
 	K.attach(root)
 	var wp := WP(poly)
 	var zone_text := "Wolstein Center arena, set for commencement (Fall Commencement here on 12 Dec 2026: Cleveland 19, 14 Aug 2026). The building and its use for CSU's ceremonies: verified (CSU commencement page, viewed 4 Dec 2026). From photos (research/interiors-photos-2026-12-04.md WC-1, a May 2023 commencement on Google Maps; WC-2, Stadium Journey, 2021-24): dark slate-green seats in two separated tiers, a maple court with green lanes, no centre-hung board (scoreboards in the upper NE and SE corners), open black roof trusses with catwalks, a white fascia round the floor. The ceremony set from CSU's own photos of the 13 Dec 2025 commencement (Flickr, WC-5..WC-8): the stage across the WEST end in front of the dark green curtain (floor to roof), about 1.2 m high with a black skirt, stair units at both ends, a back row of chairs, green banners on poles, flags, oak lecterns, poinsettias along the front, an LED screen with teal side panels hung above; graduates in rows on a dark grey floor covering facing it, families in the tiers on the other three sides. Still approximate: the bowl's shape and size (no floor plan), the row counts, the compass end (worked out from the curtain and the NE/SE scoreboards, not a seating chart), banner, flag and screen text (plain, no logos or seals)."
-	root.set_meta("zones", [{"poly": wp, "y0": -0.5, "y1": ROOF + 1.0, "text": zone_text, "open": false}])
-	root.set_meta("entrances", [])
+	root.set_meta("zones", [{"poly": wp, "y0": -0.5, "y1": ROOF + 1.0, "text": zone_text, "open": false}, event_entry.zone]) # polish
+	root.set_meta("entrances", [event_entry.entrance]) # polish
 	root.set_meta("doors", [])
 	root.set_meta("rooms", [{"num": "WC Arena", "name": "Wolstein Center arena", "building": "WC", "poly": wp, "y0": -0.5, "y1": ROOF, "seats": grad_seats.size() + crowd_seats.size(), "kind": "arena"}])
 	var a0: float = STAGE[0]                         # the stage's front edge (it faces +a, east)

@@ -226,7 +226,8 @@ func _update_prompt() -> void:
 		if interior_prompt and not it.prompt.disabled:
 			t = "Use"
 		touch.set_use_text(t if t != "" else "·")
-		touch.visible = not (_avatar and _avatar.has_method("is_editor_open") and _avatar.is_editor_open())
+		# polish: keep modal and map touches with their own controls.
+		touch.visible = not player.frozen and main.get_meta("ui_modals_open", []).is_empty() and not (_avatar and _avatar.has_method("is_editor_open") and _avatar.is_editor_open())
 		return
 	var text := ""
 	if pr[1] != "" and not interior_prompt:

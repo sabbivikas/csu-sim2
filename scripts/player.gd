@@ -87,6 +87,9 @@ var _pivot: Node3D
 var _portrait := false
 var _base_fov := 70.0
 var _cam_dist := CAM_DIST
+var _boom_pitch := -0.25
+var _look_pitch := -0.25
+var _arm_started := false # polish: ease the return from an obstruction
 var _air_jumps := 0
 var _toy_cool := 0.0
 var _wr_t := 0.0
@@ -113,6 +116,7 @@ var _safe_t := 0.0
 var _end_pos := Vector3.INF     # where the last physics frame left the player (a jump from it means placed)
 var _safe_before := Vector3.INF # the last floor before the latest placement
 var _placed := Vector3.INF      # where the latest placement put the player
+var _camera_probe := PhysicsShapeQueryParameters3D.new() # polish: anticipate a corner before the boom reaches it.
 var _ray := PhysicsRayQueryParameters3D.new()
 var _col := KinematicCollision3D.new()
 
@@ -138,6 +142,8 @@ func _ready() -> void:
 	var probe := SphereShape3D.new()
 	probe.radius = 0.25
 	arm.shape = probe
+	_camera_probe.shape = probe
+	_camera_probe.exclude = [get_rid()]
 	arm.add_excluded_object(get_rid())
 	collision_layer = 2                # the player's own layer (nothing else needs to hit it)
 	collision_mask = MASK              # one collision world: outdoors, interiors, loose things, people, stair ramps
@@ -719,7 +725,17 @@ func _ledge_ahead() -> float:
 # ---- camera ---------------------------------------------------------------------------------------------------
 
 func _camera(dt: float) -> void:
-	_pivot.rotation = Vector3(pitch, yaw, 0)
+	# polish: coalesce high frequency touch deltas before moving the rendered view.
+	# Indoors the eye travels horizontally behind the head. A sloped boom hits
+	# stair soffits and lifts the eye abruptly when it clears each tread.
+	_look_pitch = lerpf(_look_pitch, pitch, 1.0 - exp(-24.0 * dt)) if touch_ui and _arm_started else pitch
+	_boom_pitch = lerpf(_boom_pitch, 0.0 if indoor else _look_pitch, 1.0 - exp(-12.0 * dt))
+	var target := Quaternion.from_euler(Vector3(_boom_pitch, yaw, 0))
+	if touch_ui and _arm_started:
+		_pivot.quaternion = _pivot.quaternion.slerp(target, 1.0 - exp(-24.0 * dt))
+	else:
+		_pivot.quaternion = target
+	cam.rotation.x = _look_pitch - _pivot.rotation.x
 	# The camera's height follows the body smoothly: a step-up or a landing moves the body at once, the view eases
 	# after it (never more than 0.35 m behind; a teleport snaps).
 	var gy := global_position.y
@@ -739,7 +755,12 @@ func _camera(dt: float) -> void:
 		if indoor:
 			want = minf(want, CAM_DIST_INDOOR)
 		_cam_dist += (want - _cam_dist) * minf(1.0, dt * 4.0)
-		arm.spring_length = _cam_dist
+		# Last tick's collision distance is the starting point when a wall clears.
+		# SpringArm still performs its sphere sweep before drawing this tick.
+		var previous := minf(arm.spring_length, arm.get_hit_length())
+		arm.spring_length = lerpf(previous, _cam_dist, 1.0 - exp(-5.5 * dt)) if _arm_started and previous < _cam_dist else _cam_dist
+		if indoor and _arm_started:
+			arm.spring_length = minf(arm.spring_length, previous + 1.8 * dt)
 		# Over the shoulder, but never from inside a wall: shorten the offset to what is clear.
 		var sh := SHOULDER * shoulder * (0.7 if indoor else 1.0)
 		var c := _pivot.global_position
@@ -748,6 +769,18 @@ func _camera(dt: float) -> void:
 		if not hit.is_empty():
 			sh = signf(sh) * maxf(0.0, c.distance_to(Vector3(hit.position)) - 0.3)
 		arm.position = Vector3(sh, 0, 0)
+		if indoor and velocity.length_squared() > 0.04:
+			# Sweep the next part of the walking path, giving the boom time to
+			# retract before a doorway jamb crosses the line of sight.
+			var stride := velocity.limit_length(6.5) * 0.20
+			_camera_probe.transform = Transform3D(Basis.IDENTITY, arm.global_position + stride)
+			_camera_probe.motion = arm.global_basis.z * _cam_dist
+			_camera_probe.collision_mask = arm.collision_mask
+			var sweep := get_world_3d().direct_space_state.cast_motion(_camera_probe)
+			var ahead := maxf(0, sweep[0] * _cam_dist - arm.margin)
+			if sweep[0] < 1 and ahead < arm.spring_length:
+				arm.spring_length = lerpf(previous, ahead, 1 - exp(-16 * dt))
+	_arm_started = true
 	cam.near = 0.1 if (indoor or first_person) else 0.25
 	var fov := _base_fov + (minf(7.0, (speed - 5.0) * 1.2) if speed > 5.0 else 0.0)     # widen a little at speed
 	if absf(fov - cam.fov) > 0.05:

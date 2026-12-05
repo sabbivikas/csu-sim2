@@ -47,7 +47,7 @@ func build(layer: CanvasLayer, s: Node, scale: float) -> void:
 	# HUD), which it used to cover; its text wraps instead.
 	var vp := get_viewport().get_visible_rect().size
 	pw_ = 300 * scale
-	if vp.y > vp.x:
+	if vp.y > vp.x and not preload("res://scripts/ui/common.gd").is_phone(s.main): # polish: mobile uses CSS-point controls.
 		pw_ = minf(pw_, vp.x - 248 * scale - 12 - 12 - 12)
 
 	panel = PanelContainer.new()
@@ -65,7 +65,21 @@ func build(layer: CanvasLayer, s: Node, scale: float) -> void:
 	add_child(panel)
 	box = VBoxContainer.new()
 	box.add_theme_constant_override("separation", int(3 * scale))
-	panel.add_child(box)
+	if preload("res://scripts/ui/common.gd").is_phone(school.main): # polish
+		var scroll := ScrollContainer.new()
+		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		panel.add_child(scroll)
+		scroll.add_child(box)
+		box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var fit := func():
+			var screen := get_viewport().get_visible_rect().size
+			panel.custom_minimum_size = Vector2(minf(320 * scale, screen.x - 24), minf(420 * scale, screen.y - 72))
+			panel.position = Vector2(12, 60 * scale)
+			panel.size = panel.custom_minimum_size
+		get_viewport().size_changed.connect(fit)
+		fit.call()
+	else:
+		panel.add_child(box)
 
 	toast_box = PanelContainer.new()
 	var tb := StyleBoxFlat.new()
@@ -195,7 +209,21 @@ func show_view(v: Dictionary) -> void:
 	_sig = sig
 	panel.visible = not v.hidden
 	mini.visible = v.hidden
-	mini.text = v.mini
+	# polish: the housing hint expands in place with a single tap.
+	if preload("res://scripts/ui/common.gd").is_phone(school.main):
+		var locked: bool = v.get("housing_locked", false)
+		mini.text = "Classes"
+		if not v.hidden:
+			mini.text = "Classes\nFind housing first" if locked else "Close classes"
+		mini.custom_minimum_size = Vector2(0, 44 * scale_)
+		mini.reset_size()
+		mini.position.y = 64 * scale_ if v.hidden or locked else 10 * scale_
+		mini.show()
+		if locked:
+			panel.hide()
+			return
+	else:
+		mini.text = v.mini
 	if v.hidden:
 		return
 	panel.call_deferred("reset_size")

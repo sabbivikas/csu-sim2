@@ -85,9 +85,17 @@ func _tick(p: Vector3) -> void:
 			var n = _chunks[id]          # untyped: a freed chunk must reach the is_instance_valid check
 			if not is_instance_valid(n) or not n.has_meta("shell_box"):
 				continue
-			if _in_garage(n, p):
+			var on_deck := _in_garage(n, p)
+			if main.streamer.phone:
+				preload("res://scripts/polish/mobile_decks.gd").update(n, p.y, on_deck) # polish
+			if on_deck:
 				_shell = n.get_meta("shell_box")
 				break
+	if was and _shell.is_empty() and main.streamer.phone:
+		for id in _chunks:
+			var garage = _chunks[id]
+			if is_instance_valid(garage) and garage.has_meta("garage"):
+				preload("res://scripts/polish/mobile_decks.gd").update(garage, p.y, false) # polish
 	if was and _shell.is_empty():
 		RenderingServer.global_shader_parameter_set("look_portal_yc", Vector3.ZERO)
 	# Library floors.

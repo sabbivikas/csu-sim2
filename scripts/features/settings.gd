@@ -17,7 +17,7 @@ extends Node
 ##   key_label(id) -> String                    "W", "L Shift"...
 ##   open(status := "") / close() / is_open()
 ## Quality: presets apply 3D resolution scale, sun shadows, grass, far trees and mesh LOD; Auto starts at High
-## (Medium on phones) and lowers / raises the 3D resolution scale by measured frame time, as the old game did with
+## (Low on phones) and lowers / raises the 3D resolution scale by measured frame time, as the old game did with
 ## its pixel cap. Automatic scaling is off in test and bench runs so measurements stay comparable.
 
 signal changed(key: String)
@@ -156,7 +156,7 @@ func setup(m: Node) -> void:
 	main = m
 	var sun: DirectionalLight3D = main.sky.sun
 	_sun_orig = {"on": sun.shadow_enabled, "mode": sun.directional_shadow_mode, "dist": sun.directional_shadow_max_distance}
-	_auto_ok = not C.test_run(main)
+	_auto_ok = not C.test_run(main) or main._args.has("polish-qa") # polish: profile the adaptive player settings on loopback.
 	_build_panel()
 	_fps = C.label("", 12 * main._hud_scale, C.DIM)
 	_fps.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
@@ -193,15 +193,23 @@ func _apply(key: String) -> void:
 
 func _apply_quality() -> void:
 	var q: String = values.quality
-	var base := q if PRESETS.has(q) else ("medium" if C.is_phone(main) else "high")
+	var base := q if PRESETS.has(q) else ("low" if C.is_phone(main) else "high") # polish: Auto on touch
 	var p: Dictionary = PRESETS[base]
 	_scale_cap = p.scale
+	# polish: budget the high-DPI 3D buffer separately from crisp touch text.
+	# Limit the initial 3D target to 0.46 megapixels on a Retina canvas.
+	if q == "auto" and OS.has_feature("web") and C.is_phone(main):
+		var pixels := DisplayServer.window_get_size()
+		var area := float(pixels.x) * pixels.y
+		_scale_cap = minf(_scale_cap, sqrt(460800.0 / maxf(1,area)))
 	if q != _last_quality or _scale > _scale_cap:
 		_scale = _scale_cap        # a new choice starts at full sharpness; Auto then adapts
 	_last_quality = q
 	var vp := main.get_viewport()
 	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
 	vp.scaling_3d_scale = _scale
+	if OS.has_feature("web") and C.is_phone(main):
+		vp.msaa_3d = Viewport.MSAA_DISABLED if q in ["low","auto"] else Viewport.MSAA_2X # polish: avoid multisampled tile resolve.
 	vp.mesh_lod_threshold = p.lod
 	var sun: DirectionalLight3D = main.sky.sun
 	sun.shadow_enabled = _sun_orig.on and p.shadows > 0
@@ -218,7 +226,7 @@ func _apply_quality() -> void:
 
 
 func _quality_chunk(n: Node) -> void:
-	var base: String = values.quality if PRESETS.has(values.quality) else ("medium" if C.is_phone(main) else "high")
+	var base: String = values.quality if PRESETS.has(values.quality) else ("low" if C.is_phone(main) else "high") # polish: Auto on touch
 	var p: Dictionary = PRESETS[base]
 	for g in n.find_children("flora_grass*", "MultiMeshInstance3D", true, false):
 		_hide(g, not p.grass)
@@ -283,9 +291,14 @@ func _process(delta: float) -> void:
 		_fps.text = "%d fps · %.1f ms" % [roundi(1000.0 / ms), ms]
 	if values.quality == "auto" and _auto_ok and main._playable_ms >= 0:
 		_slow = _slow + 1 if ms > 21.0 else 0
-		_fast = _fast + 1 if ms < 13.0 else 0
-		if _slow >= 4 and _scale > 0.55:            # two slow seconds: soften
-			_scale = maxf(0.55, _scale * 0.894)
+		_fast = _fast + 1 if ms < (18.0 if main.streamer.phone else 13.0) else 0
+		# polish: Retina screens can start under 0.55. Give Auto room to reduce
+		# the actual 3D framebuffer while leaving the touch HUD at native resolution.
+		var mobile: bool = main.streamer.phone
+		var floor_scale := minf(0.55, _scale_cap * 0.55) if mobile else 0.55
+		var overloaded := mobile and ms > 35.0
+		if _slow >= (2 if overloaded else 4) and _scale > floor_scale:
+			_scale = maxf(floor_scale, _scale * (0.78 if overloaded else 0.894))
 			_slow = 0
 			main.get_viewport().scaling_3d_scale = _scale
 		elif _fast >= 10 and _scale < _scale_cap:
@@ -390,11 +403,16 @@ func _build_panel() -> void:
 	_panel.offset_bottom = minf(vp.y - 40, 640 * s)
 	_panel.visible = false
 	_layer.add_child(_panel)
+	if C.is_phone(main): # polish: refit even when Safari changes its toolbar height.
+		main.get_viewport().size_changed.connect(func():
+			var screen: Vector2 = main.get_viewport().get_visible_rect().size
+			_panel.offset_left = -minf(420 * s, screen.x - 36) - 18
+			_panel.offset_bottom = minf(screen.y - 18, 640 * s))
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", int(8 * s))
 	_panel.add_child(box)
 	box.add_child(C.label("Settings", 22 * s))
-	var tabs := HBoxContainer.new()
+	var tabs := HFlowContainer.new() # polish: wrap when a phone rotates
 	tabs.add_theme_constant_override("separation", int(14 * s))
 	box.add_child(tabs)
 	var rule := ColorRect.new()

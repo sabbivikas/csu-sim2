@@ -122,6 +122,7 @@ func _init() -> void:
 	f.store_string(JSON.stringify({"about": "Off-campus restaurant interiors for jobs (tools/interiors/restaurants.gd). spots: job id -> counter (world x, y, z) where the shift task is done.",
 		"chunks": entries, "spots": spots, "views": views}, "\t"))
 	f.close()
+	preload("res://tools/polish/restaurant_rooms.gd").bake() # polish: independent street dining rooms.
 	print("restaurants: %d chunks in %d ms" % [entries.size(), Time.get_ticks_msec() - t0])
 	quit()
 
@@ -721,6 +722,7 @@ func _build(j: Dictionary, rings: Array, spots: Dictionary, views: Dictionary) -
 		else:
 			bx(-0.6, 0.6, H - 0.03, H - 0.01, lz - 0.3, lz + 0.3, 0xffffff, false, 1.0, 1.6)
 	K.place("bin", Transform3D(Basis(), Vector3(x1 - 0.4, 0, (zf + 0.5 if lay != "carryout" else zc - 0.7) if not st.get("cooler_window", false) else zf + 2.6)))
+	preload("res://tools/polish/restaurant_counter_details.gd").add(P, id, W * 0.5, zc, zp) # polish: photo details.
 	var pname := str(j.place)
 	var ztxt := ""
 	if st.has("seen"):
@@ -736,5 +738,6 @@ func _build(j: Dictionary, rings: Array, spots: Dictionary, views: Dictionary) -
 	views[id] = [snappedf(ce.x, 0.01), 1.75, snappedf(ce.z, 0.01), snappedf(tg.x, 0.01), 1.2, snappedf(tg.z, 0.01)]
 	var path := "res://world/chunks/in_R_%s.scn" % id
 	var e: Dictionary = P.save("in_R_" + id, path, {"job": id, "osm": int(ne[0])}, 12.0)
+	K.k.on_round = Callable() # polish: release the furniture recorder after saving this room.
 	print("  %s: building %d, room %.1f x %.1f m, edge %.1f m" % [id, int(ne[0]), W, D, el])
 	return e

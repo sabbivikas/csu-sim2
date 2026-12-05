@@ -2,6 +2,9 @@
 // durable separately from the last 50 ledger entries; a reconnect can replay it after eating.
 import { FOOD_CATALOG_VERSION, FOOD_VENUES } from './gen/food.js';
 
+// polish: indoor tills supplement the existing pickup windows for the same menu.
+import diningRooms from '../../world/manifest_parts/polish_restaurants.json' with { type: 'json' };
+
 const fail = (error) => ({ ok: false, error });
 export const POSITION_MAX_AGE_MS = 10000;
 const localClock = new Intl.DateTimeFormat('en-US', {
@@ -30,8 +33,12 @@ export function serving(hours, mealPeriod, nowMs) {
   return periods.length === 0 || periods.some(days => contains(days?.[today.getUTCDay()], minute) || contains(days?.[yesterday.getUTCDay()], minute + 1440));
 }
 
-function atCounter(pos, venue, nowMs) {
+function atCounter(pos, venue, nowMs, name) {
   if (!pos || nowMs < pos.at || nowMs - pos.at > POSITION_MAX_AGE_MS) return false;
+  return nearTill(pos, venue) || (Object.hasOwn(diningRooms.counters, name) && nearTill(pos, diningRooms.counters[name]));
+}
+
+function nearTill(pos, venue) {
   const [cx, cy, cz] = venue.counter;
   const [nx, ny, nz] = venue.normal;
   const dx = pos.x - cx, dy = pos.y - cy, dz = pos.z - cz;
@@ -68,7 +75,7 @@ export async function runFood(db, pid, action, p, getPosition, clock = Date.now)
       const venue = FOOD_VENUES[p.venue];
       if (!Object.hasOwn(venue.items, p.item)) return fail('item unavailable');
       const item = venue.items[p.item];
-      if (!atCounter(getPosition(), venue, nowMs)) return fail('move to the counter');
+      if (!atCounter(getPosition(), venue, nowMs, p.venue)) return fail('move to the counter');
       if (!serving(venue.hours, item.period, nowMs)) return fail('not serving');
       if (meal && Object.keys(meal).length) return fail('finish your meal first');
       cents = item.cents;

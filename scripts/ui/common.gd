@@ -138,6 +138,19 @@ static func modal(main: Node, panel: Control) -> void:
 			sb = sb.duplicate()
 			sb.bg_color.a = maxf(sb.bg_color.a, 0.94)
 			panel.add_theme_stylebox_override("panel", sb)
+	# polish: keep scrollable dialogs within the visible screen on rotation.
+	if is_phone(main) and panel is PanelContainer and panel.get_child_count() == 1 and panel.get_child(0) is ScrollContainer:
+		var scroll: ScrollContainer = panel.get_child(0)
+		var preferred := panel.custom_minimum_size.max(scroll.custom_minimum_size + Vector2(36, 26))
+		if preferred.x > 80 and preferred.y > 80:
+			scroll.custom_minimum_size = Vector2.ZERO
+			var fit := func():
+				var vp: Vector2 = main.get_viewport().get_visible_rect().size
+				panel.custom_minimum_size = preferred.min(vp - Vector2(16,16))
+				panel.size = panel.custom_minimum_size
+				panel.position = (vp - panel.size) * 0.5
+			main.get_viewport().size_changed.connect(fit)
+			fit.call()
 	var open: Array = main.get_meta("ui_modals_open", [])
 	main.set_meta("ui_modals_open", open)
 	panel.visibility_changed.connect(func():

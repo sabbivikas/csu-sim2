@@ -6,6 +6,7 @@ const Availability = preload("res://scripts/food/availability.gd")
 const Display = preload("res://scripts/food/displays.gd")
 const Barrio = preload("res://scripts/food/barrio.gd")
 const Props = preload("res://scripts/food/props.gd")
+const Shift := preload("res://scripts/polish/counter_shift.gd") # polish
 const UI = preload("res://scripts/ui/common.gd")
 var main: Node
 var economy: Node
@@ -33,6 +34,8 @@ var swipe_cents := 1100
 var previous_mouse := Input.MOUSE_MODE_VISIBLE
 var carried: MeshInstance3D
 var carried_kind := ""
+var visible_order_id := "" # polish: restored receipts already belong to the player.
+var preparing_until := 0 # polish: visual handoff after the authoritative purchase.
 
 func setup(m: Node) -> void:
 	main = m
@@ -79,7 +82,9 @@ func _process(dt: float) -> void:
 		var chunk: String = a[2]
 		var parent: Node3D = main if chunk == "" else main.streamer.loaded.get(chunk)
 		var exists := is_instance_valid(displays.get(venue))
-		if parent == null or distance > 42.0:
+		# polish: from upper floors the distant counter models sit behind opaque slabs.
+		var range_limit := 24.0 if main.streamer.phone and main.interiors.inside else 42.0
+		if parent == null or distance > range_limit:
 			if exists:
 				displays[venue].queue_free()
 			if displays.has(venue):
@@ -105,6 +110,24 @@ func _process(dt: float) -> void:
 				guests[venue] = preload("res://scripts/food/pickup_guest.gd").make(displays[venue], venue, Catalog.items(venue))
 			elif serving and chunk.begins_with("in_R_"):
 				guests[venue] = preload("res://scripts/food/table_guest.gd").at_counter(parent,venue,Catalog.items(venue))
+		if is_instance_valid(displays.get(venue)):
+			# polish: counter heights vary (Subway's guard stands above its worktop).
+			var floor_y := 4.6 if chunk == "in_SC_hall" and a[0].y > 4 else 0.0
+			var room: Node3D
+			if a[3] and distance <= 14:
+				for loaded in main.streamer.loaded.values():
+					if loaded.get_meta("food_venue", "") == venue:
+						room = loaded
+						break
+			Shift.nearby(displays[venue], venue, distance, floor_y - a[0].y, room)
+			if room:
+				var indoor_till := preload("res://scripts/polish/dining_counter.gd").update(room, venue, station_period)
+				var inside_delta: Vector3 = pos - indoor_till[0]
+				var inside_distance := Vector2(inside_delta.x,inside_delta.z).length()
+				if inside_distance < 3.4 and inside_delta.dot(indoor_till[1]) >= -0.45:
+					a = indoor_till
+					delta = inside_delta
+					distance = inside_distance
 		if is_instance_valid(guests.get(venue)):
 			var active := distance <= 14.0 and parent.is_visible_in_tree() and serving
 			guests[venue].visible = active
@@ -116,9 +139,11 @@ func _process(dt: float) -> void:
 		best = distance
 	var held := meal()
 	button.visible = not nearby.is_empty() or not held.is_empty()
-	button.disabled = _busy() or bite_time > 0
+	var preparing := Time.get_ticks_msec() < preparing_until and not held.is_empty() # polish
+	button.disabled = _busy() or bite_time > 0 or preparing
 	button.text = ("Drink" if Catalog.Signatures.category(held.get("shape","")) in ["drink","coffee","cup"] else "Eat") if not held.is_empty() else "Menu"
-	_update_prop(held)
+	if preparing: button.text = "Preparing…"
+	_update_prop({} if preparing else held)
 	if panel.visible and browsing != nearby:
 		panel.hide()
 
@@ -217,6 +242,7 @@ func _start_online(action: String, params: Dictionary) -> void:
 	if not journal.begin(action, params, meal() if action == "food.eat" else {}):
 		_notice("Could not save a new order. Checking for an earlier order.")
 		return
+	visible_order_id = str(journal.order.params.order_id)
 	_send_order()
 
 func _send_order() -> void:
@@ -247,7 +273,7 @@ func _notice(text: String) -> void:
 	get_tree().create_timer(2.5).timeout.connect(message.hide)
 
 func _interact() -> void:
-	if _busy() or bite_time > 0: return
+	if _busy() or bite_time > 0 or Time.get_ticks_msec() < preparing_until: return
 	if not meal().is_empty():
 		var food := meal()
 		bite_shape = food.shape
@@ -324,16 +350,28 @@ func _result(action: String, ok: bool, err: String, _state: Dictionary) -> void:
 			_notice("Checking your food order…")
 			return
 		var item_name := str(journal.order.params.get("item", "meal"))
+		if ok and action == "food.buy" and visible_order_id == str(journal.order.params.order_id):
+			_prepare_meal(journal.order.params.get("venue", ""), meal()) # polish
+		visible_order_id = ""
 		journal.complete()
 		retry_at = 0
 		retry_delay = 1000
 		if ok and action == "food.eat": bite_time = 1.8
-		_notice(("Enjoy your meal" if action == "food.eat" else "Picked up " + item_name) if ok else err)
+		_notice(("Enjoy your meal" if action == "food.eat" else "Preparing " + item_name if Time.get_ticks_msec() < preparing_until else "Picked up " + item_name) if ok else err)
 		return
 	if ok and action == "jobs.buy_food" and economy.net.acct_id == legacy_owner: swipe_meal = ordered.duplicate()
+	if ok and action in ["food.buy", "jobs.buy_food"]: _prepare_meal(ordered.get("venue",""), ordered) # polish
 	if ok and action == "food.eat": bite_time = 1.8
-	_notice(("Enjoy your meal" if action == "food.eat" else "Picked up %s" % ordered.get("name","meal")) if ok else err)
+	_notice(("Enjoy your meal" if action == "food.eat" else ("Preparing " if Time.get_ticks_msec() < preparing_until else "Picked up ") + str(ordered.get("name","meal"))) if ok else err)
 	ordered.clear()
+
+# polish: animate only a confirmed order and keep a replay away from a different venue.
+func _prepare_meal(venue: String, item: Dictionary) -> void:
+	if not is_instance_valid(displays.get(venue)): return
+	var shift = displays[venue].get_node_or_null("Shift")
+	if shift and venue == nearby:
+		shift.prepare(item.get("shape","plate"))
+		preparing_until = Time.get_ticks_msec() + 3300
 
 func _closed() -> void:
 	UI.hold(main,"food",false)

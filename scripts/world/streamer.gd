@@ -36,6 +36,7 @@ const MAX_FETCH_START := 10   # before play starts: what the player waits for co
 var outdoor_visible := true   # interiors.gd hides the outdoor world in rooms with no view out
 ## Inside an open zone (atrium, garage deck) the outdoors is drawn only this close (m, chunk edge to the player);
 ## 0 = no limit. The whole city plus sun shadows behind glass cost 600-1,050 draw calls (docs/perf/interiors-fps-2026-12-04.md).
+var mobile_landmark_backdrop := false # polish: simple campus silhouettes through open indoor spaces.
 var outdoor_limit := 0.0
 var _limit_at := Vector3.ZERO
 var starting := true
@@ -92,7 +93,7 @@ func _process(_delta: float) -> void:
 	var sw_lm := load_radius + landmark_bonus - 50.0
 	if outdoor_limit > 0.0:
 		sw = minf(sw, outdoor_limit - 60.0)
-		sw_lm = minf(sw_lm, outdoor_limit - 60.0)
+		sw_lm = -10000.0 if mobile_landmark_backdrop else minf(sw_lm, outdoor_limit - 60.0) # polish: the far mesh supplies landmark silhouettes through windows.
 	RenderingServer.global_shader_parameter_set("look_far_switch", sw)
 	RenderingServer.global_shader_parameter_set("look_far_switch_lm", sw_lm)
 	var t := Time.get_ticks_usec()
@@ -135,6 +136,7 @@ func _cull_trees() -> void:
 			if _trees.is_empty():
 				return
 			continue
+		if not e[0].is_visible_in_tree(): continue # polish: a hidden window-view tree needs no buffer upload.
 		if e[5].distance_squared_to(f) < 4.0:
 			continue
 		e[5] = f
@@ -274,6 +276,7 @@ static func _identity_buffer(n: int) -> PackedFloat32Array:
 
 func _plan(p: Vector3) -> void:
 	var want := []
+	var mobile_room := phone and not starting and (not outdoor_visible or outdoor_limit > 0)
 	for c in manifest.chunks:
 		if c.kind in skip_kinds:
 			continue
@@ -285,8 +288,14 @@ func _plan(p: Vector3) -> void:
 		var d := Vector2(c.cx - p.x, c.cz - p.z).length() - float(c.r)
 		if c.kind == "far":            # the far city (whole map, buildings only): always wanted, after what is near
 			d = load_radius - 1.0
-		if d < r:
+		# polish: while inside, prefetch the streets around the exit, then resume the
+		# full radius outside. Keep already loaded tiles until their normal unload radius.
+		var request_radius := minf(r, 110.0) if mobile_room and c.kind in ["tile","landmark"] else r
+		if d < request_radius:
 			want.append([d, c])
+		elif mobile_room and OS.has_feature("web") and _pending.get(c.id) == "load":
+			# A mounted pack has no request in flight. It can be instantiated on demand later.
+			_pending.erase(c.id)
 		elif d > r + 100.0 and loaded.has(c.id):
 			loaded[c.id].queue_free()
 			loaded.erase(c.id)
@@ -441,6 +450,8 @@ func _outdoor_vis(c: Dictionary) -> bool:
 		return true
 	if c.kind == "far":
 		return true
+	if mobile_landmark_backdrop and c.kind == "landmark": # polish: use the far mesh while inside a windowed room.
+		return false
 	return Vector2(float(c.cx) - _limit_at.x, float(c.cz) - _limit_at.z).length() - float(c.r) < outdoor_limit
 
 
