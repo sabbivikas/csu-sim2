@@ -4,6 +4,7 @@ extends SceneTree
 const Grip = preload("res://scripts/food/hand_attachment.gd")
 const Person = preload("res://scripts/people/person.gd")
 const Source = preload("res://tools/anim/retarget.gd")
+const Props := preload("res://scripts/food/props.gd")
 var failures := 0
 
 func check(ok: bool, description: String) -> void:
@@ -26,9 +27,9 @@ func run() -> void:
 	person.add_child(item)
 	var hand := Grip.new()
 	var sk := person.skeleton
-	var wrist := sk.find_bone("elbowR")
-	var left := sk.find_bone("elbowL")
-	var endpoint := Vector3(0,-0.30,-0.01)
+	var wrist := sk.find_bone("mixamorig_RightHand")
+	var left := sk.find_bone("mixamorig_LeftHand")
+	var endpoint := Grip.PALM
 	for anim in ["carry_tray", "eat", "drink", "sit_drink"]:
 		person.play(anim)
 		for frame in 8:
@@ -42,14 +43,15 @@ func run() -> void:
 			var midpoint := expected.lerp(sk.to_global(sk.get_bone_global_pose(left) * endpoint),0.5)
 			check((item.global_transform * Vector3(0,-0.01,0)).distance_to(midpoint) < 0.0001, "tray midpoint")
 			check(item.global_basis.y.is_equal_approx(Vector3.UP) and item.global_basis.get_scale().is_equal_approx(Vector3.ONE), "level metre-scale tray")
-	for pair in [["eat","bite"],["sit_drink","coffee"]]:
+	for pair in [["eat","bite","bite"],["eat","sandwich","b_original"],["sit_drink","coffee","b_latte"],["drink","drink","b_lemonade"]]:
+		item.mesh = Props.mesh(pair[2])
 		person.play(pair[0])
 		for i in 6:
 			person.follow_food(item,pair[1],0.8)
 			person._process(0.1)
 		person._food_hand.refresh()
-		var mouth := sk.to_global(sk.get_bone_global_pose(sk.find_bone("head")) * Vector3(0,0.05,-0.104))
-		var tip := Vector3(0,0.008,-0.102) if pair[0] == "eat" else Vector3(0,0.124,0.035)
+		var mouth := sk.to_global(sk.get_bone_global_pose(sk.find_bone("mixamorig_Head")) * (Grip.MOUTH - Grip.Rig.POS[Grip.Rig.HEAD]))
+		var tip := Grip.contact_point(item.mesh, pair[1])
 		check((item.global_transform * tip).distance_to(mouth) < 0.003, pair[0] + " reaches lips")
 	check(Grip._hand_name("RightHand","right") and Grip._hand_name("mixamorig6:RightHand","right"), "humanoid and namespaced hand names")
 	check(not Grip._hand_name("RightHandIndex1","right") and not Grip._hand_name("LeftHand","right"), "reject finger and opposite hand")
@@ -72,8 +74,8 @@ func test_source(path: String, hand: Grip, item: MeshInstance3D) -> void:
 	var clip := player.find_animation(src.anim)
 	player.play(clip)
 	hand.follow(sk,item,"bag",0)
-	var right := sk.find_bone(src.bone_map.get_skeleton_bone_name("RightHand"))
-	check(right >= 0 and hand.right == right, "select source hand through its real BoneMap")
+	var right: int = src.idx[Grip.Rig.R_HAND]
+	check(right >= 0 and hand.right == right, "select source hand through the Mixamo source mapping")
 	var first := item.global_position
 	for fraction in [0.12,0.32,0.58,0.82]:
 		player.seek(src.anim.length * fraction, true)

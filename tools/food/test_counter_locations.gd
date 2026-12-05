@@ -37,6 +37,7 @@ func _run() -> void:
 		printerr("World did not start")
 		quit(1)
 		return
+	var starting_balance: int = main.features.economy.money()
 	for venue in Catalog.Locations.ALL:
 		var anchor: Array = Catalog.Locations.ALL[venue]
 		var point: Vector3 = anchor[0] + anchor[1] * 1.40
@@ -83,7 +84,7 @@ func _run() -> void:
 		food.panel.hide()
 		print("Visited ", venue, " with ", choices.size(), " menu choices")
 	var balance: int = main.features.economy.money()
-	if balance != 200000: _error("tour", "reading menus changed the starting balance")
+	if balance != starting_balance: _error("tour", "reading menus changed the starting balance")
 	print("COUNTER LOCATIONS: %d venues, %d failures" % [Catalog.Locations.ALL.size(),failures])
 	quit(int(failures > 0))
 

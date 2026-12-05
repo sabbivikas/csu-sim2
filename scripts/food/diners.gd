@@ -6,8 +6,14 @@ const Crowd := preload("res://scripts/people/crowd_mm.gd")
 const Anim := preload("res://scripts/people/anim.gd")
 const Clips := preload("res://scripts/people/clips.gd")
 const HEIGHTS := [0.92, 1.0, 1.075]
-const HAND := Vector3(0.209, 0.86, -0.01)
+const Grip := preload("res://scripts/food/hand_attachment.gd")
+const Rig := preload("res://scripts/people/rig.gd")
+
+# Food uses whole frame blocks; round past the final partial emote block.
+static var _first_dining_row := Anim.BAKED.size() + ceili(float(Crowd.emote_rows()) / Crowd.FRAMES)
 const PLATE := Vector3(0.018, 0.742, -0.55)
+const CUP_RIM := Vector3(-0.02, 0.125, 0.026)
+const FORK_TIP := Vector3(0, 0.008, -0.102)
 const DRINK := Vector3(0.17, 0.742, -0.505)
 var _batches := {}
 var _poses := {}                 # atlas frame -> local prop transform
@@ -100,7 +106,7 @@ func _tables(crowd: Crowd, room: Dictionary, eye: Vector3) -> void:
 		if p.anim == "sit_eat" and distance <= HAND_RANGE_SQ:
 			var height := 1 if is_equal_approx(p.scale.y, 1.0) else (0 if p.scale.y < 1.0 else 2)
 			_hands.append({"person": p, "room": room, "seat": seat, "id": id,
-				"row": Anim.BAKED.size() + height * 2})
+				"row": _first_dining_row + height * 2})
 		else:
 			if p.anim == "sit_eat":
 				p.row = Anim.BAKED.find("sit_eat")
@@ -116,9 +122,19 @@ func _held(hand: Dictionary, dt: float) -> void:
 	p.prop = 0
 	var f := int((p.t + dt) * Crowd.FRAMES / Anim.LOOP) % Crowd.FRAMES
 	var key := int(p.row) * Crowd.FRAMES + f
+	if sip and p.get("rim_for") != p.food_drink:
+		var cup := Props.mesh(p.food_drink)
+		if not cup: return
+		p.cup_rim = Grip.contact_point(cup, "drink")
+		p.rim_for = p.food_drink
 	if p.get("grip_pose") != key or p.get("grip_body") != p.xf or p.get("grip_scale") != p.scale or p.get("grip_clips") != _with_clips:
 		var xf: Transform3D = _poses[key]
 		xf.origin *= p.scale
+		# Bodies vary in scale, but tableware stays in metres. At the lips align
+		# the actual cup rim (or straw) with the point baked into the body pose.
+		var reference := CUP_RIM if sip else FORK_TIP
+		var actual: Vector3 = p.cup_rim if sip else FORK_TIP
+		xf.origin += ((xf.basis * reference) * p.scale - xf.basis * actual) * _lift(f, sip)
 		p.grip_xf = p.xf * xf
 		p.grip_pose = key
 		p.grip_body = p.xf
@@ -142,9 +158,9 @@ func _carried(p: Dictionary, tray: bool, dt: float) -> void:
 	if not _grips.has(key):
 		var pose := Clips.new_pose()
 		Clips.baked_pose(p.row, key % Crowd.FRAMES, Crowd.FRAMES, pose)
-		var bones := Clips.skin_matrices(pose)
-		var right: Vector3 = bones[Anim.ELBOW_R] * HAND
-		var left: Vector3 = bones[Anim.ELBOW_L] * Vector3(-HAND.x, HAND.y, HAND.z)
+		var bones := Rig.globals(pose)
+		var right: Vector3 = bones[Rig.R_HAND] * Grip.PALM
+		var left: Vector3 = bones[Rig.L_HAND] * Grip.PALM
 		_grips[key] = [(right + left) * 0.5, right - Vector3.RIGHT * 0.095]
 	var center: Vector3 = _grips[key][0 if tray else 1] * p.scale + Vector3(0, 0.018, -0.012)
 	_put(("tray_" if tray else "meal_") + str(p.food_dish), p.xf.translated_local(center))
@@ -261,23 +277,27 @@ func _prepare(crowd: Crowd) -> void:
 		base = Crowd.bone_texture().get_image()
 	if base == null:
 		base = Crowd._bake()
-	var atlas := Image.create_empty(base.get_width(), (Anim.BAKED.size() + 6) * Crowd.FRAMES, false, Image.FORMAT_RGBAF)
+	var atlas := Image.create_empty(base.get_width(), (_first_dining_row + 6) * Crowd.FRAMES, false, Image.FORMAT_RGBAF)
 	atlas.blit_rect(base, Rect2i(Vector2i.ZERO, base.get_size()), Vector2i.ZERO)
 	for h in HEIGHTS.size():
 		for gesture in 2:
 			for f in Crowd.FRAMES:
-				var row := (Anim.BAKED.size() + h * 2 + gesture) * Crowd.FRAMES + f
+				var row := (_first_dining_row + h * 2 + gesture) * Crowd.FRAMES + f
 				_bake_frame(atlas, row, f, HEIGHTS[h], gesture == 1)
 	_atlas = ImageTexture.create_from_image(atlas)
 	crowd._mat.set_shader_parameter("bones", _atlas)
 
 
+static func _lift(frame: int, sip: bool) -> float:
+	return smoothstep(5, 11, frame) * (1.0 - smoothstep(14 if sip else 12, 21, frame))
+
+
 func _bake_frame(atlas: Image, row: int, f: int, height: float, sip: bool) -> void:
 	var pose := Clips.new_pose()
 	Clips.baked_pose(Anim.BAKED.find("sit_eat"), f, Crowd.FRAMES, pose)
-	var bones := Clips.skin_matrices(pose)
-	var mouth: Vector3 = bones[Anim.HEAD] * Vector3(0, 1.58, -0.104)
-	var up := smoothstep(5, 11, f) * (1.0 - smoothstep(14 if sip else 12, 21, f))
+	var bones := Rig.globals(pose)
+	var mouth := Rig.carry(bones, Rig.HEAD, Grip.MOUTH)
+	var up := _lift(f, sip)
 	# The right hand curls around the cup. The rim meets the lips as the wrist tips it back.
 	var rest := DRINK if sip else PLATE + Vector3(0.075, 0.042, 0.080)
 	rest.y /= height
@@ -286,32 +306,13 @@ func _bake_frame(atlas: Image, row: int, f: int, height: float, sip: bool) -> vo
 	if not sip:
 		var direction := Vector3(-0.60, 0.72, 0.35).normalized()
 		base = base.slerp(Basis.looking_at(direction, Vector3.UP), up)
-	var tip := Vector3(-0.02, 0.125, 0.026) if sip else Vector3(0, 0.008, -0.102)
+	var tip := CUP_RIM if sip else FORK_TIP
 	var at := rest.lerp(mouth - base * tip, up)
-	var hand := _reach(pose, at + base * hold)
+	var hand := Grip.reach(pose, bones, at + base * hold)
 	# Keep the cup on the table through the pause. During the lift it follows the actual wrist.
 	_poses[row] = Transform3D(base, at.lerp(hand - base * hold, up) if sip else hand)
 	bones = Clips.skin_matrices(pose)
-	for b in Anim.N:
+	for b in Rig.N:
 		var tr: Transform3D = bones[b]
 		for axis in 3:
 			atlas.set_pixel(b * 3 + axis, row, Color(tr.basis.x[axis], tr.basis.y[axis], tr.basis.z[axis], tr.origin[axis]))
-
-
-## Two-link reach in body space, with the elbow bent out from the ribs. Only the right arm changes.
-func _reach(pose: PackedFloat32Array, target: Vector3) -> Vector3:
-	var g := Clips.globals(pose)
-	var shoulder: Vector3 = g[Anim.ARM_R].origin
-	var forearm: Vector3 = HAND - Anim.REST[Anim.ELBOW_R]
-	var upper: Vector3 = Anim.REST[Anim.ELBOW_R] - Anim.REST[Anim.ARM_R]
-	var line := (target - shoulder).normalized()
-	var d := clampf(shoulder.distance_to(target), 0.04, upper.length() + forearm.length() - 0.001)
-	var along := (upper.length_squared() - forearm.length_squared() + d * d) / (2.0 * d)
-	var bend := Vector3(0.55, -1, 0.3).slide(line).normalized()
-	var elbow := shoulder + line * along + bend * sqrt(maxf(0.0, upper.length_squared() - along * along))
-	var hand := shoulder + line * d
-	var arm_q := Quaternion(upper.normalized(), (elbow - shoulder).normalized())
-	var fore_q := Quaternion(forearm.normalized(), (hand - elbow).normalized())
-	Clips.set_q(pose, Anim.ARM_R, g[Anim.TORSO].basis.get_rotation_quaternion().inverse() * arm_q)
-	Clips.set_q(pose, Anim.ELBOW_R, arm_q.inverse() * fore_q)
-	return hand
