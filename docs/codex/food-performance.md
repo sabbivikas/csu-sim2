@@ -1,6 +1,129 @@
 # Food-place Chrome measurements
 
+## Optimized food service
+
+The acceptance targets were a minimum one-second engine reading of **60 FPS in normal Chrome** and **30 FPS at CDP 4× CPU throttling** on the M4 Pro.
+
+**Lunch** passed 28/28 at 1× (lowest 97 FPS) and 28/28 at 4× (lowest 34 FPS). The mean and minimum use ten engine readings per view. All 56 timing windows retained foreground focus. At normal speed, 118 of 33,403 browser intervals exceeded 16.67 ms (0.4%). At 4×, 348 of 20,691 exceeded 33.33 ms (1.7%). The longest intervals were 18.3 ms at Barrio and 51.0 ms in the Marketplace room, respectively.
+
+**Dinner** passed 4/4 at 1× (lowest 120 FPS) and 4/4 at 4× (lowest 49 FPS) at the four evening-only counters. All four streamed the matching menu pack and showed stocked servings at 18:00 Cleveland time. At lunch the same counters showed empty fixtures and made no requests for their own menu packs. Barrio showed neutral architecture.
+
+**Closed-well correction** passed 2/2 at 1× (lowest 119 FPS) and 2/2 at 4× (lowest 120 FPS) in the two open-camera retests on the revised pack. The separate 03:00 captures verified the closed state. Both builds and the distinct per-view results are identified below.
+
+### Method and build identity
+
+A 14-core Apple M4 Pro MacBook Pro (Mac16,7, 20 GPU cores, 48 GB, macOS 26.3.1) ran windowed Chrome 158.0.8127.108 at 1280 × 720. Each fresh browser context used the prior camera, spawn, date, default quality, shadows, weather and active crowd. The game ran locally with the relay off. Each view waited for playability, draw calls, and its required interior and open-venue menu responses. The same page then ran at normal renderer CPU speed and at CDP 4×. Each setting got 12 seconds of warmup and a 10-second sample. The harness tracked foreground focus and sampled the Godot FPS monitor every second. The four dinner views used this same procedure. The shorter late-night checks are identified separately.
+
+“Min” is the lowest sampled one-second engine FPS. “Late” counts individual Chrome frame intervals over the unrounded 1000/60 ms budget at 1× or 1000/30 ms at 4×. Chrome average FPS, percentile timings, and these counts capture stalls that a one-second engine minimum can conceal. Raw JSON contains all samples, scene timings, screenshots' hashes and host activity before and after each measurement. A separate campus QA headless screenshot was timestamped during the occupied-booth 4× window. That foreground sample recorded a 119 FPS engine minimum. The 4× readings describe this M4 Pro with CDP renderer throttling. Physical slower-Mac measurements remain unavailable.
+
+| Evidence | Revision or identity | Local result directory under `shots/codex/food/` |
+| --- | --- | --- |
+| Pre-optimization lunch | Project pack `208584e79119ca746c0ab526e7a34316bc6c6adeb6ccb1d47d59bdbe2db287d5` | `gallery-final/` |
+| Optimized lunch and dinner reference | `ca3d9b01b7413209b15dc54e991c1cb6fc6088a1`, web project pack `64afab85a478d347d8b2fff28ed3abc3c10d141553c32143dd9e0515d3fbe978` | `opt-final-1-lunch/`, `opt-final-1-evening/` |
+
+The reference export passed the native 26-venue, 161-model fixture test and a Marketplace runtime startup check. Its staged runtime-input manifest SHA-256 was `de094c3f2cfc1f9824bce34f892fdcff117db401e771b2d53041e079c475ab13`. The 265 world chunks and all 26 menu packs matched the pre-optimization export byte for byte. The base project pack changed. Required menu payloads were verified against the bytes served over loopback.
+
+### Short lunch diagnostics
+
+On the pre-optimization export, six-second samples reproduced the room and station 1 misses. In the integrated probe using the committed crowd implementation from `527c86a` plus concurrent diner and food changes, the room’s normal / 4× engine minima rose from 98 / 24 to 119 / 33. Station 1 rose from 99 / 26 to 120 / 37. The local evidence is `optimization-baseline-lunch/` and `opt-probe-3-lunch/`. The images show the same occupied Marketplace room at lunch. These measurements quantify the combined changes. The contribution of each individual change remains unmeasured.
+
+An earlier probe, `opt-probe-1-lunch/`, caught a snapshot in which a crowd caller assigned `pose_interval` before the renderer defined it. Its apparent speedup was excluded. The next integrated snapshot, `opt-probe-2-lunch/`, included the property and passed the runtime check. Its 4× minimum was 37 FPS in both views. All original probe data remains local.
+
+### Comparable Wednesday lunch views
+
+The baseline is the ten-second pre-optimization run. The new columns use the single optimized reference export for all 28 rows. Six counters were closed at this lunch hour. Their two player-facing measurements stay in the table. The two revised-pack retests appear separately below.
+
+| View | Baseline min 1× / 4× | New min 1× / 4× | Engine mean 1× / 4× | Chrome FPS 1× / 4× | p95 ms 1× / 4× | p99 ms 1× / 4× | Worst ms 1× / 4× | Late / total 1× · 4× |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Viking Marketplace (dining room) | 101 / 23 | 120 / 34 | 120.0 / 38.8 | 120.02 / 38.77 | 9.7 / 34.8 | 10.2 / 42.3 | 10.4 / 51.0 | 0/1201 · 46/388 |
+| Yours Truly (occupied booth) | 120 / 98 | 120 / 119 | 120.0 / 120.1 | 120.00 / 120.00 | 9.8 / 9.9 | 10.3 / 10.2 | 10.4 / 10.4 | 0/1201 · 0/1201 |
+| Viking Public House | 120 / 34 | 120 / 47 | 120.0 / 50.9 | 120.00 / 50.12 | 9.6 / 26.2 | 10.3 / 26.7 | 10.4 / 33.1 | 0/1200 · 0/502 |
+| Bombay Chaat | 120 / 90 | 119 / 118 | 120.0 / 119.8 | 120.00 / 119.81 | 9.9 / 10.0 | 10.3 / 10.3 | 10.4 / 15.1 | 0/1200 · 0/1199 |
+| Café Ah-Roma | 120 / 85 | 120 / 112 | 120.0 / 118.3 | 120.02 / 118.10 | 9.6 / 10.1 | 10.2 / 16.4 | 10.4 / 18.4 | 0/1201 · 0/1182 |
+| Subway | 120 / 88 | 120 / 119 | 120.0 / 119.8 | 120.00 / 119.70 | 10.0 / 10.2 | 10.3 / 10.3 | 10.4 / 17.1 | 0/1201 · 0/1198 |
+| Rascal House Pizza | 120 / 78 | 120 / 113 | 120.0 / 118.8 | 120.00 / 118.80 | 9.8 / 10.1 | 10.3 / 15.5 | 10.4 / 18.2 | 0/1201 · 0/1189 |
+| Dunkin' | 120 / 84 | 120 / 117 | 120.0 / 118.5 | 120.00 / 118.80 | 9.9 / 10.1 | 10.3 / 10.4 | 10.4 / 26.6 | 0/1200 · 0/1189 |
+| Pizza Hut | 120 / 70 | 120 / 111 | 120.0 / 117.5 | 120.00 / 117.50 | 8.8 / 9.3 | 9.3 / 16.6 | 9.4 / 17.6 | 0/1200 · 0/1176 |
+| YumVillage (closed) | 120 / 74 | 120 / 115 | 120.0 / 119.1 | 120.01 / 119.11 | 9.0 / 9.3 | 9.3 / 9.4 | 9.4 / 24.7 | 0/1201 · 0/1192 |
+| Hofbräuhaus Cleveland | 119 / 39 | 120 / 51 | 120.0 / 52.9 | 120.00 / 53.06 | 8.8 / 25.4 | 9.1 / 25.9 | 9.4 / 26.1 | 0/1201 · 0/531 |
+| Moe's Tavern & Brewing (closed) | 119 / 49 | 120 / 64 | 120.0 / 65.8 | 120.00 / 66.25 | 9.2 / 17.6 | 9.3 / 25.0 | 9.4 / 25.8 | 0/1200 · 0/663 |
+| Corbo's Bakery | 120 / 34 | 120 / 47 | 120.0 / 49.2 | 120.00 / 49.46 | 9.0 / 25.8 | 9.3 / 25.9 | 9.4 / 50.3 | 0/1200 · 1/495 |
+| Bin 216 (closed) | 120 / 40 | 120 / 48 | 120.0 / 50.0 | 120.00 / 50.46 | 9.0 / 25.9 | 9.3 / 26.6 | 9.4 / 42.3 | 0/1200 · 1/505 |
+| Sushi En | 120 / 37 | 120 / 49 | 120.0 / 51.6 | 120.00 / 51.51 | 9.6 / 25.8 | 10.1 / 26.8 | 10.4 / 42.3 | 0/1200 · 1/516 |
+| Republic Food and Drink (closed) | 120 / 29 | 119 / 51 | 119.9 / 52.7 | 120.00 / 52.60 | 9.9 / 26.0 | 10.3 / 26.6 | 10.4 / 26.9 | 0/1200 · 0/526 |
+| Gochujang | 119 / 36 | 120 / 49 | 120.0 / 50.2 | 120.00 / 49.48 | 9.5 / 26.2 | 10.3 / 26.7 | 10.4 / 33.3 | 0/1200 · 0/496 |
+| Brel's (closed) | 120 / 39 | 120 / 52 | 120.0 / 54.3 | 120.00 / 54.55 | 9.8 / 25.4 | 10.3 / 26.4 | 10.5 / 27.0 | 0/1201 · 0/546 |
+| Yours Truly | 119 / 103 | 119 / 119 | 120.0 / 120.0 | 120.00 / 120.01 | 9.7 / 10.0 | 10.3 / 10.3 | 10.4 / 10.4 | 0/1201 · 0/1201 |
+| Sittoo's Lebanese Grill | 120 / 90 | 120 / 119 | 120.0 / 119.9 | 120.00 / 119.98 | 9.7 / 9.9 | 10.2 / 10.2 | 10.4 / 10.4 | 0/1200 · 0/1200 |
+| Viking Marketplace station 1 | 92 / 21 | 120 / 42 | 120.0 / 44.1 | 120.00 / 43.93 | 9.8 / 33.7 | 10.2 / 35.1 | 10.4 / 41.9 | 0/1201 · 32/440 |
+| Viking Marketplace station 2 | 96 / 26 | 119 / 40 | 120.0 / 42.8 | 120.00 / 42.69 | 9.2 / 33.3 | 10.2 / 35.0 | 10.4 / 41.7 | 0/1201 · 21/427 |
+| Viking Marketplace station 3 | 92 / 25 | 119 / 38 | 119.9 / 40.0 | 119.90 / 40.04 | 9.4 / 34.5 | 10.3 / 41.5 | 16.6 / 49.4 | 0/1199 · 44/401 |
+| Viking Marketplace station 4 | 105 / 26 | 120 / 37 | 120.0 / 40.9 | 120.02 / 41.07 | 9.9 / 34.0 | 10.3 / 41.2 | 10.4 / 41.9 | 0/1201 · 36/411 |
+| Starbucks | 98 / 28 | 120 / 34 | 120.0 / 36.2 | 120.00 / 36.34 | 9.5 / 34.9 | 10.2 / 42.3 | 10.4 / 43.3 | 0/1201 · 62/364 |
+| Chick-fil-A | 99 / 28 | 119 / 34 | 119.8 / 36.1 | 119.80 / 36.26 | 10.0 / 34.7 | 10.4 / 42.8 | 16.6 / 42.9 | 0/1199 · 59/363 |
+| Viking Express | 120 / 61 | 120 / 74 | 120.0 / 80.1 | 120.00 / 80.10 | 9.9 / 18.0 | 10.3 / 18.5 | 10.4 / 26.2 | 0/1200 · 0/801 |
+| Barrio (closed) | 82 / 28 | 97 / 34 | 98.9 / 38.9 | 99.19 / 38.86 | 16.7 / 34.7 | 17.2 / 41.9 | 18.3 / 43.7 | 118/992 · 45/389 |
+
+### Stocked evening-only counters
+
+Wednesday at 18:00 Cleveland was 23:00 UTC. The runtime availability API reported all four open. Chrome fetched each corresponding mesh pack with HTTP 200, and the runner matched the response bytes to the staged export. The screenshots and signature closeups were reviewed at this hour.
+
+| Venue | Visible signature | Menu SHA-256 | Min engine 1× / 4× | Chrome FPS 1× / 4× | p95 ms 1× / 4× | p99 ms 1× / 4× | Worst ms 1× / 4× |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Moe's Tavern & Brewing | Meat at Moe's (10-inch) | `29a15f9332c438ee58288ba35ad2b0fb88818ae8a43b3e35b905aea80091ecc0` | 120 / 55 | 119.99 / 63.21 | 10.0 / 23.2 | 10.3 / 25.7 | 10.4 / 41.8 |
+| Bin 216 | CAB Craft Sliders (2) + Patatas Bravas | `286865590aebcad0649e35a28f58c50f5d410f4462029d92239705e27ba31a23` | 120 / 49 | 120.00 / 50.61 | 9.7 / 26.1 | 10.2 / 26.9 | 10.4 / 40.6 |
+| Republic Food and Drink | Roasted Half Chicken | `535d71f89c73a86687a759ffbda8d371fba4ed15c46ecc2a37282d35ac83f2ec` | 120 / 51 | 120.85 / 54.95 | 9.7 / 25.5 | 10.2 / 26.5 | 11.7 / 41.2 |
+| Brel's | Shrimp Alfredo | `98e00014e4436dbde7a9159bfef61b2a05e176bfaf32e635f361afa58f52637e` | 120 / 55 | 120.20 / 61.77 | 9.8 / 22.8 | 10.3 / 25.3 | 10.4 / 130.2 |
+
+### Revised Subway and Pizza Hut export
+
+The closed-only ingredient-well covers were exported from `b0814002beeafbc8905491b1d566c3a633e3a489`. The revised main pack SHA-256 is `648de639b44d6a22869995df38277eb4cecf44b2b90a01025bb4f1a13038cfc9`. Comparing both pack directories found 0 changed world or menu packs among 291. Of 379 original main-pack members, the following paths differed in the revised export: `scripts/food/displays.gdc`.
+
+The 28-view table retains the reference measurements. These two open counter retests used the same cameras, crowd settings, Wednesday lunch clock, 12-second warmups and 10-second samples. The separate 3 a.m. visit used six-second windows to check the closed displays.
+
+| View | Reference min 1× / 4× | Revised min 1× / 4× | Revised Chrome FPS 1× / 4× | Revised p95 ms 1× / 4× | Revised p99 ms 1× / 4× | Worst ms 1× / 4× |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Subway | 120 / 119 | 119 / 120 | 120.40 / 120.22 | 9.9 / 10.1 | 10.3 / 10.3 | 10.9 / 15.5 |
+| Pizza Hut | 120 / 111 | 120 / 120 | 120.85 / 120.25 | 9.7 / 10.1 | 10.3 / 10.3 | 10.4 / 16.2 |
+
+The revised local evidence is in `opt-covers-final-lunch/` and `opt-covers-final-closed/` under `shots/codex/food/`. Each contains the two player-facing views at both CPU rates, poses and network records. The lunch run also includes both dish closeups.
+
+The front cameras showed empty counters at 03:00 and made zero menu-pack requests. Two supplementary Chrome stills at that same closed hour used the native evidence cameras, FOV 59° and a 1024 × 640 viewport. The end-of-guard angle shows Subway’s metal lids, and the Pizza Hut angle shows the covered row. Both stills made zero menu-pack requests. The files are `opt-covers-final-closed/subway/wells.jpg` and `opt-covers-final-closed/pizza_hut/wells.jpg`. The accompanying `well-stills.json` records the precise poses and hashes.
+
+The strict `bench-report.mjs --require-targets` check passed on all four measured datasets. All screenshots and raw files remain local.
+
+### Repeating these captures
+
+Use the exported web directory with its matching project pack, all chunks and corresponding capture-time anchors. Start a Python HTTP server bound to loopback. Set `FOOD_BENCH_ANCHORS` to the JSON from that export’s `bench_views.gd`, or let the runner invoke Godot from the matching worktree. With Chrome and Playwright Core available, these commands reproduce the full protocol. Each output label must be new.
+
+```sh
+node tools/food/chrome-bench.mjs http://127.0.0.1:18479/ check-lunch --paired
+node tools/food/bench-report.mjs shots/codex/food/check-lunch/results.json --require-targets
+
+node tools/food/chrome-bench.mjs http://127.0.0.1:18479/ check-evening --paired --evening
+node tools/food/bench-report.mjs shots/codex/food/check-evening/results.json --require-targets
+
+node tools/food/chrome-bench.mjs http://127.0.0.1:18479/ check-lids --paired --quick --time=03:00 subway pizza_hut
+```
+
+For an external anchor file, invoke the exporter with `-- --at-unix=1796252400` for 18:00 Cleveland on December 2. The harness checks the anchor timestamp against the actual page clock. Per-view JSON preserves observed menu requests and response SHA-256s. Timing results, local JPEGs and the two storefront-cover shots are available under the corresponding local run directories.
+
+## Lunch optimization baseline
+
+The acceptance targets use each view’s lowest one-second Godot FPS sample. The targets are 60 at normal speed and 30 with Chrome CDP 4× CPU throttling. The original 28-view release run on the M4 Pro met the normal target in all 28 views and the throttled target in 19. The nine throttled minima below target were Marketplace dining room (23), stations 1–4 (21, 26, 25, 26), Starbucks (28), Chick-fil-A (28), Republic Food and Drink (29), and Barrio (28).
+
+For fast iteration, the same export and cameras ran again with six seconds to settle and six seconds to measure at each CPU setting. The original ten-second reference and the new quick control are both preserved. The latter used normal gameplay settings at the same Wednesday lunch time.
+
+| Quick control view | Engine min 1× / 4× | Chrome avg FPS 1× / 4× | 4× p95 frame ms |
+| --- | ---: | ---: | ---: |
+| Marketplace dining room | 98 / 24 | 101.67 / 25.66 | 42.7 |
+| Marketplace station 1 | 99 / 26 | 101.19 / 26.02 | 42.6 |
+
+Use `--paired --quick viking_marketplace market_0` with the runner and matching exported anchors to repeat this diagnostic. The control used project pack `208584e79119ca746c0ab526e7a34316bc6c6adeb6ccb1d47d59bdbe2db287d5`. Local results are in `shots/codex/food/optimization-baseline-lunch/results.json`.
+
 ## Final food release candidate
+
+*Historical comparison from before the service-hour and crowd updates.*
 
 The final run covers 26 food counters, including nine streetfronts and the historical Barrio counter, plus the Marketplace lunch room and an occupied booth at Yours Truly. Both CPU modes used the same corrected release export and stationary camera at each location. Barrio displays a historical menu and has no current lunch service.
 

@@ -18,7 +18,12 @@ if (!/^[a-z0-9][a-z0-9_-]*$/.test(label)) throw new Error('Invalid run directory
 const options = process.argv.slice(4);
 const paired = options.includes('--paired');
 const evening = options.includes('--evening');
-const time = evening ? '2026-12-02T18:00' : '2026-12-02T12:15';
+const clockOption = options.find(arg => arg.startsWith('--time='));
+if (clockOption && (evening || !/^--time=(?:[01][0-9]|2[0-3]):[0-5][0-9]$/.test(clockOption))) {
+  throw new Error('Use one Cleveland clock time as --time=HH:MM or --evening');
+}
+const clock = clockOption?.slice('--time='.length) ?? (evening ? '18:00' : '12:15');
+const time = '2026-12-02T' + clock;
 const captureUnix = Date.parse(time + ':00-05:00') / 1000;
 const outputRoot = join(root, paired ? 'shots/codex/food' : 'shots/codex');
 const output = join(outputRoot, label);
@@ -29,7 +34,7 @@ async function loadAnchors() {
     return JSON.parse(await readFile(process.env.FOOD_BENCH_ANCHORS, 'utf8'));
   }
   const args = ['--headless', '--path', root, '--script', 'res://tools/food/bench_views.gd'];
-  if (evening) args.push('--', '--at-unix=' + captureUnix);
+  if (evening || clockOption) args.push('--', '--at-unix=' + captureUnix);
   const lines = execFileSync('godot', args,
     { encoding: 'utf8' }).split('\n');
   const line = lines.find(line => line.startsWith('BENCH_VIEWS '));
@@ -37,12 +42,12 @@ async function loadAnchors() {
   return JSON.parse(line.slice('BENCH_VIEWS '.length));
 }
 const anchors = await loadAnchors();
-if (anchors.some(anchor => (evening || anchor.capture_unix !== undefined) && anchor.capture_unix !== captureUnix)) {
+if (anchors.some(anchor => (evening || clockOption || anchor.capture_unix !== undefined) && anchor.capture_unix !== captureUnix)) {
   throw new Error('The availability metadata and Chrome capture clocks differ.');
 }
 function openAtCapture(anchor) {
   if (typeof anchor.open_at_capture === 'boolean') return anchor.open_at_capture;
-  if (evening) throw new Error('Evening capture needs availability for 18:00 Cleveland time');
+  if (evening || clockOption) throw new Error('The selected clock needs matching capture-time availability');
   return anchor.open_at_lunch;
 }
 const closedPacks = new Set(anchors.filter(anchor => openAtCapture(anchor) === false).map(anchor => anchor.menu_pack));
@@ -82,7 +87,7 @@ if (disable && (!profiling || !/^[a-z_]+(,[a-z_]+)*$/.test(disable))) {
   throw new Error('Use --disable=feature with --profile for diagnostic runs');
 }
 const selection = options.filter(option => !['--quick', '--paired', '--profile', '--evening'].includes(option) &&
-  !option.startsWith('--disable='));
+  !option.startsWith('--disable=') && !option.startsWith('--time='));
 // A lower supplemental camera reads the deli menu beneath the station's horizontal glass rail.
 if (selection.includes('market_3_menu')) {
   const deli = cases.find(c => c.id === 'market_3');
