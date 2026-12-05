@@ -292,6 +292,96 @@
    "time": "2026-12-04T13:00",
    "view": "the skylight from the air, as from the Terminal Tower",
    "photo": "Wikimedia Commons, Erik Drost 2015 (CC BY 2.0)"
+  },
+  {
+   "name": "skyline",
+   "n": 1,
+   "cam": "-2600,15,-2300,-1785,103,63",
+   "time": "2026-09-03T15:30",
+   "fov": 11.42,
+   "view": "the skyline from Lake Erie, outside the breakwater about 2.3 km north-north-west of the stadium, looking south-south-east (telephoto, camera about 15 m above the water)",
+   "photo": "private/downtown/photos/skyline/pair1.jpg",
+   "source": "Wikimedia Commons, 2022 Cleveland Air Show (52340200837).jpg, Erik Drost, 3 Sep 2022 (CC BY 2.0); see research/downtown-2026-12-05-skyline-views.md"
+  },
+  {
+   "name": "skyline",
+   "n": 2,
+   "cam": "-1798,2.5,-822,-1176,88,1599",
+   "time": "2026-02-17T20:00",
+   "fov": 31.05,
+   "view": "night, from Voinovich Park at the edge of North Coast Harbor, looking south-south-east past the Rock Hall to Key Tower and the Terminal Tower",
+   "photo": "private/downtown/photos/skyline/pair2.jpg",
+   "source": "Wikimedia Commons, GRC-2021-C-00202.jpg, NASA Glenn Research Center (Quentin Schwinn), 17 Feb 2021 (public domain); see research/downtown-2026-12-05-skyline-views.md"
+  },
+  {
+   "name": "skyline",
+   "n": 3,
+   "cam": "-65,72,-70,-1544,11,181",
+   "time": "2026-07-28T14:00",
+   "fov": 28.9,
+   "view": "downtown from the CSU campus: from the west side of Rhodes Tower about 72 m up, looking west",
+   "photo": "private/downtown/photos/skyline/pair3.jpg",
+   "source": "Wikimedia Commons, Clevelandskylinefromcsu1.jpg, Cleveland84, 28 Jul 2009 (public domain); see research/downtown-2026-12-05-skyline-views.md"
+  },
+  {
+   "name": "skyline",
+   "n": 4,
+   "cam": "-5580,20,1500,-3209,89,708",
+   "time": "2026-05-24T13:00",
+   "fov": 9.75,
+   "view": "the skyline from the west: from Edgewater Park about 4 km away, looking east-north-east (telephoto; the camera is outside the baked map)",
+   "photo": "private/downtown/photos/skyline/pair4.jpg",
+   "source": "Wikimedia Commons, Cleveland skyline from Edgewater Park, May 2025.jpg, Erik Drost, 24 May 2025 (CC BY 2.0); see research/downtown-2026-12-05-skyline-views.md"
+  },
+  {
+   "name": "skyline",
+   "n": 5,
+   "cam": "-1518,0.5,344,-1575,63,262",
+   "time": "2026-06-07T10:15",
+   "fov": 95,
+   "view": "inside Public Square at the fountain, almost at ground level, looking north-west and up at the ring of towers (the photo is a fisheye; the game lens is not)",
+   "photo": "private/downtown/photos/skyline/pair5.jpg",
+   "source": "Wikimedia Commons, 2025 Pride in the CLE, Cleveland, Ohio-07.jpg, Erik Drost, 7 Jun 2025 (CC BY 2.0); see research/downtown-2026-12-05-skyline-views.md"
+  },
+  {
+   "name": "lake",
+   "n": "1",
+   "cam": "-3270,2.5,330,-3440,3,-790",
+   "fov": 8.5,
+   "time": "2026-12-04T13:00",
+   "view": "the harbour's main entrance from the south shore: West Pierhead light, the small red daymark, East Pierhead light",
+   "photo": "Wikimedia Commons, North Coast Harbor entrance with boats.jpg, Nyttend, 13 Jun 2015 (public domain)",
+   "source": "commons.wikimedia.org/wiki/File:North_Coast_Harbor_entrance_with_boats.jpg"
+  },
+  {
+   "name": "lake",
+   "n": "2",
+   "cam": "-3500,3,-250,-3550,7,-717",
+   "fov": 4.5,
+   "time": "2026-12-04T15:40",
+   "view": "the West Pierhead light and its fog-signal building from the south, long lens",
+   "photo": "Wikimedia Commons, Cleveland Harbor West Pierhead Lighthouse (30316531223).jpg, 17 Nov 2016 (CC BY 2.0)",
+   "source": "commons.wikimedia.org/wiki/File:Cleveland_Harbor_West_Pierhead_Lighthouse_(30316531223).jpg"
+  },
+  {
+   "name": "lake",
+   "n": "3",
+   "cam": "-1822,1.6,-742,-1756,4,-868",
+   "fov": 16,
+   "time": "2026-12-04T16:30",
+   "view": "the basin's timber-faced quay, bollards and chain, and the floating docks' yellow ends, from the mole at dusk",
+   "photo": "Wikimedia Commons, North Coast Harbor (51268018618).jpg, Erik Drost, 17 Jun 2021 (CC BY 2.0)",
+   "source": "commons.wikimedia.org/wiki/File:North_Coast_Harbor_(51268018618).jpg"
+  },
+  {
+   "name": "lake",
+   "n": "4",
+   "cam": "-3270,2.5,330,-3440,6,-790",
+   "fov": 7,
+   "time": "2027-02-10T13:00",
+   "view": "the same entrance in a hard winter: the lake frozen across (the game on 10 Feb of an average winter)",
+   "photo": "Wikimedia Commons, Frozen Lake Erie (8420506717).jpg, Erik Drost, 27 Jan 2013 (CC BY 2.0)",
+   "source": "commons.wikimedia.org/wiki/File:Frozen_Lake_Erie_(8420506717).jpg"
   }
  ]
 }

@@ -155,14 +155,14 @@
  {
   "name": "voinovich",
   "at": [
-   -1640,
-   -880
+   -1800,
+   -905
   ],
   "look": [
    -1576,
    453
   ],
-  "note": "Voinovich Park looking back at the skyline"
+  "note": "Voinovich Park looking back at the skyline (moved in stage 3: the old spot, -1640,-880, is water)"
  },
  {
   "name": "stadium",
@@ -223,5 +223,29 @@
    180
   ],
   "note": "stage 2: Superior Avenue at the library, looking west to Key Tower and the square"
+ },
+ {
+  "name": "lake_open",
+  "at": [
+   -1710,
+   -880
+  ],
+  "look": [
+   -2600,
+   -1400
+  ],
+  "note": "Voinovich Park's west edge, out over the open lake to the breakwater (stage 3 water)"
+ },
+ {
+  "name": "harbor_mather",
+  "at": [
+   -1820,
+   -700
+  ],
+  "look": [
+   -1909,
+   -754
+  ],
+  "note": "North Coast Harbor's quay, across the water to the Mather (stage 3 water and mirror)"
  }
 ]

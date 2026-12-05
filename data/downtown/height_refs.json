@@ -138,6 +138,13 @@
   "viewed": "2026-12-04",
   "note": "Applied to way 207984529, the real Fifth Third Center tower (OSM levels=28, no height tag); the page gives the tower height."
  },
+ "140019113": {
+  "h": 128.0,
+  "kind": "height",
+  "src": "https://en.wikipedia.org/wiki/Anthony_J._Celebrezze_Federal_Building : 419 ft (128 m); the map has no height tag and 116.7 m came from the storey count. In photos from Rhodes Tower (2009) and Edgewater Park (2025) its roof is level with One Cleveland Center's shoulder.",
+  "viewed": "2026-12-05",
+  "label": "approximate (figure quoted from memory of the page by the skyline check; not re-opened)"
+ },
  "_not_applied": {
   "189749443": {
    "h": 128.1,

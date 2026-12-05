@@ -2,7 +2,7 @@
 
 Branch `downtown`. The world of the Cleveland State University Simulator, extended from campus west to Public Square
 and Tower City and north to the Lake Erie shoreline. One section per stage, written when that stage ended.
-Sources and dates: `research/downtown-2026-12-04.md` (and the `research/downtown-2026-12-04-*.md` files it names).
+Sources and dates: `research/downtown-2026-12-04.md` (and the `research/downtown-2026-12-0*-*.md` files it names).
 
 Nothing here was pushed to `main`, published or deployed.
 
@@ -23,7 +23,7 @@ Everything else lives in `tools/downtown/`, `scripts/downtown/`, `data/downtown/
 | `export_presets.cfg` | `data/downtown/*, docs/downtown/*` added to both presets' `exclude_filter` | keeps the bake-time map data and these documents out of the first download |
 
 Not changed, though the full pipeline needs it: `tools/export_web.sh` runs the campus bake, which empties
-`world/chunks`; after it, run `godot --headless --path . --script res://tools/downtown/build_downtown.gd` (or use
+`world/chunks`; after it, run `tools/downtown/bake.sh` and then `tools/downtown/bake_lake.sh` (or use
 `tools/downtown/export_web.sh`, which exports without rebaking campus). Adding that one line to `tools/export_web.sh`
 is left for the merge, so this branch does not collide with the main build's edits to that script.
 
@@ -350,3 +350,176 @@ routes, 0 failures (above).
 - Commons was rate-limiting during the session, so some photo licences are recorded as "not checked" in the
   research files. That matters only if a photo were ever to become a texture; none is.
 - Each builder ran past midnight: research files are named 2026-12-04 and record viewing on 4 and 5 Dec 2026.
+
+## Stage 3: the lake
+
+**Done.** Lake Erie is real water from the quay wall to the horizon: waves that run with the wind, the sky and the
+skyline mirrored in it, colour that follows the weather and the hour, rain rings, and ice in winter. The shoreline,
+piers, floating docks, breakwaters and the two harbour-entrance lighthouses stand where the map puts them, and the
+water lies 1.9 m below the promenade as it really does. The skyline was checked against photos from the lake,
+Voinovich Park, campus, Edgewater Park and Public Square, and the worst differences were fixed.
+
+How it works: one always-loaded chunk (`world/chunks/dt_lake.scn`, 0.16 MB, baked by `tools/downtown/build_lake.gd`)
+holds the water, the land around it (the game's ground plane with the lake cut out), the quay walls, docks,
+breakwaters and lighthouses. `scripts/downtown/lake.gd` swaps the land in, sets the ice, flashes the lights and
+draws the mirror image. The water is one flat mesh (786 triangles); everything that moves is worked out per pixel
+in `scripts/downtown/lake_water.gdshader`, in the game's flat look. No shared file was changed in this stage: the
+old flat lake plate from the campus build is hidden at run time, not removed.
+
+### What was built
+
+Sources and the full label list are in `research/downtown-2026-12-05-lake.md`.
+
+| Feature | What the game shows | Label |
+| --- | --- | --- |
+| Shoreline | The lake's edge from OpenStreetMap (788 points in the downtown box: basins, quays, the East 9th Street pier, Voinovich Park, Burke Lakefront Airport), joined to the coarse shore east of it and open to the north | verified as mapped |
+| Water level | 1.9 m below the promenade, the pier and the Mather's dock | verified (USGS lidar quay heights 176.15 to 176.18 m; October 2026 mean lake level 174.23 m) |
+| Waves | Four wave trains running with the live wind, higher in a stronger wind, calmer near the quay and inside the harbour, in groups of higher and lower swell; whitecaps in a strong wind | approximate |
+| Reflections | The sky's colour for the hour and weather; the sun's or moon's glitter path; the distant city upside down, broken up by the waves (a second small camera under the water draws a flat-coloured copy of the far city at 1/2.5 size) | approximate |
+| Weather colour | Blue offshore and greener in the harbour on a clear day, grey under cloud, rings where rain falls, cloud shadows | approximate (colours judged from the photos listed in the research file) |
+| Winter ice | A sheet out from the quay and round the piers, floes beyond, pack ice over the open lake in a hard winter, snow settling on the ice and not on open water. How much: Lake Erie's long-run mean ice cover for the date (NOAA GLERL, 1973 to 2025), thinned when the live temperature is above freezing. **On the real date, 5 Dec 2026, there is none, as on the real lake** | calendar verified as a long-run mean; look approximate |
+| Quay walls | Timber-faced wall under a concrete cap round the basin, plain concrete wall elsewhere, sloping rock at Voinovich Park's lake side and the airport | verified for the basin (photos of 2021); approximate elsewhere |
+| Bollards and chain | Round the whole basin and the pier, left open at each gangway. No railing | verified (photos of 2009 to 2025) |
+| Floating docks | The marina's docks ride 0.45 m above the water, with black pile guides and yellow ends; 14 gangways lead down to them from the quay | docks verified as mapped and in photos; gangway places approximate |
+| Breakwaters | The mapped breakwater outlines west, north and east of the harbour (OpenStreetMap data of 5 Dec 2026), crest 2.5 m above the water, pale stone | lines verified as mapped; height, width and colour approximate |
+| West Pierhead light | White conical tower 17.4 m tall with a green-glazed lantern and red roof, white fog-signal building with a red roof, on a rust sheet-pile pier; a red flash every 6 s at night | position and light verified (map, seamark tags); sizes approximate (photos of 2012 to 2021) |
+| East Pierhead light | Small white tower with a black lantern and green board on a round rust cell; green, 3 s on, 3 s off | same |
+| Small harbour lights | 10 posts with a red triangle or a green square where the map has a daymark | verified as mapped; post heights approximate; not lit |
+| Falling in | The player cannot stand on the water: stepping off a quay, a pier or a dock goes in, and the game's safety net puts the player back where they left | game rule |
+
+**The skyline.** `research/downtown-2026-12-05-skyline-views.md` lists 18 differences found against the photos.
+Fixed in this stage, all in the distant-city copies (`data/downtown/massing.json`, each entry with its reason):
+
+- **Hilton Cleveland Downtown** was one blue block 86 to 100 m across (the map has a single outline for the whole
+  block at the tower's height). Now a 24 m podium with a slim slab at its east end: approximate.
+- **Terminal Tower** from afar was a thin white needle. Now a cream stone shaft with its stepped crown, cone and
+  flagpole, lit at night.
+- **Key Tower** from afar was peach with a dark top. Now grey-beige granite in three tiers with the bright
+  stainless pyramid and spire, lit at night.
+- **200 Public Square** from afar was 10 m short, too slender and grey. Now the bent rose-granite slab at 201 m,
+  stepping down towards each end.
+- **North Point Tower** (87 m, dark blue glass) was missing: the map has the whole complex at a guessed 19 m. Now
+  standing at the complex's east end: approximate (position from the street numbers).
+- The stadium's distant copy is pale grey, not dark; the Justice Center's Courts Tower is taupe; the
+  Sherwin-Williams tower is brighter blue; Oswald Tower is white-framed; the Celebrezze Federal Building is 128 m.
+
+### Side-by-side pairs
+
+Nine new pairs (game left, photo right; `tools/downtown/shots.sh lake` and `skyline` retake the game halves). The
+photo halves stay in `private/downtown/photos/` and are not in git.
+
+| Pair | View | Photo | How close |
+| --- | --- | --- | --- |
+| lake 1 | The harbour's main entrance from the south shore | Commons, Nyttend, 13 Jun 2015 (public domain) | Both lights, the breakwater arms and the red daymark between them are in place. The photo's hazy grey-green water is a summer day; the game's is a clear December noon |
+| lake 2 | West Pierhead light, long lens | Commons, 17 Nov 2016 (CC BY 2.0) | Tower, lantern, fog-signal building and rust pier match in shape and colour. Missing: the building's roof monitor, windows, the stone berm at the pier's foot |
+| lake 3 | The basin's quay and docks at dusk | Commons, Erik Drost, 17 Jun 2021 (CC BY 2.0) | Timber wall, cap, bollards, chain, low docks with yellow ends match. The restaurant behind is a plain mapped box (shops are stage 4) |
+| lake 4 | The entrance in a hard winter | Commons, Erik Drost, 27 Jan 2013 (CC BY 2.0) | The lake is frozen across. The game's ice is a smooth sheet with cracks; the photo's is piled white rubble, and its lights are iced over (a storm state the game does not draw) |
+| skyline 1 | From the lake, outside the breakwater | Commons, Erik Drost, 3 Sep 2022 (CC BY 2.0) | Towers within about 15 px. Key Tower, the Hilton's slab, the Terminal Tower's crown and the pale stadium now read as in the photo. The Sherwin-Williams tower is newer than the photo |
+| skyline 2 | From Voinovich Park at night | Commons, NASA Glenn, 17 Feb 2021 (public domain) | Rock Hall, dock piles and towers line up; Key Tower's pyramid and the Terminal Tower's crown are lit. The game's crowns are plain white and cream, not the real changing colours; 200 Public Square's gold top band is not lit from afar |
+| skyline 3 | From Rhodes Tower on campus | Commons, Cleveland84, 28 Jul 2009 (public domain) | Towers within a few px. The middle band is still too pale and too blue: Reserve Square, PNC Center and their neighbours belong to the campus map (see gaps) |
+| skyline 4 | From Edgewater Park, 4 km west | Commons, Erik Drost, 24 May 2025 (CC BY 2.0) | Towers within about 10 px. The camera is outside the built map, so the foreground is bare ground; the game's haze takes more colour out at 4 km than a clear day does |
+| skyline 5 | Public Square fountain, looking up | Commons, Erik Drost, 7 Jun 2025 (CC BY 2.0) | Loose match only: the photo is a fisheye |
+
+### The checks: walking, and the water's edge
+
+- **Walk test:** all five routes of `tools/downtown/walk_test.gd` pass on the final stage 3 bake (falls 0, holes 0,
+  blocked 0): campus to Public Square 1,708 m, Public Square to the lake 2,689 m, campus to the lake 4,398 m,
+  Gateway 1,610 m, lakefront 1,881 m.
+- **Water's edge test** (new: `tools/downtown/water.sh`): the player walks off the harbour quay in two directions,
+  off the end of the pier east of Voinovich Park, off the side of a marina dock, and west out of the park. In every
+  case the player goes in and is put back on the ground or the dock they left; nowhere can they stand on something
+  under the water. Then every gangway is walked from the quay down to its dock and back up without falling in.
+  **19 cases, 0 failures** (5 edges, 14 gangways).
+- The first run of the gangway check failed 6 of 19: ramps had been placed across solid piers at the Coast Guard
+  station, one started inside a building, and one was fenced off by the park's chain. Gangways now exist only where
+  one leaves solid ground and comes down over open water, and every chain stops at a gangway.
+
+### Speed
+
+Same method as stages 1 and 2 (`tools/downtown/fps.mjs`: Chrome, the real web export served locally, 1280x720 at
+device pixel ratio 2, 8 s of frames at full speed and 8 s with the CPU throttled 4x), 5 Dec 2026 02:55 to 03:07, on
+the final stage 3 bake, one run, nothing else running in this session (load average 4 to 7 from the desktop app and
+other sessions). Two lake views were added (the open lake from Voinovich Park, the harbour quay facing the
+Mather): 21 views. Raw numbers: `docs/downtown/fps/stage3.json`.
+
+**All 21 views hold 60 fps with the lake, its mirror and the new skyline in place. Throttled 4x the slowest is
+37.7 fps (playhouse_square, the campus map's own tiles) and the slowest new-map view is 43.7 (tower_city).** Pass marks: 58 and 30.
+
+| View | fps | worst frame ms | fps at 4x CPU | worst ms at 4x | draw calls | primitives | playable s |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| campus_spawn | 60.1 | 18.8 | 38.8 | 83.6 | 730 | 970644 | 7.47 |
+| euclid_seam | 60.1 | 18.7 | 46.4 | 50 | 565 | 457246 | 4.93 |
+| playhouse_square | 60.1 | 18.8 | 37.7 | 50.1 | 968 | 976595 | 5.89 |
+| euclid_e9 | 60.1 | 18.6 | 51.4 | 48.4 | 496 | 346555 | 4.96 |
+| east_4th | 60.1 | 18.7 | 48.7 | 51.8 | 602 | 705009 | 5.09 |
+| public_square | 60 | 32.2 | 45 | 50.9 | 771 | 1741147 | 5.22 |
+| public_square_north | 60.1 | 18.7 | 47 | 66.7 | 562 | 1312770 | 5.28 |
+| tower_city | 60.1 | 18.8 | 43.7 | 50.6 | 792 | 1478904 | 5.39 |
+| gateway | 60 | 18.7 | 50.7 | 35.3 | 564 | 639659 | 5.2 |
+| mall | 60.1 | 18.7 | 44.2 | 52 | 740 | 1309912 | 4.91 |
+| e9_lakefront | 60.1 | 18.7 | 46.1 | 51.5 | 791 | 973769 | 5.18 |
+| rock_hall | 60.1 | 18.7 | 47.6 | 48.7 | 564 | 904082 | 5.01 |
+| harbor | 60.1 | 18.6 | 59.4 | 34.1 | 297 | 546184 | 4.81 |
+| voinovich | 60.1 | 18.7 | 58.7 | 50 | 181 | 624616 | 4.48 |
+| stadium | 60.1 | 18.7 | 50.8 | 35.3 | 537 | 696771 | 5.28 |
+| warehouse | 60.1 | 18.6 | 53.3 | 35 | 440 | 967549 | 5.11 |
+| progressive_field | 60.1 | 18.4 | 58.4 | 35 | 283 | 590614 | 4.53 |
+| science_center | 60.1 | 18.7 | 49.9 | 35.3 | 573 | 763050 | 5.21 |
+| superior_library | 60.1 | 18.7 | 48.6 | 51.8 | 651 | 672678 | 5.43 |
+| lake_open | 60 | 18.7 | 54.4 | 48.6 | 358 | 426749 | 4.97 |
+| harbor_mather | 60.1 | 18.7 | 50.7 | 51.1 | 498 | 596303 | 5.2 |
+
+- The two lake views: 60 fps, and 54 and 51 at 4x. The mirror costs one more pass over the distant city (9,564
+  triangles at 1/2.5 size); it is off on phones.
+- **First download: 9.28 MB brotli** (wasm 6.90, pck 2.31). Budget 25 MB. The three lake shaders and `lake.gd` are
+  the only additions to the first download.
+- **Streaming:** the lake chunk is 0.16 MB brotli and the distant city 0.21 MB; both are always loaded, as the
+  distant city already was. Downtown in all: 194 chunks, 3.39 MB; every streamed chunk together: 459 files,
+  19.46 MB.
+- **Triangles:** water 786, land plane 6,542, quay walls, docks, breakwaters and lighthouses 7,235, foam 346. The
+  distant city is 9,564 (17 mapped parts replaced by simpler massing) plus the two lit crowns.
+- Tall towers' distant models: Key Tower, 200 Public Square and the Terminal Tower's crown now have hand-made
+  simple distant shapes (`data/downtown/massing.json`); every other tower is still drawn from its mapped parts.
+
+### Screenshots (the game's own render)
+
+| | |
+| --- | --- |
+| ![skyline from the lake](img/s3_day.jpg) The skyline from the lake, over the breakwater, 4 Dec 2026 1 pm | ![dusk](img/s3_dusk.jpg) The same water at dusk |
+| ![night](img/s3_night.jpg) 9.30 pm: lit windows, Key Tower's pyramid and the Terminal Tower's crown mirrored in the lake | ![from campus](img/s3_campus.jpg) The skyline from Rhodes Tower on campus |
+| ![Public Square](img/s3_square.jpg) Key Tower from the Public Square fountain | ![marina](img/s3_marina.jpg) The marina: floating docks, pile guides, gangways; the Mather behind |
+| ![quay](img/s3_quay.jpg) The basin's timber-faced quay, bollards and chain at dusk | ![entrance](img/s3_entrance.jpg) The harbour entrance: West Pierhead light, a daymark, East Pierhead light |
+| ![lighthouse](img/s3_lighthouse.jpg) West Pierhead light, long lens, late afternoon | ![rain](img/s3_rain.jpg) Rain on the open lake |
+| ![snow](img/s3_snow.jpg) Snow falling on the harbour: none settles on open water | ![January](img/s3_ice_jan.jpg) 8 January of an average winter: ice at the shore, floes beyond |
+| ![February](img/s3_ice_lake.jpg) 10 February of an average winter: the lake frozen across | ![marina in winter](img/s3_ice_marina.jpg) The marina iced in under snow, 10 February |
+
+### Tests
+
+On the final stage 3 bake, 5 Dec 2026 02:53: `tools/test/all.sh`: **all 24 tests pass**. The downtown walk test:
+5 routes, 0 failures. The water's edge test: 19 cases, 0 failures.
+
+### Shared files
+
+None changed in this stage. Everything is in `tools/downtown/`, `scripts/downtown/`, `data/downtown/`,
+`research/`, `docs/downtown/` and the downtown chunks.
+
+### Known gaps after stage 3
+
+- **The campus view's middle band** (skyline pair 3): Reserve Square's two towers, the block the map calls
+  "Sphere", PNC Center and Bohn Tower are too pale or too blue. They are buildings of the campus map, whose chunks
+  this branch does not rebake. Fix at merge time: add their tones to the campus build's `data/building_refs.json`
+  (dark brown for Reserve Square and "Sphere", pale grey for PNC Center).
+- **Roof shapes from afar** are still flat on One Cleveland Center (angled top), Fifth Third Center and the
+  Marriott (pyramids) and the Stokes Courthouse (flared crown).
+- **The mirror** shows the distant city only: no ships, no near landmark models, no lit crowns. It is off on
+  phones.
+- **Ice** is a smooth sheet with cracks and floes. Piled rubble ice, the shelf-ice ridge outside the breakwater
+  and the iced-over lighthouses of a January gale are not drawn.
+- **The breakwater** is a flat-topped band about 20 m wide (the mapped outline), not a rubble mound, and cannot be
+  walked on (it is not reachable on foot). Its far east end is not in the bake.
+- Not built from the research list: the black railing along the excursion boat's boarding place, brick pavers at
+  the basin edge, life rings, the Coast Guard cutters. The excursion boat, the marina's summer boats and the
+  seasonal harbour-mouth light belong to stage 5 (seasons).
+- Riprap is a plain sloped band, not boulders. The lake has no bed: the water is one opaque surface.
+- North Point Tower's footprint and the Hilton's slab are judged, not mapped (see `data/downtown/massing.json`).
+- Falling in is handled by the game's safety net (the player is put back); there is no swimming or splash.

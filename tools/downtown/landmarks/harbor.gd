@@ -39,6 +39,8 @@ const CONC := 0xd5d2c8
 var lm: LM
 var mather_shift := Vector2.ZERO      # previews only (tools/downtown/landmarks/_harbor_preview.gd): the ships moved
 var cod_shift := Vector2.ZERO         # clear of the old map boxes until the bake removes those
+var rows: Array = []                  # bollard rows placed so far: [a, b]
+var gangs: Array = []                 # the gangways to the floating docks (tools/downtown/lake_shape.gd): rows stop at them
 
 
 func v3(o: Vector2, d: Vector2, n: Vector2, s: float, t: float, y: float) -> Vector3:
@@ -88,11 +90,14 @@ func hull_side(o: Vector2, d: Vector2, n: Vector2, st: Array, sgn: float, s_from
 
 func build(lm_: LM) -> void:
 	lm = lm_
+	if lm.bake != null and ("world" in lm.bake) and (lm.bake.world is Dictionary) and lm.bake.world.has("coast"):
+		gangs = load("res://tools/downtown/lake_shape.gd").gangways(lm.bake.world)
 	_mather()
 	_cod()
 	_park_edge()
 	_bridge()
 	_mole()
+	_basin_edge()
 
 
 func _mather() -> void:
@@ -105,7 +110,7 @@ func _mather() -> void:
 		[86.0, 7.0], [91.0, 4.0], [93.4, 1.8], [94.2, 0.35]]
 	lm.label = 2
 	var ring := hull_ring(o, d, n, st)
-	lm.wall(ring, -0.5, 0.9, "shed", RED_OX, {"roof": -1, "parapet": false})
+	lm.wall(ring, -3.2, 0.9, "shed", RED_OX, {"roof": -1, "parapet": false})        # down into the water (the lake lies 1.9 m below the quay)
 	lm.wall(ring, 0.9, 4.5, "shed", BLACK, {"roof": -1, "parapet": false})
 	# The red band runs from the bow about two thirds of the way aft; the stern is black.
 	for sgn in [-1.0, 1.0]:
@@ -162,7 +167,7 @@ func _cod() -> void:
 	var st := [[-47.5, 0.4, 2.0], [-41.0, 1.5, 2.3], [-29.0, 3.1, 2.7], [-13.0, 4.1, 2.9], [17.0, 4.1, 3.0],
 		[31.0, 3.2, 3.5], [41.0, 1.8, 4.3], [47.5, 0.35, 5.0]]
 	lm.label = 2
-	lm.wall(hull_ring(o, d, n, st), -0.5, 1.2, "shed", BLACK, {"roof": -1, "parapet": false})
+	lm.wall(hull_ring(o, d, n, st), -3.2, 1.2, "shed", BLACK, {"roof": -1, "parapet": false})
 	for i in st.size() - 1:
 		var a: Array = st[i]
 		var b: Array = st[i + 1]
@@ -200,7 +205,27 @@ func _cod() -> void:
 
 
 ## A row of stone bollards joined by a chain, from a to b.
+## A row of bollards and chain from a to b, left open 1.8 m either side of any gangway down to a floating dock.
 func _bollards(a: Vector2, b: Vector2, spacing: float) -> void:
+	rows.append([a, b])
+	var len := a.distance_to(b)
+	var d := (b - a) / maxf(len, 0.001)
+	var cuts: Array = [0.0, len]
+	for g in gangs:
+		var c := Geometry2D.get_closest_point_to_segment(g.top, a, b)
+		if c.distance_to(g.top) < 3.5:
+			var s := c.distance_to(a)
+			cuts.append_array([maxf(0.0, s - 1.8), minf(len, s + 1.8)])
+	if cuts.size() == 2:
+		_bollard_run(a, b, spacing)
+		return
+	cuts.sort()
+	for k in range(0, cuts.size() - 1, 2):
+		if cuts[k + 1] - cuts[k] >= 2.0:
+			_bollard_run(a + d * cuts[k], a + d * cuts[k + 1], spacing)
+
+
+func _bollard_run(a: Vector2, b: Vector2, spacing: float) -> void:
 	var P := lm.prop
 	var m := maxi(1, int(round(a.distance_to(b) / spacing)))
 	var prev := Vector3.ZERO
@@ -318,8 +343,8 @@ func _bridge() -> void:
 	var L := 47.9
 	lm.label = 1
 	# Abutments and the two lowered leaves (one deck, walkable), with a short ramp at each end.
-	fbox(P, o, d, n, 0.0, 10.0, -3.4, 3.4, -0.5, 0.25, CONC)
-	fbox(P, o, d, n, L - 10.0, L, -3.4, 3.4, -0.5, 0.25, CONC)
+	fbox(P, o, d, n, 0.0, 10.0, -3.4, 3.4, -3.2, 0.25, CONC)
+	fbox(P, o, d, n, L - 10.0, L, -3.4, 3.4, -3.2, 0.25, CONC)
 	fbox(P, o, d, n, 10.0, L - 10.0, -2.1, 2.1, 0.02, 0.25, 0x8f9391)
 	beam(P, v3(o, d, n, -2.2, 0, 0.0), v3(o, d, n, 0.15, 0, 0.245), 0.02, 3.4, CONC, Vector3(n.x, 0, n.y))
 	beam(P, v3(o, d, n, L + 2.2, 0, 0.0), v3(o, d, n, L - 0.15, 0, 0.245), 0.02, 3.4, CONC, Vector3(n.x, 0, n.y))
@@ -362,3 +387,37 @@ func _mole() -> void:
 		var b := Vector3(p.x, 0, p.y)
 		P.add_cyl(b, b + Vector3(0, 3.4, 0), 0.09, 0.06, 0x1f2124, 6)
 		P.add_sphere(b + Vector3(0, 3.62, 0), 0.24, 0xf2eeda, 1.0, 1.0)
+
+
+## The rest of the harbour's edge (stage 3): the same concrete bollards and black chain run round the whole basin,
+## the marina side and the pier's east face (photos of 2009 to 2025: no railing anywhere but at the excursion boat's
+## boarding place). Follows the mapped water's edge (tools/downtown/lake_shape.gd), 0.6 m in from it, wherever
+## _park_edge and _mole have not already placed a row, and leaves the gangways to the floating docks open.
+func _basin_edge() -> void:
+	if lm.bake == null or not ("world" in lm.bake) or not (lm.bake.world is Dictionary) or not lm.bake.world.has("coast"):
+		return                        # a preview without the map
+	var Shape = load("res://tools/downtown/lake_shape.gd")
+	var water: PackedVector2Array = Shape.lake(lm.bake.world)
+	var area := 0.0
+	for i in water.size():
+		area += water[i].cross(water[(i + 1) % water.size()])
+	var inward := 1.0 if area > 0.0 else -1.0
+	var box := Rect2(-1830.0, -995.0, 190.0, 425.0)
+	var before: Array = rows.duplicate()
+	lm.label = 1
+	for i in water.size():
+		var a := water[i]
+		var b := water[(i + 1) % water.size()]
+		if not (box.has_point(a) and box.has_point(b)) or a.distance_to(b) < 5.0:
+			continue
+		var d := (b - a).normalized()
+		var inl := -Vector2(-d.y, d.x) * inward
+		var m := (a + b) * 0.5
+		var taken := false
+		for r in before:
+			if Geometry2D.get_closest_point_to_segment(m, r[0], r[1]).distance_to(m) < 4.0:
+				taken = true
+		if taken:
+			continue
+		if a.distance_to(b) >= 4.1:
+			_bollards(a + d * 0.8 + inl * 0.6, b - d * 0.8 + inl * 0.6, 3.0)

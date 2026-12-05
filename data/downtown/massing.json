@@ -1,0 +1,408 @@
+{
+ "_note": "Simple massing for the far city where the map's own shape is wrong from a distance (downtown stage 3, from the skyline photo pairs: research/downtown-2026-12-05-skyline-views.md). Keyed by the OpenStreetMap id of the building. 'drop': map parts left out of the far city (true: all of them; a list: those ids). 'base_h': the mapped outline is a podium of this height, not the tower. 'parts': extra shapes, each a ring in world metres (x east, z south), y0 to h, with an optional wall colour and roof. A landmark's parts are far-city only (its own model takes over within its chunk's radius). 'crown': a lit top drawn as prop geometry (see tools/downtown/build_downtown.gd _crowns). Every figure is approximate unless its note says otherwise.",
+ "122844679": {
+  "name": "Key Tower",
+  "drop": true,
+  "parts": [
+   {
+    "ring": [
+     [
+      -1585.6,
+      154.2
+     ],
+     [
+      -1548.4,
+      129.2
+     ],
+     [
+      -1523.4,
+      166.4
+     ],
+     [
+      -1560.6,
+      191.4
+     ]
+    ],
+    "y0": 0,
+    "h": 68,
+    "col": "#a59a8e"
+   },
+   {
+    "ring": [
+     [
+      -1582.8,
+      154.7
+     ],
+     [
+      -1548.9,
+      132.0
+     ],
+     [
+      -1526.2,
+      165.9
+     ],
+     [
+      -1560.1,
+      188.6
+     ]
+    ],
+    "y0": 68,
+    "h": 184,
+    "col": "#a59a8e"
+   },
+   {
+    "ring": [
+     [
+      -1581.3,
+      155.0
+     ],
+     [
+      -1549.2,
+      133.5
+     ],
+     [
+      -1527.7,
+      165.6
+     ],
+     [
+      -1559.8,
+      187.1
+     ]
+    ],
+    "y0": 184,
+    "h": 232,
+    "col": "#a59a8e"
+   }
+  ],
+  "note": "Tiers and half-widths from the landmark model (tools/downtown/landmarks/key_tower.gd, measured off photos): approximate. Granite colour as the model's.",
+  "crown": {
+   "kind": "pyramid",
+   "c": [
+    -1554.5,
+    160.3
+   ],
+   "u": [
+    0.83,
+    -0.5577
+   ],
+   "hw": 15.6,
+   "y0": 232.0,
+   "y1": 270.0,
+   "col": "#c2ced0",
+   "glow": 0.4,
+   "spire": [
+    270.0,
+    289.0,
+    0.3
+   ]
+  }
+ },
+ "112985831": {
+  "name": "200 Public Square",
+  "drop": true,
+  "parts": [
+   {
+    "ring": [
+     [
+      -1370.9,
+      269.3
+     ],
+     [
+      -1385.2,
+      248.2
+     ],
+     [
+      -1359.4,
+      230.8
+     ],
+     [
+      -1341.4,
+      257.4
+     ]
+    ],
+    "y0": 0,
+    "h": 201.0,
+    "col": "#a68c82"
+   },
+   {
+    "ring": [
+     [
+      -1370.9,
+      269.3
+     ],
+     [
+      -1366.4,
+      294.4
+     ],
+     [
+      -1335.8,
+      288.9
+     ],
+     [
+      -1341.5,
+      257.3
+     ]
+    ],
+    "y0": 0,
+    "h": 201.0,
+    "col": "#a68c82"
+   },
+   {
+    "ring": [
+     [
+      -1370.9,
+      269.3
+     ],
+     [
+      -1387.4,
+      245.0
+     ],
+     [
+      -1365.5,
+      230.2
+     ],
+     [
+      -1345.9,
+      259.2
+     ]
+    ],
+    "y0": 0,
+    "h": 190.5,
+    "col": "#a68c82"
+   },
+   {
+    "ring": [
+     [
+      -1370.9,
+      269.3
+     ],
+     [
+      -1365.8,
+      298.2
+     ],
+     [
+      -1339.8,
+      293.6
+     ],
+     [
+      -1345.9,
+      259.1
+     ]
+    ],
+    "y0": 0,
+    "h": 190.5,
+    "col": "#a68c82"
+   },
+   {
+    "ring": [
+     [
+      -1370.9,
+      269.3
+     ],
+     [
+      -1389.7,
+      241.6
+     ],
+     [
+      -1371.3,
+      229.1
+     ],
+     [
+      -1349.8,
+      260.8
+     ]
+    ],
+    "y0": 0,
+    "h": 180.0,
+    "col": "#a68c82"
+   },
+   {
+    "ring": [
+     [
+      -1370.9,
+      269.3
+     ],
+     [
+      -1365.0,
+      302.3
+     ],
+     [
+      -1343.2,
+      298.4
+     ],
+     [
+      -1349.9,
+      260.8
+     ]
+    ],
+    "y0": 0,
+    "h": 180.0,
+    "col": "#a68c82"
+   },
+   {
+    "ring": [
+     [
+      -1370.9,
+      269.3
+     ],
+     [
+      -1391.9,
+      238.2
+     ],
+     [
+      -1377.5,
+      228.5
+     ],
+     [
+      -1354.4,
+      262.6
+     ]
+    ],
+    "y0": 0,
+    "h": 169.5,
+    "col": "#a68c82"
+   },
+   {
+    "ring": [
+     [
+      -1370.9,
+      269.3
+     ],
+     [
+      -1364.3,
+      306.2
+     ],
+     [
+      -1347.2,
+      303.2
+     ],
+     [
+      -1354.4,
+      262.6
+     ]
+    ],
+    "y0": 0,
+    "h": 169.5,
+    "col": "#a68c82"
+   }
+  ],
+  "note": "The bent slab in four nested steps (201 m at the middle, 10.5 m lower per 4 m step towards each end), from the landmark model (public_square_200.gd): approximate. 201 m: verified (Wikipedia)."
+ },
+ "333475727": {
+  "name": "Terminal Tower",
+  "drop": [
+   333475733
+  ],
+  "parts": [],
+  "note": "The map's 4 m wide part from 180 to 235 m is the cupola and flagpole drawn as one stick: left out, the crown's stages drawn instead (radii a little inside the landmark model's, heights as the model: approximate; 216 m to the spire's tip and 235 m to the flagpole's top are verified).",
+  "crown": {
+   "kind": "stages",
+   "c": [
+    -1559.7,
+    467.7
+   ],
+   "col": "#c6b99b",
+   "glow": 0.3,
+   "stages": [
+    [
+     146.5,
+     160.0,
+     8.6
+    ],
+    [
+     160.0,
+     172.0,
+     7.6
+    ],
+    [
+     172.0,
+     180.0,
+     5.8
+    ],
+    [
+     180.0,
+     193.0,
+     3.6
+    ],
+    [
+     193.0,
+     203.0,
+     2.4
+    ]
+   ],
+   "cone": [
+    203.0,
+    216.0,
+    2.6
+   ],
+   "pole": [
+    216.0,
+    235.0,
+    0.22
+   ]
+  }
+ },
+ "422843581": {
+  "name": "Hilton Cleveland Downtown",
+  "base_h": 24.0,
+  "parts": [
+   {
+    "ring": [
+     [
+      -1715.0,
+      -58.8
+     ],
+     [
+      -1690.9,
+      -75.0
+     ],
+     [
+      -1656.0,
+      -23.7
+     ],
+     [
+      -1680.1,
+      -7.6
+     ]
+    ],
+    "y0": 24.0,
+    "h": 109.5
+   }
+  ],
+  "note": "The map has one outline for the whole block at the tower's height. Photos from the lake (2022) and from Voinovich Park (2021) show a slim glass slab about 30 m wide seen from the north, standing at the block's east end beside the Mall, on a low podium. Slab 29 x 62 m and podium 24 m are judged from those photos: approximate. 109.5 m is the map's height tag."
+ },
+ "111821511": {
+  "name": "North Point Tower",
+  "parts": [
+   {
+    "ring": [
+     [
+      -1251.9,
+      -439.9
+     ],
+     [
+      -1259.5,
+      -434.6
+     ],
+     [
+      -1315.0,
+      -445.6
+     ],
+     [
+      -1337.1,
+      -479.0
+     ],
+     [
+      -1278.4,
+      -479.9
+     ]
+    ],
+    "y0": 19.0,
+    "h": 86.86,
+    "col": "#3b5674",
+    "style": "curtain"
+   }
+  ],
+  "note": "The map has one outline for the whole North Point complex at a guessed 19 m. The 20-storey tower (1001 Lakeside Avenue, 86.86 m: data/downtown/height_refs.json _not_applied) stands at the complex's east end, the 7-storey 901 Lakeside building at East 9th Street (from the street numbers). Its footprint here is the east end of the mapped outline, about 55 x 48 m: approximate. Dark blue glass: from the Edgewater Park photo of May 2025."
+ }
+}

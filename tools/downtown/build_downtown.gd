@@ -24,12 +24,17 @@ const DT := "res://data/downtown"
 const DT_MODULES := ["streets", "dt_lamps", "dt_flora"]      # tools/outdoor/streets.gd, tools/downtown/outdoor/*.gd
 const LandmarkList := "res://tools/downtown/landmarks/index.json"
 const LM := preload("res://tools/downtown/landmarks/lm.gd")
+const LakeShape := preload("res://tools/downtown/lake_shape.gd")
+const PropKit := preload("res://tools/outdoor/prop_kit.gd")
 
 var parent := {}          # OSM id -> {"h": tallest part, "n": name}
 var chunks_out := []
 var dark_ids := {}          # closed or vacant buildings (data/downtown/building_refs.json status): no rooms lit at night
 var skip_ids := {}        # OSM ids a landmark model replaces (index.json "replaces")
 var box := Rect2()
+var massing := {}         # data/downtown/massing.json: OSM id -> {drop, base_h, parts, crown}
+var lake := PackedVector2Array()      # Lake Erie's outline (tools/downtown/lake_shape.gd): no ground to stand on inside it
+var lake_box := Rect2()
 
 
 func _bake() -> void:
@@ -51,6 +56,7 @@ func _bake() -> void:
 	labels = _json_or_empty(DT + "/building_labels.json")
 	osm_tags = _json_or_empty(DT + "/osm_building_tags.json")
 	height_refs = _json_or_empty(DT + "/height_refs.json")
+	massing = _json_or_empty(DT + "/massing.json")       # simple far-city shapes where the map's own are wrong from afar
 	STYLE_OVERRIDES = {}
 	var refs: Dictionary = _json_or_empty(DT + "/building_refs.json")
 	var ref_names := {}       # id -> the current name from a source viewed (renames, unnamed in OSM), with its state
@@ -132,15 +138,61 @@ func _bake() -> void:
 		# A building a landmark model replaces (tools/downtown/landmarks/index.json) keeps only its far-city copy,
 		# which the facade shader shows beyond the landmark chunk's own radius (kind 1, look_far_switch_lm).
 		var replaced: bool = skip_ids.has(int(b.id)) or skip_ids.has(int(b.get("of", -1)))
+		var ms: Dictionary = massing.get(str(int(b.get("of", b.id))), {})
+		if ms.has("drop") and (ms.drop is bool or (ms.drop as Array).has(float(b.id))):
+			continue                          # massing.json draws this one itself
+		if ms.has("base_h") and not b.has("of"):
+			b.h = float(ms.base_h)            # the mapped outline is the podium
+			height_refs.erase(str(int(b.id)))
 		for part in _parts(b):
 			_add_dt_building(part, replaced)
 		n_b += 1
+	var fake := -1
+	for id in massing:
+		if not (massing[id] is Dictionary):
+			continue
+		for pt in massing[id].get("parts", []):
+			var ring := PackedVector2Array()
+			for q in pt.ring:
+				ring.append(Vector2(q[0], q[1]))
+			var part := {"id": fake, "of": int(id), "ring": ring, "h": float(pt.h), "y0": float(pt.get("y0", 0.0))}
+			for k in ["col", "style", "roof", "rh"]:
+				if pt.has(k):
+					part[k] = pt[k]
+			fake -= 1
+			_add_dt_building(part, skip_ids.has(int(id)))
 	for r in world.roads:
 		_add_dt_road(r)
 	for a in world.areas:
 		_add_dt_area(a)
 	for r in world.rails:
 		_add_rail(r)
+	# The lake: a tile's ground stops at the shore (_save_tile), and what stands in the water is solid on top.
+	lake = LakeShape.lake(world)
+	lake_box = Rect2(lake[0], Vector2.ZERO)
+	for p in lake:
+		lake_box = lake_box.expand(p)
+	for dk in LakeShape.decks(world):
+		var ring: PackedVector2Array = dk.ring
+		var idx := Geometry2D.triangulate_polygon(ring)
+		var c := Vector2.ZERO
+		for p in ring:
+			c += p
+		c /= ring.size()
+		var tile := _tile_at(Vector3(c.x, 0, c.y))
+		var dy: float = LakeShape.DOCK_Y if dk.float else 0.0        # floating docks ride low on the water
+		for i in idx:
+			tile.collide.append(Vector3(ring[i].x, dy, ring[i].y))
+	for g in LakeShape.gangways(world):        # the ramps down to the floating docks
+		var top: Vector2 = g.top
+		var foot: Vector2 = g.foot
+		var side := (foot - top).normalized().orthogonal() * (float(g.w) * 0.5)
+		var back := (top - foot).normalized() * 0.6             # a little onto the quay, so there is no lip
+		var tile := _tile_at(Vector3(top.x, 0, top.y))
+		var q := [Vector3(top.x + back.x - side.x, 0.0, top.y + back.y - side.y), Vector3(top.x + back.x + side.x, 0.0, top.y + back.y + side.y),
+			Vector3(top.x + side.x, 0.0, top.y + side.y), Vector3(top.x - side.x, 0.0, top.y - side.y),
+			Vector3(foot.x + side.x, LakeShape.DOCK_Y, foot.y + side.y), Vector3(foot.x - side.x, LakeShape.DOCK_Y, foot.y - side.y)]
+		tile.collide.append_array([q[0], q[1], q[2], q[0], q[2], q[3], q[3], q[2], q[4], q[3], q[4], q[5]])
 
 	# The campus modules this bake reuses save their shared materials and meshes again as they run. Those files
 	# belong to the campus bake: keep their bytes exactly as they were (only dt_* files are this bake's to write).
@@ -217,16 +269,16 @@ func _tags(id) -> Dictionary:
 
 ## One building or building part: walls from y0 (0 unless a part starts higher) to its eaves, and its roof.
 func _add_dt_building(b: Dictionary, far_only := false) -> void:
-	var ring := Geo.ring2d(b.r)
+	var ring: PackedVector2Array = b.ring if b.has("ring") else Geo.ring2d(b.r)      # "ring": a massing.json part
 	if ring.size() < 3:
 		return
 	var h: float = b.h
 	var y0: float = float(b.get("y0", 0.0))
 	var t := _tags(b.id)
-	var shape := String(t.get("roof:shape", "flat"))
+	var shape := String(b.get("roof", t.get("roof:shape", "flat")))
 	if shape in ["pyramidal", "onion", "cone"]:
 		shape = "hipped" if shape != "onion" else "dome"
-	var rh := float(String(t.get("roof:height", "-1")))
+	var rh := float(String(b.get("rh", t.get("roof:height", "-1"))))
 	if shape in ["dome", "hipped"] and rh > 0.0:
 		h = maxf(y0 + 0.5, h - rh)             # OSM height is to the top of the roof
 	var c := Vector2.ZERO
@@ -249,6 +301,8 @@ func _add_dt_building(b: Dictionary, far_only := false) -> void:
 			st.wall = Color.from_hsv(st.wall.h, 0.42, minf(st.wall.v, 0.72))
 	if t.has("roof:colour"):
 		st.roof = Color.from_string(String(t["roof:colour"]), st.roof)
+	if b.has("col"):                      # a massing.json part's own wall colour
+		st.wall = Color(String(b.col))
 	_sw = Vector4(c.x, c.y, 0.0, 0.0)
 	if far_only:
 		var cir = skip_ids.get(int(b.id), skip_ids.get(int(b.get("of", -1))))
@@ -312,6 +366,8 @@ func _add_dt_road(r: Dictionary) -> void:
 	if not r.has("pier"):
 		_add_road(r)
 		return
+	if LakeShape.floats(r):
+		return            # a floating dock: low on the water, drawn by tools/downtown/build_lake.gd
 	# A pier or breakwater mapped as a line: a strip of deck or rock in the area layer.
 	var pts: Array = r.p
 	var w: float = r.w
@@ -395,11 +451,15 @@ func _save_tile(key: Vector2i, t: Dictionary) -> void:
 	var faces: PackedVector3Array = t.collide
 	var x0 := key.x * TILE
 	var z0 := key.y * TILE
-	var ga := Vector3(x0, 0, z0)
-	var gb := Vector3(x0 + TILE, 0, z0)
-	var gc := Vector3(x0 + TILE, 0, z0 + TILE)
-	var gd := Vector3(x0, 0, z0 + TILE)
-	faces.append_array([ga, gb, gc, ga, gc, gd])
+	var cell := PackedVector2Array([Vector2(x0, z0), Vector2(x0 + TILE, z0), Vector2(x0 + TILE, z0 + TILE), Vector2(x0, z0 + TILE)])
+	var ground: Array = [cell]
+	if lake_box.intersects(Rect2(x0, z0, TILE, TILE)):       # the ground stops at the lake's edge
+		ground = Geometry2D.clip_polygons(cell, lake)
+	for poly in ground:
+		if poly.size() < 3 or Geometry2D.is_polygon_clockwise(poly) != Geometry2D.is_polygon_clockwise(cell):
+			continue
+		for i in Geometry2D.triangulate_polygon(poly):
+			faces.append(Vector3(poly[i].x, 0.0, poly[i].y))
 	root.add_child(_body("Collision", faces))
 	_add_solids(root)
 	root.set_meta("collision_pass", true)
@@ -466,6 +526,52 @@ func _body(name: String, faces: PackedVector3Array) -> StaticBody3D:
 	return body
 
 
+## The lit tops of the tallest towers (massing.json "crown"), as prop geometry so that they glow at night from
+## across the city and the lake: Key Tower's stainless pyramid and spire, the Terminal Tower's stepped crown, cone and
+## flagpole. Each lies just inside its landmark model's own crown, so up close the model covers it. No collision.
+func _crowns() -> MeshInstance3D:
+	var kit := PropKit.new()
+	kit.collide = false
+	var n := 0
+	for id in massing:
+		if not (massing[id] is Dictionary) or not massing[id].has("crown"):
+			continue
+		var cr: Dictionary = massing[id].crown
+		var c := Vector3(cr.c[0], 0.0, cr.c[1])
+		var col := Color(String(cr.col))
+		var glow: float = cr.get("glow", 0.0)
+		if cr.kind == "pyramid":
+			var u := Vector3(cr.u[0], 0.0, cr.u[1]) * float(cr.hw)
+			var v := Vector3(-u.z, 0.0, u.x)
+			var apex := c + Vector3(0, cr.y1, 0)
+			var base := [c + u + v, c - u + v, c - u - v, c + u - v]
+			for i in 4:
+				var a: Vector3 = base[i] + Vector3(0, cr.y0, 0)
+				var b: Vector3 = base[(i + 1) % 4] + Vector3(0, cr.y0, 0)
+				var nrm := (b - a).cross(apex - a).normalized()
+				if nrm.dot((a + b) * 0.5 - c - Vector3(0, cr.y0, 0)) < 0.0:
+					kit.add_tri(a, apex, b, col, glow, 1.0, -nrm)
+				else:
+					kit.add_tri(a, b, apex, col, glow, 1.0, nrm)
+			if cr.has("spire"):
+				kit.add_cyl(c + Vector3(0, cr.spire[0], 0), c + Vector3(0, cr.spire[1], 0), cr.spire[2], 0.06, col.lightened(0.2), 6)
+		else:
+			for st in cr.stages:
+				kit.add_cyl(c + Vector3(0, st[0], 0), c + Vector3(0, st[1], 0), st[2], st[2], col, 8, glow)
+			if cr.has("cone"):
+				kit.add_cone(c + Vector3(0, cr.cone[0], 0), c + Vector3(0, cr.cone[1], 0), cr.cone[2], col, 8, glow)
+			if cr.has("pole"):
+				kit.add_cyl(c + Vector3(0, cr.pole[0], 0), c + Vector3(0, cr.pole[1], 0), cr.pole[2], cr.pole[2], Color("#8d8779"), 5)
+		n += 1
+	if n == 0:
+		return null
+	var mi := MeshInstance3D.new()
+	mi.name = "Crowns"
+	mi.mesh = kit.mesh()
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return mi
+
+
 func _save_dt_far() -> void:
 	var root := Node3D.new()
 	root.name = "dt_far_city"
@@ -475,6 +581,9 @@ func _save_dt_far() -> void:
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.custom_aabb = mi.mesh.get_aabb()
 	root.add_child(mi)
+	var crowns := _crowns()
+	if crowns != null:
+		root.add_child(crowns)
 	_own(root, root)
 	var ps := PackedScene.new()
 	ps.pack(root)

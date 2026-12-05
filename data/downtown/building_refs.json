@@ -3,22 +3,26 @@
  "189749443": {
   "name": "Justice Center",
   "style": "limestone",
-  "tone": "#cbbcab",
+  "tone": "#a8998a",
   "src": "https://commons.wikimedia.org/wiki/File:Key_Marriott_-_Courts_Tower_-_Convention_Center_-_Hilton_-_Cleveland_Ohio_(28840623545).jpg",
   "viewed": "2026-12-05",
   "label": "approximate",
   "shows": "Courts Tower in daylight: warm beige-pink granite panels, dark recessed window bands between vertical piers (photo 2016-06)",
-  "not_shown": "windows are horizontal recessed strips, not punched; the low jail blocks in the same footprint are white precast with slit windows; window grid, storey heights, base, cornice and roof are generic"
+  "not_shown": "windows are horizontal recessed strips, not punched; the low jail blocks in the same footprint are white precast with slit windows; window grid, storey heights, base, cornice and roof are generic",
+  "skyline_check": "research/downtown-2026-12-05-skyline-views.md (photo pairs 1 to 4, viewed 2026-12-05)",
+  "skyline_note": "tone darkened from #cbbcab: the Courts Tower reads taupe with dark window bands from the lake and from Edgewater (pairs 1, 4)"
  },
  "1191713344": {
   "name": "Sherwin-Williams Tower",
   "style": "curtain",
-  "tone": "#5f84a6",
+  "tone": "#6f9dcb",
   "src": "https://commons.wikimedia.org/wiki/File:Sherwin-Williams_HQ_August_2025.jpg",
   "viewed": "2026-12-05",
   "label": "approximate",
   "shows": "whole tower from Public Square: all-glass curtain wall reading mid blue-grey under broken cloud (photo 2025-08)",
-  "not_shown": "notched crown and mid-height recess; window grid, storey heights, base, cornice and roof are generic"
+  "not_shown": "notched crown and mid-height recess; window grid, storey heights, base, cornice and roof are generic",
+  "skyline_check": "research/downtown-2026-12-05-skyline-views.md (photo pairs 1 to 4, viewed 2026-12-05)",
+  "skyline_note": "tone brightened from #5f84a6: bright reflective blue glass in the May 2025 photo (pair 4)"
  },
  "422843581": {
   "name": "Hilton Cleveland Downtown",
@@ -119,14 +123,16 @@
  },
  "227780774": {
   "name": "Oswald Tower",
-  "style": "curtain",
-  "tone": "#6f8fa3",
+  "style": "panel",
+  "tone": "#d9dcdd",
   "src": "https://commons.wikimedia.org/wiki/File:Ernst_%26_Young_Cleveland.jpg",
   "viewed": "2026-12-05",
   "label": "approximate",
   "shows": "tower above the Aloft hotel: blue glass in a white frame with vertical white fins, all-glass west end (photo 2016-05)",
   "not_shown": "white fins and frame; the Aloft wing (red-brick panels) is a separate lower block; the sign in the photo is still Ernst & Young; window grid, storey heights, base, cornice and roof are generic",
-  "renamed_from": "Ernst & Young Tower"
+  "renamed_from": "Ernst & Young Tower",
+  "skyline_check": "research/downtown-2026-12-05-skyline-views.md (photo pairs 1 to 4, viewed 2026-12-05)",
+  "skyline_note": "glass in a white frame (pair 4); was the same grey-blue as the block behind it"
  },
  "122844680": {
   "name": "55 Public Square",
@@ -563,5 +569,19 @@
   "viewed": "2026-12-05",
   "label": "approximate",
   "shows": "East 4th Street looking north from mid-block (2019): the east side is buff and tan brick fronts; which outline is which front is by position along the street, not by a caption"
+ },
+ "333475727": {
+  "style": "limestone",
+  "tone": "#d0c3a4",
+  "shows": "far photos: a cream-buff stone shaft, not white (the map's colour tag is 'beige', which draws near white)",
+  "label": "approximate",
+  "skyline_check": "research/downtown-2026-12-05-skyline-views.md (photo pairs 1 to 4, viewed 2026-12-05)"
+ },
+ "2305349": {
+  "style": "panel",
+  "tone": "#c9cccd",
+  "shows": "from the lake (photo of 3 Sep 2022) the stadium reads pale grey and white, not dark",
+  "label": "approximate",
+  "skyline_check": "research/downtown-2026-12-05-skyline-views.md (photo pairs 1 to 4, viewed 2026-12-05)"
  }
 }
