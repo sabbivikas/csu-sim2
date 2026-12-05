@@ -7,7 +7,7 @@ import sys
 import tempfile
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / 'shots/life/mobile'
@@ -67,9 +67,27 @@ class Handler(SimpleHTTPRequestHandler):
         super().__init__(*args, directory=str(ROOT / 'build/web'), **kwargs)
 
     def do_GET(self):
-        page = urlsplit(self.path).path
+        url = urlsplit(self.path)
+        page = url.path
         mime = 'text/html; charset=utf-8'
-        if page == '/finished':
+        if page == '/protocol':
+            body = b'{"singleTab":1}'
+            mime = 'application/json'
+        elif page in ('/next', '/finished') and url.query:
+            query = parse_qs(url.query)
+            try:
+                key = {k: query[k][0] for k in ('run', 'device', 'view')}
+                path = capture_path(key)
+            except (KeyError, TypeError, ValueError):
+                return self.send_error(400, 'Invalid capture identifier')
+            if page == '/next':
+                command = path.with_suffix('.next.json')
+                body = command.read_bytes() if command.is_file() else b'{}'
+                mime = 'application/json'
+            else:
+                write_record(path.with_suffix('.finished.json'), key)
+                body = b'<!doctype html><title>Capture finished</title><p>Simulator profile finished.</p>'
+        elif page == '/finished':
             body = b'<!doctype html><title>Capture finished</title><p>Simulator profile finished.</p>'
         elif page == '/mobile.html':
             body = (ROOT / 'tools/life/mobile.html').read_bytes()

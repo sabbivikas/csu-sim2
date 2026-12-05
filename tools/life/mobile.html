@@ -15,7 +15,7 @@ label { display:block; margin-bottom:1em }
   <form>
     <label>Simulator <select name="device"><option>iphone</option><option>ipad</option></select></label>
     <label>View <select name="view"></select></label>
-    <label><input type="checkbox" name="quick" value="1"> Quick sample (four seconds)</label>
+    <label><input type="checkbox" name="quick" value="1"> Short warm-up (eight-second sample)</label>
     <button>Run profile</button>
   </form>
 </main>
@@ -26,6 +26,7 @@ const device = args.get('device');
 const view = args.get('view');
 const pickerRun = !!view && !args.has('run');
 const run = args.get('run') ?? (view ? crypto.randomUUID().replaceAll('-', '') : null);
+const sequence = args.get('sequence') === '1';
 const quick = args.get('quick') === '1';
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const frame = document.querySelector('iframe');
@@ -153,9 +154,39 @@ function remember(s) {
   Object.assign(result, {clock:s.clock, player:s.player, components:s.components, controls:s.controls.filter(c=>c.text)});
 }
 
-async function measure(profile) {
+function streamKey(stats) {
+  if (!Number.isFinite(stats?.chunks) || !Number.isFinite(stats?.fetched_bytes)) return null;
+  return stats.chunks + '/' + stats.fetched_bytes;
+}
+
+async function waitForStreaming() {
+  const start = performance.now();
+  let lastChange = start, key = null, lastReport, reports = 0;
+  while (performance.now() - start < 30000) {
+    const stats = game.csuStats;
+    const current = streamKey(stats);
+    if (current !== key) {
+      key = current;
+      reports = 0;
+      lastChange = performance.now();
+    }
+    if (stats !== lastReport) {
+      reports++;
+      lastReport = stats;
+    }
+    if (key !== null && reports >= 3 && performance.now() - lastChange >= 2000) {
+      return {chunks:stats.chunks, fetchedBytes:stats.fetched_bytes, waitMs:Math.round(performance.now()-start)};
+    }
+    await sleep(200);
+  }
+  throw new Error('Stream did not settle in 30 seconds (chunks/bytes ' + key + ', fresh reports ' + reports + ')');
+}
+
+async function measure(profile, settled) {
   const before = await inspect();
   validateScene(profile, before);
+  const key = settled.chunks + '/' + settled.fetchedBytes;
+  let changed = streamKey(game.csuStats) !== key, lastReport;
   result.frames = await new Promise(resolve => {
     let first, previous;
     const gaps = [];
@@ -163,8 +194,13 @@ async function measure(profile) {
       if (first === undefined) first = t;
       else gaps.push(t - previous);
       previous = t;
+      const report = game.csuStats;
+      if (report !== lastReport) {
+        changed ||= streamKey(report) !== key;
+        lastReport = report;
+      }
       const elapsedMs = t - first;
-      if (elapsedMs < (quick ? 4000 : 8000)) return game.requestAnimationFrame(tick);
+      if (elapsedMs < 8000) return game.requestAnimationFrame(tick);
       gaps.sort((a,b)=>a-b);
       resolve({count:gaps.length, elapsedMs, fps:1000*gaps.length/elapsedMs,
         p95ms:gaps[Math.ceil(gaps.length*0.95)-1]});
@@ -184,6 +220,9 @@ async function measure(profile) {
   // Keep published render/quality counters, including fields added by newer exports.
   const {load_log, net, ...renderStats} = stats;
   result.engineStats = renderStats;
+  // Some exports publish their first playable HUD report after csuPlayableAt.
+  Object.assign(result.startup, {firstFrameMs:stats.first_frame_ms ?? null, enginePlayableMs:stats.playable_ms ?? null,
+    maxLoadFrameMs:stats.load_max_frame_ms ?? null, loadFramesOver250ms:stats.load_frames_over_250ms ?? null});
   result.quality = after.quality ?? null;
   result.qualityBefore = before.quality ?? null;
   const rect = canvas.getBoundingClientRect();
@@ -192,12 +231,13 @@ async function measure(profile) {
   const gl = canvas.getContext('webgl2') ?? canvas.getContext('webgl');
   if (gl) result.canvas.drawingBuffer = [gl.drawingBufferWidth, gl.drawingBufferHeight];
   requireState(canvas.width > 0 && canvas.height > 0 && rect.width > 0 && rect.height > 0, 'Game canvas has no visible area');
+  return !changed && streamKey(stats) === key;
 }
 
 async function profileGame(profiles) {
   const profile = view ? profiles[view] : null;
   requireState(!view || profile, 'Unknown profile ' + view);
-  for (const key of ['device','view','run','quick']) args.delete(key);
+  for (const key of ['device','view','run','quick','sequence']) args.delete(key);
   if (profile) {
     for (const key of ['at','time','yaw']) if (!args.has(key)) args.set(key, profile[key]);
     requireState(!args.has('inside-at'), 'Profile must start on the street');
@@ -213,17 +253,69 @@ async function profileGame(profiles) {
   canvas = game.document.querySelector('canvas');
   result.viewport = [game.innerWidth, game.innerHeight];
   result.playableMs = game.csuPlayableAt;
-  await sleep(quick ? 1500 : 4500);
+  const first = game.csuStats ?? {};
+  result.startup = {navigationToPlayableMs:game.csuPlayableAt, firstFrameMs:first.first_frame_ms ?? null,
+    enginePlayableMs:first.playable_ms ?? null, chunksAtPlayable:first.chunks ?? null,
+    bytesAtPlayable:first.fetched_bytes ?? null};
+  await sleep(quick ? 500 : 2000);
   await inspect();
   if (profile?.room === 'seat') {
     await enterBowl(profile);
-    await sleep(quick ? 1500 : 4500);
+    await sleep(quick ? 500 : 2000);
   }
   requireState(!document.hidden, 'Safari was backgrounded');
   const hidden = () => { if (document.hidden) result.backgrounded = true; };
   document.addEventListener('visibilitychange', hidden);
-  try { await measure(profile); } finally { document.removeEventListener('visibilitychange', hidden); }
+  result.samples = [];
+  try {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const settled = await waitForStreaming();
+      const stable = await measure(profile, settled);
+      result.samples.push({settled, stable, elapsedMs:result.frames.elapsedMs, renderedFps:result.renderedFps,
+        rafFps:result.frames.fps, p95ms:result.frames.p95ms});
+      if (stable) break;
+    }
+    requireState(result.samples.at(-1).stable, 'Streaming changed in all three eight-second samples');
+  } finally { document.removeEventListener('visibilitychange', hidden); }
   requireState(!result.backgrounded, 'Safari was backgrounded during measurement');
+}
+
+async function releaseGame() {
+  try {
+    const target = canvas ?? frame.contentDocument?.querySelector('canvas');
+    const gl = target?.getContext('webgl2') ?? target?.getContext('webgl');
+    gl?.getExtension('WEBGL_lose_context')?.loseContext();
+  } finally {
+    canvas = game = state = null;
+    const unloaded = new Promise(resolve => frame.addEventListener('load', resolve, {once:true}));
+    frame.contentWindow.location.replace('about:blank');
+    await Promise.race([unloaded, sleep(1500)]);
+    frame.remove();
+  }
+}
+
+async function followRunner() {
+  const key = new URLSearchParams({run,device,view});
+  let next = '/finished?' + key;
+  const deadline = performance.now() + 90000;
+  try {
+    while (performance.now() < deadline) {
+      const response = await fetch('/next?' + key, {cache:'no-store', signal:AbortSignal.timeout(5000)}).catch(() => null);
+      if (response?.ok) {
+        const command = await response.json();
+        if (command.url) {
+          const url = new URL(command.url);
+          requireState(url.origin.startsWith('http://127.0.0.1:') && ['/mobile.html','/finished'].includes(url.pathname)
+            && url.searchParams.get('run') === run && url.searchParams.get('device') === device, 'Invalid runner command');
+          next = url.href;
+          break;
+        }
+      }
+      await sleep(350);
+    }
+  } finally {
+    try { await releaseGame(); } finally { location.replace(next); }
+  }
 }
 
 async function loadProfiles() {
@@ -238,18 +330,30 @@ if (!device) {
   for (const name of Object.keys(profiles)) select.add(new Option(name.replace('_', ' '), name));
   document.querySelector('main').hidden = false;
 } else {
-  try { await profileGame(view ? await loadProfiles() : {}); }
+  try {
+    const play = profileGame(view ? await loadProfiles() : {});
+    if (sequence) {
+      const timeoutMs = view.endsWith('_inside') ? 480000 : 235000;
+      await Promise.race([play, sleep(timeoutMs).then(() => { throw new Error('Profile exceeded its time budget'); })]);
+    } else await play;
+  }
   catch (e) {
     result.error = String(e);
     if (state) remember(state);
   }
-  const response = await fetch('/capture',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(result)});
-  if (!response.ok || result.error) {
+  let response;
+  try {
+    response = await fetch('/capture',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(result),
+      signal:AbortSignal.timeout(10000)});
+  } finally {
+    if (sequence) await followRunner();
+  }
+  if (!sequence && (!response?.ok || result.error)) {
     const panel = document.querySelector('main');
     panel.textContent = result.error ?? ('Capture failed (HTTP ' + response.status + ')');
     panel.hidden = false;
     frame.hidden = true;
-  } else if (pickerRun) {
+  } else if (!sequence && pickerRun) {
     const link = document.createElement('a');
     link.href = '/mobile.html';
     link.textContent = result.renderedFps.toFixed(1) + ' drawn FPS · Choose another view';

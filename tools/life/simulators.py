@@ -15,6 +15,7 @@ import time
 import uuid
 from http.server import ThreadingHTTPServer
 from urllib.parse import urlencode
+from urllib.request import urlopen
 
 from simulator_server import DEVICES, Handler, OUT, ROOT, capture_path, profiles, write_record
 
@@ -25,7 +26,7 @@ LEGACY = {
 
 
 def sim(*args):
-    return subprocess.check_output(['xcrun', 'simctl', *args], text=True)
+    return subprocess.check_output(['xcrun', 'simctl', *args], text=True, timeout=60)
 
 
 @contextlib.contextmanager
@@ -42,50 +43,81 @@ def fresh_origin():
             thread.join()
 
 
-def check(device, kind, base, name, view, args, run, digest):
-    params = dict(device=kind, view=name, run=run)
+def wait_for(path, seconds):
+    deadline = time.monotonic() + seconds
+    while not path.is_file():
+        if time.monotonic() >= deadline:
+            raise RuntimeError(f'Timed out waiting for {path}')
+        time.sleep(0.3)
+
+
+def capture(device, kind, name, view, args, run, digest, path):
+    wait_for(path, 510 if view['room'] == 'seat' else 260)
+    result = json.loads(path.read_text())
+    result.update(deviceModel=device['name'], runtime=device['runtime'], indexPckSha256=digest)
+    write_record(path, result)
+    sim('io', device['udid'], 'screenshot', '--type=jpeg', str(path.with_suffix('.jpg')))
+    if result.get('error'):
+        raise RuntimeError(result['error'])
+    arena = result['components']['arenas']
+    if (result['run'] != run or arena['room'] != view['room'] or arena['venue'] != view['venue']
+            or arena['team'] != view['team'] or not result['touchPoints']):
+        raise RuntimeError('Wrong room, event, device, or capture ID')
+    if args.views is not None and not result.get('quality'):
+        raise RuntimeError('Export lacks inspector quality data. Re-export the current game.')
+    fps = result['renderedFps']
+    if args.min_fps is not None:
+        result['fpsGate'] = {'minimum': args.min_fps, 'passed': fps >= args.min_fps}
+        write_record(path, result)
     if args.views is None:
-        params.update(LEGACY[kind][1])
-    if args.quick:
-        params['quick'] = 1
-    if args.quality:
-        params['quality'] = args.quality
-    path = capture_path(params)
-    origin = fresh_origin() if view['room'] == 'seat' else contextlib.nullcontext(base)
-    with origin as url:
-        try:
-            sim('openurl', device['udid'], url + '/mobile.html?' + urlencode(params))
-            deadline = time.monotonic() + (420 if view['room'] == 'seat' else 180)
-            while not path.is_file():
-                if time.monotonic() >= deadline:
-                    raise RuntimeError(f'Timed out waiting for {path}')
-                time.sleep(0.5)
-            result = json.loads(path.read_text())
-            result.update(deviceModel=device['name'], runtime=device['runtime'], indexPckSha256=digest)
-            write_record(path, result)
-            sim('io', device['udid'], 'screenshot', '--type=jpeg', str(path.with_suffix('.jpg')))
-            if result.get('error'):
-                raise RuntimeError(result['error'])
-            arena = result['components']['arenas']
-            if (result['run'] != run or arena['room'] != view['room'] or arena['venue'] != view['venue']
-                    or arena['team'] != view['team'] or not result['touchPoints']):
-                raise RuntimeError('Wrong room, event, device, or capture ID')
-            if args.views is not None and not result.get('quality'):
-                raise RuntimeError('Export lacks inspector quality data. Re-export the current game.')
-            fps = result['renderedFps']
-            if args.min_fps is not None:
-                result['fpsGate'] = {'minimum': args.min_fps, 'passed': fps >= args.min_fps}
-                write_record(path, result)
+        shutil.copyfile(path.with_suffix('.jpg'), OUT / f'{kind}.jpg')
+        write_record(OUT / f'{kind}.json', result)
+    frames = result['frames']
+    print(f"{kind} {name}: Godot {fps:.1f} FPS, rAF {frames['fps']:.1f} FPS, "
+          f"p95 {frames['p95ms']:.1f} ms, {result['drawCalls']} draws → {path}", flush=True)
+    if args.min_fps is not None and fps < args.min_fps:
+        raise RuntimeError(f'Drawn FPS below {args.min_fps}')
+
+
+def matrix(device, kind, base, catalog, args, run, digest):
+    names = args.views or [LEGACY[kind][0]]
+    errors = []
+    with contextlib.ExitStack() as servers:
+        cases = []
+        for name in names:
+            params = dict(device=kind, view=name, run=run, sequence=1)
             if args.views is None:
-                shutil.copyfile(path.with_suffix('.jpg'), OUT / f'{kind}.jpg')
-                write_record(OUT / f'{kind}.json', result)
-            frames = result['frames']
-            print(f"{kind} {name}: Godot {fps:.1f} FPS, rAF {frames['fps']:.1f} FPS, "
-                  f"p95 {frames['p95ms']:.1f} ms, {result['drawCalls']} draws → {path}", flush=True)
-            if args.min_fps is not None and fps < args.min_fps:
-                raise RuntimeError(f'Drawn FPS below {args.min_fps}')
-        finally:
-            sim('openurl', device['udid'], base + '/finished')
+                params.update(LEGACY[kind][1])
+            if args.quick:
+                params['quick'] = 1
+            if args.quality:
+                params['quality'] = args.quality
+            # Dedicated purchase origins retain independent wallets. All top-level
+            # navigation after this first launch happens inside the same Safari tab.
+            origin = servers.enter_context(fresh_origin()) if catalog[name]['room'] == 'seat' else base
+            cases.append((name, capture_path(params), origin + '/mobile.html?' + urlencode(params)))
+
+        def finish(name):
+            return base + '/finished?' + urlencode(dict(device=kind, view=name, run=run))
+
+        sim('openurl', device['udid'], cases[0][2])
+        for index, (name, path, _) in enumerate(cases):
+            next_url = finish(name)
+            try:
+                capture(device, kind, name, catalog[name], args, run, digest, path)
+            except (RuntimeError, subprocess.SubprocessError, OSError) as exc:
+                errors.append(f'{kind}/{name}: {exc}')
+                print(errors[-1], file=sys.stderr, flush=True)
+            finally:
+                # Release the measured scene only after simctl io screenshot returns.
+                # If no result arrived, end this device sequence instead of launching a second tab.
+                if path.is_file() and index + 1 < len(cases) and sys.exc_info()[0] is None:
+                    next_url = cases[index + 1][2]
+                write_record(path.with_suffix('.next.json'), {'url': next_url})
+            if next_url == finish(name):
+                wait_for(path.with_suffix('.finished.json'), 35)
+                break
+    return errors
 
 
 def main():
@@ -94,7 +126,7 @@ def main():
         parser.add_argument('--' + kind, metavar='UDID', help='booted ' + kind + ' simulator')
     parser.add_argument('--views', '--view', metavar='NAME', nargs='+', help='all, or one or more named profiles')
     parser.add_argument('--list', action='store_true', help='print available profiles and exit')
-    parser.add_argument('--quick', action='store_true', help='four-second sample with shorter settling time')
+    parser.add_argument('--quick', action='store_true', help='shorter warm-up with the same eight-second settled sample')
     parser.add_argument('--port', type=int, default=18473)
     parser.add_argument('--quality', choices=['auto', 'low', 'medium', 'high'], help='game quality query override')
     parser.add_argument('--min-fps', type=float, help='fail if measured engine drawn FPS falls below this value')
@@ -124,14 +156,20 @@ def main():
     digest = hashlib.sha256((ROOT / 'build/web/index.pck').read_bytes()).hexdigest()
     run = uuid.uuid4().hex
     print('Simulator profiles:', OUT / run, flush=True)
+    base = f'http://127.0.0.1:{args.port}'
+    try:
+        with urlopen(base + '/protocol', timeout=5) as response:
+            if json.load(response).get('singleTab') != 1:
+                raise ValueError('protocol mismatch')
+    except (ValueError, OSError) as exc:
+        parser.exit(2, f'Restart simulator_server.py on port {args.port} before opening Safari ({exc}).\n')
     errors = []
     for kind, device in targets:
-        for name in args.views or [LEGACY[kind][0]]:
-            try:
-                check(device, kind, f'http://127.0.0.1:{args.port}', name, catalog[name], args, run, digest)
-            except (RuntimeError, subprocess.CalledProcessError) as exc:
-                errors.append(f'{kind}/{name}: {exc}')
-                print(errors[-1], file=sys.stderr, flush=True)
+        try:
+            errors.extend(matrix(device, kind, base, catalog, args, run, digest))
+        except (OSError, RuntimeError, subprocess.SubprocessError) as exc:
+            errors.append(f'{kind}: {exc}')
+            print(errors[-1], file=sys.stderr, flush=True)
     return int(bool(errors))
 
 
