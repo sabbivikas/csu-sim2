@@ -1,80 +1,78 @@
 # Food and eating in CSU Simulator
 
-The branch adds 124 menu selections at 25 counters. Four Viking Marketplace counters represent eleven station concepts, three outlets serve the Student Center food court, and eighteen named venues serve the surrounding streets. Nine restaurants have existing streamed interiors. The other nine serve from a modeled pickup counter by the storefront. A player within reach can press **Y** or use **Menu**, select a dish, carry it away, and use **Eat** or **Drink**.
+The food catalog has 161 individually modeled servings across 26 counters. It covers every food venue in the places directory, four Viking Marketplace counters, three Student Center retail outlets and the historical Barrio counter. Menus, models and the checkout all use the same item identifier. A player can approach a counter, press **Y** or **Menu**, buy the pictured dish and use **Eat** or **Drink**.
 
-## Menus and prices
+## Servings and prices
 
-The menus are dated selections from operator and ordering pages. The operator published prices for 68 of the 93 items outside the Student Center. The other 25 use marked estimates. Of the 31 campus items, 17 use published Marketplace door rates and 14 use estimated retail or takeout prices. The full menu shows an approximation symbol where the counter price could not be verified. Each venue's sources, portions and proxy prices are recorded in the [December 4 research](../../research/food-2026-12-04.md) and [campus source notes](campus-sources.md).
+The 101 published prices and 60 estimated prices are in US dollars before tax. An approximation symbol identifies delivery-to-counter estimates, other-campus prices and historical prices. The Marketplace prices cover admission and one in-game serving. Each item has menu and visual evidence in the [dated research](../../research/food-menus-2026-12-04.md).
 
-Marketplace checks Cleveland breakfast, lunch, dinner and weekend brunch hours. Offline door rates are $9 for breakfast, $13 for lunch or dinner and $12 for weekend brunch. The published weekly menu provides the selection. The game models one serving per admission. [Viking Marketplace](https://vikingfoodco.mydininghub.com/en/location/viking-marketplace)
+| Venue | Menu selections and prices |
+| --- | --- |
+| Marketplace · Home and Grill | Blueberry pancake breakfast + entry ($9.00), Hamburger lunch + entry ($13.00), General Tso's chicken lunch + entry ($13.00), Crispy chicken sandwich lunch + entry ($13.00), Weekend brunch entry ($12.00), Crispy tater tots brunch + entry ($12.00) |
+| Marketplace · Pizza and Pasta | Pepperoni slice lunch + entry ($13.00), Penne Alfredo lunch + entry ($13.00), Mushroom slice lunch + entry ($13.00), 16-inch cheese pizza to go (≈$14.00), 16-inch pepperoni pizza to go (≈$16.00), Classic cheese slice lunch + entry ($13.00) |
+| Marketplace · Choolaah, Vegan and Soup | Choolaah chicken bowl lunch + entry ($13.00), Three-bean chili lunch + entry ($13.00), Chicken noodle soup lunch + entry ($13.00), Paneer and rice lunch + entry ($13.00), Oatmeal breakfast + entry ($9.00), Yellow dal lunch + entry ($13.00) |
+| Marketplace · Deli, Salad, Fruit and Dessert | Turkey and Swiss deli lunch + entry ($13.00), Spring mix salad lunch + entry ($13.00), Fruit and yogurt breakfast + entry ($9.00), Brownie with dinner + entry ($13.00), Chocolate chip cookie with dinner + entry ($13.00), Oatmeal raisin cookie with dinner + entry ($13.00) |
+| Chick-fil-A | Original chicken sandwich (≈$5.25), Waffle potato fries (medium) (≈$3.00), Chicken nuggets (8 count) (≈$6.00), Spicy deluxe sandwich (≈$6.95), Chick-n-Strips (3 count) (≈$6.50), Fruit cup (≈$3.95), Chick-fil-A lemonade (medium) (≈$3.15) |
+| Starbucks | Caffè latte (grande) (≈$5.45), Bacon, Gouda and egg sandwich (≈$5.45), Brewed coffee (grande) (≈$3.65), Butter croissant (≈$3.65), Cold brew (grande) (≈$4.45), Blueberry muffin (≈$3.95), Caramel Frappuccino (grande) (≈$5.95) |
+| Viking Express | Grab-and-go sandwich (≈$6.50), Botrista boba tea (≈$5.99), Bag of chips (≈$2.69), Botrista tropical smoothie (≈$5.99), Grab-and-go sushi (≈$7.95), Overnight oats (≈$3.95) |
+| Barrio · historical exhibit | Barbacoa beef taco (≈$5.00), Spice-rubbed chicken taco (≈$5.00), Green Goddess black bean taco (≈$5.50), Thai chili tofu rice bowl (≈$10.00), Queso blanco nachos (≈$12.00), Chips and guacamole (≈$6.00) |
+| Bombay Chaat | Pani Puri (≈$10.00), Samosa Ragda (≈$13.00), Vada Pav (≈$13.00), Pav Bhaji (≈$13.00), Chicken Biryani (≈$18.00), Butter Chicken (≈$19.50), Masala Chai (≈$5.99) |
+| Rascal House Pizza | Pepperoni Extreme (medium) ($16.99), Traditional Garlic Sesame Breadsticks ($6.49), Waffle Fries ($3.49), Rascal Burger ($8.99), Roman Wrap ($7.99), Side Salad ($3.99), Pepperoni Pizza Slice (≈$4.12) |
+| Sittoo's Lebanese Grill | Chicken Shawarma Sandwich ($7.50), Falafel Sandwich ($7.25), Lentil Soup ($4.95), Fattoush Salad ($7.95), Sittoo's Combo ($12.75), Small Signature Baklava Assortment ($7.00) |
+| YumVillage | Sweet and Spicy Plantains (≈$6.00), Ginger Curry Chickpeas (≈$6.00), Fufu (≈$3.50), Truffle Oil Greens (≈$6.00), Egusi Soup (≈$6.00), Cool Village Meal (≈$16.20) |
+| Café Ah-Roma | Feisty Bagel Ah-Roma ($6.50), Cleveland Bagel Ah-Roma ($5.50), Cranberry Turkey Wrap (full) ($9.75), Veggie Ah-Roma (full) ($7.75), Café Mocha (small) ($5.00), Fruit Smoothie (small) ($5.45) |
+| Yours Truly | Notso Fries (Notso size) ($9.50), Tuscan Chicken Wrap ($13.50), Veggie Omelet ($13.20), Home Baked Apple Pie with ice cream ($8.30), YT Sliders ($13.80), Napa Spinach with grilled chicken ($19.20) |
+| Subway | Steak Philly (6-inch) ($8.99), Black Forest Ham (6-inch) ($6.99), Meatball (6-inch) ($6.99), B.M.T. (6-inch) ($8.19), Doritos Chicken Nachos ($6.49), All American Club (footlong) ($14.29), 6 Pack Cookie Box ($4.79) |
+| Dunkin' | Original Blend Iced Coffee (medium) (≈$4.15), Bacon, Egg and Cheese (plain bagel) (≈$5.95), Hash Browns (≈$1.85), Loaded Hash Browns (≈$4.85), Bacon-Topped Avocado Toast (≈$5.25), Strawberry Frosted with Sprinkles Donut (≈$1.60) |
+| Pizza Hut | Personal Pan Pizza (≈$7.19), Breadsticks (≈$7.67), Cinnamon Sticks (≈$8.16), Boneless Wings (≈$11.33), Cinnabon Mini Rolls (≈$9.14), Big Dinner Box (≈$24.39) |
+| Hofbräuhaus Cleveland | Jumbo Pretzel ($11.99), Flammenkuchen Classic ($16.99), Cleveland Style Beef Stroganoff ($24.99), Bratwurst ($17.99), Goulash Soup (bowl) ($7.99), Potato and Cheese Pierogi ($18.99) |
+| Moe's Tavern & Brewing | Meat at Moe's (10-inch) ($19.00), Margherita (10-inch) ($17.00), Sourdough Pretzel ($11.00), Basket of Waffle Fries ($6.00), Gyro ($14.00), Mozzarella Triangles ($11.00) |
+| Corbo's Bakery | Cassata Cake (slice) (≈$6.50), Sfogliatelle (≈$4.25), Traditional Cannoli (≈$5.00), Lobster Tail (large) (≈$6.50), Tiramisu (≈$7.50), Cream Puff (≈$3.00) |
+| Viking Public House | Public Club ($12.00), Buffalo Chicken Pizza ($12.00), Mediterranean Salad ($11.00), Signature Fish and Chips ($18.00), Fenn Onion Tower ($10.00), Big Texas Cheese Melt ($9.00) |
+| Bin 216 | CAB Craft Sliders (2) + Patatas Bravas ($18.00), Margherita Flatbread ($18.00), Patatas Bravas ($11.00), Crab Cakes (3) ($20.00), Chocolate Panna Cotta ($10.00), Salmon Wellington Bites (4) ($19.00) |
+| Sushi En | Broadway Roll ($16.50), Caterpillar Roll ($15.00), California Roll ($5.75), Salmon (Sake) Nigiri ($3.50), Tamago (Sweet Egg) Nigiri ($2.75), Salmon Roe (Ikura) Nigiri ($5.50) |
+| Republic Food and Drink | Roasted Half Chicken ($24.99), Republic Poutine ($14.99), Potato-Cheddar Pierogi ($14.99), French Onion Soup Crock ($8.99), Ahi Tuna “Nachos” ($16.99), Braised Short Rib ($33.99) |
+| Gochujang | Original 5pc Street Chicken ($7.50), Sweet Fried Tteok (5pc) ($3.95), Potato Corn Dog ($6.00), Tteokbokki ($7.50), Original Street Toast Sandwich ($8.50), Chicken Katsu Rice Bowl ($9.50) |
+| Brel's | Shrimp Alfredo ($28.00), Bourbon Glazed Norwegian Salmon ($35.00), Chicken Gnocchi ($25.00), Theater Steak Burger ($19.00), Lobster Bisque ($11.00), Cleveland Cobb ($19.00) |
 
-## Food in the world
+## Counters, diners and checkout
 
-Four hot bars have serving pans, four cafés or bakeries have pastry displays, and two chilled cases hold drinks. The isolated fixtures use two draw calls for a hot bar or open counter and three for a glass case including its price board. The food and fixture geometry uses the game's flat colors. The stocked counters and boards stream with their locations. Fixture layouts and small food shapes approximate the foods on the menu.
+Each venue streams a pack of compressed, flat-colour mesh resources when the player comes within 42 metres. Repeated servings use instanced meshes and the game's existing vertex-colour material. At 14 metres the stock switches to simpler silhouettes. The service releases cached meshes after leaving the area. A meal in hand can travel with the player and can load from a saved order. The models add no textures.
 
-Marketplace diners carry a plate through the serving line. Student Center retail diners carry trays with food from their counter. The meal follows them to their seat. Diners raise a fork or cup, finish the food, and leave a bare plate that clears. Crowd props batch by mesh and the gestures use the existing rig. The eight restaurant interiors with seating also have a guest at a table during service. Pizza Hut's baked lobby is carryout-only. The player uses the same wrist and seated or standing poses to hold an item, bite or sip. Packed meals show a portion when the player eats.
+Case shelves hold the venue's pastries, sandwiches or drinks. Hot bars stock dishes from that counter. At Marketplace the food on display and the purchase controls follow the Cleveland meal schedule. The menu board labels the displayed servings and their prices. The full catalog is available at the counter.
 
-## Checkout and saves
+The Student Center crowd carries servings from pickup to a table. Seated diners lift a cup or utensil, leave a plate, and the table clears for its next guest. Guests in restaurant booths and takeaway lines order from the same local menu. At Bombay Chaat the diner has pani puri and masala chai. At Rascal House a diner lifts a pepperoni slice. The player’s serving follows named humanoid hand bones where present, with the published CSU rig’s forearm endpoint as a fallback. The skeleton and the source animations remain shared with other characters.
 
-Offline item purchases use the existing economy dispatcher. The rules look up the price in cents and apply the debit, receipt and held meal together. A full hand or insufficient funds leaves the account alone. Eating clears the saved meal once. Online, Marketplace uses the existing game-configured $11 swipe for eligible meals. A confirmed swipe grants a serving for the session. Online retail menus are browse-only pending an authoritative item-order action and persisted inventory. [Relay proposal](food-server-proposal.md)
+The offline authority looks up cents, records a receipt, debits the account and saves the held dish. Full hands, insufficient funds and unavailable items reject the purchase. A successful eat clears the item once. Online, Marketplace can use the relay's existing meal-swipe action. Retail menus are browse-only online. Persistent online retail orders are specified in the [server proposal](food-server-proposal.md).
+
+Nine neighborhood restaurants already have modeled interiors. Nine more have storefront pickup counters. Interior counter shapes, exact serving sizes and the arrangement of shelves are approximations where photographs or measured plans were unavailable. Barrio appears as a historical counter in first-floor Berkman Hall. Its menu explains the absence of confirmed current service. Both the popup and the economy enforce the closure.
+
 
 ## Verification
 
-The Godot 4.7.2 game started offline at base commit 7b9131e. The full existing suite passed before and after the food changes, including 4,800 JavaScript/GDScript economy steps with zero differences. All 1,268 food checks passed. Food tests cover all 124 selections, foreign prices in requests, insufficient funds, full hands, receipt totals, save round trips and repeated consumption. The rendered UI test clicked the Marketplace menu, confirmed breakfast was unavailable at lunch, bought a $13 hamburger meal from a $2,000 starting balance, ate it, and verified one receipt and $1,987 in the saved account. A second checkout in headless Chrome clicked the same menu in the local Web export. Browser localStorage showed $2,000 and no meal before purchase, $1,987 with one receipt and a burger after purchase, and $1,987 with the same receipt and empty hands after eating. The browser used zero external requests or relay connections. The visual lunch tour observed 78 seated Marketplace diners and 27 in the adjacent retail area, plus seven people carrying food.
+All 21 groups in the existing suite passed, including 4,800 matching economy steps in JavaScript and GDScript. All 1,604 food checks passed. The model test verified 161 unique models and the largest has 792 triangles. The diner and hand attachment tests both reported zero failures. The physical counter tour opened all 26 menus and the historical Barrio order rejection preserved the original balance.
 
-The screenshots are local under `shots/codex/`. The rendered counter test saves `counter_menu.png` and `counter_meal.png`. The lunch close-up in `marketplace-bite.png` shows a diner raising a fork to their mouth in the running Marketplace. The isolated gesture check saves `diner-gesture.png`. The fixture close-ups are in `counter-displays/`.
+The checked-in food tools start from the same menu and geometry used by the game. The fixture test walks the independent place directory, checks every required campus counter, enforces six to twelve dishes per venue, verifies unique geometry and checks scale and triangle count. The physical counter tour visits each venue in the streamed world, opens its actual menu and checks displayed servings. The buying test checks each price, debit, receipt, saved serving and consumption. The Barrio test checks its interior, closed menu and rejection without a debit.
 
-To reproduce the rules checks, run `godot --headless --path . --script tools/food/test_food.gd`. The independent [diner test](../../tools/food/test_diners.gd) checks the rendered bite, cup, tray, served dish, empty plate and cleared table. It passed headless with the same command using `tools/food/test_diners.gd`. For the rendered check, use the disposable-profile command in [the counter flow test](../../tools/food/test_counter_flow.gd). The original suite runs with `tools/test/all.sh`.
+In a fresh rendered Friday-lunch session, the breakfast choice was disabled. Buying the hamburger admission took the test player from $2,000 to $1,987 and added one receipt. Eating cleared their hands and kept the saved balance at $1,987. [Rendered menu and checkout test](../../tools/food/test_counter_flow.gd)
 
-## Chrome performance
+The ground-floor checkout test walks from the Euclid entrance, buys a $5.25 Chick-fil-A sandwich and a $5.45 Starbucks latte, checks 24 seats and both night shutters, and confirms the old upstairs bays no longer offer pickup. The Chick-fil-A employment check-in is now at the same first-floor counter. [Ground-floor checks](../../tools/food/test_cafe_floor.gd)
 
-All 27 stationary lunch views exceeded 60 FPS on an Apple M4 Pro in windowed Chrome 158 at 1280 × 720. Each row covers ten seconds after loading and a twelve-second warmup. The lowest Chrome average was 101.91 FPS. Some individual frames took up to 18.6 ms. The second column measures browser frames and the third samples Godot once a second.
+The screenshot gallery, source-photo comparisons and game captures are local. Open `shots/codex/food/index.html` in this checkout. The model PNGs are under `models/`, side-by-side JPGs under `comparisons/`, reference photographs under `photos/`, and checkout screenshots under `checkout/`. The gallery contains 161 model renders and 161 side-by-side comparisons. Sixty-six captions explicitly identify representative references. Each caption describes what the corresponding photograph verifies.
 
-| Counter or dining room | Chrome FPS | Godot FPS |
-| --- | ---: | ---: |
-| Viking Marketplace (dining room) | 104.71 | 104.6 |
-| Yours Truly (occupied booth) | 120.02 | 120.0 |
-| Viking Public House | 120.00 | 120.0 |
-| Bombay Chaat | 120.00 | 120.0 |
-| Café Ah-Roma | 120.00 | 120.0 |
-| Subway | 120.00 | 120.0 |
-| Rascal House Pizza | 120.00 | 120.0 |
-| Dunkin' | 120.00 | 120.0 |
-| Pizza Hut | 120.00 | 120.0 |
-| YumVillage | 119.89 | 119.9 |
-| Hofbräuhaus Cleveland | 120.01 | 120.0 |
-| Moe's Tavern & Brewing | 119.99 | 120.0 |
-| Corbo's Bakery | 120.00 | 120.0 |
-| Bin 216 | 120.00 | 120.0 |
-| Sushi En | 120.00 | 120.0 |
-| Republic Food and Drink | 120.00 | 120.0 |
-| Gochujang | 120.00 | 120.0 |
-| Brel's | 120.00 | 120.0 |
-| Yours Truly | 119.99 | 120.0 |
-| Sittoo's Lebanese Grill | 120.00 | 120.0 |
-| Viking Marketplace station 1 | 103.09 | 102.9 |
-| Viking Marketplace station 2 | 101.91 | 102.0 |
-| Viking Marketplace station 3 | 102.91 | 103.1 |
-| Viking Marketplace station 4 | 101.91 | 102.4 |
-| Starbucks | 109.61 | 109.7 |
-| Chick-fil-A | 102.72 | 102.7 |
-| Viking Express | 120.00 | 120.0 |
 
-The main captures are in `shots/codex/food-reviewed/`. Two front views exposed an opaque baked fixture in front of the food. Subway now displays sandwiches on the guard’s upper shelf and Rascal House displays pizza beside the dessert case. The corrected screenshots and measurements for both are in `shots/codex/food-reviewed-retest/`. The other 25 camera views used the earlier export. The 265 streamed world packs matched between the two runs. See [benchmark details](food-performance.md) for frame intervals, pack hashes and reproduction steps.
+## Shared files in the pull request
 
-## Limits of this build
-
-Menus are curated selections and prices are before tax or tips. The nine storefront pickup counters are a game approximation. The game uses existing campus and job hours where available. Pickup counters without either schedule remain available. The restaurant table guests eat in place, while the Student Center crowd walks from its service lines to its seats. The branch covers local purchases and the existing online Marketplace swipe. Account-persistent online retail orders are proposed separately.
-
-## Shared integration files
-
-| Path | Reason |
+| File | Integration |
 | --- | --- |
-| `scripts/features/food.gd` and its UID | The existing feature loader discovers scripts in this directory. The new entry point extends the food service. |
-| `scripts/econ/econ.gd` | Register the food domain with the existing offline transaction runner. |
-| `scripts/features/player_extras.gd` | Apply the held-meal pose where the player's movement animation is selected. |
-| `scripts/people/anim.gd` | Register the existing bite gesture for a standing player. |
-| `scripts/people/person.gd` | Suppress the default utensil or tray while a player holds the purchased mesh. |
-| `scripts/crowds/indoor.gd` | Pass live seating, serving counter, tray and cleanup state to the batched dining renderer. |
+| `scripts/features/food.gd` and its UID | Registers the food service with the existing feature loader. |
+| `scripts/econ/econ.gd` | Dispatches local food actions through the existing economy transaction. |
+| `scripts/features/player_extras.gd` | Selects the carry, eat or drink pose for the local avatar. |
+| `scripts/people/anim.gd` | Registers the standing bite gesture. |
+| `scripts/people/person.gd` | Follows the animated hand, blends the mouth reach, and suppresses the default utensil while holding a serving. |
+| `scripts/crowds/indoor.gd` | Provides the active dining room, carry, seating and cleanup state to the food renderer. |
+| `export_presets.cfg`, `tools/export_web.sh` | Exclude native geometry recipes from the initial Web download and bake one compressed pack per venue. |
+| `data/jobs.json` | Moves the Chick-fil-A employment check-in to the ground-floor counter and cites the floor evidence. |
+| `tools/interiors/student_center.gd`, `world/chunks/in_SC_hall.scn` | Position the two ground-floor retail counters and their seating in the Student Center. The scene is its baked game resource. |
 
-All other source, menu, research and test files are in the food-owned paths. The three.js checkout was used as reference. The branch uses the project's existing export rules for scripts and resources.
+Implementation, menu data, tests and food research live under the food-specific paths. Runtime meshes are generated on export. The reference photographs, local gallery and game captures are excluded from Git.
