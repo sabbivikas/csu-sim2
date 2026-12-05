@@ -1,0 +1,61 @@
+{
+  "baseline": {
+    "index.html": {
+      "raw": 5513,
+      "brotli": 1736
+    },
+    "index.js": {
+      "raw": 279815,
+      "brotli": 59854
+    },
+    "index.wasm": {
+      "raw": 39514754,
+      "brotli": 6902599
+    },
+    "index.pck": {
+      "raw": 3167976,
+      "brotli": 2287046
+    },
+    "index.audio.worklet.js": {
+      "raw": 7298,
+      "brotli": 1821
+    },
+    "index.audio.position.worklet.js": {
+      "raw": 2973,
+      "brotli": 895
+    }
+  },
+  "wardrobe2": {
+    "index.html": {
+      "raw": 5513,
+      "brotli": 1739
+    },
+    "index.js": {
+      "raw": 279815,
+      "brotli": 59854
+    },
+    "index.wasm": {
+      "raw": 39514754,
+      "brotli": 6902599
+    },
+    "index.pck": {
+      "raw": 2759684,
+      "brotli": 1880311
+    },
+    "index.audio.worklet.js": {
+      "raw": 7298,
+      "brotli": 1821
+    },
+    "index.audio.position.worklet.js": {
+      "raw": 2973,
+      "brotli": 895
+    }
+  },
+  "streamed": {
+    "wmesh": 4826393,
+    "wface": 594281,
+    "png": 385677,
+    "res": 465788,
+    "json": 31633
+  }
+}
