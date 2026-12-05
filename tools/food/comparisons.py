@@ -23,6 +23,12 @@ GAP = 16
 INK = "#22312c"
 PAPER = "#fafaf7"
 
+# Archive labels describe these specific simulated sites. See research/food-status-{campus,interiors}.md.
+ARCHIVED_SITES = {
+    "Barrio": ("Former Barrio at Berkman Hall", "The former campus counter has no checkout. Its present tenant is unverified."),
+    "YumVillage": ("Former YumVillage at 2215 Chester Ave", "YumVillage moved to 2207 Chester Ave. The simulated 2215 storefront is closed."),
+}
+
 
 def font(size):
     for name in ("DejaVuSans.ttf", "/System/Library/Fonts/Supplemental/Arial.ttf"):
@@ -111,21 +117,49 @@ article img{display:block;width:100%;height:auto;background:#dce3df}h3{margin:.8
 article p{font-size:.9rem;margin:.3rem 0}article a{display:inline-block;margin-right:.7rem}
 article .thumb{display:block;margin:0}footer{margin-top:2rem}
 </style></head><body><header id="top"><h1>CSU food gallery</h1>''']
-    page.append(f'<p>{len(catalog)} dishes across {len(venues)} venues.</p>')
+    # Keep existing venue fragments valid even though archived sections appear last.
+    numbered = list(enumerate(sorted(venues)))
+    current = [(i, v) for i, v in numbered if v not in ARCHIVED_SITES]
+    archive = [(i, v) for i, v in numbered if v in ARCHIVED_SITES]
+    archived_count = sum(len(venues[v]) for _, v in archive)
+    page.append(f'<p>{len(catalog) - archived_count} dish comparisons from {len(current)} modeled counters. '
+                f'The archive contains {archived_count} comparisons from former locations.</p>')
     if overview:
-        page.append('<a href="comparisons/contact-sheet.jpg">Overview montage</a>')
-    page.append('</header><nav aria-label="Venues"><ul>')
-    for i, venue in enumerate(sorted(venues)):
+        page.append('<p><a href="comparisons/contact-sheet.jpg">Model comparison montage</a></p>')
+    if (folder / "gallery-final/index.html").is_file():
+        page.append('<p><a href="gallery-final/index.html">Counter screenshots</a></p>')
+    closure = "../barrio-neutral-2026-12-04.png"
+    closure_link = (f'<a href="{closure}">View the neutral Berkman Hall space</a>'
+                    if (folder / closure).is_file() else "")
+    if closure_link:
+        page.append(f'<p>{closure_link}</p>')
+    page.append('</header><nav aria-label="Venues"><h2>Modeled counters</h2><ul>')
+    for i, venue in current:
         page.append(f'<li><a href="#venue-{i}">{escape(venue)}</a></li>')
-    page.append('</ul></nav><main>')
-    for i, venue in enumerate(sorted(venues)):
-        page.append(f'<section id="venue-{i}"><h2>{escape(venue)}</h2>')
+    page.append('</ul>')
+    if archive:
+        page.append('<h2>Archive · former locations</h2><ul>')
+        for i, venue in archive:
+            page.append(f'<li><a href="#venue-{i}">{escape(ARCHIVED_SITES[venue][0])}</a></li>')
+        page.append('</ul>')
+    page.append('</nav><main>')
+    for i, venue in current + archive:
+        archived = venue in ARCHIVED_SITES
+        title = "Archive · " + ARCHIVED_SITES[venue][0] if archived else venue
+        page.append(f'<section id="venue-{i}"><h2>{escape(title)}</h2>')
+        if archived:
+            page.append(f'<p>{escape(ARCHIVED_SITES[venue][1])} These photos and models are archival.</p>')
+            if venue == "Barrio" and closure_link:
+                page.append(f'<p>{closure_link}</p>')
         if venue in sheets:
             url = local_url("comparisons/venues/" + sheets[venue]["sheet"])
-            page.append(f'<a href="{url}">Venue contact sheet</a>')
+            sheet_label = "Archived comparison sheet" if archived else "Venue contact sheet"
+            page.append(f'<a href="{url}">{sheet_label}</a>')
         page.append('<div class="grid">')
         for model in venues[venue]:
             name = escape(catalog[model]["name"])
+            if archived:
+                name = f"{name} (archive)"
             record = records[model]
             pair = local_url(f"comparisons/{model}.jpg")
             page.append(f'<article><a class="thumb" href="{pair}"><img loading="lazy" '
