@@ -21,6 +21,8 @@ static var _broken := {}         # domain -> true when the file is there but doe
 
 
 static func rules_for(domain: String) -> Script:
+	if domain == "food": # codex/food: offline catalog purchases use the same transactional runner.
+		return preload("res://scripts/food/rules.gd")
 	if not _rules.has(domain):
 		var path := "res://scripts/econ/%s_rules.gd" % domain
 		var scr: Script = null

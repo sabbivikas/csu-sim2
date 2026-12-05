@@ -39,6 +39,14 @@ var variety := true
 var view_distance := 150.0
 var lod_distance := 25.0
 var shadow_distance := 45.0
+# codex/food: street crowds seen through windows may also decimate nearby poses.
+# Physics/avoidance always read live _people transforms, independent of these render lists.
+const BACKGROUND_INTERVAL := 0.10
+var pose_interval := 0.0
+var _pose_elapsed := 0.0
+var _background_elapsed := 0.0
+var _camera_id := 0
+var _last_camera := Transform3D.IDENTITY
 var indoor := false:
 	set(v):
 		indoor = v
@@ -211,7 +219,7 @@ func add(look: Dictionary, xf: Transform3D, anim := "walk", speed := 0.0) -> int
 	var r := RandomNumberGenerator.new()
 	r.seed = id * 7919
 	_people[id] = {"look": _clean(look), "xf": xf, "anim": anim, "speed": speed, "phase": r.randf() * TAU,
-		"t": r.randf() * Anim.LOOP, "shape": "", "scale": Vector3.ONE, "em": -1, "brow": 0, "row": 0, "e0": 0.0, "eend": 0.0,
+		"t": r.randf() * Anim.LOOP, "last_pose": _clock, "shape": "", "scale": Vector3.ONE, "em": -1, "brow": 0, "row": 0, "e0": 0.0, "eend": 0.0,
 		"vt": _clock + r.randf_range(8.0, 60.0)}
 	_assign(id)
 	_cache_row(_people[id])
@@ -273,6 +281,9 @@ func set_anim(id: int, anim: String) -> void:
 func set_speed(id: int, speed: float) -> void:
 	var p: Dictionary = _people[id]
 	var was: float = p.speed
+	if was == speed:
+		return
+	_advance_pose(p)
 	p.speed = speed
 	if (was > 0.2) != (speed > 0.2) or (was > 4.0) != (speed > 4.0):
 		_cache_row(p)
@@ -304,7 +315,6 @@ var draw_calls := 0
 var drawn := 0
 
 
-var _tick := 0
 var _changed := true       # someone joined, left or changed shape: write every entry this frame
 
 
@@ -354,7 +364,7 @@ static func _month() -> int:
 
 
 func _new_shape(l: Dictionary) -> Dictionary:
-	var s := {"look": l, "members": [], "buf_n": PackedFloat32Array(), "buf_f": PackedFloat32Array()}
+	var s := {"look": l, "members": [], "near_ids": [], "far_ids": [], "buf_n": PackedFloat32Array(), "buf_f": PackedFloat32Array()}
 	for which in ["near", "far"]:
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -381,112 +391,164 @@ func _row(p: Dictionary) -> int:
 	return row if row >= 0 else 0
 
 
+# codex/food: keep idle clocks and stride phase continuous between pose samples.
+func _advance_pose(p: Dictionary) -> void:
+	var elapsed: float = _clock - p.last_pose
+	if elapsed > 0.0:
+		var speed: float = p.speed
+		p.phase = fmod(p.phase + speed * elapsed * Anim.stride_rate(speed), TAU)
+		p.t = fmod(p.t + elapsed, Anim.LOOP)
+		p.last_pose = _clock
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_VISIBILITY_CHANGED:
+		_changed = true
+		if not is_visible_in_tree():
+			draw_calls = 0
+			drawn = 0
+
+
 func _process(dt: float) -> void:
-	Clips.request()
-	Clips.ready()                      # polls the background load; re-bakes the bone texture when it lands
+	if not is_visible_in_tree() or (_people.is_empty() and not _changed):
+		return
+	_clock += dt
+	_pose_elapsed += dt
+	_background_elapsed += dt
+	if not _changed and _pose_elapsed < pose_interval:
+		return
+	_pose_elapsed = 0.0
+	if not _clips_baked:
+		Clips.request()
+		Clips.ready()
 	var cam := get_viewport().get_camera_3d()
-	var cp := cam.global_position if cam else Vector3.ZERO
-	var vd2 := view_distance * view_distance
-	var ld2 := lod_distance * lod_distance
+	var camera_id := cam.get_instance_id() if cam else 0
+	var xf := cam.global_transform if cam else Transform3D.IDENTITY
+	# Reclassify both tiers together so a person can never occupy both draws.
+	var refresh := _changed or _background_elapsed >= BACKGROUND_INTERVAL or camera_id != _camera_id
+	if not refresh:
+		refresh = xf.origin.distance_squared_to(_last_camera.origin) > 4.0 or xf.basis.z.dot(_last_camera.basis.z) < 0.996
+	var planes: Array[Plane] = []
+	if refresh:
+		if cam:
+			planes = cam.get_frustum()
+		_last_camera = xf
+		_camera_id = camera_id
+		_background_elapsed = 0.0
+		_changed = false
 	draw_calls = 0
 	drawn = 0
-	_tick += 1
-	_clock += dt
-	var vary := variety and _tick % 15 == 0       # variety is looked at 4 times a second, not every frame
-	var skip_far := _tick % 2 == 1 and not _changed
-	_changed = false
 	for key in _shapes:
 		var s: Dictionary = _shapes[key]
-		var members: Array = s.members
-		var n := members.size()
-		var bn: PackedFloat32Array = s.buf_n
-		var bf: PackedFloat32Array = s.buf_f
-		s.buf_n = PackedFloat32Array()      # drop the dictionary's reference, so writing does not copy the array
-		s.buf_f = PackedFloat32Array()
-		if bn.size() != n * STRIDE:
-			bn.resize(n * STRIDE)
-			bf.resize(n * STRIDE)
-		var nn := 0
-		var nf := 0
-		for id in members:
-			var p: Dictionary = _people[id]
-			var spd: float = p.speed
-			p.phase = fmod(p.phase + spd * dt * Anim.stride_rate(spd), TAU)
-			p.t = fmod(p.t + dt, Anim.LOOP)
-			var xf: Transform3D = p.xf
-			var d2 := xf.origin.distance_squared_to(cp)
-			if d2 > vd2:
-				continue
-			var near := d2 < ld2
-			if not near and skip_far:
-				continue         # far people are redrawn from last frame's upload: they update at half rate
-			# row: the baked animation, or -1 - the emote's EMOTE_SEGS index while one plays (one read for both)
-			var row: int = p.row
-			var em := -1
-			if row < 0:
-				em = -1 - row
-				if _clock >= p.eend or spd > 0.6:
-					p.em = -1
-					row = p.brow
-					p.row = row
-					em = -1
-			elif vary and row == 0 and _clock > p.vt:   # standing idle: now and then something else (VARIETY)
-				var v: Array = VARIETY[_vrng.randi() % VARIETY.size()]
-				em = _seg_index.get(v[0], -1)
-				if em >= 0:
-					p.em = em
-					p.row = -1 - em
-					p.e0 = _clock
-					p.eend = _clock + (v[1] if v[1] > 0.0 else _seg_len[em])
-				p.vt = _clock + _vrng.randf_range(25.0, 70.0)
-			var tex_row: int
-			var prop: int = p.prop
-			if em >= 0:
-				var sn: int = EMOTE_SEGS[em][1]
-				var L: float = _seg_len[em]
-				var et: float = _clock - p.e0
-				var f: int
-				if EMOTE_SEGS[em][2]:
-					f = int(fposmod(et, L) / L * sn) % sn
-				else:
-					f = mini(int(et / L * (sn - 1) + 0.5), sn - 1)
-				tex_row = _seg_base[em] + f
-				prop = 0
-			else:
-				var cyc: float = p.phase / TAU if p.stride else p.t / Anim.LOOP
-				tex_row = row * FRAMES + int(cyc * FRAMES) % FRAMES
-			var buf := bn if near else bf
-			var o := (nn if near else nf) * STRIDE
-			var b := xf.basis.scaled_local(p.scale) if p.scale != Vector3.ONE else xf.basis
-			buf[o] = b.x.x; buf[o + 1] = b.y.x; buf[o + 2] = b.z.x; buf[o + 3] = xf.origin.x
-			buf[o + 4] = b.x.y; buf[o + 5] = b.y.y; buf[o + 6] = b.z.y; buf[o + 7] = xf.origin.y
-			buf[o + 8] = b.x.z; buf[o + 9] = b.y.z; buf[o + 10] = b.z.z; buf[o + 11] = xf.origin.z
-			buf[o + 12] = float(tex_row)
-			buf[o + 13] = p.pal_g
-			buf[o + 14] = p.pal_b
-			buf[o + 15] = float(prop + 8 * int(p.eye))
-			if near:
-				nn += 1
-			else:
-				nf += 1
-		s.buf_n = bn
-		s.buf_f = bf
-		_upload(s.near, bn, n, nn)
-		if not skip_far:
-			_upload(s.far, bf, n, nf)
-			s.far_count = nf
-		elif s.far.visible:
-			draw_calls += 1
-		drawn += nn + int(s.get("far_count", 0))
+		if refresh:
+			_classify(s, xf.origin, planes)
+			_upload_people(s.far, s, "buf_f", s.far_ids)
+		_upload_people(s.near, s, "buf_n", s.near_ids)
+		drawn += s.far_ids.size() + s.near_ids.size()
+		draw_calls += int(not s.far_ids.is_empty()) + int(not s.near_ids.is_empty())
 
 
-func _upload(mi: MultiMeshInstance3D, buf: PackedFloat32Array, cap: int, count: int) -> void:
-	mi.visible = count > 0
+func _classify(s: Dictionary, eye: Vector3, planes: Array[Plane]) -> void:
+	s.near_ids.clear()
+	s.far_ids.clear()
+	var near_sq := lod_distance * lod_distance
+	var max_sq := view_distance * view_distance
+	for id in s.members:
+		var person: Dictionary = _people[id]
+		var origin: Vector3 = person.xf.origin
+		var distance_sq := origin.distance_squared_to(eye)
+		if distance_sq > max_sq:
+			continue
+		# Keep a margin for the body, movement between samples and shadows near
+		# a screen edge. The closest bodies also stay visible on a quick turn.
+		if distance_sq > 36.0 and _outside_view(origin + Vector3.UP, planes):
+			continue
+		if distance_sq < near_sq:
+			s.near_ids.append(id)
+		else:
+			s.far_ids.append(id)
+
+
+func _outside_view(center: Vector3, planes: Array[Plane]) -> bool:
+	for plane in planes:
+		if plane.distance_to(center) > 5.0:
+			return true
+	return false
+
+
+func _texture_row(p: Dictionary) -> int:
+	var row: int = p.row
+	var em := -1
+	if row < 0:
+		em = -1 - row
+		if _clock >= p.eend or p.speed > 0.6:
+			p.em = -1
+			row = p.brow
+			p.row = row
+			em = -1
+	elif variety and row == 0 and _clock > p.vt:   # standing idle: now and then something else (VARIETY)
+		var v: Array = VARIETY[_vrng.randi() % VARIETY.size()]
+		em = _seg_index.get(v[0], -1)
+		if em >= 0:
+			p.em = em
+			p.row = -1 - em
+			p.e0 = _clock
+			p.eend = _clock + (v[1] if v[1] > 0.0 else _seg_len[em])
+		p.vt = _clock + _vrng.randf_range(25.0, 70.0)
+	var tex_row: int
+	if em >= 0:
+		var sn: int = EMOTE_SEGS[em][1]
+		var L: float = _seg_len[em]
+		var et: float = _clock - p.e0
+		var f: int
+		if EMOTE_SEGS[em][2]:
+			f = int(fposmod(et, L) / L * sn) % sn
+		else:
+			f = mini(int(et / L * (sn - 1) + 0.5), sn - 1)
+		tex_row = _seg_base[em] + f
+	else:
+		var cyc: float = p.phase / TAU if p.stride else p.t / Anim.LOOP
+		tex_row = row * FRAMES + int(cyc * FRAMES) % FRAMES
+	return tex_row
+
+
+func _upload_people(mi: MultiMeshInstance3D, s: Dictionary, key: String, ids: Array) -> void:
+	var count := ids.size()
 	if count == 0:
+		if mi.visible:
+			mi.hide()
 		return
-	draw_calls += 1
 	var mm := mi.multimesh
-	if mm.instance_count != cap:
-		mm.instance_count = cap
-	mm.visible_instance_count = count
+	var buf: PackedFloat32Array = s[key]
+	s[key] = PackedFloat32Array()
+	if mm.instance_count < count:
+		mm.instance_count = nearest_po2(count)
+		buf.resize(mm.instance_count * STRIDE)
+	for i in count:
+		var person: Dictionary = _people[ids[i]]
+		_advance_pose(person)
+		var xf: Transform3D = person.xf
+		var basis := xf.basis.scaled_local(person.scale)
+		var offset := i * STRIDE
+		buf[offset] = basis.x.x
+		buf[offset + 1] = basis.y.x
+		buf[offset + 2] = basis.z.x
+		buf[offset + 3] = xf.origin.x
+		buf[offset + 4] = basis.x.y
+		buf[offset + 5] = basis.y.y
+		buf[offset + 6] = basis.z.y
+		buf[offset + 7] = xf.origin.y
+		buf[offset + 8] = basis.x.z
+		buf[offset + 9] = basis.y.z
+		buf[offset + 10] = basis.z.z
+		buf[offset + 11] = xf.origin.z
+		buf[offset + 12] = _texture_row(person)
+		buf[offset + 13] = person.pal_g
+		buf[offset + 14] = person.pal_b
+		buf[offset + 15] = float((0 if person.row < 0 else person.prop) + 8 * int(person.eye))
+	s[key] = buf
+	if mm.visible_instance_count != count:
+		mm.visible_instance_count = count
 	RenderingServer.multimesh_set_buffer(mm.get_rid(), buf)
+	if not mi.visible:
+		mi.show()

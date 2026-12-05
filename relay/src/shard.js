@@ -14,6 +14,7 @@ import { DurableObject } from 'cloudflare:workers';
 import { cleanLook, cleanName, cleanText, cleanEmote, num, Bucket, Windows } from './util.js';
 import { zoneOf, layout, shards, shardDist, SPAWN, NEAR, FAR, FAR_OUT } from './zones.js';
 import { createGuest, resume, recover, saveProfile } from './accounts.js';
+import { runFood } from './food.js';
 import { runActions, stateOf, loadState, withSecret } from './econ.js';
 import { domains } from './gen/domains.js';
 import { ClevelandWeather, weatherStore } from './weather.js';
@@ -31,6 +32,7 @@ export class Shard extends DurableObject {
     super(ctx, env);
     this.env = env;
     this.weatherSource = new ClevelandWeather(ctx.storage);
+    this.foodClock = Date.now;
     this.mode = env.SHARDS === 'zones' ? 'zones' : 'one';
     this.maxClients = +env.MAX_CLIENTS || 600;
     this.data = withSecret(DATA, env);  // the rules' data plus the server-only exam secret (EXAM_SECRET), if set
@@ -181,6 +183,10 @@ export class Shard extends DurableObject {
     c.lastS = now;
     const st = [c.cid, +num(m.x, -3000, 3000).toFixed(2), +num(m.y, -20, 200).toFixed(2), +num(m.z, -3000, 3000).toFixed(2),
       +num(m.h, -10, 10).toFixed(2), m.r ? 1 : 0, +num(m.v, 0, 20).toFixed(1)];
+    // Position evidence is socket- and account-local. Spawn, restored snapshots and pings cannot
+    // authorize checkout. A stationary client can refresh by sending the same valid sample.
+    c.foodPosition = c.pid && [m.x, m.y, m.z].every(Number.isFinite)
+      ? { x: st[1], y: st[2], z: st[3], at: this.foodClock() } : null;
     const o = c.st;
     if (o && o[1] === st[1] && o[2] === st[2] && o[3] === st[3] && o[4] === st[4] && o[5] === st[5] && o[6] === st[6]) return;
     const first = !o;
@@ -274,6 +280,7 @@ export class Shard extends DurableObject {
   }
   async signedIn(c, r, extra) {
     if (!this.conns.has(c.ws)) return;
+    if (c.pid !== r.pid) c.foodPosition = null;
     c.pid = r.pid; c.num = r.row.num; c.hopOK = true;
     c.profileName = r.row.name || '';
     if (!c.joined) {                                   // the account's number is this player's id everywhere
@@ -304,20 +311,31 @@ export class Shard extends DurableObject {
     if (!c.pid) return this.out(c.ws, { t: 'res', rid, ok: false, err: 'no account' });
     if (!c.act.take()) return this.out(c.ws, { t: 'res', rid, ok: false, err: 'slow down' });
     const a = m.a, p = m.p == null ? {} : m.p;
-    if (typeof a !== 'string' || !ACT_RE.test(a) || a.endsWith('.tick')) return this.out(c.ws, { t: 'res', rid, ok: false, err: 'unknown action' });
+    const food = a === 'food.buy' || a === 'food.eat';
+    if (!food && (typeof a !== 'string' || !ACT_RE.test(a) || a.endsWith('.tick'))) return this.out(c.ws, { t: 'res', rid, ok: false, err: 'unknown action' });
     if (typeof p !== 'object' || Array.isArray(p) || JSON.stringify(p).length > 2000) return this.out(c.ws, { t: 'res', rid, ok: false, err: 'bad params' });
+    const pid = c.pid;
     this.stats.acts++;
     return this.enqueue(async () => {
-      if (!this.conns.has(c.ws)) return;
+      if (!this.conns.has(c.ws) || c.pid !== pid) return;
       if (Math.floor(Date.now() / 1000) - c.lastTick >= TICK_EVERY_S) await this.runTicks(c, false);
       const now = Math.floor(Date.now() / 1000);
       let r;
-      try { r = await runActions(this.env.DB, c.pid, [[a, p]], now, this.data, domains); }
+      try {
+        r = food
+          ? await runFood(this.env.DB, pid, a, p, () => c.pid === pid && !c.hopping ? c.foodPosition : null, this.foodClock)
+          : await runActions(this.env.DB, pid, [[a, p]], now, this.data, domains);
+      }
       catch (e) { this.stats.errors++; r = { ok: false, error: 'server busy', events: [], changed: [] }; }
       if (r.ok) this.stats.actsOk++;
-      const st = r.world ? stateOf(r.world, c.pid) : await loadState(this.env.DB, c.pid).catch(() => null);
-      this.out(c.ws, { t: 'res', rid, ok: !!r.ok, err: r.ok ? '' : r.error, st });
-      await this.after(r, c.pid);
+      const st = r.world ? stateOf(r.world, pid) : await loadState(this.env.DB, pid).catch(() => null);
+      // Keep the journal pending if the receipt committed but the authoritative state read failed.
+      if (food && r.ok && !st) {
+        if (c.pid === pid) this.out(c.ws, { t: 'res', rid, ok: false, err: 'server busy' });
+        return;
+      }
+      if (c.pid === pid) this.out(c.ws, { t: 'res', rid, ok: !!r.ok, err: r.ok ? '' : r.error, st, receipt: r.receipt });
+      await this.after(r, pid);
     });
   }
   // housing.tick, jobs.tick, school.tick for one player (soft: a refused tick changes nothing). Returns their st.

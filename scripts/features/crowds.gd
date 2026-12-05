@@ -55,6 +55,7 @@ func setup(m: Node) -> void:
 	in_crowd.name = "crowd_indoor"
 	in_crowd.indoor = true
 	in_crowd.view_distance = 60.0
+	in_crowd.lod_distance = 12.0 # codex/food: full-detail faces near the player, shared low-detail bodies across the hall
 	if phone:
 		out_crowd.view_distance = 120.0
 		out_crowd.shadow_distance = 0.0
@@ -132,7 +133,9 @@ func _process(dt: float) -> void:
 		if w != winter:
 			winter = w
 			out_crowd.winter = w
-	outdoor.tick(dt, main.interiors.outdoor_on)
+	var windowed: bool = main.interiors.inside and main.interiors.outdoor_on
+	out_crowd.pose_interval = Outdoor.WINDOW_INTERVAL if windowed else 0.0 # codex/food
+	outdoor.tick(dt, main.interiors.outdoor_on, windowed)
 	indoor.tick(dt)
 	if _hud:
 		_hud_t -= dt

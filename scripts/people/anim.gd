@@ -69,6 +69,7 @@ const ANIMS := {
 	"sit_raise": ["sit", "raise"],
 	"sit_floor": ["floor", ""], "carry_tray": ["auto", "tray"], "queue_idle": ["auto", "queue"], "wave": ["auto", "wave"],
 	"phone": ["auto", "phone"], "talk": ["auto", "talk"], "laugh": ["auto", "laugh"], "read": ["auto", "read"],
+	"eat": ["auto", "eat"], # codex/food: use the existing bite gesture while standing.
 	"drink": ["auto", "drink"], "point": ["auto", "point"], "raise": ["auto", "raise"], "board": ["auto", "board"],
 	"adjust": ["auto", "adjust"], "door": ["auto", "door"],
 	"sleep": ["lie", ""], "lean_wall": ["auto", "lean_wall"],

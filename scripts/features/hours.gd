@@ -128,7 +128,11 @@ func state(key: String, at_unix := -1.0) -> String:
 			push_warning("hours: no entry for '%s' (treated as open)" % key)
 		return "open"
 	var u := Clock.unix() if at_unix < 0.0 else at_unix
-	var pp: Dictionary = _parsed[key]
+	return state_at(_parsed[key], u)
+
+
+# codex/food: food counters use the same dated exceptions and Cleveland day boundaries as doors.
+static func state_at(pp: Dictionary, u: float) -> String:
 	if not pp.exists:
 		return "closed"
 	var loc := _local(u)
@@ -231,6 +235,8 @@ func _process(delta: float) -> void:
 	if st == null:
 		return
 	var now := Clock.unix()
+	# codex/food: nearby rooms and corridors often share the same schedule.
+	var light_by_key := {}
 	var dim_here := 1.0
 	var p: Vector3 = main.player.global_position if main.player else Vector3.INF
 	var inside: bool = main.interiors.inside if main.interiors else false
@@ -255,10 +261,10 @@ func _process(delta: float) -> void:
 				_hook = 1 if _has_hook(c.meshes) else 0
 		if c.key == "":
 			continue
-		var lv := light(c.key, now)
+		var lv := _tick_light(light_by_key, c.key, now)
 		if c.il:                       # an Innerlink corridor chunk with no door of its own: lit while the Innerlink is open
-			lv = maxf(lv, light("innerlink", now))
-		var lil := light("innerlink", now)        # Innerlink corridor meshes (meta hours_key "innerlink") stay lit until midnight
+			lv = maxf(lv, _tick_light(light_by_key, "innerlink", now))
+		var lil := _tick_light(light_by_key, "innerlink", now)        # Innerlink corridor meshes (meta hours_key "innerlink") stay lit until midnight
 		var sig := lv + lil * 0.001
 		if absf(sig - c.level) > 0.00001:
 			c.level = sig
@@ -273,7 +279,7 @@ func _process(delta: float) -> void:
 			var z := _zone_at(n, p)
 			if not z.is_empty():
 				var zk: String = String(z.hours) if z.has("hours") else ("innerlink" if String(z.text).contains("Innerlink") else c.key)
-				var zl := light(zk, now)
+				var zl := _tick_light(light_by_key, zk, now)
 				dim_here = minf(dim_here, zl)
 	for id in _chunks.keys():
 		if not st.loaded.has(id):
@@ -284,6 +290,12 @@ func _process(delta: float) -> void:
 	if want:
 		var k := lerpf(1.0, 0.45, inverse_lerp(1.0, DIM, dim_here))
 		_overlay.color = Color(k, k, k * 1.04, 1.0)
+
+
+func _tick_light(cache: Dictionary, key: String, now: float) -> float:
+	if not cache.has(key):
+		cache[key] = light(key, now)
+	return cache[key]
 
 
 func _chunk_key(id: String, n: Node) -> String:
@@ -448,7 +460,7 @@ func _never_open(pp: Dictionary) -> bool:
 	return true
 
 
-func _spec_for(pp: Dictionary, loc: Dictionary) -> Dictionary:
+static func _spec_for(pp: Dictionary, loc: Dictionary) -> Dictionary:
 	var ds := _date(loc)
 	if pp.days.has(ds):
 		return pp.days[ds]
@@ -458,11 +470,11 @@ func _spec_for(pp: Dictionary, loc: Dictionary) -> Dictionary:
 	return pp.week[loc.weekday]
 
 
-func _local(u: float) -> Dictionary:
+static func _local(u: float) -> Dictionary:
 	return Time.get_datetime_dict_from_unix_time(int(floor(u + Clock.utc_offset_h(u) * 3600.0)))
 
 
-func _date(loc: Dictionary) -> String:
+static func _date(loc: Dictionary) -> String:
 	return "%04d-%02d-%02d" % [loc.year, loc.month, loc.day]
 
 

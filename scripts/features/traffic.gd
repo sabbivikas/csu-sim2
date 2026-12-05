@@ -46,6 +46,7 @@ var park_draw := 320.0
 var _mmi: Array = []           # per kind: MultiMeshInstance3D
 var _buf: Array = []           # per kind: PackedFloat32Array
 var _kind_count: Array = []
+var _fleet_by_kind: Array = [] # codex/food: each vehicle belongs to one permanent render batch.
 var _parked: PackedFloat32Array        # x, z, h, rank per spot (sorted by rank)
 var _parked_n := 0
 var _parked_shown := 0          # how many of the rank-sorted spots have a car now (fullness of lots and kerbs)
@@ -90,10 +91,9 @@ func setup(m: Node) -> void:
 	var shadows: bool = not phone and not main._args.has("notraffic-shadows")
 	var big := AABB(Vector3(-1300, -5, -1300), Vector3(2600, 30, 2600))
 	for kind in Sim.KINDS:
-		var n := 0
-		for v in sim.fleet:
-			if v.kind == kind:
-				n += 1
+		var batch: Array = sim.fleet.filter(func(v): return v.kind == kind)
+		_fleet_by_kind.append(batch)
+		var n := batch.size()
 		_kind_count.append(n)
 		var mi := _multimesh(Vehicles.build(kind, mat), maxi(1, n), big, shadows)
 		mi.name = "traffic_" + kind
@@ -295,6 +295,10 @@ func _process(delta: float) -> void:
 	var hidden: bool = not main.interiors.outdoor_on
 	_acc += minf(delta, 0.1)
 	_skip += 1
+	# codex/food: streets viewed through dining-room windows advance at up to 20 Hz.
+	# Accumulate the actual time between updates so bus schedules and vehicle speeds stay in sync.
+	if not outdoors and not hidden and _acc < 0.05:
+		return
 	if hidden and _skip % 4 != 0:
 		return
 	var dt := minf(_acc, 0.25)
@@ -319,14 +323,14 @@ func _process(delta: float) -> void:
 		mi.visible = not hidden
 	if not hidden:
 		_draw(cp)
-		_park_t -= delta
+		_park_t -= dt
 		if _park_t <= 0.0 or Vector2(cp.x, cp.z).distance_to(_park_at) > 25.0:
 			_park_t = 0.5
 			_draw_parked(cp)
 	_garage_hud(pp, outdoors)
 	Prof.add("traffic_draw", Time.get_ticks_usec() - t)
 	if _log:
-		_log_t -= delta
+		_log_t -= dt
 		if _log_t <= 0.0:
 			_log_t = 5.0
 			print("TRAFFIC hour %.2f dow %d volume %.2f %s parked %d/%d stats %s riders %s" % [sim.hour, sim.dow, sim.volume,
@@ -341,8 +345,8 @@ func _draw(cp: Vector3) -> void:
 		var b: PackedFloat32Array = _buf[k]
 		_buf[k] = PackedFloat32Array()          # so b is the only reference: writes do not copy it
 		var n := 0
-		for v in sim.fleet:
-			if v.k != k or not v.active:
+		for v in _fleet_by_kind[k]:
+			if not v.active:
 				continue
 			var dx: float = v.x - cp.x
 			var dz: float = v.z - cp.z

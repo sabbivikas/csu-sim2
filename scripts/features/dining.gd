@@ -9,9 +9,10 @@ extends Node
 ##     in hours.json) or "Closed: opens Sat 8 am".
 ## Near a counter (same floor, within 7 m) a small HUD line says the same.
 ## Meta read from the chunk (in_SC_hall): "dining": [{key, name, at, floor, shutters, gates, boards}] (node names).
-## If the hours module is missing (?nofeature=hours), every place counts as open and the boards show no times.
+## codex/food: shutters, boards and NPCs use checkout availability even when the door-hours feature is disabled.
 ## Args: --dining-debug prints each place's state when it changes.
 
+const Availability := preload("res://scripts/food/availability.gd")
 const CHUNK := "in_SC_hall"
 const TICK_S := 1.0
 const DAYS := ["sun", "mon", "tue", "wed", "thu", "fri", "sat"]
@@ -40,6 +41,9 @@ func setup(m: Node) -> void:
 
 
 func _on_chunk(id: String) -> void:
+	# codex/food: correct the two baked signs at the former 2215 Chester storefront on stream-in.
+	if id in ["in_R_yum", "t_0_-1"] and not Availability.operating("YumVillage"):
+		_mark_former_yum(main.streamer.loaded[id], id == "in_R_yum")
 	if id != CHUNK:
 		return
 	_root = main.streamer.loaded[id]
@@ -63,6 +67,22 @@ func _on_chunk(id: String) -> void:
 	_tick()
 
 
+static func _mark_former_yum(chunk: Node3D, interior: bool) -> void:
+	var labels := chunk.find_children("*", "Label3D", true, false)
+	for label in labels:
+		if label.text != "YumVillage":
+			continue
+		label.text = "Moved" if interior else "YumVillage moved"
+		for other in labels:
+			if other == label:
+				continue
+			if interior:
+				other.hide() # The former counter's generic menu screens.
+			elif other.text == "RESTAURANT" and label.position.distance_to(other.position) < 1.0:
+				other.text = "2207 CHESTER AVE"
+		break
+
+
 func _hours() -> Node:
 	return main.features.get("hours")
 
@@ -80,7 +100,7 @@ func _tick() -> void:
 	var h := _hours()
 	for p in _places:
 		var key: String = p.d.key
-		var open := true if h == null else bool(h.is_open(key))
+		var open := serving(key)
 		var text := _line(h, key, open)
 		if int(open) != p.open:
 			p.open = int(open)
@@ -103,10 +123,13 @@ func _tick() -> void:
 ## The board's live line: the meal period now (Marketplace), "Open until …", or "Closed: opens …".
 func _line(h: Node, key: String, open: bool) -> String:
 	if h == null:
-		return ""
+		return "Open" if open else "Closed"
+	# Clock hours can extend beyond the last meal, e.g. Friday 19:00–20:00.
+	if not open and h.is_open(key):
+		return "Closed for food service"
 	var nc: String = h.next_change(key)
 	if not open:
-		return "Closed" + ((": " + nc) if nc != "" else "")
+		return "Closed" + ((": " + nc) if nc.begins_with("opens ") else "")
 	var meal := _meal(h.place(key))
 	if meal != "":
 		return meal
@@ -187,8 +210,9 @@ func _near() -> void:
 
 ## For other modules (crowds): is this dining place serving now? key: hours.json key.
 func serving(key: String) -> bool:
-	for p in _places:
-		if p.d.key == key:
-			return p.open == 1
-	var h := _hours()
-	return true if h == null else bool(h.is_open(key))
+	if key == "viking_marketplace":
+		for station in 4:
+			if Availability.open_at("market_%d" % station):
+				return true
+		return false
+	return Availability.open_at(key)

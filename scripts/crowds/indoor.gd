@@ -33,6 +33,9 @@ const CLASS_KINDS := ["classroom", "class", "lecture", "lecture hall", "lab", "a
 const OPEN_ROOM_KINDS := ["dining", "lounge"]
 const STUDY_KINDS := ["study", "reading", "computers"]     # the library's study floors and rooms
 
+# codex/food: meals use the existing indoor crowd transforms and dining timers.
+var _food := preload("res://scripts/food/diners.gd").new()
+
 var main: Node
 var crowd: Node3D
 var phone := false
@@ -70,6 +73,7 @@ var _day := 1.0                   # how busy campus is now, weekends scaled down
 func setup(m: Node, c: Node3D, is_phone: bool) -> void:
 	main = m
 	crowd = c
+	add_child(_food) # codex/food
 	phone = is_phone
 	_rng.seed = 404
 	_re_walk.compile(WALK_RE)
@@ -528,6 +532,7 @@ func tick(dt: float) -> void:
 		if _active:
 			_active = false
 			_clear_all()
+			_food.hide() # codex/food
 		return
 	_active = true
 	var n := Rules.now()
@@ -576,6 +581,8 @@ func tick(dt: float) -> void:
 	for id in live:
 		_queues(live[id], dt)
 		_teachers(live[id], dt)
+	_food.show() # codex/food
+	_food.sync(crowd, live, _walkers, dt, _cam_pos) # codex/food: prop detail follows the camera.
 	_count()
 
 
@@ -649,6 +656,9 @@ func _hidden(p: Vector3, room = null) -> bool:
 
 
 func _open(s: Dictionary) -> bool:
+	# codex/food: the old retail chunk has no baked hours key.
+	if s.id == "in_R_yum":
+		return preload("res://scripts/food/availability.gd").open_at("YumVillage")
 	var h = main.features.get("hours")
 	if h == null or s.key == "":
 		return true
@@ -749,11 +759,7 @@ func _rooms(s: Dictionary) -> void:
 
 
 func _serving(key: String) -> bool:
-	var d = main.features.get("dining")
-	if d and d.has_method("serving"):
-		return bool(d.serving(key))
-	var h = main.features.get("hours")
-	return true if h == null else bool(h.is_open(key))
+	return _food.counter_open(key) # codex/food: queues use the same operating hours as checkout.
 
 
 func _seat_xf(st: Dictionary) -> Transform3D:
@@ -1134,9 +1140,13 @@ func _carry(id: int, pl: Dictionary, room: Dictionary, s: Dictionary, fl: Dictio
 		return false
 	path.append(st.pos)
 	var tray: bool = pl.key != "viking_marketplace" and pl.key != "viking_express"
-	crowd.set_anim(id, "carry_tray" if tray else "walk")
+	# codex/food: only leave the queue with a dish from its operating counter.
+	var dish: String = _food.dish_for_counter(pl.key, id) if pl.open else ""
+	if dish.is_empty(): return false
+	crowd._people[id].food_dish = dish
+	crowd.set_anim(id, "carry_tray") # codex/food: both trays and plates use the carrying pose.
 	_walkers.append({"id": id, "site": s.id, "fk": s.fk, "pts": path, "k": 0, "speed": 1.0 + _rng.randf() * 0.2, "pause": 0.0,
-		"h": 0.0, "pos": pl.pos[0], "leaving": false, "carry": true, "seat": [room, i]})
+		"h": 0.0, "pos": pl.pos[0], "food_tray": tray, "leaving": false, "carry": true, "seat": [room, i]})
 	return true
 
 

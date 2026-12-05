@@ -458,7 +458,7 @@ func _level1() -> void:
 		_downlights(p, SOUTH_CEIL - 0.01, 4.5)
 	# Floor-2 slab edge over the south band and the neck (fascia from 4.4 down to the band's ceiling side).
 	_zone_pieces(north_part, y - 0.5, FY[1] - 0.45, "Student Center floor 1: the atrium and its lounges. Layout from CSU's floor plan and the architects' 2010 plan (verified names, approximate positions). Wood floor, white walls, galleries above: from the architects' photos (SC-F1..F3).", true)
-	_zone_pieces(south_band, y - 0.5, SOUTH_CEIL, "Student Center floor 1: the entry atrium and cafe atrium along the Euclid Avenue glass (plans SC-P1/P4: verified names; positions approximate). Tall curtain wall, round white columns, lime chairs: from photos SC-F5/F6. The cafe counter's use today: not found.", true)
+	_zone_pieces(south_band, y - 0.5, SOUTH_CEIL, "Student Center floor 1: the entry atrium and cafe atrium along the Euclid Avenue glass (plans SC-P1/P4: verified names; positions approximate). Tall curtain wall, round white columns, lime chairs: from photos SC-F5/F6. Starbucks and Chick-fil-A serve on floor 1. Their individual bays are approximate.", true)
 	_facade(0, func(m: Vector2) -> bool: return m.x < 21.5 and m.y < 12.5, {"p": Vector2(30.0, 64.4), "w": 2.8})
 	# Back of house (north-west): a wall with a shut staff door. No reference inside.
 	wl(Vector2(28.5, -0.6), Vector2(28.5, 14.0), y, CEIL[0], C_WALL, [Kit.opening(9.0, 0.91, y, 2.13)])
@@ -542,16 +542,14 @@ func _level1() -> void:
 		K._box_faces(Transform3D(Basis(), Vector3(w.x, y, w.y)), Vector3(-0.3, 0, -0.3), Vector3(0.3, SOUTH_CEIL, 0.3))
 	# Cafe atrium seating (SC-F5/F6): white tables and lime chairs along the glass.
 	var cafe_seats := 0
-	for p in [Vector2(5.0, 48.0), Vector2(8.0, 51.5), Vector2(12.5, 53.2), Vector2(17.0, 54.6), Vector2(21.5, 55.4), Vector2(9.5, 47.3), Vector2(14.5, 49.2), Vector2(19.0, 50.3)]:
+	for p in [Vector2(22.8, 51.8), Vector2(8.0, 51.5), Vector2(12.5, 53.2), Vector2(17.0, 54.6), Vector2(21.5, 55.4), Vector2(9.5, 47.3), Vector2(14.5, 49.2), Vector2(19.0, 50.3)]:
 		put("table_round", p.x, p.y, y)
 		for k in 3:
 			var d := Vector2(cos(TAU * k / 3.0), sin(TAU * k / 3.0))
 			put_own("chair_lime", p.x + d.x * 0.75, p.y + d.y * 0.75, y, -d)
 			cafe_seats += 1
-	# The cafe counter (SC-P1 "Cafe", SC-F5); today's use not found: kept shut.
-	K.box(FR, Vector3(22.0, y, 44.4), Vector3(26.0, y + 1.05, 45.3), C_COUNTER, 1.0, 0.0, true)
-	K.box(FR, Vector3(21.9, y + 1.05, 44.3), Vector3(26.1, y + 1.1, 45.4), 0xeeeeea)
-	_room("SC Cafe Atrium", "Cafe Atrium (lounge)", R(0, 46, 27, 60), 0, cafe_seats, "lounge")
+	_cafe_counters()
+	_room("SC Cafe Atrium", "Cafe Atrium", _inter(foot, R(0, 44.1, 27.5, 60)), 0, cafe_seats, "dining")
 	# North lounges (SC-P1: Game Area, Living Room, Campus Connection Lounge): sofas and chairs, house style.
 	var nl := _inter(foot, R(36.0, -2.0, 69.5, 11.0))
 	floor_l(nl, y + 0.008, "carpet", Kit.CARPET_SC)
@@ -896,28 +894,22 @@ func _marketplace() -> void:
 	_room("SC Viking Marketplace", "Viking Marketplace", mp, 1, seats, "dining")
 
 
-## Retail Dining (SC-P2): the east band. Starbucks and Chick-fil-A are in the Student Center (S3, S4), floors not
-## found: their counters are placed here, in the plan's retail dining area (approximate). Plain names, no logos.
-func _retail() -> void:
-	var y: float = FY[1]
-	var isl := R(54.0, 23.0, 60.0, 38.0)
-	for e in [[Vector2(54, 23), Vector2(60, 23)], [Vector2(60, 23), Vector2(60, 38)], [Vector2(60, 38), Vector2(54, 38)], [Vector2(54, 38), Vector2(54, 23)]]:
-		wl(e[0], e[1], y, CEIL[1], Kit.ACCENT_CHERRY if e[0].x == 54 and e[1].x == 54 else Kit.WALL_PAINT, [], true, Kit.FINISH.wood_panel if e[0].x == 54 and e[1].x == 54 else 1.0)
-	ceil_l(isl, CEIL[1] - 0.01, "plain")
-	var e0 := Vector2(54.0, 38.0)
-	var e1 := Vector2(54.0, 23.0)
-	var face := Vector2(48.0, 30.0)
-	for sp in [["starbucks", "Starbucks", 3.5], ["chick_fil_a", "Chick-fil-A", 11.0]]:
-		var t: float = sp[2]
-		var at := onw(e0, e1, t, y, face)
+## CSU Summer 2026 Guest Guide p. 17 and Wolstein Center dining guide confirm floor 1.
+## Bays along the cafe atrium's north edge are approximate. The gap at a=11.6 serves the bookstore.
+func _cafe_counters() -> void:
+	var y: float = FY[0]
+	for sp in [["starbucks", "Starbucks", 17.0], ["chick_fil_a", "Chick-fil-A", 24.0]]:
+		var at := xf(sp[2], 44.4, y)
+		K.box(at, Vector3(-3.0, 0.0, -0.12), Vector3(3.0, 2.85, 0.0), Kit.ACCENT_CHERRY)
 		K.box(at, Vector3(-3.0, 0.0, 0.9), Vector3(3.0, 1.05, 1.6), C_COUNTER, 1.0, 0.0, true)
 		K.box(at, Vector3(-3.05, 1.05, 0.85), Vector3(3.05, 1.09, 1.65), 0xe8e6e0)
 		K.box(at, Vector3(-3.0, 0.0, 0.0), Vector3(3.0, 0.95, 0.6), C_STEEL)
 		K.box(at, Vector3(-2.0, 0.95, 0.05), Vector3(-1.4, 1.5, 0.5), 0x2a2c2e)                    # machine
 		K.box(at, Vector3(-2.6, 1.9, 0.0), Vector3(2.6, 2.75, 0.04), 0x1c1d1f)                    # menu board
 		K.text(at, Vector3(0, 2.58, 0.045), sp[1], 0.1)
-		var d := _service(sp[0], sp[1], Vector2.ZERO, 1, [], false)
-		d.at = Vector3(W(Vector2(52.0, 38.0 - t)).x, y, W(Vector2(52.0, 38.0 - t)).y)
+		var d := _service(sp[0], sp[1], Vector2(sp[2], 47.0), 0, [], false)
+		d.countertop = at * Vector3(0, 1.09, 1.24)
+		d.guest_normal = at.basis.z
 		d.boards.append(_board(at, 2.2, 0.06))
 		var pk := PropKit.new()
 		pk.add_aabb(Vector3(-3.05, 1.09, 1.6), Vector3(3.05, 2.4, 1.66), 0x7a7e82)
@@ -931,8 +923,11 @@ func _retail() -> void:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		nodes.append(mi)
 		d.shutters.append(String(mi.name))
-	K.clock(onw(Vector2(54, 23), Vector2(60, 23), 3.0, y, Vector2(57, 18)), {"live": true, "y": 2.5})
-	K.notice_board(onw(Vector2(60, 38), Vector2(54, 38), 3.0, y, Vector2(57, 44)), {"seed": 41})
+
+
+## The floor-2 plan has a Retail Dining seating area. The serving counters are in the floor-1 cafe.
+func _retail() -> void:
+	var y: float = FY[1]
 	var seats := 0
 	for p in [Vector2(50.0, 14.0), Vector2(54.0, 15.0), Vector2(58.0, 16.0), Vector2(62.0, 17.0), Vector2(66.0, 17.0),
 			Vector2(51.0, 41.5), Vector2(55.0, 42.0), Vector2(49.5, 46.0), Vector2(62.5, 20.0)]:
@@ -946,8 +941,8 @@ func _retail() -> void:
 	put("bin", 52.5, 21.0, y)
 	put("bin_recycle", 52.5, 39.5, y)
 	var rd := _inter(foot, PackedVector2Array([Vector2(47.0, _cb(47.0) + 1.9), Vector2(80, _cb(70.0) + 1.9), Vector2(80, 80), Vector2(44.0, 80), Vector2(44.0, 47.0), Vector2(48.5, 31.0)]))
-	_zone(rd, y - 0.45, CEIL[1], "Retail Dining, floor 2 (SC-P2's name and place). Starbucks and Chick-fil-A are in the Student Center (S3, S4) but no source gives their floor: their counters are placed here (approximate). Open at their posted hours (data/hours.json). Counters and boards: house style; no logos.", true)
-	_room("SC Retail Dining", "Retail Dining", rd, 1, seats, "dining")
+	_zone(rd, y - 0.45, CEIL[1], "Retail Dining, floor 2 (SC-P2's name and place). Tables and seats are approximate. Food pickup is downstairs in the cafe atrium.", true)
+	_room("SC Retail Dining", "Retail Dining", rd, 1, seats, "lounge")
 
 
 # --- floor 3 --------------------------------------------------------------------------------------------------------
