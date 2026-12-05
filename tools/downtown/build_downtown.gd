@@ -37,8 +37,12 @@ func _bake() -> void:
 	chunks_out = []
 	skip_ids = {}
 	world = JSON.parse_string(FileAccess.get_file_as_string(DT + "/world.json"))
+	var keep := {}          # chunks other downtown tools made (their manifest entries carry "by"): not this bake's to delete
+	for c in _json_or_empty(OUT + "/manifest_parts/downtown.json").get("chunks", []):
+		if String(c.get("by", "")) != "":
+			keep[String(c.path).get_file()] = true
 	for f in DirAccess.get_files_at(OUT + "/chunks"):
-		if f.begins_with("dt_"):
+		if f.begins_with("dt_") and not keep.has(f):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(OUT + "/chunks/" + f))
 	for n in ["facade", "area", "road", "walk", "facade_far"]:
 		mats[n] = load("%s/materials/%s.res" % [OUT, n])

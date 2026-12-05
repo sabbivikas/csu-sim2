@@ -4,6 +4,9 @@ extends Node
 ##   - The distant skyline blocks (world/setting.scn "Skyline": 15 downtown towers as plain boxes, drawn when the map
 ##     ended at the campus edge) are hidden: every one of them is now a real building in the downtown tiles, and its
 ##     far copy (dt_far_city) is always loaded.
+##   - The minimap gets a second image for downtown (minimap_dt.gd).
+
+const MinimapDt := preload("res://scripts/downtown/minimap_dt.gd")
 
 var main: Node
 
@@ -15,3 +18,7 @@ func setup(m: Node) -> void:
 			var sky := n.get_node_or_null("Skyline")
 			if sky:
 				sky.visible = false
+	var mm := MinimapDt.new()
+	mm.name = "MinimapDt"
+	add_child(mm)
+	mm.setup(main)
