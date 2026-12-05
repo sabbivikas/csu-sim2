@@ -24,6 +24,7 @@ const Look := preload("res://scripts/people/look.gd")
 const Outdoor := preload("res://scripts/npc/population.gd") # npc scheduled residents and visitors
 const Indoor := preload("res://scripts/npc/indoor.gd") # npc reserved seats and purposeful departures
 const Bodies := preload("res://scripts/crowds/bodies.gd")
+const OUTDOOR_WINDOW_POSE_INTERVAL := 0.10 # refresh street poses at 10 Hz from indoor windows
 const Crowd := preload("res://scripts/npc/crowd_renderer.gd") # npc skips idle empty pools
 
 var main: Node
@@ -134,8 +135,8 @@ func _process(dt: float) -> void:
 			winter = w
 			out_crowd.winter = w
 	var windowed: bool = main.interiors.inside and main.interiors.outdoor_on
-	out_crowd.pose_interval = Outdoor.WINDOW_INTERVAL if windowed else 0.0 # codex/food
-	outdoor.tick(dt, main.interiors.outdoor_on, windowed)
+	out_crowd.pose_interval = OUTDOOR_WINDOW_POSE_INTERVAL if windowed else 0.0 # codex/food
+	outdoor.tick(dt, main.interiors.outdoor_on)
 	indoor.tick(dt)
 	if _hud:
 		_hud_t -= dt
