@@ -1,0 +1,6 @@
+{
+  "browns": {"name":"Huntington Bank Field","entrance":[-1928,-327],"approach":"Southeast stadium plaza"},
+  "guardians": {"name":"Progressive Field","entrance":[-846,850],"approach":"Carnegie and Ontario, outside the home plate gate"},
+  "rocket": {"name":"Rocket Arena","entrance":[-1181,614],"approach":"Huron Road atrium"},
+  "rockhall": {"name":"Rock & Roll Hall of Fame","entrance":[-1660,-656],"approach":"Museum plaza, east face of the glass pyramid"}
+}
