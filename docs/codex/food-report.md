@@ -37,7 +37,7 @@ The 101 published prices and 60 estimated prices are in US dollars before tax. A
 
 ## Counters, diners and checkout
 
-Each venue streams a pack of compressed, flat-colour mesh resources when the player comes within 42 metres. Repeated servings use instanced meshes and the game's existing vertex-colour material. At 14 metres the stock switches to simpler silhouettes. The service releases cached meshes after leaving the area. A meal in hand can travel with the player and can load from a saved order. The models add no textures.
+Each venue streams a pack of compressed, flat-colour mesh resources when the player comes within 42 metres. Repeated servings use instanced meshes and the game's existing vertex-colour material. At 14 metres the stock switches to simpler silhouettes. The service releases cached meshes after leaving the area. A meal in hand can travel with the player and can load from a saved order. The 26 packs total **1,374,476 bytes** for 161 distinct meshes. The initial project pack contains 371 files and zero signature mesh or geometry recipe files. The largest dish has **792 triangles**. The models add no textures.
 
 Case shelves hold the venue's pastries, sandwiches or drinks. Hot bars stock dishes from that counter. At Marketplace the food on display and the purchase controls follow the Cleveland meal schedule. The menu board labels the displayed servings and their prices. The full catalog is available at the counter.
 
@@ -60,6 +60,49 @@ The ground-floor checkout test walks from the Euclid entrance, buys a $5.25 Chic
 
 The screenshot gallery, source-photo comparisons and game captures are local. Open `shots/codex/food/index.html` in this checkout. The model PNGs are under `models/`, side-by-side JPGs under `comparisons/`, reference photographs under `photos/`, and checkout screenshots under `checkout/`. The gallery contains 161 model renders and 161 side-by-side comparisons. Sixty-six captions explicitly identify representative references. Each caption describes what the corresponding photograph verifies.
 
+
+## Chrome at lunch
+
+All 28 views used the same local web export, project pack SHA-256 `208584e79119ca746c0ab526e7a34316bc6c6adeb6ccb1d47d59bdbe2db287d5`. A windowed Chrome 158.0.8127.108 on an Apple M4 Pro rendered at 1280 × 720. For each view the benchmark measured 10 seconds after a 12-second settling period in each CPU profile. The Cleveland game clock was fixed at 12:15 pm on December 2 so that the comparison used the same lunch service. The CPU-throttled run used Chrome DevTools Protocol at 4×. These are stationary counter and room views. The raw results record the downloaded menu packs, world chunk hashes and frame intervals.
+
+At normal CPU speed 28/28 views averaged at least 60 FPS. 28/28 also held 60 across every one-second engine reading. The full range of browser averages was 83.6–120.0 FPS. At 4×, 11/28 views averaged at least 60 FPS and 11/28 held it across every one-second engine reading. The Marketplace lunch room averaged 104.1 FPS normally and 24.5 at 4×. Across all sampled frames, 953/31,842 normal intervals and 7,066/15,744 throttled intervals exceeded 16.67 ms.
+
+| Venue or room | Normal Chrome FPS | Normal engine minimum | 4× Chrome FPS | 4× engine minimum |
+| --- | ---: | ---: | ---: | ---: |
+| Viking Marketplace (dining room) | 104.1 | 101 | 24.5 | 23 |
+| Yours Truly (occupied booth) | 120.0 | 120 | 106.9 | 98 |
+| Viking Public House | 120.0 | 120 | 36.8 | 34 |
+| Bombay Chaat | 120.0 | 120 | 94.2 | 90 |
+| Café Ah-Roma | 120.0 | 120 | 92.4 | 85 |
+| Subway | 120.0 | 120 | 95.6 | 88 |
+| Rascal House Pizza | 120.0 | 120 | 87.8 | 78 |
+| Dunkin' | 120.0 | 120 | 90.3 | 84 |
+| Pizza Hut | 120.0 | 120 | 79.6 | 70 |
+| YumVillage | 120.0 | 120 | 80.6 | 74 |
+| Hofbräuhaus Cleveland | 120.0 | 119 | 43.1 | 39 |
+| Moe's Tavern & Brewing | 120.0 | 119 | 51.2 | 49 |
+| Corbo's Bakery | 120.0 | 120 | 38.1 | 34 |
+| Bin 216 | 120.0 | 120 | 41.3 | 40 |
+| Sushi En | 120.0 | 120 | 38.9 | 37 |
+| Republic Food and Drink | 120.0 | 120 | 31.6 | 29 |
+| Gochujang | 120.0 | 119 | 37.9 | 36 |
+| Brel's | 120.0 | 120 | 43.7 | 39 |
+| Yours Truly | 120.0 | 119 | 107.3 | 103 |
+| Sittoo's Lebanese Grill | 120.0 | 120 | 93.5 | 90 |
+| Viking Marketplace station 1 | 94.0 | 92 | 23.3 | 21 |
+| Viking Marketplace station 2 | 96.9 | 96 | 26.7 | 26 |
+| Viking Marketplace station 3 | 96.3 | 92 | 26.5 | 25 |
+| Viking Marketplace station 4 | 107.3 | 105 | 29.4 | 26 |
+| Starbucks | 100.8 | 98 | 29.8 | 28 |
+| Chick-fil-A | 99.5 | 99 | 29.5 | 28 |
+| Viking Express | 120.0 | 120 | 63.8 | 61 |
+| Barrio | 83.6 | 82 | 29.3 | 28 |
+
+The counter and plated close-ups are in `shots/codex/food/gallery-final/<view>/`. Each venue has `view-1x.jpg`, `view-4x.jpg` and `signature.jpg`. The two additional room views have the normal and throttled screenshots. The detailed frame data and SHA-256 values are in `shots/codex/food/gallery-final/results.json`. The local gallery includes the food-photo comparisons.
+
+To repeat the measurements, export with `tools/export_web.sh`, serve the build locally with `python3 tools/serve_web.py 8060`, then run `node tools/food/chrome-bench.mjs http://127.0.0.1:8060/ gallery-final --paired` with Playwright Core and local Chrome installed. Verify the results and screenshots with `node tools/food/bench-report.mjs shots/codex/food/gallery-final/results.json`.
+
+Detailed timing percentiles and per-frame misses are in the [benchmark notes](food-performance.md).
 
 ## Shared files in the pull request
 
