@@ -90,6 +90,8 @@ def matrix(device, kind, base, catalog, args, run, digest):
                 params.update(LEGACY[kind][1])
             if args.quick:
                 params['quick'] = 1
+            if args.viewport:
+                params['viewport'] = args.viewport
             if args.quality:
                 params['quality'] = args.quality
             # Dedicated purchase origins retain independent wallets. All top-level
@@ -127,6 +129,7 @@ def main():
     parser.add_argument('--views', '--view', metavar='NAME', nargs='+', help='all, or one or more named profiles')
     parser.add_argument('--list', action='store_true', help='print available profiles and exit')
     parser.add_argument('--quick', action='store_true', help='shorter warm-up with the same eight-second settled sample')
+    parser.add_argument('--viewport', metavar='WIDTHxHEIGHT', help='wait for this Safari CSS viewport before loading each case')
     parser.add_argument('--port', type=int, default=18473)
     parser.add_argument('--quality', choices=['auto', 'low', 'medium', 'high'], help='game quality query override')
     parser.add_argument('--min-fps', type=float, help='fail if measured engine drawn FPS falls below this value')

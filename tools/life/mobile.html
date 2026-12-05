@@ -28,6 +28,7 @@ const pickerRun = !!view && !args.has('run');
 const run = args.get('run') ?? (view ? crypto.randomUUID().replaceAll('-', '') : null);
 const sequence = args.get('sequence') === '1';
 const quick = args.get('quick') === '1';
+const viewport = args.get('viewport');
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const frame = document.querySelector('iframe');
 const result = {device, view, run, userAgent:navigator.userAgent, touchPoints:navigator.maxTouchPoints};
@@ -183,6 +184,7 @@ async function waitForStreaming() {
 }
 
 async function measure(profile, settled) {
+  if (viewport) requireState(game.innerWidth + 'x' + game.innerHeight === viewport, 'Game viewport changed before sampling');
   const before = await inspect();
   validateScene(profile, before);
   const key = settled.chunks + '/' + settled.fetchedBytes;
@@ -208,6 +210,7 @@ async function measure(profile, settled) {
     game.requestAnimationFrame(tick);
   });
   const after = await inspect();
+  if (viewport) requireState(game.innerWidth + 'x' + game.innerHeight === viewport, 'Game viewport changed during sampling');
   validateScene(profile, after);
   remember(after);
   const elapsedUs = after.ticks_us - before.ticks_us, drawn = after.frame - before.frame;
@@ -234,10 +237,35 @@ async function measure(profile, settled) {
   return !changed && streamKey(stats) === key;
 }
 
+async function waitForViewport() {
+  if (!viewport) return;
+  const panel = document.querySelector('main');
+  const deadline = performance.now() + 110000;
+  let last = '';
+  while (performance.now() < deadline) {
+    const size = innerWidth + 'x' + innerHeight;
+    if (size !== last) {
+      last = size;
+      const query = new URLSearchParams({run,device,view,expected:viewport,observed:size});
+      // Server access log provides immediate preflight evidence before loading the export.
+      await fetch('/profiles.json?' + query, {cache:'no-store'});
+    }
+    if (size === viewport) {
+      panel.hidden = true;
+      return;
+    }
+    panel.hidden = false;
+    panel.textContent = 'Safari viewport ' + size + '. Waiting for ' + viewport + ' before starting the game.';
+    await sleep(300);
+  }
+  throw new Error('Viewport mismatch: expected ' + viewport + ', observed ' + last);
+}
+
 async function profileGame(profiles) {
   const profile = view ? profiles[view] : null;
   requireState(!view || profile, 'Unknown profile ' + view);
-  for (const key of ['device','view','run','quick','sequence']) args.delete(key);
+  await waitForViewport();
+  for (const key of ['device','view','run','quick','sequence','viewport']) args.delete(key);
   if (profile) {
     for (const key of ['at','time','yaw']) if (!args.has(key)) args.set(key, profile[key]);
     requireState(!args.has('inside-at'), 'Profile must start on the street');
