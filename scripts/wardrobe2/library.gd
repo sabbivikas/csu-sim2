@@ -2,7 +2,23 @@ extends RefCounted
 ## Immutable Blender meshes in bind space. Each request contains both LODs of one item.
 const Catalog := preload("res://scripts/wardrobe2/inventory.gd")
 const Fit := preload("res://scripts/wardrobe/fit.gd")
-const HEMS := {"sari":.149,"slip":.54,"thobe":.159,"aodai":.34,"gown":.234,"kameez":.62,"kurta":.71,"puffer":1.00,"jeogori":1.14,"longpuffer":.51,"longcoat":.58,"coat":.78,"flannel":.85,"shirt":.89,"blazer":.86}
+const HEMS := {
+	"sari": .149,
+	"slip": .54,
+	"thobe": .159,
+	"aodai": .34,
+	"gown": .234,
+	"kameez": .62,
+	"kurta": .71,
+	"puffer": 1.00,
+	"jeogori": 1.14,
+	"longpuffer": .51,
+	"longcoat": .58,
+	"coat": .78,
+	"flannel": .85,
+	"shirt": .89,
+	"blazer": .86
+}
 static var meshes := {}
 static var sections := {}
 static var needed := {}
@@ -14,7 +30,7 @@ static var editor_open := false
 
 static func textile() -> ImageTexture:
 	if atlas == null:
-		var img := Image.create_empty(224,32,false,Image.FORMAT_RGB8)
+		var img := Image.create_empty(224, 32, false, Image.FORMAT_RGB8)
 		img.fill(Color.WHITE)
 		atlas = ImageTexture.create_from_image(img)
 		if not OS.has_feature("web"):
@@ -23,9 +39,9 @@ static func textile() -> ImageTexture:
 
 
 static func native_image(file: String) -> void:
-	var path := "res://assets/wardrobe2/"+file
+	var path := "res://assets/wardrobe2/" + file
 	if FileAccess.file_exists(path):
-		install(file,FileAccess.get_file_as_bytes(path))
+		install(file, FileAccess.get_file_as_bytes(path))
 	elif ResourceLoader.exists(path):
 		var tex: Texture2D = load(path)
 		var img := tex.get_image()
@@ -41,7 +57,9 @@ static func thumbnail(key: String) -> Texture2D:
 	if not Catalog.INDEX.has(key):
 		return null
 	if thumbs == null:
-		var img := Image.create_empty(768,64*ceili(Catalog.INDEX.size()/12.0),false,Image.FORMAT_RGBA8)
+		var img := Image.create_empty(
+			768, 64 * ceili(Catalog.INDEX.size() / 12.0), false, Image.FORMAT_RGBA8
+		)
 		img.fill(Color.TRANSPARENT)
 		thumbs = ImageTexture.create_from_image(img)
 		if not OS.has_feature("web"):
@@ -50,7 +68,7 @@ static func thumbnail(key: String) -> Texture2D:
 		var icon := AtlasTexture.new()
 		icon.atlas = thumbs
 		var i: int = Catalog.INDEX[key]
-		icon.region = Rect2(i%12*64, floori(i/12.0)*64,64,64)
+		icon.region = Rect2(i % 12 * 64, floori(i / 12.0) * 64, 64, 64)
 		icons[key] = icon
 	return icons[key]
 
@@ -67,39 +85,51 @@ static func install(file: String, data: PackedByteArray) -> bool:
 		return true
 	if data.size() < 6 or data.decode_u32(0) > 2000000:
 		return false
-	var bytes := data.slice(4).decompress(data.decode_u32(0),FileAccess.COMPRESSION_DEFLATE)
+	var bytes := data.slice(4).decompress(data.decode_u32(0), FileAccess.COMPRESSION_DEFLATE)
 	var levels := []
 	var p := 0
 	for lod in 2:
-		if p+8 > bytes.size():
+		if p + 8 > bytes.size():
 			return false
 		var n := bytes.decode_u32(p)
-		var count := bytes.decode_u32(p+4)
+		var count := bytes.decode_u32(p + 4)
 		p += 8
-		if n < 1 or n > 20000 or count%3 != 0 or p+n*48+count*4 > bytes.size():
+		if n < 1 or n > 20000 or count % 3 != 0 or p + n * 48 + count * 4 > bytes.size():
 			return false
-		var pos := bytes.slice(p,p+12*n).to_vector3_array()
-		p += 12*n
-		var normals := bytes.slice(p,p+12*n).to_vector3_array()
-		p += 12*n
-		var codes := bytes.slice(p,p+4*n)
-		p += 4*n
-		var joints := PackedInt32Array(Array(bytes.slice(p,p+4*n)))
-		p += 4*n
-		var weights := bytes.slice(p,p+16*n).to_float32_array()
-		p += 16*n
-		var idx := bytes.slice(p,p+4*count).to_int32_array()
-		p += 4*count
+		var pos := bytes.slice(p, p + 12 * n).to_vector3_array()
+		p += 12 * n
+		var normals := bytes.slice(p, p + 12 * n).to_vector3_array()
+		p += 12 * n
+		var codes := bytes.slice(p, p + 4 * n)
+		p += 4 * n
+		var joints := PackedInt32Array(Array(bytes.slice(p, p + 4 * n)))
+		p += 4 * n
+		var weights := bytes.slice(p, p + 16 * n).to_float32_array()
+		p += 16 * n
+		var idx := bytes.slice(p, p + 4 * count).to_int32_array()
+		p += 4 * count
 		var slots := PackedInt32Array()
 		var regions := PackedInt32Array()
 		var fabric := PackedFloat32Array()
 		var spring := PackedByteArray()
 		for i in n:
-			slots.append(codes[4*i])
-			regions.append(codes[4*i+1])
-			fabric.append(codes[4*i+2]+1 if codes[4*i] not in [0,1] else 0)
-			spring.append(codes[4*i+3])
-		levels.append({"pos":pos,"nrm":normals,"slot":slots,"reg":regions,"fabric":fabric,"spring":spring,"bi":joints,"bw":weights,"idx":idx})
+			slots.append(codes[4 * i])
+			regions.append(codes[4 * i + 1])
+			fabric.append(codes[4 * i + 2] + 1 if codes[4 * i] not in [0, 1] else 0)
+			spring.append(codes[4 * i + 3])
+		levels.append(
+			{
+				"pos": pos,
+				"nrm": normals,
+				"slot": slots,
+				"reg": regions,
+				"fabric": fabric,
+				"spring": spring,
+				"bi": joints,
+				"bw": weights,
+				"idx": idx
+			}
+		)
 	if p != bytes.size():
 		return false
 	meshes[file.get_basename()] = levels
@@ -111,27 +141,27 @@ static func fetch(key: String) -> bool:
 		return true
 	if not Catalog.INDEX.has(key):
 		return false
-	var file := key+".wmesh"
+	var file := key + ".wmesh"
 	if OS.has_feature("web"):
 		needed[file] = true
 		return false
-	return install(file,FileAccess.get_file_as_bytes("res://assets/wardrobe2/"+file))
+	return install(file, FileAccess.get_file_as_bytes("res://assets/wardrobe2/" + file))
 
 
 static func append(b, look: Dictionary, group: String, override_id := "") -> bool:
-	var id: String = look.get(group,"none") if override_id.is_empty() else override_id
-	var key := group+"-"+id
+	var id: String = look.get(group, "none") if override_id.is_empty() else override_id
+	var key := group + "-" + id
 	if not fetch(key):
 		return false
 	var r: Dictionary = meshes[key][b.lod]
 	b.modeled[key] = true
-	var hem: float = HEMS.get(look.top,.94)
-	var inner: String = look.get("innerTop","")
+	var hem: float = HEMS.get(look.top, .94)
+	var inner: String = look.get("innerTop", "")
 	if group == "bottom" or not override_id.is_empty():
-		var limit := minf(hem,HEMS.get(inner,.94)) if group == "bottom" and inner != "" else hem
-		var section_key := "%s/%d/%.3f/%s" % [key,b.lod,limit,override_id]
+		var limit := minf(hem, HEMS.get(inner, .94)) if group == "bottom" and inner != "" else hem
+		var section_key := "%s/%d/%.3f/%s" % [key, b.lod, limit, override_id]
 		if not sections.has(section_key):
-			sections[section_key] = section(r,limit,not override_id.is_empty())
+			sections[section_key] = section(r, limit, not override_id.is_empty())
 		r = sections[section_key]
 	var base: int = b.pos.size()
 	b.pos.append_array(r.pos)
@@ -150,62 +180,89 @@ static func append(b, look: Dictionary, group: String, override_id := "") -> boo
 	for i in indices.size():
 		indices[i] += base
 	b.idx.append_array(indices)
-	if group == "top" and id == "flannel" and look.get("textile","plain") == "plain":
-		for i in range(base,b.slot.size()):
+	if group == "top" and id == "flannel" and look.get("textile", "plain") == "plain":
+		for i in range(base, b.slot.size()):
 			if b.slot[i] == 2:
 				b.slot[i] = 26
 	if group == "neckwear" and id == "keffiyeh":
-		var dye: int = [0x1e2024,0x006747,0xf2efe7,0x9c2b2b,0x27406b,0xd7a739,0x70757d,0xb08a5e].find(look.get("neckwearColor",-1))
-		for i in range(base,b.slot.size()):
-			if i%6 < 3:
-				b.slot[i] = 28 if dye < 0 else 29+dye
-	if group in ["audio","bag","neckwear","wrist","gloves","glasses","earring","hearing","nose","forehead","scarf","lanyard"]:
-		Fit.dye(b,base,look,group,[0x1e2024,0x006747,0xf2efe7,0x9c2b2b,0x27406b,0xd7a739,0x70757d,0xb08a5e],[3,6,7,8,9])
+		var dye: int = (
+			[0x1e2024, 0x006747, 0xf2efe7, 0x9c2b2b, 0x27406b, 0xd7a739, 0x70757d, 0xb08a5e]
+			. find(look.get("neckwearColor", -1))
+		)
+		for i in range(base, b.slot.size()):
+			if i % 6 < 3:
+				b.slot[i] = 28 if dye < 0 else 29 + dye
+	if (
+		group
+		in [
+			"audio",
+			"bag",
+			"neckwear",
+			"wrist",
+			"gloves",
+			"glasses",
+			"earring",
+			"hearing",
+			"nose",
+			"forehead",
+			"scarf",
+			"lanyard"
+		]
+	):
+		Fit.dye(
+			b,
+			base,
+			look,
+			group,
+			[0x1e2024, 0x006747, 0xf2efe7, 0x9c2b2b, 0x27406b, 0xd7a739, 0x70757d, 0xb08a5e],
+			[3, 6, 7, 8, 9]
+		)
 	if group == "bottom" and look.get("tights") == "yes":
-		for i in range(base,b.slot.size()):
+		for i in range(base, b.slot.size()):
 			if b.slot[i] == 0:
 				b.slot[i] = 4
 	if group == "hat" and id == "kippah":
 		var lift := Fit.crown_lift(look)
-		for i in range(base,b.pos.size()):
+		for i in range(base, b.pos.size()):
 			b.pos[i].y += lift
 	return true
+
 
 ## Clip the lower layer to the visible hem. Reuse the same indexed section on every
 ## wearer. The seam ends inside the outer shell and follows the pose at its new height.
 static func section(r: Dictionary, hem: float, undercoat: bool) -> Dictionary:
 	var cropped := {}
 	for attr in r:
-		cropped[attr] = r[attr].slice(0,0)
+		cropped[attr] = r[attr].slice(0, 0)
 	var remap := {}
-	for k in range(0,r.idx.size(),3):
+	for k in range(0, r.idx.size(), 3):
 		var a: int = r.idx[k]
-		var b: int = r.idx[k+1]
-		var c: int = r.idx[k+2]
+		var b: int = r.idx[k + 1]
+		var c: int = r.idx[k + 2]
 		if undercoat and (r.reg[a] != 11 or r.slot[a] != 2):
 			continue
-		if minf(r.pos[a].y,minf(r.pos[b].y,r.pos[c].y)) >= hem+.008:
+		if minf(r.pos[a].y, minf(r.pos[b].y, r.pos[c].y)) >= hem + .008:
 			continue
-		for i in [a,b,c]:
+		for i in [a, b, c]:
 			if not remap.has(i):
 				remap[i] = cropped.pos.size()
 				var p: Vector3 = r.pos[i]
-				p.y = minf(p.y,hem+.01)
-				var tuck := smoothstep(hem-.04,hem+.01,p.y)
-				p.x *= 1.0-.30*tuck
-				p.z *= 1.0-.33*tuck
+				p.y = minf(p.y, hem + .01)
+				var tuck := smoothstep(hem - .04, hem + .01, p.y)
+				p.x *= 1.0 - .30 * tuck
+				p.z *= 1.0 - .33 * tuck
 				cropped.pos.append(p)
 				cropped.slot.append(24 if undercoat else r.slot[i])
-				for attr in ["reg","fabric","spring","nrm"]:
+				for attr in ["reg", "fabric", "spring", "nrm"]:
 					cropped[attr].append(r[attr][i])
-				if p.y < r.pos[i].y-.001:
+				if p.y < r.pos[i].y - .001:
 					var joints := PackedInt32Array()
 					var weights := PackedFloat32Array()
-					Fit.Weights.top4(Fit.Weights.weigh(r.reg[i],p),joints,weights)
+					Fit.Weights.top4(Fit.Weights.weigh(r.reg[i], p), joints, weights)
 					cropped.bi.append_array(joints)
 					cropped.bw.append_array(weights)
 				else:
-					for j in range(i*4,i*4+4):
+					for j in range(i * 4, i * 4 + 4):
 						cropped.bi.append(r.bi[j])
 						cropped.bw.append(r.bw[j])
 			cropped.idx.append(remap[i])

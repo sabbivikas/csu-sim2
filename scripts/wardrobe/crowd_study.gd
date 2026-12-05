@@ -50,6 +50,8 @@ func _process(_dt: float) -> void:
 		return
 	if not preload("res://scripts/wardrobe2/library.gd").needed.is_empty(): # wardrobe2
 		return
+	if not preload("res://scripts/people/clips.gd").ready(): # wardrobe2: time the real Mixamo motion.
+		return
 	if not camera.current or Pieces.pieces.is_empty() or crowd.drawn != points.size():
 		return
 	var visible_count := 0

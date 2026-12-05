@@ -1,0 +1,108 @@
+extends SceneTree
+const Library := preload("res://scripts/wardrobe2/library.gd")
+const Catalog := preload("res://scripts/wardrobe2/inventory.gd")
+const Person := preload("res://scripts/people/person.gd")
+const Body := preload("res://scripts/people/body_mesh.gd")
+const Look := preload("res://scripts/people/look.gd")
+const Wire := preload("res://scripts/net/protocol.gd")
+var failures := 0
+var vertices := 0
+
+
+func check(ok: bool, label: String) -> void:
+	if not ok:
+		if failures < 15:
+			printerr("FAIL ", label)
+		failures += 1
+
+
+func _init() -> void:
+	exercise.call_deferred()
+
+
+func exercise() -> void:
+	for group in Catalog.ITEMS:
+		for id in Catalog.ITEMS[group]:
+			var key: String = group + "-" + id
+			check(Library.fetch(key), key + " decodes")
+			var levels: Array = Library.meshes[key]
+			check(
+				levels.size() == 2 and levels[1].idx.size() < levels[0].idx.size(),
+				key + " distance mesh"
+			)
+			for r in levels:
+				for vertex in r.pos.size():
+					var sum := 0.0
+					for k in 4:
+						var i: int = vertex * 4 + k
+						check(r.bi[i] >= 0 and r.bi[i] < 22 and r.bw[i] >= 0, key + " joint")
+						sum += r.bw[i]
+					check(is_equal_approx(sum, 1.0) and r.pos[vertex].is_finite(), key + " binding")
+					vertices += 1
+				for i in r.idx:
+					check(i >= 0 and i < r.pos.size(), key + " index")
+			var l := Look.defaults()
+			l[group] = id
+			check(Look.clean(Wire.wire_look(l))[group] == id, key + " save and wire")
+			check(Library.thumbnail(key).get_size() == Vector2(64, 64), key + " editor thumbnail")
+	# A skirt needs actual visible legs between its hem and the boot.
+	for id in ["skirt", "midi", "chima"]:
+		var l := Look.defaults()
+		l.bottom = id
+		for lod in 2:
+			var r := Body.raw(l, lod)
+			var lower := INF
+			var upper := -INF
+			for i in r.idx:
+				if r.slot[i] == 0 and r.region[i] in [7, 8, 9, 10]:
+					lower = minf(lower, r.pos[i].y)
+					upper = maxf(upper, r.pos[i].y)
+			check(
+				lower < .13 and upper > {"skirt": .62, "midi": .34, "chima": .14}[id],
+				id + " visible lower legs"
+			)
+	var stage := Node3D.new()
+	root.add_child(stage)
+	var camera := Camera3D.new()
+	stage.add_child(camera)
+	camera.look_at_from_position(Vector3(0, 1.5, 3), Vector3(0, .9, 0))
+	var p := Person.new()
+	stage.add_child(p)
+	var l := Look.defaults()
+	l.merge(
+		{
+			"top": "hoodie",
+			"bottom": "midi",
+			"hair": "knotless",
+			"bag": "sling",
+			"dyes2": {"topColor": 0x99557c}
+		},
+		true
+	)
+	p.set_look(l)
+	p.always_near = true
+	var moved := 0.0
+	for i in 48:
+		p.position.x = .23 * sin(i * .19)
+		await physics_frame
+		if p._cloth_motion and p._cloth_motion.modified:
+			var d: Vector3 = p._cloth_motion.modified.get_shader_parameter("wardrobe2_sway1")
+			moved = maxf(moved, d.length())
+	check(moved > .0001, "spring motion reaches the garment shader")
+	p.always_near = false
+	p.position.x = 60
+	await process_frame
+	await process_frame
+	check(p._cloth_motion == null, "distant character releases its springs")
+	print(
+		"Wardrobe2 models=",
+		Catalog.INDEX.size(),
+		" bound vertices=",
+		vertices,
+		" spring excursion=",
+		moved,
+		" failures=",
+		failures
+	)
+	stage.queue_free()
+	quit(int(failures > 0))

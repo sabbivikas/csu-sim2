@@ -143,7 +143,8 @@ static func _skinned(r: Dictionary, pal: PackedColorArray, animate := false) -> 
 	a[Mesh.ARRAY_WEIGHTS] = r.bw
 	a[Mesh.ARRAY_INDEX] = r.idx
 	var m := ArrayMesh.new()
-	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, HeadDetail.build_blends(m, r) if animate else []) # wardrobe2
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, HeadDetail.build_blends(m, r) if animate else [])
+	m.set_meta("wardrobe2_flexible",r.spring.count(0) < n) # wardrobe2
 	return m
 
 

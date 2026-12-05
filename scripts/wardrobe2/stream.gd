@@ -15,7 +15,9 @@ func _ready() -> void:
 	if not OS.has_feature("web"):
 		set_process(false)
 		return
-	base = str(JavaScriptBridge.eval("new URL('wardrobe/',window.CSU_BASE || document.baseURI).href",true))
+	base = str(
+		JavaScriptBridge.eval("new URL('wardrobe/',window.CSU_BASE || document.baseURI).href", true)
+	)
 
 
 func _process(_delta: float) -> void:
@@ -31,39 +33,46 @@ func _process(_delta: float) -> void:
 	for file in Library.needed.keys():
 		if inflight.size() >= 4:
 			break
-		if inflight.has(file) or Time.get_ticks_msec() < retry.get(file,0):
+		if inflight.has(file) or Time.get_ticks_msec() < retry.get(file, 0):
 			continue
 		var req := HTTPRequest.new()
 		req.timeout = 15
 		add_child(req)
 		inflight[file] = req
-		req.request_completed.connect(_done.bind(file,req))
-		if req.request(base+file) != OK:
-			_done(HTTPRequest.RESULT_CANT_CONNECT,0,[],PackedByteArray(),file,req)
+		req.request_completed.connect(_done.bind(file, req))
+		if req.request(base + file) != OK:
+			_done(HTTPRequest.RESULT_CANT_CONNECT, 0, [], PackedByteArray(), file, req)
 	if changed and inflight.is_empty():
 		changed = false
 		Body._cache.clear()
-		get_tree().call_group("styles_meshes","_styles_refresh")
+		get_tree().call_group("styles_meshes", "_styles_refresh")
 		JavaScriptBridge.eval("window.wardrobe2Loaded = %d" % Library.meshes.size())
 
 
-func _done(result: int, code: int, _headers: PackedStringArray, data: PackedByteArray, file: String, req: HTTPRequest) -> void:
+func _done(
+	result: int,
+	code: int,
+	_headers: PackedStringArray,
+	data: PackedByteArray,
+	file: String,
+	req: HTTPRequest
+) -> void:
 	inflight.erase(file)
 	req.queue_free()
 	var installed := false
 	if result == HTTPRequest.RESULT_SUCCESS and code == 200:
 		if file == "motion.res":
 			var path := "user://wardrobe2-motion.res"
-			var saved := FileAccess.open(path,FileAccess.WRITE)
+			var saved := FileAccess.open(path, FileAccess.WRITE)
 			if saved and saved.store_buffer(data):
 				saved.close()
 				Clips.motion_path = path
 				Clips.request()
 				installed = true
 		else:
-			installed = Library.install(file,data)
+			installed = Library.install(file, data)
 	if not installed:
-		retry[file] = Time.get_ticks_msec()+15000
+		retry[file] = Time.get_ticks_msec() + 15000
 		return
 	Library.needed.erase(file)
 	if file == "thumbnails.png":

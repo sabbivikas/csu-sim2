@@ -353,7 +353,7 @@ func _process(dt: float) -> void:
 		_set_far(false)
 	_apply(dt)
 	_expression.step(_mesh, dt, anim, _emote, has_meta("food_in_hand") or Anim.PROP.has(Anim.ANIMS[anim][1])) # wardrobe2
-	if is_visible_in_tree() and (always_near or _dist < 10.0) and cam: # wardrobe2
+	if cam and is_visible_in_tree() and (always_near or _dist < 10.0) and _mesh.mesh and _mesh.mesh.get_meta("wardrobe2_flexible",false): # wardrobe2
 		if not _cloth_motion:
 			_cloth_motion = ClothMotion.new()
 			_visual.add_child(_cloth_motion)

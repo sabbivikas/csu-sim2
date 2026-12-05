@@ -94,14 +94,33 @@ func run() -> void:
 	quit(int(failures > 0))
 
 
+## Split the unchanged Cartesian products by upper garment across independent test processes.
+func assigned(top: String) -> bool:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--fit-shard="):
+			var pair := arg.trim_prefix("--fit-shard=").split("/")
+			return Look.ids("top").find(top) % int(pair[1]) == int(pair[0])
+	return true
+
+
+func fit_builds() -> Array:
+	var args := OS.get_cmdline_user_args()
+	if "--fit-builds=all" in args:
+		return Look.ids("body")
+	if "--fit-builds=extended" in args:
+		return ["slim","broad"]
+	return ["m","f"]
+
+
 func clothing() -> void:
-	# The four body builds have two distinct mesh topologies. Heights and
-	# final build scaling are common to all layers. A positive diagonal
-	# transform preserves inside/outside ordering, including in each pose.
-	for body in ["m", "f"]:
+	# Heights are positive final transforms shared by every layer. Body shapes
+	# alter the actual vertex positions. The wardrobe2 runner exercises all four.
+	for body in fit_builds():
 		var l := Look.defaults()
 		l.body = body
 		for top in Look.ids("top"):
+			if not assigned(top): # wardrobe2
+				continue
 			l.top = top
 			for bottom in Look.ids("bottom"):
 				l.bottom = bottom
@@ -311,12 +330,14 @@ func upper_accessories() -> void:
 		choices[key] = Look.ids(key)
 		total *= choices[key].size()
 	var cases := 0
-	for body in ["m", "f"]:
+	for body in fit_builds():
 		var l := Look.defaults()
 		l.body = body
 		for j in keys.size():
 			l[keys[j] + "Color"] = Look.OPTIONS.hatColor[j]
 		for top in Look.ids("top"):
+			if not assigned(top): # wardrobe2
+				continue
 			l.top = top
 			for cut in Look.ids("cut"):
 				l.cut = cut

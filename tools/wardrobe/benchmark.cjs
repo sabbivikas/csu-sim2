@@ -152,6 +152,8 @@ fs.mkdirSync(out, { recursive: true });
         failures.push(place + " " + rate + "×: invalid timing window or runtime error");
       if (place === "lawn" && rate === 1 && (fps.rafFPS < 60 || Math.min(...fps.engineFPS) < 60))
         failures.push("200-person Chrome run missed 60 fps");
+      if (place === "lawn" && rate === 4 && (fps.rafFPS < 30 || Math.min(...fps.engineFPS) < 30))
+        failures.push("200-person Chrome run missed 30 fps under 4× throttling");
       await page.close();
     }
     if (failures.length) throw Error(failures.join("\n"));

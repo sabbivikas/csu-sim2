@@ -38,7 +38,7 @@ uniform vec3 w2_pants;
 uniform vec3 w2_shoeColor;
 uniform vec3 w2_hatColor;
 uniform vec3 w2_hairColor;
-uniform vec3 w2_outerColor;
+uniform vec3 w2_inner;
 varying float wardrobe2_textile;
 varying vec3 v_rest;       // rest-pose position (pattern coordinates)
 varying float v_pat;       // top pattern on top-coloured vertices, else 0
@@ -132,6 +132,7 @@ void vertex() {
 		else if (slot == 4) c = w2_pants;
 		else if (slot == 5) c = w2_shoeColor;
 		else if (slot == 6) c = w2_hatColor;
+		else if (slot == 24) c = w2_inner;
 	}
 	v_col = c;
 	LOOK_VERTEX

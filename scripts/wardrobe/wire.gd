@@ -7,7 +7,7 @@ const LEGACY := {
 	"hair":
 	{
 		"crop": "short", "designbuzz": "short", "curtain": "short", "wolf": "short", "mullet": "short", "flow": "short", "space": "short", "butterfly": "short", "knotless": "short", "tips": "short",  # wardrobe2
-		
+
 		"afro": "coily",
 		"boxbraids": "braids",
 		"cornrows": "braids",
@@ -21,7 +21,7 @@ const LEGACY := {
 	"hat":
 	{
 		"bucket": "cap",  # wardrobe2
-		
+
 		"hijabwrap": "hijab",
 		"sporthijab": "hijab",
 		"niqab": "facecover",
@@ -33,7 +33,7 @@ const LEGACY := {
 	"top":
 	{
 		"quarterzip": "sweater", "fleece": "sweater", "longpuffer": "sweater", "varsity": "sweater", "flannel": "sweater", "graphic": "sweater", "slip": "sweater",  # wardrobe2
-		
+
 		"kurta": "shirt",
 		"kameez": "shirt",
 		"sari": "shirt",
