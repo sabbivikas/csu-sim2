@@ -28,6 +28,8 @@ func setup(place: String) -> void:
 		var p: Vector3
 		if rec:
 			var x := 291.0 - (i / 2) * 1.15
+			if i == 8: # wardrobe2: separate the two central silhouettes along the corridor.
+				x += .42
 			p = Vector3(x, 4.60, -118.8 + (x - 223.0) * 0.131 + (i % 2 - 0.5) * 1.05)
 		else:
 			p = Vector3(-24.2 + (i % 20) * 1.38 + rng.randf_range(-0.16, 0.16), 0.05, -35.0 + (i / 20) * 1.8)

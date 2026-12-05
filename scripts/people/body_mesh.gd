@@ -608,6 +608,7 @@ class Builder:
 	var props := PackedInt32Array()
 	var fabric := PackedFloat32Array() # wardrobe2
 	var spring := PackedByteArray()
+	var modeled := {}
 	var idx := PackedInt32Array()
 	## Garment layers (for the clipping check, tools/people/test_skin.gd): each rings() call is a part; `tag` names
 	## what it is ("thigh", "shin", "hips", "shorts", "skirt", "top", "coat_leg"; "" for details).

@@ -21,6 +21,7 @@ godot --headless --path . --script res://tools/pack_chunks.gd -- build/web/chunk
 godot --headless --path . --script res://tools/food/pack_dishes.gd -- build/web/chunks
 mkdir -p build/web/wardrobe # styles: fetch the geometry kit after Play
 cp assets/wardrobe/pieces.json build/web/wardrobe/
+cp assets/anim/clips.res build/web/wardrobe/motion.res # wardrobe2
 cp assets/wardrobe2/*.wmesh assets/wardrobe2/*.png build/web/wardrobe/ # wardrobe2
 tools/compress.sh build/web/wardrobe/pieces.json build/web/index.wasm build/web/index.js build/web/index.pck build/web/index.html build/web/chunks/*.pck build/web/data/courses.json
 python3 - <<'EOF'

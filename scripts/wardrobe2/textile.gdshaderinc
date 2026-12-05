@@ -9,7 +9,7 @@ vec3 wardrobe2_surface(vec3 dye, vec3 rest, float textile) {
 	vec3 cloth = dye * mix(.90,.54+.58*value,fade);
 	if (textile < 1.5) {
 		float wash = pow(.5+.5*cos(rest.y*17.0+sin(rest.x*31.0)),3.0);
-		cloth = mix(cloth,vec3(.48,.57,.65),.15*wash);
+		cloth = cloth*(.94+.10*wash)+vec3(.002,.003,.005)*wash;
 	}
 	return cloth;
 }

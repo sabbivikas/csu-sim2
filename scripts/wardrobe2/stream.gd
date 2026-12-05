@@ -1,5 +1,6 @@
 extends Node
 const Library := preload("res://scripts/wardrobe2/library.gd")
+const Clips := preload("res://scripts/people/clips.gd")
 const Body := preload("res://scripts/people/body_mesh.gd")
 var game: Node
 var base := ""
@@ -21,6 +22,8 @@ func _process(_delta: float) -> void:
 	var ui: Node = game.features.get("ui")
 	if ui and ui.on_title() and not Library.editor_open:
 		return
+	if Clips.motion_path.is_empty():
+		Library.needed["motion.res"] = true
 	if not textiles_ready:
 		Library.needed["textiles.png"] = true
 	if Library.editor_open and not thumbs_ready and Library.thumbs != null:
@@ -47,7 +50,19 @@ func _process(_delta: float) -> void:
 func _done(result: int, code: int, _headers: PackedStringArray, data: PackedByteArray, file: String, req: HTTPRequest) -> void:
 	inflight.erase(file)
 	req.queue_free()
-	if result != HTTPRequest.RESULT_SUCCESS or code != 200 or not Library.install(file,data):
+	var installed := false
+	if result == HTTPRequest.RESULT_SUCCESS and code == 200:
+		if file == "motion.res":
+			var path := "user://wardrobe2-motion.res"
+			var saved := FileAccess.open(path,FileAccess.WRITE)
+			if saved and saved.store_buffer(data):
+				saved.close()
+				Clips.motion_path = path
+				Clips.request()
+				installed = true
+		else:
+			installed = Library.install(file,data)
+	if not installed:
 		retry[file] = Time.get_ticks_msec()+15000
 		return
 	Library.needed.erase(file)

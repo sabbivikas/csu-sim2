@@ -382,16 +382,16 @@ func pairwise() -> void:
 	var lists := {}
 	for key in keys:
 		lists[key] = Look.ids(key)
-		check(lists[key].size() <= 29, "pairwise alphabet bound")
-	check(keys.size() <= 30, "pairwise column bound")
+		check(lists[key].size() <= 37, "pairwise alphabet bound")
+	check(keys.size() <= 37, "pairwise column bound")
 	var pose_count := 0
 	var max_per_vertex := Vector3(1.35, 2.3, 1.6)
-	for a in 29:
-		for b in 29:
+	for a in 37:
+		for b in 37:
 			var look := Look.defaults()
 			for j in keys.size():
 				var options: Array = lists[keys[j]]
-				look[keys[j]] = options[((a + j * b) % 29) % options.size()]
+				look[keys[j]] = options[((a + j * b) % 37) % options.size()]
 			for body in Look.ids("body"):
 				look.body = body
 				var dressed := Look.outer_layer(look)

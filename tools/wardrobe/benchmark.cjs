@@ -134,6 +134,7 @@ fs.mkdirSync(out, { recursive: true });
         screenshotSha256: sha256(screenshot),
         assets: Object.fromEntries(assets),
         errors,
+        wardrobe2Models: await page.evaluate(() => window.wardrobe2Loaded || 0),
         bodyPixels: pixels,
         pixelVisible: visibleIds,
         minBodyPixels: Math.min(...pixels),
@@ -144,6 +145,7 @@ fs.mkdirSync(out, { recursive: true });
       console.log(JSON.stringify(results.at(-1)));
       fs.writeFileSync(path.join(out, "performance.json"), JSON.stringify(results, null, 2));
       const expected = place === "lawn" ? 200 : 16;
+      if (results.at(-1).wardrobe2Models < 5) failures.push("The Blender models did not finish streaming");
       if (visibleIds !== expected || pixels.length !== expected)
         failures.push(place + " " + rate + "×: expected " + expected + " visible IDs; got " + visibleIds);
       if (errors.length || !fps.foreground || fps.engineFPS.length !== 10 || !fps.engineFPS.every(Number.isFinite))

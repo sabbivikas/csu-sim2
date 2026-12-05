@@ -2,8 +2,9 @@ extends RefCounted
 ## Immutable Blender meshes in bind space. Each request contains both LODs of one item.
 const Catalog := preload("res://scripts/wardrobe2/inventory.gd")
 const Fit := preload("res://scripts/wardrobe/fit.gd")
-const HEMS := {"sari":.23,"slip":.54,"thobe":.22,"aodai":.34,"gown":.43,"kameez":.62,"kurta":.71,"puffer":1.00,"jeogori":1.14,"longpuffer":.51,"longcoat":.58,"coat":.78,"flannel":.85,"shirt":.89,"blazer":.86}
+const HEMS := {"sari":.149,"slip":.54,"thobe":.159,"aodai":.34,"gown":.234,"kameez":.62,"kurta":.71,"puffer":1.00,"jeogori":1.14,"longpuffer":.51,"longcoat":.58,"coat":.78,"flannel":.85,"shirt":.89,"blazer":.86}
 static var meshes := {}
+static var sections := {}
 static var needed := {}
 static var atlas: ImageTexture
 static var thumbs: ImageTexture
@@ -17,8 +18,23 @@ static func textile() -> ImageTexture:
 		img.fill(Color.WHITE)
 		atlas = ImageTexture.create_from_image(img)
 		if not OS.has_feature("web"):
-			install("textiles.png",FileAccess.get_file_as_bytes("res://assets/wardrobe2/textiles.png"))
+			native_image("textiles.png")
 	return atlas
+
+
+static func native_image(file: String) -> void:
+	var path := "res://assets/wardrobe2/"+file
+	if FileAccess.file_exists(path):
+		install(file,FileAccess.get_file_as_bytes(path))
+	elif ResourceLoader.exists(path):
+		var tex: Texture2D = load(path)
+		var img := tex.get_image()
+		if img.is_compressed():
+			img.decompress()
+		if file == "textiles.png":
+			atlas.set_image(img)
+		else:
+			thumbs.set_image(img)
 
 
 static func thumbnail(key: String) -> Texture2D:
@@ -29,7 +45,7 @@ static func thumbnail(key: String) -> Texture2D:
 		img.fill(Color.TRANSPARENT)
 		thumbs = ImageTexture.create_from_image(img)
 		if not OS.has_feature("web"):
-			install("thumbnails.png",FileAccess.get_file_as_bytes("res://assets/wardrobe2/thumbnails.png"))
+			native_image("thumbnails.png")
 	if not icons.has(key):
 		var icon := AtlasTexture.new()
 		icon.atlas = thumbs
@@ -108,6 +124,15 @@ static func append(b, look: Dictionary, group: String, override_id := "") -> boo
 	if not fetch(key):
 		return false
 	var r: Dictionary = meshes[key][b.lod]
+	b.modeled[key] = true
+	var hem: float = HEMS.get(look.top,.94)
+	var inner: String = look.get("innerTop","")
+	if group == "bottom" or not override_id.is_empty():
+		var limit := minf(hem,HEMS.get(inner,.94)) if group == "bottom" and inner != "" else hem
+		var section_key := "%s/%d/%.3f/%s" % [key,b.lod,limit,override_id]
+		if not sections.has(section_key):
+			sections[section_key] = section(r,limit,not override_id.is_empty())
+		r = sections[section_key]
 	var base: int = b.pos.size()
 	b.pos.append_array(r.pos)
 	b.nrm.append_array(r.nrm)
@@ -124,34 +149,6 @@ static func append(b, look: Dictionary, group: String, override_id := "") -> boo
 	var indices: PackedInt32Array = r.idx.duplicate()
 	for i in indices.size():
 		indices[i] += base
-	var hem: float = HEMS.get(look.top,.94)
-	var inner: String = look.get("innerTop","")
-	var mask_y := INF
-	if group == "bottom":
-		mask_y = minf(hem,HEMS.get(inner,.94)) if inner != "" else hem
-	elif group == "top" and not override_id.is_empty():
-		mask_y = hem
-	# Only the portion below an opaque hem is visible. Tuck its top boundary
-	# inside the outer shell so sitting and high knee lifts cannot split the seam.
-	if mask_y < 1.1:
-		var visible := PackedInt32Array()
-		for j in range(0,indices.size(),3):
-			var a := indices[j]
-			var c := indices[j+1]
-			var d := indices[j+2]
-			if override_id != "" and (r.reg[a-base] != 11 or r.slot[a-base] != 2):
-				continue
-			if minf(b.pos[a].y,minf(b.pos[c].y,b.pos[d].y)) < mask_y+.015:
-				visible.append(a)
-				visible.append(c)
-				visible.append(d)
-		indices = visible
-		for j in range(base,b.pos.size()):
-			var t := smoothstep(mask_y-.038,mask_y+.015,b.pos[j].y)
-			b.pos[j].x *= 1.0-.30*t
-			b.pos[j].z *= 1.0-.33*t
-			if override_id != "":
-				b.slot[j] = 24
 	b.idx.append_array(indices)
 	if group == "top" and id == "flannel" and look.get("textile","plain") == "plain":
 		for i in range(base,b.slot.size()):
@@ -173,3 +170,43 @@ static func append(b, look: Dictionary, group: String, override_id := "") -> boo
 		for i in range(base,b.pos.size()):
 			b.pos[i].y += lift
 	return true
+
+## Clip the lower layer to the visible hem. Reuse the same indexed section on every
+## wearer. The seam ends inside the outer shell and follows the pose at its new height.
+static func section(r: Dictionary, hem: float, undercoat: bool) -> Dictionary:
+	var cropped := {}
+	for attr in r:
+		cropped[attr] = r[attr].slice(0,0)
+	var remap := {}
+	for k in range(0,r.idx.size(),3):
+		var a: int = r.idx[k]
+		var b: int = r.idx[k+1]
+		var c: int = r.idx[k+2]
+		if undercoat and (r.reg[a] != 11 or r.slot[a] != 2):
+			continue
+		if minf(r.pos[a].y,minf(r.pos[b].y,r.pos[c].y)) >= hem+.008:
+			continue
+		for i in [a,b,c]:
+			if not remap.has(i):
+				remap[i] = cropped.pos.size()
+				var p: Vector3 = r.pos[i]
+				p.y = minf(p.y,hem+.01)
+				var tuck := smoothstep(hem-.04,hem+.01,p.y)
+				p.x *= 1.0-.30*tuck
+				p.z *= 1.0-.33*tuck
+				cropped.pos.append(p)
+				cropped.slot.append(24 if undercoat else r.slot[i])
+				for attr in ["reg","fabric","spring","nrm"]:
+					cropped[attr].append(r[attr][i])
+				if p.y < r.pos[i].y-.001:
+					var joints := PackedInt32Array()
+					var weights := PackedFloat32Array()
+					Fit.Weights.top4(Fit.Weights.weigh(r.reg[i],p),joints,weights)
+					cropped.bi.append_array(joints)
+					cropped.bw.append_array(weights)
+				else:
+					for j in range(i*4,i*4+4):
+						cropped.bi.append(r.bi[j])
+						cropped.bw.append(r.bw[j])
+			cropped.idx.append(remap[i])
+	return cropped

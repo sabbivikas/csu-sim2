@@ -5,6 +5,7 @@ are modelled separately so their materials and deformation zones stay editable.
 import math
 from math import sin, cos, pi, exp
 from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 TAU = 2*pi
 
 class Pattern:
@@ -67,6 +68,8 @@ class Pattern:
         # A convex sewn patch with a slightly raised facing and a rolled edge.
         c=Vector(tuple(sum(p[k] for p in points)/len(points) for k in range(3)))
         ring=[Vector(p) for p in points]
+        if (ring[1]-ring[0]).cross(ring[2]-ring[0]).z>0:
+            ring.reverse()
         start=len(self.points)
         for scale,offset in [(1,0),(.95,depth),(.01,depth*1.25)]:
             for p in ring:
@@ -86,11 +89,25 @@ def top(m,id):
     openfront=id in ('blazer','shirt','flannel','jacket','varsity','gown')
     hood=id in ('hoodie','coat','longpuffer')
     long=id in ('kameez','kurta','thobe','aodai','longcoat','longpuffer','gown','sari','slip')
-    hem={'sari':.23,'slip':.54,'thobe':.22,'aodai':.34,'gown':.43,'kameez':.62,'kurta':.71,'puffer':1.00,'jeogori':1.14,'longpuffer':.51,'longcoat':.58,'coat':.78,'flannel':.85,'shirt':.89,'blazer':.86}.get(id,.94)
+    hem={'sari':.149,'slip':.54,'thobe':.159,'aodai':.34,'gown':.234,'kameez':.62,'kurta':.71,'puffer':1.00,'jeogori':1.14,'longpuffer':.51,'longcoat':.58,'coat':.78,'flannel':.85,'shirt':.89,'blazer':.86}.get(id,.94)
     loose=.021 if puff or id in ('fleece','hoodie','sweater','coat','varsity') else .007
     fabric= 3 if puff or id in ('coat','jacket','gown') else 1 if id in ('sweater','quarterzip','jeogori') else 2 if id in ('fleece','hoodie','varsity') else 4 if id=='blazer' else 6
     m.part(2,11 if long else 1,fabric,2 if long else 0)
     def panel(p,a,v):
+        m.slot=2
+        if openfront and sin(a)<-.6:
+            # Exposed under-tee and facing share the front panel boundary.
+            # The joined topology cannot flicker as the torso bends.
+            opening=.034+.042*min(1,abs(p[1]-1.18)*3.2)
+            if abs(p[0])<opening:
+                m.slot=8
+                p[2]+=.009
+            elif abs(p[0])<opening+.012:
+                m.slot=3
+        if id=='slip' or id=='aodai':
+            p[0]*=1-.12*exp(-((p[1]-1.09)/.12)**2)
+            p[2]*=1-.07*exp(-((p[1]-1.09)/.12)**2)
+        if id=='jeogori':p[1]+=.035*(1-v)*cos(a)
         if puff:
             b=.013*(sin(v*pi*7)**2)
             p[0]+=b*cos(a);p[2]+=b*sin(a)
@@ -102,6 +119,7 @@ def top(m,id):
     hip=.214 if long else .176+loose
     prof=[(hem,0,0,hip,.135 if long else .112+loose), (hem+.018,0,0,hip+.002,.119+loose), (max(hem+.03,1.00),0,.003,.181+loose,.12+loose),(1.17,0,0,.17+loose,.119+loose),(1.34,0,0,.19+loose,.13+loose),(1.425,0,.002,.216,.117+loose),(1.465,0,.004,.18,.098),(1.485,0,.004,.071,.068)]
     m.loft(prof,40,21,.0045,panel)
+    surface=BVHTree.FromPolygons([Vector(v) for v in m.points],m.faces)
     for s in (-1,1):
         arm=3 if s==1 else 5
         m.part(8 if id=='varsity' else 2,arm,fabric)
@@ -117,12 +135,16 @@ def top(m,id):
     m.part(3,1,1)
     collar=.054 if id in ('quarterzip','fleece','puffer','thobe','aodai') else .015
     m.loft([(1.477,0,.004,.079,.075),(1.488,0,.005,.077,.074),(1.487+collar,0,.006,.07,.066)],24,4)
+    if id in ('hoodie','sweater','jacket','varsity','jeogori'):
+        m.part(3,1,1)
+        m.loft([(hem-.004,0,0,hip+.001,.117+loose),(hem+.008,0,0,hip+.004,.118+loose),(hem+.043,0,0,hip+.003,.12+loose)],30,3)
     if hood:
         m.part(2,1,fabric)
         m.loft([(1.27,0,.122,.038,.021),(1.32,0,.125,.102,.036),(1.425,0,.088,.135,.087),(1.50,0,.035,.112,.10),(1.521,0,.025,.081,.088)],24,9,.004)
         for s in (-1,1):
             m.part(8,1,6,1)
-            m.cord([(s*(.053+.008*sin(v*pi)),1.482-v*.15,-.084-.082*sin(v*pi/2)) for v in [i/9 for i in range(10)]],.0036)
+            m.cord([(s*(.053+.008*sin(v*pi)),1.482-v*.15,-.092-.078*sin(v*pi/2)) for v in [i/9 for i in range(10)]],.0036)
+    details_start=len(m.points)
     depth=.124+loose
     if openfront or puff or id in ('quarterzip','fleece','coat','longcoat','longpuffer'):
         stop=1.29 if id=='quarterzip' else hem+.015
@@ -146,12 +168,8 @@ def top(m,id):
         for s in (-1,1):
             m.part(3,1,1)
             m.cord([(s*.108,1.009,-.126),(s*.094,1.046,-.142),(s*.073,1.09,-.15)],.0038)
-    if openfront:
-        # An under-tee shows between the two open facings. It has its own dye.
-        m.part(24,1,6)
-        m.patch([(-.069,1.461,-.092),(-.08,1.38,-depth-.005),(-.048,hem+.023,-.128),(.048,hem+.023,-.128),(.08,1.38,-depth-.005),(.069,1.461,-.092)],.004)
     if id in ('graphic','dashiki','sari','jeogori','slip'):
-        m.part(3,1,5)
+        m.part(8 if id=="graphic" else 3,1,5)
         if id=='graphic': # Original offset lake-wave print.
             for j in range(3):
                 m.cord([((i/20-.5)*.18,1.34-j*.018+.014*sin(i/20*TAU+j*.8),-depth-.007+.025*((i/20-.5)*2)**2) for i in range(21)],.0038)
@@ -161,6 +179,17 @@ def top(m,id):
             for s in (-1,1):
                 m.cord([(s*.066,1.468,-.087),(s*.058,1.398,-depth),(0,1.323,-depth-.007)],.005)
 
+    # Relax pocket facings, embroidery and closures onto the actual sewn body.
+    # Rays travel in bind space so the offsets survive the shared skin weights.
+    for i in range(details_start,len(m.points)):
+        x,y,z=m.points[i]
+        if z>=-.04:continue
+        hit=surface.ray_cast(Vector((x,y,-.50)),Vector((0,0,1)),.6)[0]
+        if hit is not None:
+            _,ny,nz=m.points[i]
+            clearance=.0025+max(0,min(.009,(-nz-depth)*.28))
+            m.points[i]=(x,ny,min(nz,hit.z-clearance))
+
 def bottom(m,id):
     skirt=id in ('skirt','midi','chima')
     cropped=id=='shorts'
@@ -169,7 +198,7 @@ def bottom(m,id):
     m.loft([(.846,0,0,.16,.108),(.90,0,.006,.173,.114),(.955,0,.003,.15,.106),(.993,0,0,.144,.103)],32,10,.003)
     if skirt:
         m.part(4,11,cloth,2)
-        end={'skirt':.652,'midi':.37,'chima':.23}[id]
+        end={'skirt':.652,'midi':.37,'chima':.148}[id]
         def pleat(p,a,v):
             f=(1-v)**.7*(.011 if id!='midi' else .006)*cos(a*(18 if id=='skirt' else 9)+v*.8)
             return (p[0]+f*cos(a),p[1]+.006*(1-v)*sin(a*4),p[2]+f*sin(a))
@@ -178,10 +207,13 @@ def bottom(m,id):
         reg=7 if s==1 else 9
         x=.094*s
         a={'wide':.093,'baggy':.088,'cargo':.08,'track':.071,'jogger':.049,'legging':.042,'salwar':.051}.get(id,.065)
-        end=.64 if cropped else .097
+        end=({"skirt":.652,"midi":.37,"chima":.148}[id] if skirt else .64 if cropped else .097)
         if skirt:
             m.part(0,reg,0)
-            m.loft([(.10,x,0,.043,.044),(.34,x,.006,.064,.068),(.51,x,0,.059,.062),(.69,x,0,.070,.072),(.87,x*.89,0,.073,.073)],20,13)
+            knee=[(.10,x,0,.043,.044),(.34,x,.006,.064,.068),(.51,x,0,.059,.062),(.69,x,0,.070,.072),(.87,x*.89,0,.073,.073)]
+            exposed=[row for row in knee if row[0]<end]
+            exposed.append((end+.004,x,0,min(.067,.041+.042*end),min(.070,.042+.045*end)))
+            m.loft(exposed,20,9)
             continue
         m.part(4,reg,cloth)
         def folds(p,angle,v):
@@ -189,6 +221,14 @@ def bottom(m,id):
             if id=='legging': f*=.15
             return (p[0]+f*cos(angle),p[1],p[2]+f*sin(angle))
         m.loft([(end,x,0,a,a*.99),(end+.017,x,-.003,a+.003,a+.003),(end+.048,x,-.005,a+.008,a+.008),(max(end+.06,.34),x,.004,a+.013,a+.014),(max(end+.065,.52),x,-.003,.078 if id!='legging' else .061,.081),(max(end+.075,.65),x,0,.088,.094),(.81,x*.99,.003,.093,.10),(.90,x*.84,0,.084,.090),(.944,x*.75,0,.076,.085)],24,18,.003,folds)
+        if id in ('trousers','baggy','wide','cargo'):
+            m.part(4,reg,5)
+            # Patch pocket with an angled entry and a stitched back yoke.
+            m.patch([(x-.052,.883,-.085),(x+.048,.887,-.087),(x+.046,.815,-.096),(x-.037,.793,-.092)],.005)
+            m.part(13,reg,5)
+            m.cord([(x-.052,.879,-.091),(x-.014,.865,-.103),(x+.039,.836,-.101)],.0019)
+            m.part(4,reg,0)
+            m.cord([(x-.055,.857,.088),(x,.838,.105),(x+.054,.853,.085)],.003)
         if cropped:
             m.part(0,reg)
             m.loft([(.102,x,0,.041,.042),(.35,x,.003,.063,.067),(.51,x,0,.059,.062),(.65,x,0,.067,.071)],16,8)
@@ -197,7 +237,7 @@ def bottom(m,id):
         if id=='cargo':
             m.part(4,reg,5)
             m.patch([(x-.053,.746,-.082),(x+.055,.752,-.084),(x+.050,.622,-.09),(x-.052,.624,-.089)],.015)
-            m.part(3,reg,5)
+            m.part(4,reg,5)
             m.patch([(x-.055,.753,-.093),(x+.056,.759,-.095),(x+.051,.72,-.102),(x-.05,.716,-.104)])
     m.part(4,0,cloth)
     m.loft([(.951,0,0,.150,.111),(.957,0,0,.152,.112),(.986,0,0,.147,.107)],32,3)
@@ -212,10 +252,16 @@ def footwear(m,id):
         m.loft([(.009,x,-.051,.062,.125),(.015,x,-.051,.066,.128),(sole,x,-.051,.067,.127),(sole+.008,x,-.050,.064,.124)],26,6)
         m.part(5,reg,4 if boot or id=='loafers' else 5)
         m.loft([(sole+.003,x,-.05,.063,.124),(.063,x,-.056,.064,.119),(.083,x,-.051,.059,.113),(.103,x,-.014,.054,.083),(min(h-.019,.123),x,.003,.047,.061),(h-.012,x,.004,.049,.055),(h,x,.005,.052,.055)],30,13,.0016)
+        if id in ('runner','sneakers','hightops'):
+            m.part(3 if id=='runner' else 13,reg,5)
+            for side in [-1,1]:
+                m.cord([(x+.049*side,.067,-.13),(x+.059*side,.066,-.078),(x+.062*side,.073,-.017),(x+.05*side,.096,.029)],.003,.009)
+            m.part(7,reg,5)
+            m.cord([(x-.044,.081,-.121),(x,.091,-.133),(x+.044,.081,-.121)],.0034)
         if id=='slides':
             m.part(8,reg,1);m.loft([(.105,x,0,.046,.051),(.132,x,0,.047,.051),(.19,x,0,.044,.047)],24,7)
         elif id!='loafers':
-            m.part(8 if not boot else 3,reg,5)
+            m.part(7 if not boot else 3,reg,5)
             for j in range(4 if not m.far else 1):
                 y=.083+j*.008;z=-.126+j*.019
                 m.cord([(x-.029,y,z),(x,y+.009,z-.004),(x+.029,y+.001,z+.009)],.0028)
@@ -235,17 +281,22 @@ def hair(m,id):
     bun=id in ('bun','topknot','space','pony')
     length={'long':.29,'butterfly':.24,'wolf':.18,'flow':.13,'bob':.145,'mullet':.21,'wavy':.16}.get(id,.065)
     volume=.036 if id=='afro' else .015 if coils else .005 if close else .012
+    volume+={'buzz':-.003,'designbuzz':-.002,'undercut':.009,'pixie':.013,'short':.010,'fade':.002,'waves':.004,'mullet':.004}.get(id,0)
     def shell(u,v):
         a=TAU*u; front=(1-sin(a))/2
         edge=1.555+.158*front**2.4
         if close: edge+=.042*(1-front)
+        if id in ('fade','taper','undercut'): edge+=.028*(1-front)*abs(cos(a))
+        if id=='pixie': edge+=.017*cos(a)
+        if id=='mullet': edge+=.022*abs(cos(a))
+        if id=='wolf': edge-=.012*cos(7*a)
         if id in ('curtain','flow','butterfly'): edge-=.02*front*(1-abs(cos(a)))
         t=(1-v)*math.acos(max(-1,min(1,(edge-1.66)/(.127+volume))))+.012*v
         wave=(.003 if close else .005)*sin(22*a+t*2)
         return ((.108+volume+wave)*sin(t)*cos(a),1.66+(.126+volume)*cos(t),.008+(.119+volume+wave)*sin(t)*sin(a))
     m.surface(5 if m.far else 13,12 if m.far else 40,shell)
     if coils:
-        count=8 if m.far else 38
+        count=7 if m.far else (26 if id=="crop" else 34)
         for j in range(count):
             a=j*2.39996;t=.20+1.15*(j/count)**.55
             x=(.103+volume)*sin(t)*cos(a);z=.008+(.108+volume)*sin(t)*sin(a)
@@ -253,11 +304,17 @@ def hair(m,id):
             m.part(8 if id=='tips' and j%3==0 else 1,2)
             m.ell(x,y,z,.026 if id=='afro' else .018,.025,.023,4,7)
     elif braid or (not close and not bun):
-        n=(5 if m.far else 13) if braid else (5 if m.far else 14)
+        n=(5 if m.far else 12) if braid else (5 if m.far else (9 if id in ("curtain","wolf","flow","mullet","butterfly") else 13))
         for j in range(n):
             a=-.39+(pi+.78)*j/(n-1)
             drape= .21+.04*sin(j*4.1) if braid else length*(.68+.32*sin(a))+.023*cos(j*.84)
-            if id=='cornrows': drape=.075
+            if id=='cornrows': drape=.06+.02*sin(a)
+            if id=='boxbraids': drape+=.042*(j%2)
+            if id=='knotless': drape+=.07
+            if id=='locs': drape-=.044*cos(j*.65)
+            if id=='mullet': drape*=.5+.65*sin(a)
+            if id=='wolf': drape*=.7+.3*cos(j*2)
+            if id=='bob': drape=.138
             path=[]
             for k in range(13):
                 v=k/12;t=.48+1.25*min(1,v*2)
@@ -275,6 +332,11 @@ def hair(m,id):
             m.part(1,2);y=1.765 if id in ('space','topknot') else 1.697
             m.ell(x,y,.089,.048,.045,.05,10,18)
             if id=='pony':m.cord([(0,y,.11),(.017,1.60,.156),(.023,1.49,.143),(.018,1.44,.126)],lambda v:.033*(1-.7*v))
+    if id in ('waves','buzz','short','fade','undercut','pixie','designbuzz'):
+        for j in range(2 if m.far else 13):
+            a=TAU*j/13
+            m.part(1,2)
+            m.cord([shell(((a+.19*v+.045*sin(v*8))/TAU)%1,.24+.67*v) for v in [k/9 for k in range(10)]],.0016 if id in ('buzz','designbuzz') else .0034,width=.0025 if id=='waves' else .0045,sides=4)
     if id=='designbuzz':
         m.part(0,2);m.cord([(.097,1.71,.023),(.110,1.68,.007),(.108,1.677,-.012)],.0022)
 
@@ -284,11 +346,19 @@ def headwear(m,id):
     if soft:
         def shell(u,v):
             a=u*TAU;front=max(0,-sin(a))
-            edge=1.427+.294*front**2.0 if id!="niqab" else 1.428+.254*min(1,front/.60)**2
+            edge=(1.471 if id=="sporthijab" else 1.522 if id=="headscarf" else 1.427)+(.25 if id=="sporthijab" else .194 if id=="headscarf" else .294)*front**2.0 if id!="niqab" else 1.428+.254*min(1,front/.60)**2
             t=(1-v)*min(1.56,math.acos(max(-1,min(1,(edge-1.665)/.141))))+.012*v
             y=1.665+.143*cos(t)-max(0,1.665-edge)*(1-v)**2
             return ((.130+.02*(1-v))*cos(a)*sin(t),y,.012+.142*sin(a)*sin(t)+.005*cos(9*a)*sin(t))
         m.surface(5 if m.far else 18,12 if m.far else 40,shell)
+        if id in ('hijab','hijabwrap','headscarf'):
+            m.part(6,2,6)
+            if id=='headscarf':
+                m.ell(0,1.605,.142,.035,.023,.022,7,13)
+                for s in [-1,1]: m.cord([(0,1.61,.144),(s*.025,1.55,.15),(s*.032,1.49,.148)],.005,.019)
+            else:
+                for j in range(3 if id=='hijabwrap' else 1):
+                    m.cord([(.131*cos(a),1.525+.042*sin(a+.8)+j*.019,.011+.135*sin(a)) for a in [TAU*i/26 for i in range(27)]],.004,.011)
         if id=='niqab':
             m.part(6,2,6)
             m.surface(5 if m.far else 13,10 if m.far else 28,lambda u,v: ((u-.5)*(.266-.018*v),1.448+v*(.187+.002*cos(u*TAU)),-.160+.041*abs(2*u-1)**2-.007*sin(v*pi)),False)
@@ -311,7 +381,7 @@ def headwear(m,id):
 def accessory(m,group,id):
     if group=='bag':
         back=id=='backpack'; tote=id=='tote'
-        x=-.222 if tote else .101 if id=='crossbody' else 0
+        x=-.275 if tote else .101 if id=='crossbody' else 0
         y=1.17 if back else 1.015 if tote or id=='crossbody' else 1.24
         z=.177 if back else .018 if tote else -.162
         w=.144 if back else .10 if tote else .126
@@ -330,6 +400,12 @@ def accessory(m,group,id):
         else:
             m.part(9,1,5,4)
             m.cord([(x+w*.75,y,z),(.139,1.195,-.115),(.013,1.32,-.155),(-.12,1.443,-.103),(-.138,1.47,.015),(-.107,1.42,.107),(.12,1.15,.116),(.158,y,.015),(x+w*.74,y,z)],.006,.015)
+        m.part(9,1,5)
+        if back:
+            m.loft([(y-h+.018,x,z+d*.82,w*.62,.017),(y-h+.039,x,z+d*.91,w*.81,.030),(y-.024,x,z+d*.94,w*.82,.031),(y-.006,x,z+d*.86,w*.70,.018)],24,6,.0025)
+        if tote:
+            for sign in [-1,1]:
+                m.cord([(x+sign*w*.54,y-h*.87,z-d*.8),(x+sign*w*.55,y,z-d*1.08),(x+sign*w*.55,y+h*.84,z-d*.81)],.0025,.008)
         m.part(3,1,4)
         m.cord([(x+w*cos(a),y+h*.55,z-d*.94-.006*sin(a)) for a in [pi*i/18 for i in range(19)]],.0035)
     elif group=='audio':
@@ -386,7 +462,11 @@ def detail(m,g,id):
         m.part(3,1,5)
         for s in (-1,1):
             m.cord([(s*.076,1.48,.029),(s*.084,1.447,-.092),(s*.054,1.404,-.148),(0,1.326,-.168)],.0023,.006)
-        m.part(11,1,3);m.patch([(-.025,1.321,-.169),(.025,1.321,-.169),(.025,1.25,-.171),(-.025,1.25,-.171)],.001)
+        m.part(11,1,3)
+        base=len(m.points)
+        for x,y in [(-.025,1.315),(.025,1.315),(.025,1.25),(-.025,1.25)]:
+            m.points.append((x,y,-.174));m.codes.append((11,1,3,0))
+        m.faces.append((base,base+1,base+2,base+3))
     elif g=='scarf':
         m.part(6,1,1);m.loft([(1.417,0,0,.124,.133),(1.446,0,.007,.134,.142),(1.485,0,.008,.132,.14),(1.519,0,.006,.092,.096)],30,12,.006)
         m.patch([(-.105,1.46,-.09),(-.051,1.456,-.126),(-.027,1.186,-.15),(-.075,1.174,-.144)])
