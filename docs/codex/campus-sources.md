@@ -15,7 +15,7 @@ All four counters use the hours ID `viking_marketplace`. The four physical keys 
 | `market_2` | Choolaah, Vegan, Soup | Choolaah offered marinated chicken, paneer and basmati rice. Vegan listed three-bean chili. Soup listed chicken noodle soup at lunch and oatmeal at breakfast. |
 | `market_3` | Deli, Salad, Fruit Bar, Dessert | The deli choice pairs listed turkey and Swiss. The salad uses spring mix, breakfast pairs fruit and yogurt, and the dessert choice represents a dinner with a fudge brownie. |
 
-Crust & Co. To-Go also offers whole 16-inch cheese and pepperoni pizzas through Grubhub for front-desk pickup without hall admission. The simulator places these at `market_1` and uses the slice prop for both whole pies. The operator page gave no pickup prices. The $14 cheese and $16 pepperoni amounts are game estimates as of December 4, 2026. [Viking Marketplace pickup description](https://vikingfoodco.mydininghub.com/en/location/viking-marketplace)
+Crust & Co. To-Go also offers whole 16-inch cheese and pepperoni pizzas through Grubhub for front-desk pickup without hall admission. The simulator places these at `market_1` and displays both whole pies in takeout boxes. The operator page gave no pickup prices. The $14 cheese and $16 pepperoni amounts are game estimates as of December 4, 2026. [Viking Marketplace pickup description](https://vikingfoodco.mydininghub.com/en/location/viking-marketplace)
 
 ## Student Center retail
 
