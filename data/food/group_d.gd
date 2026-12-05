@@ -1,5 +1,5 @@
 extends RefCounted
-## Names and pre-tax prices checked 2026-12-04. See research/food-menus-d.md.
+## Names and pre-tax prices checked 2026-12-04. See research/food-menus-2026-12-04.md.
 const ITEMS := {
 	"Viking Public House": [
 		["Public Club", 1200, "d_public_club", false, "sandwich"],

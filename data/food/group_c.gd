@@ -1,5 +1,5 @@
 extends RefCounted
-## Team C menu prices in US cents. Sources and price qualifications in research/food-menus-c.md.
+## Menu prices in US cents. Sources and price qualifications in research/food-menus-2026-12-04.md.
 const ITEMS := {
 	"Subway": [
 		["Steak Philly (6-inch)", 899, "c_steak_philly", false, "sandwich"],
