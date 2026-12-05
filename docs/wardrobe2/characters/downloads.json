@@ -28,7 +28,7 @@
   "wardrobe2": {
     "index.html": {
       "raw": 5513,
-      "brotli": 1737
+      "brotli": 1734
     },
     "index.js": {
       "raw": 279815,
@@ -39,8 +39,8 @@
       "brotli": 6902599
     },
     "index.pck": {
-      "raw": 2760628,
-      "brotli": 1881690
+      "raw": 2761332,
+      "brotli": 1881962
     },
     "index.audio.worklet.js": {
       "raw": 7298,
