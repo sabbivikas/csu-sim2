@@ -1,9 +1,9 @@
 // Run from the food worktree. See docs/codex/food-performance.md for setup.
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdir, rename, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
-import { cpus, release, platform } from 'node:os';
+import { arch, cpus, release, platform, totalmem } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -15,30 +15,50 @@ if (base.protocol !== 'http:' || base.hostname !== '127.0.0.1' || !base.pathname
 }
 const label = process.argv[3] ?? 'food';
 if (!/^[a-z0-9][a-z0-9_-]*$/.test(label)) throw new Error('Invalid run directory name');
-const output = join(root, 'shots/codex', label);
+const options = process.argv.slice(4);
+const paired = options.includes('--paired');
+const outputRoot = join(root, paired ? 'shots/codex/food' : 'shots/codex');
+const output = join(outputRoot, label);
 
 // Read the real game catalog through Godot so changes in counts, names and coordinates carry through.
-const lines = execFileSync('godot', ['--headless', '--path', root, '--script', 'res://tools/food/bench_views.gd'],
-  { encoding: 'utf8' }).split('\n');
-const anchors = JSON.parse(lines.find(line => line.startsWith('BENCH_VIEWS ')).slice('BENCH_VIEWS '.length));
+async function loadAnchors() {
+  if (process.env.FOOD_BENCH_ANCHORS) {
+    return JSON.parse(await readFile(process.env.FOOD_BENCH_ANCHORS, 'utf8'));
+  }
+  const lines = execFileSync('godot', ['--headless', '--path', root, '--script', 'res://tools/food/bench_views.gd'],
+    { encoding: 'utf8' }).split('\n');
+  const line = lines.find(line => line.startsWith('BENCH_VIEWS '));
+  if (!line) throw new Error('Godot did not return the food counter anchors');
+  return JSON.parse(line.slice('BENCH_VIEWS '.length));
+}
+const anchors = await loadAnchors();
 const titles = { starbucks: 'Starbucks', chick_fil_a: 'Chick-fil-A', viking_express: 'Viking Express' };
 const cases = anchors.map(anchor => {
   const { venue, camera, chunk, floor, streetfront, spawn } = anchor;
   const station = /^market_(\d+)$/.exec(venue);
   const name = station ? 'Viking Marketplace station ' + (Number(station[1]) + 1) : titles[venue] ?? venue;
   const id = venue.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/_$/, '');
-  return { id, name, camera, chunk, floor, streetfront, spawn };
+  return { id, name, camera, chunk, floor, streetfront, spawn, detail: anchor.detail, menuPack: anchor.menu_pack };
 });
 // Two wider views also capture the diners, seating and serving area at lunch.
 cases.unshift(
   { id: 'viking_marketplace', name: 'Viking Marketplace (dining room)', camera: [-42.72, 6.6, 30.48, -31.92, 5.6, 36.17],
-    chunk: 'in_SC_hall', floor: 4.7, streetfront: false },
+    chunk: 'in_SC_hall', floor: 4.7, streetfront: false,
+    roomMenus: ['market_0', 'market_1', 'market_2', 'market_3'].map(id => cases.find(c => c.id === id)?.menuPack) },
   // Across the front booth, looking toward the seated guest and their plate.
   { id: 'yourstruly', name: 'Yours Truly (occupied booth)', camera: [-717.251, 1.62, 223.622, -715.258, 0.95, 221.09],
-    chunk: 'in_R_yourstruly', floor: 0.1, streetfront: false },
+    chunk: 'in_R_yourstruly', floor: 0.1, streetfront: false,
+    roomMenus: [cases.find(c => c.name === 'Yours Truly')?.menuPack] },
 );
 if (new Set(cases.map(c => c.id)).size !== cases.length) throw new Error('Duplicate screenshot names');
-const selection = process.argv.slice(4);
+const quick = options.includes('--quick');
+const profiling = options.includes('--profile');
+const disable = options.find(option => option.startsWith('--disable='))?.slice('--disable='.length);
+if (disable && (!profiling || !/^[a-z_]+(,[a-z_]+)*$/.test(disable))) {
+  throw new Error('Use --disable=feature with --profile for diagnostic runs');
+}
+const selection = options.filter(option => !['--quick', '--paired', '--profile'].includes(option) &&
+  !option.startsWith('--disable='));
 // A lower supplemental camera reads the deli menu beneath the station's horizontal glass rail.
 if (selection.includes('market_3_menu')) {
   const deli = cases.find(c => c.id === 'market_3');
@@ -48,14 +68,60 @@ if (selection.includes('market_3_menu')) {
 }
 const selected = cases.filter(c => !selection.length || selection.includes(c.id));
 if (selection.some(id => !cases.some(c => c.id === id))) throw new Error('Unknown venue in selection');
+if (paired && selected.some(c => c.roomMenus ? !c.roomMenus.every(Boolean) : !c.menuPack)) {
+  throw new Error('A counter is missing its signature menu. Use anchors from the final signature export.');
+}
 const viewport = { width: 1280, height: 720 };
 const time = '2026-12-02T12:15';
-const settleMs = 12000;
-const sampleMs = 10000;
+const settleMs = quick ? 6000 : 12000;
+const sampleMs = quick ? 6000 : 10000;
 async function hashAsset(path) {
   const response = await fetch(new URL(path, base), { redirect: 'error' });
   if (!response.ok) throw new Error(path + ' HTTP ' + response.status);
   return createHash('sha256').update(Buffer.from(await response.arrayBuffer())).digest('hex');
+}
+
+async function frameSample(page) {
+  return page.evaluate(ms => new Promise((resolve, reject) => {
+    const timeout = setTimeout(() => reject(new Error('Chrome frame sample timed out')), ms + 20000);
+    const intervals = [];
+    const engineSamples = [];
+    const engineTimings = [];
+    let start, last, nextEngineSample;
+    function frame(t) {
+      if (last !== undefined) intervals.push(t - last);
+      else {
+        start = t;
+        nextEngineSample = t + 1000;
+      }
+      if (t >= nextEngineSample) {
+        const stats = window.csuStats;
+        engineSamples.push(stats.fps);
+        engineTimings.push({ processMs: stats.process_ms, physicsMs: stats.physics_ms,
+          renderCpuMs: stats.render_cpu_ms, renderGpuMs: stats.render_gpu_ms,
+          draws: stats.draw_calls, primitives: stats.primitives });
+        nextEngineSample += 1000;
+      }
+      last = t;
+      if (t - start < ms) return requestAnimationFrame(frame);
+      clearTimeout(timeout);
+      intervals.sort((a, b) => a - b);
+      const stats = window.csuStats;
+      resolve({
+        frames: intervals.length, elapsedMs: +(t - start).toFixed(1),
+        fps: +(intervals.length * 1000 / (t - start)).toFixed(2),
+        p95Ms: +intervals[Math.ceil(intervals.length * 0.95) - 1].toFixed(2),
+        p99Ms: +intervals[Math.ceil(intervals.length * 0.99) - 1].toFixed(2),
+        worstMs: +intervals.at(-1).toFixed(2),
+        over60Budget: intervals.filter(dt => dt > 1000 / 60).length,
+        engineMinFps: Math.min(...engineSamples),
+        engineTimings, engineSamples, engineMeanFps: +(engineSamples.reduce((sum, fps) => sum + fps, 0) / engineSamples.length).toFixed(1),
+        engineFps: stats.fps, draws: stats.draw_calls, primitives: stats.primitives,
+        renderer: stats.renderer, online: stats.net?.online, visibility: document.visibilityState,
+      });
+    }
+    requestAnimationFrame(frame);
+  }), sampleMs);
 }
 
 async function measure(browser, venue) {
@@ -68,71 +134,89 @@ async function measure(browser, venue) {
     await context.routeWebSocket('**/*', socket => socket.close());
     const page = await context.newPage();
     const errors = [];
+    const profileLines = [];
     page.on('pageerror', error => errors.push(error.message));
     page.on('console', message => {
+      if (profiling && /^(PROF |FRAMES |HITCH )/.test(message.text())) profileLines.push(message.text());
       if (/SCRIPT ERROR|Parse Error|Failed loading resource/.test(message.text())) errors.push(message.text());
     });
     const { camera, floor, chunk } = venue;
     const [x, z] = venue.spawn ?? [camera[0], camera[2]];
     const url = new URL(base);
     url.search = new URLSearchParams({
+      ...(profiling ? { prof: '', framelog: '' } : {}),
+      ...(disable ? { nofeature: disable } : {}),
       server: 'off', time, notitle: '', cam: camera.join(','), fov: '70',
       ...(venue.streetfront ? { at: [x, z].join(',') }
         : { 'inside-at': [x, floor, z, 0].join(',') }),
     });
     const chunkPath = 'chunks/' + chunk + '.pck';
-    const chunkUrl = new URL(chunkPath, base).href;
-    const gotChunk = chunk && page.waitForResponse(r => r.url() === chunkUrl && r.ok(), { timeout: 90000 });
-    await Promise.all([
-      gotChunk,
-      page.goto(url.href, { waitUntil: 'domcontentloaded', timeout: 90000 }),
-    ]);
-    await page.waitForFunction(() => window.csuPlayableAt > 0 && window.csuStats?.draw_calls > 0,
-      null, { timeout: 90000 });
-    await page.waitForTimeout(settleMs);
-    const sample = await page.evaluate(ms => new Promise((resolve, reject) => {
-      const timeout = setTimeout(() => reject(new Error('Chrome frame sample timed out')), ms + 20000);
-      const intervals = [];
-      const engineSamples = [];
-      let start, last, nextEngineSample;
-      function frame(t) {
-        if (last !== undefined) intervals.push(t - last);
-        else {
-          start = t;
-          nextEngineSample = t + 1000;
-        }
-        if (t >= nextEngineSample) {
-          engineSamples.push(window.csuStats.fps);
-          nextEngineSample += 1000;
-        }
-        last = t;
-        if (t - start < ms) return requestAnimationFrame(frame);
-        clearTimeout(timeout);
-        intervals.sort((a, b) => a - b);
-        const stats = window.csuStats;
-        resolve({
-          frames: intervals.length, elapsedMs: +(t - start).toFixed(1),
-          fps: +(intervals.length * 1000 / (t - start)).toFixed(2),
-          p95Ms: +intervals[Math.ceil(intervals.length * 0.95) - 1].toFixed(2),
-          worstMs: +intervals.at(-1).toFixed(2),
-          engineSamples, engineMeanFps: +(engineSamples.reduce((sum, fps) => sum + fps, 0) / engineSamples.length).toFixed(1),
-          engineFps: stats.fps, draws: stats.draw_calls, primitives: stats.primitives,
-          renderer: stats.renderer, online: stats.net?.online, visibility: document.visibilityState,
-        });
-      }
-      requestAnimationFrame(frame);
-    }), sampleMs);
-    if (errors.length || sample.online !== false || sample.visibility !== 'visible' || sample.draws <= 0) {
-      throw new Error(JSON.stringify({ errors, sample }));
+    const menuPath = venue.menuPack ? 'chunks/' + venue.menuPack + '.pck' : '';
+    const menus = venue.roomMenus ?? [venue.menuPack];
+    const expected = chunk ? [chunkPath] : [];
+    if (paired) expected.push(...menus.map(pack => 'chunks/' + pack + '.pck'));
+    const served = {};
+    async function visit() {
+      const downloads = expected.map(path => {
+        const address = new URL(path, base).href;
+        return page.waitForResponse(r => r.url() === address && r.ok(), { timeout: 90000 })
+          .then(async response => {
+            const body = await response.body();
+            const sha256 = createHash('sha256').update(body).digest('hex');
+            if (!body.length || sha256 !== await hashAsset(path)) throw new Error('Pack mismatch: ' + path);
+            served[path] = { status: response.status(), bytes: body.length, sha256 };
+          });
+      });
+      await Promise.all([
+        ...downloads,
+        page.goto(url.href, { waitUntil: 'domcontentloaded', timeout: 90000 }),
+      ]);
+      await page.waitForFunction(() => window.csuPlayableAt > 0 && window.csuStats?.draw_calls > 0,
+        null, { timeout: 90000 });
     }
-    await page.screenshot({ path: join(output, venue.id + '.jpg'), type: 'jpeg', quality: 88, timeout: 15000 });
-    return { ...venue, ...sample, chunkSha256: chunk ? await hashAsset(chunkPath) : null };
+    await visit();
+    const cdp = paired ? await context.newCDPSession(page) : null;
+    const rates = paired ? [1, 4] : [1];
+    const directory = paired ? join(output, venue.id) : output;
+    if (paired) await mkdir(directory);
+    const measurements = [];
+    for (const rate of rates) {
+      if (cdp) await cdp.send('Emulation.setCPUThrottlingRate', { rate });
+      await page.waitForTimeout(settleMs);
+      const profileStart = profileLines.length;
+      const sample = await frameSample(page);
+      if (profiling) sample.profile = profileLines.slice(profileStart);
+      if (errors.length || sample.online !== false || sample.visibility !== 'visible' || sample.draws <= 0 ||
+          sample.engineSamples.length !== sampleMs / 1000 || !sample.engineSamples.every(Number.isFinite)) {
+        throw new Error(JSON.stringify({ errors, rate, sample }));
+      }
+      const filename = paired ? 'view-' + rate + 'x.jpg' : venue.id + '.jpg';
+      const screenshot = await page.screenshot({ path: join(directory, filename), type: 'jpeg', quality: 88, timeout: 15000 });
+      measurements.push({ ...sample, cpuRate: rate, screenshotSha256: createHash('sha256').update(screenshot).digest('hex') });
+    }
+    let dishSha256;
+    if (paired && venue.menuPack && !profiling) {
+      if (!venue.detail?.model) throw new Error('Missing signature close-up camera for ' + venue.name);
+      await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+      url.searchParams.set('cam', venue.detail.camera.join(','));
+      url.searchParams.set('fov', venue.detail.fov);
+      url.searchParams.set('nohud', '');
+      await visit();
+      // Allow nearby streamed displays to instantiate before photographing the serving.
+      await page.waitForTimeout(2000);
+      const dish = await page.screenshot({ path: join(directory, 'signature.jpg'), type: 'jpeg', quality: 94 });
+      dishSha256 = createHash('sha256').update(dish).digest('hex');
+      if (errors.length) throw new Error(errors.join('\n'));
+    }
+    const [normal, throttled] = measurements;
+    return { ...venue, served, dishSha256, ...normal, ...(throttled && { throttled }), chunkSha256: chunk ? await hashAsset(chunkPath) : null,
+      menuSha256: paired && menuPath ? await hashAsset(menuPath) : null };
   } finally {
     await context.close();
   }
 }
 
-await mkdir(join(root, 'shots/codex'), { recursive: true });
+await mkdir(outputRoot, { recursive: true });
 await mkdir(output);  // Keep every run together and protect earlier measurements.
 const browser = await chromium.launch({
   channel: 'chrome', headless: false,
@@ -141,9 +225,10 @@ const browser = await chromium.launch({
 try {
   const run = {
     startedUtc: new Date().toISOString(), chrome: browser.version(), cpu: cpus()[0].model,
+    arch: arch(), logicalCpus: cpus().length, ramGiB: Math.round(totalmem() / 2 ** 30),
     os: platform() + ' ' + release(), time, viewport, settleMs, sampleMs,
     indexPckSha256: await hashAsset('index.pck'), requested: selected.map(c => c.id), cases: [], errors: [],
-    complete: false,
+    cpuRates: paired ? [1, 4] : [1], profiling, disabledFeatures: disable ?? '', complete: false,
   };
   async function save() {
     const file = join(output, 'results.json');
@@ -155,7 +240,7 @@ try {
     try {
       const row = await measure(browser, venue);
       run.cases.push(row);
-      console.log(venue.name, row.fps, 'FPS', row.p95Ms, 'ms p95');
+      console.log(venue.name, row.fps, 'FPS at 1x', paired ? row.throttled.fps + ' FPS at 4x' : '');
     } catch (error) {
       run.errors.push({ id: venue.id, error: error.message });
       console.error(venue.name, error.message);

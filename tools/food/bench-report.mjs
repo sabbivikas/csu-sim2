@@ -1,0 +1,58 @@
+// Validate a paired run's local evidence and print Markdown tables for either Mac.
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
+
+const path = process.argv[2];
+if (!path) throw new Error('Supply the path to a paired food run results.json');
+const run = JSON.parse(await readFile(path, 'utf8'));
+assert(run.complete && !run.errors.length, 'Run is incomplete');
+assert.deepEqual(run.cpuRates, [1, 4]);
+assert.deepEqual(run.cases.map(entry => entry.id), run.requested);
+assert.equal(new Set(run.requested).size, run.requested.length);
+
+async function check(entry, sample, rate) {
+  const name = entry.name + ' at ' + rate + 'x';
+  assert.equal(sample.cpuRate, rate, name);
+  assert(sample.frames > 0 && sample.elapsedMs >= run.sampleMs && sample.draws > 0, name);
+  assert(sample.visibility === 'visible' && sample.online === false, name);
+  assert.equal(sample.engineSamples.length, run.sampleMs / 1000, name);
+  assert.equal(sample.engineMinFps, Math.min(...sample.engineSamples), name);
+  assert(sample.over60Budget >= 0 && sample.over60Budget <= sample.frames, name);
+  assert(sample.worstMs >= sample.p99Ms && sample.p99Ms >= sample.p95Ms, name);
+  const jpg = await readFile(join(dirname(path), entry.id, 'view-' + rate + 'x.jpg'));
+  assert.equal(createHash('sha256').update(jpg).digest('hex'), sample.screenshotSha256, name);
+}
+
+console.log('Hardware: ' + run.cpu + ' · ' + run.logicalCpus + ' CPU cores · ' + run.ramGiB + ' GiB · Chrome ' + run.chrome);
+console.log('Project pack SHA-256: ' + run.indexPckSha256);
+for (const rate of run.cpuRates) {
+  const rows = [];
+  let enginePass = 0, misses = 0, frames = 0, viewsWithMiss = 0;
+  for (const entry of run.cases) {
+    const sample = rate === 1 ? entry : entry.throttled;
+    await check(entry, sample, rate);
+    if (entry.menuPack) {
+      assert.equal(entry.served['chunks/' + entry.menuPack + '.pck'].sha256, entry.menuSha256);
+      if (rate === 1 && entry.dishSha256) {
+        const dish = await readFile(join(dirname(path), entry.id, 'signature.jpg'));
+        assert.equal(createHash('sha256').update(dish).digest('hex'), entry.dishSha256);
+      }
+    }
+    enginePass += Number(sample.engineMinFps >= 60);
+    viewsWithMiss += Number(sample.over60Budget > 0);
+    misses += sample.over60Budget;
+    frames += sample.frames;
+    rows.push('| ' + [entry.name, sample.fps.toFixed(2), sample.engineMeanFps.toFixed(1), sample.engineMinFps,
+      sample.p95Ms.toFixed(1), sample.p99Ms.toFixed(1), sample.worstMs.toFixed(1),
+      sample.over60Budget + ' / ' + sample.frames].join(' | ') + ' |');
+  }
+  console.log('\n### ' + (rate === 1 ? 'Normal Chrome CPU speed' : 'Chrome with 4× CDP CPU throttling') + '\n');
+  console.log(enginePass + ' of ' + rows.length + ' views kept every sampled one-second engine FPS reading at or above 60. ' +
+    viewsWithMiss + ' views recorded at least one browser frame interval over 16.67 ms (' + misses + ' of ' + frames +
+    ' intervals, ' + (100 * misses / frames).toFixed(1) + '%).\n');
+  console.log('| View | Chrome FPS | Engine mean FPS | Engine min FPS | p95 ms | p99 ms | Worst ms | Over budget / frames |');
+  console.log('| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |');
+  console.log(rows.join('\n'));
+}

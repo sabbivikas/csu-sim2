@@ -1,10 +1,19 @@
 extends SceneTree
 ## Export the same food anchors that the runtime reads, in JSON for Chrome.
 const Locations := preload("res://data/food/locations.gd")
+const Signatures := preload("res://scripts/food/signatures.gd")
+const Displays := preload("res://scripts/food/displays.gd")
+const Props := preload("res://scripts/food/props.gd")
 
 
 func _init() -> void:
+	_export_views.call_deferred()
+
+
+func _export_views() -> void:
 	var rows := []
+	var preview := Node3D.new()
+	root.add_child(preview)
 	for venue in Locations.ALL:
 		var anchor: Array = Locations.ALL[venue]
 		var counter: Vector3 = anchor[0]
@@ -19,9 +28,36 @@ func _init() -> void:
 		var target := counter + Vector3.UP * 0.17
 		var player := counter + outward * 2.95
 		rows.append({
-			"venue": venue, "chunk": anchor[2], "streetfront": anchor[3], "floor": floor_y,
+			"venue": venue, "detail": _dish_view(venue, anchor, preview),
+			"menu_pack": Signatures.pack_name(venue) if not Signatures.items(venue).is_empty() else "",
+			"chunk": anchor[2], "streetfront": anchor[3], "floor": floor_y,
 			"spawn": [player.x, player.z],
 			"camera": [eye.x, eye.y, eye.z, target.x, target.y, target.z],
 		})
+	preview.free()
 	print("BENCH_VIEWS ", JSON.stringify(rows))
 	quit()
+
+## Use a real serving from the game's fixture so the close-up follows the chosen menu and mesh.
+func _dish_view(venue: String, anchor: Array, preview: Node3D) -> Dictionary:
+	var items := Signatures.items(venue)
+	if items.is_empty():
+		return {}
+	var display := Displays.make(preview, venue, anchor)
+	var detail := {}
+	# The headless dummy renderer does not preserve MultiMesh instance transforms. Read the
+	# cached stock positions that Displays.make passed to the real renderer.
+	var stock: Dictionary = Displays._fixtures[venue].stock
+	for row in items:
+		var id: String = row[2]
+		if not stock.has(id) or stock[id].is_empty():
+			continue
+		var bounds: AABB = Props.mesh(id).get_aabb()
+		var focus: Vector3 = display.to_global(stock[id][0] + bounds.get_center())
+		var distance := clampf(bounds.size.length() * 1.8, 0.47, 1.1)
+		var eye: Vector3 = focus + distance * (Vector3(anchor[1]) + Vector3.UP * 0.62).normalized()
+		detail = {"item": row[0], "model": id, "fov": 29,
+			"camera": [eye.x, eye.y, eye.z, focus.x, focus.y, focus.z]}
+		break
+	display.free()
+	return detail
