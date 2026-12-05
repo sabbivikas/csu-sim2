@@ -130,6 +130,11 @@ func _process(dt: float) -> void:
 	_winter_t -= dt
 	if _winter_t <= 0.0:
 		_winter_t = 5.0
+		var feed = main.features.get("weather") # styles
+		var conditions: Dictionary = feed.current if feed and "current" in feed else {}
+		var temp = conditions.get("temp_f")
+		var summer: bool = Clock.local_dict().month in [6,7,8] if temp == null else float(temp) >= 72.0
+		out_crowd.styles_weather = "rain" if conditions.get("rain",0.0) > 0.1 else ("warm" if summer else "")
 		var w := _winter_now()
 		if w != winter:
 			winter = w

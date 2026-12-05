@@ -52,6 +52,12 @@ var indoor := false:
 		indoor = v
 		if _mat:
 			_mat.set_shader_parameter("indoor", v)
+var styles_weather := "":
+	set(value):
+		if styles_weather != value:
+			styles_weather = value
+			for id in _people:
+				_assign(id)
 var winter := false:
 	set(v):
 		if v != winter:
@@ -69,10 +75,18 @@ var _clock := 0.0            # seconds this crowd has run (emote start/end and v
 static var _bone_tex: ImageTexture
 
 
+func _styles_refresh() -> void: # styles: replace both mesh levels after the kit arrives
+	for shape in _shapes.values():
+		shape.near.multimesh.mesh = BodyMesh.crowd_mesh(shape.look,0)
+		shape.far.multimesh.mesh = BodyMesh.crowd_mesh(shape.look,1)
+
+
 func _init() -> void:
+	add_to_group("styles_meshes") # styles
 	add_to_group("crowd_mm")         # scripts/crowds/bodies.gd: everyone in it is solid near the player
 	_mat = ShaderMaterial.new()
 	_mat.shader = preload("res://shaders/people_crowd.gdshader")
+	_mat.set_shader_parameter("styles_fabric",preload("res://scripts/wardrobe/pieces.gd").fabric()) # styles
 	_mat.set_shader_parameter("bones", bone_texture())
 	_mat.set_shader_parameter("indoor", indoor)
 	var p := func(key: String) -> PackedVector3Array:
@@ -89,7 +103,7 @@ func _init() -> void:
 	_mat.set_shader_parameter("hat_pal", p.call("hatColor"))
 	_mat.set_shader_parameter("eye_pal", p.call("eyes"))
 	var fixed := PackedVector3Array()
-	for c in BodyMesh.palette(Look.defaults()):
+	for c in BodyMesh.palette(Look.defaults()).slice(0,16): # styles: shader has 16 base slots
 		fixed.append(Vector3(c.r, c.g, c.b))
 	_mat.set_shader_parameter("fixed_pal", fixed)
 
@@ -183,7 +197,7 @@ static func _put_row(data: PackedFloat32Array, i: int, pose: PackedFloat32Array)
 ## winter, "none" for none) and indoorCoat (keeps it on indoors in the cold months). wcoat and indoorCoat go with
 ## the shape, so dressing for winter keeps the crowd at SHAPES shapes. Shape i's top cycles through the top
 ## styles; its coat is one of puffer, parka (coat), long coat, or none (i % 6 == 5: a warm top and a scarf), so about 5 in 6 wear a coat in winter.
-static func wardrobe_look(seed_value: int) -> Dictionary:
+static func wardrobe_look(seed_value: int, place := "") -> Dictionary:
 	var l := Look.random_look(seed_value)
 	var i: int = (hash(seed_value * 31 + 5) & 0x7fffffff) % SHAPES
 	var s := Look.random_look(7000 + i)
@@ -197,12 +211,12 @@ static func wardrobe_look(seed_value: int) -> Dictionary:
 	var pr := r.randf()
 	l.pattern = 2 if l.top == "shirt" and pr < 0.5 else (1 if l.top in ["tee", "sweater"] and pr < 0.2 else 0)
 	l.wcoatColor = Look.pick(Look.COAT_W, r.randf())
-	return l
+	return Look.Styles.campus(l, i, place) # styles
 
 
 const WARDROBE_TOPS := ["hoodie", "tee", "sweater", "jacket", "shirt", "hoodie", "sweater"]
 ## Look fields kept beside the csu.look ones (Look.clean drops them): crowd-only clothing details.
-const EXTRA := ["pattern", "wcoat", "wcoatColor", "indoorCoat"]
+const EXTRA := ["innerTop","innerColor","tights","pattern", "wcoat", "wcoatColor", "indoorCoat"]
 
 
 static func _clean(look: Dictionary) -> Dictionary:
@@ -327,8 +341,11 @@ func _assign(id: int) -> void:
 	var l: Dictionary = p.look
 	if winter:
 		l = Look.winter_dress(l)
+	elif not indoor and styles_weather != "": # styles
+		l = Look.Styles.for_weather(l,styles_weather)
 	elif indoor and l.get("indoorCoat", false) and Look.cold_month(_month()):
 		l = Look.coat_on(l)           # some keep their coat on indoors in the cold months
+	l = Look.outer_layer(l) # styles
 	var key := Look.shape_key(l)
 	if p.shape != key:
 		if _shapes.has(p.shape):
@@ -343,7 +360,9 @@ func _assign(id: int) -> void:
 	# eye colour + 8 * pattern (0 plain, 1 stripes, 2 check, 3 a puffer's quilted bands): the shader reads
 	# INSTANCE_CUSTOM.a = prop + 8 * eye + 64 * pattern (prop < 8, eye < 8)
 	var pattern := 3 if l.top == "puffer" else (0 if l.top in Look.COATS else int(l.get("pattern", 0)))
-	p.eye = int(l.get("eyes", 0)) + 8 * pattern
+	var inner := maxi(0,o.topColor.find(l.get("innerColor",l.topColor))) # styles
+	p.pal_b += inner / 8
+	p.eye = int(l.get("eyes", 0)) + 8 * pattern + 32 * (inner % 8)
 	var w := 1.0
 	var d := 0.99
 	match l.body:

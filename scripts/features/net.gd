@@ -104,6 +104,7 @@ var _upd_us := 0
 var acct_ok := false             # this connection's account was answered
 var acct_id := ""
 var _acct_wait := -1.0
+var _cover_relay := false # styles: per socket, including shard hops
 var _hello_due := false
 var _last_position_ms := -1000
 var _last_s := []                # [x, y, z, h, r, v] of the last 's' sent
@@ -154,7 +155,7 @@ func setup(m: Node) -> void:
 		C.add_to_column(main, _chat_btn, 5)
 	var av = main.features.get("avatar")
 	if av and av.has_signal("look_changed"):
-		av.look_changed.connect(func(_l): _look_t = 0.6)
+		av.look_changed.connect(_appearance_changed) # styles
 	var st = main.features.get("settings")
 	if st and st.has_signal("changed"):
 		st.changed.connect(func(_k): _read_settings())
@@ -261,6 +262,8 @@ func send_emote(e: String) -> bool:
 func status_text() -> String:
 	if relay == null:
 		return "Not connected: playing alone."
+	if connected() and _acct_wait <= 0.0 and not _safe_look_channel(): # styles
+		return "Playing privately. This relay cannot protect your face covering."
 	if online():
 		var n := peers.size()
 		return "Connected. %d other %s on campus." % [n, "player" if n == 1 else "players"]
@@ -330,6 +333,23 @@ func _my_look() -> Dictionary:
 	return w
 
 
+func _appearance_changed(l: Dictionary) -> void:
+	_look_t = 0.6
+	if l.get("hat") in ["niqab", "facecover"] and connected():
+		if _cover_relay and online():
+			relay.send(Protocol.look_msg(_my_look()))
+		elif not _cover_relay and online():
+			relay.ws.close(1000, "Covered appearance needs a compatible relay")
+
+
+func _safe_look_channel() -> bool:
+	if _cover_relay:
+		return true
+	var av = main.features.get("avatar")
+	var l: Dictionary = av.look if av and "look" in av else Look.load_saved()
+	return l.get("hat") not in ["niqab", "facecover"]
+
+
 func _ready_to_join() -> bool:
 	if main._playable_ms < 0:
 		return false
@@ -364,6 +384,8 @@ func _process(dt: float) -> void:
 	_clock += dt
 	var msgs: Array = relay.poll(dt)
 	if relay.just_opened:
+		_cover_relay = false # styles
+		relay.send('{"t":"cover","v":2}')
 		me_id = 0
 		acct_ok = false
 		_last_s = []
@@ -386,7 +408,7 @@ func _process(dt: float) -> void:
 		_want_join = true
 	if _acct_wait > 0.0:
 		_acct_wait -= dt
-	if _hello_due and _want_join and relay.is_open() and (acct_ok or _acct_wait <= 0.0):
+	if _hello_due and _want_join and relay.is_open() and (acct_ok or _acct_wait <= 0.0) and _safe_look_channel():
 		_hello_due = false
 		relay.send(Protocol.hello(_my_look()))
 	if _hop_t > 0.0:
@@ -400,12 +422,12 @@ func _process(dt: float) -> void:
 	if _look_t > 0.0:
 		_look_t -= dt
 		if _look_t <= 0.0:
-			if online():
+			if online() and _safe_look_channel():
 				relay.send(Protocol.look_msg(_my_look()))
 			_profile_t = 0.01
 	if _profile_t > 0.0:
 		_profile_t -= dt
-		if _profile_t <= 0.0 and acct_ok and connected():
+		if _profile_t <= 0.0 and acct_ok and connected() and _safe_look_channel():
 			var l := _my_look()
 			relay.send(Protocol.profile(String(l.get("name", "")), l))
 	if _walk_t > 0.0:
@@ -497,6 +519,8 @@ func _on_message(m: Dictionary) -> void:
 	match String(m.t):
 		"weather":
 			_receive_weather(m)
+		"cover": # styles
+			_cover_relay = m.get("v") == 2
 		"count":
 			count = int(m.get("n", 0))
 			chat.set_count(count)

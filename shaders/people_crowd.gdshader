@@ -4,7 +4,7 @@
 //
 // Mesh (scripts/people/body_mesh.gd crowd_mesh): the 22-bone rig (scripts/people/rig.gd), up to 4 bones a vertex:
 // UV = (bone 0 + 32 * bone 1, bone 2 + 32 * bone 3), UV2 = (weights 1..3 as w1 + 256 w2 + 65536 w3 in 1/255 steps,
-// weight 0 = 1 - their sum; far meshes: weights 2 and 3 are 0, and zero weights are skipped; slot + 32 * prop id).
+// weight 0 = 1 - their sum; far meshes: weights 2 and 3 are 0, and zero weights are skipped; slot + 64 * prop id).
 // INSTANCE_CUSTOM (small integers, exact even as half floats):
 //   r = animation row * 32 + frame (0..31)
 //   g = skin * 128 + hair * 8 + pants          b = top * 128 + shoes * 16 + hat * 2
@@ -15,6 +15,8 @@ shader_type spatial;
 
 #include "res://shaders/look.gdshaderinc"
 
+#include "res://scripts/wardrobe/fabric.gdshaderinc"
+varying float styles_tile;
 uniform sampler2D bones : filter_nearest, repeat_disable;     // width 22 * 3 texels (rows of 3x4), height anims*32 + emote rows
 uniform bool indoor = false;
 uniform vec3 skin_pal[12];
@@ -42,8 +44,8 @@ void vertex() {
 	vec3 vertex_rest = VERTEX;
 	int row = int(cu.r + 0.5);
 	int slot_prop = int(UV2.y + 0.5);
-	int prop = slot_prop / 32;
-	int slot = slot_prop - prop * 32;
+	int prop = slot_prop / 64;
+	int slot = slot_prop - prop * 64;
 	int a = int(cu.a + 0.5);
 	int want = a - (a / 8) * 8;      // prop: the low 3 bits
 	if (prop != 0 && prop != want) {
@@ -65,13 +67,21 @@ void vertex() {
 		NORMAL = normalize(mat3(m) * NORMAL);
 	}
 	v_rest = vertex_rest;
+	int inner_low = a / 256; // styles: colour of the hem under a coat
+	a %= 256;
 	int pat = a / 64;
 	int eye = (a - pat * 64) / 8;
 	v_pat = (slot == 2) ? float(pat) : 0.0;
 	int g = int(cu.g + 0.5), b = int(cu.b + 0.5);
 	int skin = g / 128, hair = (g / 8) - (g / 128) * 16, pants = g - (g / 8) * 8;
 	int top = b / 128, shoes = (b / 16) - (b / 128) * 8, hat = (b / 2) - (b / 16) * 8;
-	vec3 c = fixed_pal[slot];
+	vec3 c = fixed_pal[min(slot, 15)];
+	styles_tile = float(clamp(slot - 24, 0, 4));
+	if (slot >= 29) c = hat_pal[slot - 29]; // styles: woven dye
+	else if (slot == 28) c = fixed_pal[8];
+	else if (slot >= 25) c = top_pal[top];
+	else if (slot == 24) c = top_pal[(b % 2) * 8 + inner_low];
+	else if (slot >= 16) c = hat_pal[slot - 16]; // styles: accessory dye
 	vec3 s = skin_pal[skin];
 	if (slot == 0) c = s;
 	else if (slot == 1) c = hair_pal[hair];
@@ -99,7 +109,7 @@ vec3 pattern(vec3 c) {
 }
 
 void fragment() {
-	vec3 col = pattern(v_col);
+	vec3 col = styles_cloth(pattern(v_col),v_rest,styles_tile);
 	vec3 n = look_world_normal(NORMAL, INV_VIEW_MATRIX);
 	if (indoor) {
 		float light = 0.80 + 0.14 * n.y + 0.06 * dot(n, normalize(CAMERA_POSITION_WORLD - look_wp));

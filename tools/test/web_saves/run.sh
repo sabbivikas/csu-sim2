@@ -10,9 +10,9 @@ cd "$(dirname "$0")/../../.."
 ROOT=$(pwd)
 P=$(mktemp -d /tmp/csu-web-saves-XXXXXX)
 trap 'kill $SRV 2>/dev/null; rm -rf "$P"' EXIT
-# npc verification: school/model.gd now preloads the college clock and school rules (which preload exams).
-for f in scripts/econ/school_rules.gd scripts/school/exams.gd scripts/world/college.gd data/college.json \
- scripts/ui/common.gd scripts/ui/keys.gd scripts/people/look.gd scripts/school/model.gd \
+# styles: Look now reads the additive wardrobe schema.
+for f in scripts/wardrobe/catalog.gd scripts/wardrobe/wire.gd scripts/ui/common.gd scripts/ui/keys.gd scripts/people/look.gd scripts/school/model.gd \
+		scripts/school/exams.gd scripts/econ/school_rules.gd scripts/world/college.gd data/college.json \
 		scripts/features/settings.gd scripts/world/clock.gd scripts/geo.gd tools/test/web_saves/harness.gd; do
 	mkdir -p "$P/$(dirname $f)" && cp "$f" "$P/$f"
 done

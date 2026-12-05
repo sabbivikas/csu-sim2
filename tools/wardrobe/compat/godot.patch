@@ -1,0 +1,59 @@
+diff --git a/scripts/features/net.gd b/scripts/features/net.gd
+index dd2105d..31bb914 100644
+--- a/scripts/features/net.gd
++++ b/scripts/features/net.gd
+@@ -335,2 +335,3 @@ func _process(dt: float) -> void:
+ 	if relay.just_opened:
++		relay.send('{"t":"cover","v":1}') # built-in full-face placeholder
+ 		me_id = 0
+diff --git a/scripts/net/relay.gd b/scripts/net/relay.gd
+index bf7e0eb..139fd90 100644
+--- a/scripts/net/relay.gd
++++ b/scripts/net/relay.gd
+@@ -56,2 +56,9 @@ func is_open() -> bool:
+ func send(text: String) -> void:
++	# This viewer can draw the fallback but cannot author a protected account.
++	if text.contains('"facecover"') or text.contains('"niqab"'):
++		var msg := Protocol.parse(text)
++		var look = msg.get("look")
++		if look is Dictionary and look.get("hat") in ["facecover", "niqab"]:
++			close()
++			return
+ 	if is_open():
+diff --git a/scripts/people/body_mesh.gd b/scripts/people/body_mesh.gd
+index fc52156..5565802 100644
+--- a/scripts/people/body_mesh.gd
++++ b/scripts/people/body_mesh.gd
+@@ -143,10 +143,14 @@ static func _body(b: Builder, l: Dictionary) -> void:
+ 	_shoes(b, l)
+-	_face(b, l)
+-	_hair(b, l)
+-	if l.hat != "none":
+-		_hat(b, l)
+-	if l.facialHair != "none":
+-		_facial_hair(b, l)
+-	if l.glasses != "none":
+-		_glasses(b, l)
++	if l.hat == "facecover":
++		b.oval(Anim.HEAD, SLOT_HAT, 0, 1.655, -0.008, 0.142, 0.162, 0.15, 12)
++		b.oval(Anim.TORSO, SLOT_HAT, 0, 1.495, 0, 0.14, 0.105, 0.13)
++	else:
++		_face(b, l)
++		_hair(b, l)
++		if l.hat != "none":
++			_hat(b, l)
++		if l.facialHair != "none":
++			_facial_hair(b, l)
++		if l.glasses != "none":
++			_glasses(b, l)
+ 	if l.bag == "backpack":
+diff --git a/scripts/people/look.gd b/scripts/people/look.gd
+index 9c96f77..5fbd264 100644
+--- a/scripts/people/look.gd
++++ b/scripts/people/look.gd
+@@ -83,2 +83,5 @@ static func clean(raw) -> Dictionary:
+ 			out[k] = o[k]
++	var ext = o.get("wardrobe")
++	if o.get("hat") in ["facecover", "niqab"] or (ext is Dictionary and ext.get("hat") == "niqab"):
++		out.hat = "facecover"
+ 	for k in COLOURS:

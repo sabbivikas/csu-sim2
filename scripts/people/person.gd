@@ -43,12 +43,15 @@ var indoor := false:
 	set(v):
 		if v == indoor:
 			return
-		indoor = v
-		if _far_id != 0:       # move to the other shared crowd
+		if _far_id != 0: # styles: unregister from the previous indoor/outdoor crowd
 			_set_far(false)
+		indoor = v
+		if winter and not look.is_empty(): # styles
+			_rebuild()
 		if _mesh:
 			_mesh.material_override = material(indoor)
 			_prop.material_override = material(indoor)
+var preview_outdoors := false # styles
 var winter := false:
 	set(v):
 		if v != winter:
@@ -99,6 +102,7 @@ static func material(is_indoor: bool) -> ShaderMaterial:
 		var m := ShaderMaterial.new()
 		m.shader = preload("res://shaders/people_skin.gdshader")
 		m.set_shader_parameter("indoor", is_indoor)
+		m.set_shader_parameter("styles_fabric",preload("res://scripts/wardrobe/pieces.gd").fabric()) # styles
 		_mats[is_indoor] = m
 	return _mats[is_indoor]
 
@@ -256,7 +260,7 @@ func triangles() -> int:
 
 
 func _dressed() -> Dictionary:
-	return Look.winter_dress(look) if winter else look
+	return Look.winter_dress(look) if winter and (not indoor or preview_outdoors) else Look.outer_layer(look) # styles
 
 
 func _rebuild() -> void:
@@ -350,7 +354,12 @@ static var _all: Array = []
 static var _ranked_frame := -1
 
 
+func _styles_refresh() -> void: # styles
+	_rebuild()
+
+
 func _enter_tree() -> void:
+	add_to_group("styles_meshes") # styles
 	_all.append(self)
 
 

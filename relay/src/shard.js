@@ -18,6 +18,7 @@ import { runFood } from './food.js';
 import { runActions, stateOf, loadState, withSecret } from './econ.js';
 import { domains } from './gen/domains.js';
 import { ClevelandWeather, weatherStore } from './weather.js';
+import { appearance, covered } from "../../data/wardrobe/relay.mjs"; // styles
 import DATA from './gen/data.js';
 
 const TICK_MS = 100, S_MIN_MS = 190, SETTLE_MS = 3000, IDLE_TICKS = 30, CHUNK = 40, MAX_FRAME = 4096;
@@ -61,7 +62,7 @@ export class Shard extends DurableObject {
     const c = {
       ws, cid: a.cid, sh: a.sh, joined: !!a.joined, name: a.name || 'Viking ' + a.cid, look: a.look || {}, st: a.st || null,
       zone: a.zone || '', pid: a.pid || '', godot: !!a.godot, num: a.num || 0, ip: a.ip || '', host: a.host || '', hopOK: !!a.pid,
-      known: new Set(), knownList: a.known || [], forced: new Set(), chg: false, lastMove: 0, lastS: 0, lastTick: a.lt || 0,
+      cover: a.cover || 0, coveredProfile: !!a.coveredProfile, profileWrite: Promise.resolve(), known: new Set(), knownList: a.known || [], forced: new Set(), chg: false, lastMove: 0, lastS: 0, lastTick: a.lt || 0,
       phase: (a.cid || 0) % 15, needInterest: true, hopping: false, acctTries: 0, recTries: 0, acctP: null,
       all: new Bucket(30, 60), chat: new Bucket(1, 1), look_: new Bucket(2, 2), emote: new Bucket(1, 3), act: new Bucket(4, 8), prof: new Bucket(0.5, 2), drops: 0,
     };
@@ -71,7 +72,7 @@ export class Shard extends DurableObject {
   persist(c) {
     try {
       c.ws.serializeAttachment({ cid: c.cid, sh: c.sh, joined: c.joined, name: c.name, look: c.look, st: c.st, zone: c.zone,
-        pid: c.pid, godot: c.godot, num: c.num, ip: c.ip, host: c.host, lt: c.lastTick, known: [...c.known].slice(0, 1500) });
+        pid: c.pid, godot: c.godot, num: c.num, ip: c.ip, host: c.host, lt: c.lastTick, cover: c.cover, coveredProfile: c.coveredProfile, known: [...c.known].slice(0, 1500) });
     } catch { this.stats.errors++; }
   }
   out(ws, msg) {
@@ -133,6 +134,13 @@ export class Shard extends DurableObject {
     if (m.t === 'acct' || m.t === 'emote' || m.t === 'ping' || m.t === 'recover' || m.t === 'profile' || m.t === 'act') c.godot = true;
     switch (m.t) {
       case 's': return this.onState(c, m, now);
+      case 'cover': // styles: negotiate once per connection before account access or joining
+        if (!c.joined && !c.pid && (m.v === 2 || m.v === 1)) {
+          c.cover = m.v;
+          this.persist(c);
+          this.out(c.ws, {t: 'cover', v: c.cover});
+        }
+        return;
       case 'hello': return this.onHello(c, m);
       case 'look': return this.onLook(c, m);
       case 'chat': return this.onChat(c, m);
@@ -201,6 +209,7 @@ export class Shard extends DurableObject {
     if (c.joined) return;
     if (c.acctP) await c.acctP.catch(() => {});
     if (c.joined || !this.conns.has(c.ws)) return;
+    if (covered(m.look) && c.cover !== 2) return this.kick(c, 1008, "Covered look needs a compatible client"); // styles
     c.joined = true;
     const look = cleanLook(m.look);
     if (!look.name && c.profileName) look.name = c.profileName;
@@ -212,12 +221,28 @@ export class Shard extends DurableObject {
     this.start();
   }
   onLook(c, m) {
-    if (!c.joined || !c.look_.take()) return;
+    if (!c.joined) return;
+    if (covered(m.look) && c.cover !== 2) return this.kick(c, 1008, "Covered look needs a compatible client"); // styles
+    if (!c.look_.take() && !(covered(m.look) && !covered(c.look))) return; // styles: always withdraw an exposed look
     c.look = cleanLook(m.look); c.name = c.look.name || 'Viking ' + c.cid;
     const t = JSON.stringify({ t: 'look', id: c.cid, name: c.name, look: c.look });
     this.out(c.ws, t);
-    for (const o of this.conns.values()) if (o !== c && o.known.has(c.cid)) this.out(o.ws, t);
+    this.notifyAppearance(c.cid, c.name, c.look);
     this.persist(c);
+  }
+  // styles: remove an already visible peer before sending any more snapshots.
+  notifyAppearance(id, name, look) {
+    for (const r of this.conns.values()) {
+      if (!r.known.has(id)) continue;
+      const view = appearance(look, r.cover);
+      if (view) this.out(r.ws, { t: 'look', id, name, look: view });
+      else {
+        r.known.delete(id);
+        r.forced.delete(id);
+        this.out(r.ws, { t: 'leave', id });
+        this.persist(r);
+      }
+    }
   }
   onChat(c, m) {
     if (!c.joined || typeof m.text !== 'string') return;
@@ -281,7 +306,11 @@ export class Shard extends DurableObject {
   async signedIn(c, r, extra) {
     if (!this.conns.has(c.ws)) return;
     if (c.pid !== r.pid) c.foodPosition = null;
+    if (covered(J(r.row.look, {})) && c.cover !== 2) { // styles: an old editor cannot safely restore this profile
+      return this.kick(c, 1008, 'Update required for this covered profile');
+    }
     c.pid = r.pid; c.num = r.row.num; c.hopOK = true;
+    c.coveredProfile = covered(J(r.row.look, {})); // styles
     c.profileName = r.row.name || '';
     if (!c.joined) {                                   // the account's number is this player's id everywhere
       const old = this.byId.get(r.row.num);
@@ -296,12 +325,19 @@ export class Shard extends DurableObject {
     this.sweepSoon();
   }
   async onProfile(c, m) {
-    if (!c.pid || !c.prof.take()) return;
+    if (!c.pid || (!c.prof.take() && !(covered(m.look) && !c.coveredProfile))) return;
+    if (covered(m.look) && c.cover !== 2) return this.kick(c, 1008, "Covered look needs a compatible client"); // styles
     const name = cleanName(m.name), look = cleanLook(m.look);
     if (name) look.name = name;
-    try { await saveProfile(this.env.DB, c.pid, name, look); } catch { this.stats.errors++; return; }
+    // styles: apply the live look in receive order, and serialize profile writes.
+    // A slow older write must never restore an exposed look after a cover change.
+    const pid = c.pid;
+    c.coveredProfile = covered(look);
     c.profileName = name;
     if (c.joined) this.onLook(c, { look });
+    c.profileWrite = c.profileWrite.then(() => saveProfile(this.env.DB, pid, name, look))
+      .catch(() => { this.stats.errors++; });
+    await c.profileWrite;
   }
 
   // ---- economy ------------------------------------------------------------------------------------------------
@@ -433,13 +469,14 @@ export class Shard extends DurableObject {
           for (const k of grid.get((gx + i) * 100000 + gz + j) || []) {
             if (k.cid === r.cid || k.id === r.cid) continue;
             const id = k.cid ?? k.id, d = dist2(rp, k.st);
+            if (covered(k.look) && !r.cover) continue; // styles
             if (d <= FAR || (d <= FAR_OUT && r.known.has(id))) next.add(id);
           }
         }
         for (const id of r.known) if (!next.has(id)) { this.out(r.ws, { t: 'leave', id }); this.stats.leavesOut++; }
         for (const id of next) if (!r.known.has(id)) {
           const k = cands.get(id);
-          this.out(r.ws, k.pid ? { t: 'join', id, name: k.name, look: k.look, aid: k.pid } : { t: 'join', id, name: k.name, look: k.look }); this.stats.joinsOut++;
+          this.out(r.ws, k.pid ? { t: 'join', id, name: k.name, look: appearance(k.look, r.cover), aid: k.pid } : { t: 'join', id, name: k.name, look: appearance(k.look, r.cover) }); this.stats.joinsOut++;
           r.forced.add(id);
         }
         r.known = next;
@@ -507,6 +544,8 @@ export class Shard extends DurableObject {
     for (const e of ent) {
       if (this.byId.get(e.id)?.joined) continue;          // the real player is here now
       const g = this.ghosts.get(e.id);
+      if (covered(g?.look) !== covered(e.look) || (covered(e.look) && JSON.stringify(g?.look) !== JSON.stringify(e.look)))
+        this.notifyAppearance(e.id, e.name, e.look); // styles: already-visible cross-shard peer
       const chg = !g || g.st.some((v, i) => v !== e.st[i]);
       this.ghosts.set(e.id, { id: e.id, pid: typeof e.aid === 'string' ? e.aid : '', name: e.name, look: e.look, st: e.st, lastMove: e.m || (chg ? now : g.lastMove), chg: chg || g?.chg, ts: now, from });
     }
