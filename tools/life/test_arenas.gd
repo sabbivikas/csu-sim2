@@ -14,6 +14,8 @@ class Game extends Node3D:
 	var features := {}
 
 class Service extends Node:
+	signal seller_handoff(venue_id, event_id, item, order_id)
+	signal gate_presented(venue_id, event_id)
 	var calendar := Calendar.new()
 	var purchases = self
 	var wallet := {"money":100000,"ledger":[]}
@@ -25,7 +27,10 @@ class Service extends Node:
 		var receipt: Dictionary = wallet.get("life_tickets",{}).get(eid,{})
 		return receipt.get("section","") if receipt.get("venue","")==id else ""
 	func has_ticket(id: String, eid: String) -> bool: return ticket_section(id,eid)!=""
-	func open_kiosk(id: String) -> void: windows.append("ticket/"+id)
+	func open_seller(id: String, _context: Dictionary) -> void: windows.append("ticket/"+id)
+	func open_gate_wallet(id: String, eid: String, _seller: String) -> void:
+		windows.append("scan/"+id)
+		gate_presented.emit(id,eid)
 	func open_concessions(id: String) -> void: windows.append("food/"+id)
 
 var main := Game.new()
@@ -78,9 +83,9 @@ func visit(team: String) -> void:
 	var door := gates._door(id)
 	var now := int(Clock.unix())
 	var start := now-121
-	var game := {"id":"fixture-"+team,"venue":id,"team":team,"home":true,"on_site":true,"start":start,"opponent":"Visiting team"}
+	var game := {"id":"fixture-"+team,"venue":id,"team":team,"home":true,"on_site":true,"start":start,"date":Shelf.date_at(start),"opponent":"Visiting team"}
 	# Only replace the schedule and price rows; the receipt is issued by the production purchase rules.
-	Shelf.catalog.events[game.id] = {"team":team,"venue":id,"opens":Calendar.opens(game),"ends":Calendar.ends(game)}
+	Shelf.catalog.events[game.id] = {"team":team,"venue":id,"opens":Calendar.opens(game),"ends":Calendar.ends(game),"date":game.date}
 	Shelf.catalog.teams[team] = {"venue":id,"sections":[{"id":"lower_endzone","label":"Lower endzone","price_cents":500},{"id":"upper_sideline","label":"Upper sideline","price_cents":300}],"concessions":[]}
 	main.player.position = door+Vector3.UP*0.1
 	main.player.velocity = Vector3.ZERO
@@ -90,10 +95,29 @@ func visit(team: String) -> void:
 	life.calendar.load_schedule([game])
 	gates._activate()
 	check(not gates.arena and "required" in gates.message,id+" gate stopped visitor without this ticket")
-	gates._ticket_window()
+	var office: Arenas.Office = gates.offices[id]
+	office.data.shifts = [[now-300,now+300,game.id]]
+	life.windows.clear()
+	main.player.position = office.global_position
+	office.update_service(now,true,0.15)
+	gates._activate()
+	check(office.lined_up and office.ahead==2,id+" joined physical line")
+	gates._activate()
+	check(("ticket/"+id) not in life.windows,id+" waiting fans served first")
+	office.update_service(now,true,1.3)
+	office.update_service(now,true,1.3)
+	gates._activate()
 	check(life.windows.back()=="ticket/"+id,id+" actual ticket window hook")
-	var order := {"venue":id,"event_id":game.id,"item":"lower_endzone","catalog":Shelf.version(),"order_id":"visit-"+team}
+	var order := {"venue":id,"event_id":game.id,"item":"lower_endzone","catalog":Shelf.version(),"order_id":"visit-"+team,
+		"office_id":office.office_id,"channel":office.data.channel}
 	check(Rules.purchase(life.wallet,"life.ticket",order,now)=="",id+" wallet purchase")
+	life.seller_handoff.emit(id,game.id,"lower_endzone",order.order_id)
+	check(gates.handoff.get("order")==order.order_id,id+" wallet handoff")
+	gates._scan(id,game.id)
+	check(not gates.arena,id+" cannot scan at seller")
+	main.player.position = door + Vector3.UP*0.1
+	gates._scan(id,game.id+"-other")
+	check(not gates.arena,id+" mismatch at scanner")
 	var mask := main.player.collision_mask
 	gates._activate()
 	var bowl := gates.arena

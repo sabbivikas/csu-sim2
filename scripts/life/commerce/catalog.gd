@@ -1,6 +1,7 @@
 extends RefCounted
 const Calendar = preload("res://scripts/life/calendar.gd")
 const Museum = preload("res://scripts/life/museum/hours.gd")
+const OfficeHours := preload("res://scripts/life/sports/box_office_hours.gd")
 static var museum: RefCounted
 const CONCESSIONS := {
 	"browns": [-2008.3524, 8, -340.0930], "guardians": [-849, 8, 804], "rocket": [-1055.2425, 8, 696.6258],
@@ -18,14 +19,21 @@ static func read_file(name: String) -> Dictionary:
 static func load_catalog() -> void:
 	if not catalog.is_empty():
 		return
+	var venues := read_file("venues")
+	for venue in venues.values():
+		for office in venue.get("box_offices", {}).values():
+			office.shifts = []
 	var events := {}
 	var presales := {}
-	for g in read_file("schedules").get("games", []):
+	var games: Array = read_file("schedules").get("games", [])
+	Calendar.mark_rocket_doubleheaders(games)
+	for g in games:
 		if Calendar.playable_fixture(g):
-			events[g.id] = {"team": g.team, "venue": g.venue, "opens": Calendar.opens(g), "ends": Calendar.ends(g)}
+			for office in venues[g.venue].get("box_offices", {}).values():
+				office.shifts.append_array(OfficeHours.shifts(g))
+			events[g.id] = {"team": g.team, "venue": g.venue, "opens": Calendar.opens(g), "ends": Calendar.ends(g), "date":g.date}
 		elif Calendar.dated_presale(g):
 			presales[g.id] = {"team": g.team, "venue": g.venue, "until": Calendar.presale_until(g)}
-	var venues := read_file("venues")
 	for id in venues:
 		var entry: Array = venues[id].entrance
 		venues[id].kiosk = [entry[0], 0, entry[1]]
@@ -86,3 +94,16 @@ static func museum_rows(now: int) -> Array:
 	if not museum.is_open(now):
 		return []
 	return [{"id": "adult", "label": "General admission · Adult", "price_cents": museum.adult_cents(now), "approximate": false}]
+
+static func near_office(venue_id: String, office_id: String, player: Vector3) -> bool:
+	load_catalog()
+	var point: Array = catalog.venues.get(venue_id, {}).get("box_offices", {}).get(office_id, {}).get("point", [])
+	return point.size() == 3 and absf(player.y-point[1]) <= 2.0 and Vector2(player.x-point[0],player.z-point[2]).length() <= 3.0
+
+static func office_allows(venue_id: String, office_id: String, channel: String, event_id: String, now: int) -> bool:
+	load_catalog()
+	var office: Dictionary = catalog.venues.get(venue_id, {}).get("box_offices", {}).get(office_id, {})
+	var game: Dictionary = catalog.events.get(event_id, catalog.presales.get(event_id, {}))
+	return (not office.is_empty() and channel == office.channel and game.get("venue") == venue_id
+		and now < int(game.get("ends", game.get("until", 0)))
+		and OfficeHours.on_duty(office, now, event_id if venue_id == "rocket" else "", catalog.events))

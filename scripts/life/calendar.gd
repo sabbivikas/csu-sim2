@@ -8,6 +8,7 @@ var ticket_windows := {}
 var games: Array = []
 
 func load_schedule(rows: Array) -> void:
+	mark_rocket_doubleheaders(rows)
 	games = rows
 	by_venue.clear()
 	ticket_windows.clear()
@@ -28,6 +29,17 @@ func load_schedule(rows: Array) -> void:
 		list.sort_custom(func(a, b): return a.sort < b.sort)
 	for list: Array in by_venue.values():
 		list.sort_custom(func(a, b): return a.start < b.start)
+
+## The arena shortens the basketball door lead when hockey plays there first.
+static func mark_rocket_doubleheaders(rows: Array) -> void:
+	var matinees := {}
+	for game in rows:
+		if game.get("team") == "monsters" and playable_fixture(game):
+			matinees[str(game.get("date",""))] = int(game.start)
+	for game in rows:
+		if game.get("team") == "cavaliers" and playable_fixture(game):
+			var earlier = matinees.get(str(game.get("date","")))
+			game["after_hockey"] = earlier != null and int(earlier) < int(game.start)
 
 ## League-designated home sides sometimes play at neutral sites or another home arena.
 static func playable_fixture(game: Dictionary) -> bool:
@@ -57,7 +69,9 @@ static func opens(game: Dictionary) -> int:
 	var minutes := 60
 	match str(game.team):
 		"browns": minutes = 120
-		"cavaliers": minutes = 90 if date.weekday in [0, 5, 6] else 75
+		"cavaliers":
+			minutes = 90 if date.weekday in [0, 5, 6] else 75
+			if game.get("after_hockey",false): minutes = 60
 		"guardians":
 			if game.get("season_type", "") == "postseason":
 				minutes = 150

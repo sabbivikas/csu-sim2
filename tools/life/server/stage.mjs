@@ -16,6 +16,7 @@ export function stage() {
   cpSync(join(root,'relay/src'), join(dir,'src'), {recursive:true});
   cpSync(join(root,'relay/migrations'), join(dir,'migrations'), {recursive:true});
   cpSync(join(here,'receipts.sql'), join(dir,'migrations/0003_life_receipts.sql'));
+  cpSync(join(here,'box_office.mjs'), join(dir,'src/box_office.mjs'));
   cpSync(join(here,'purchase.mjs'), join(dir,'src/life.mjs'));
   execFileSync('godot',['--headless','--path',root,'--log-file',join(dir,'catalog-export.log'),'--script','res://tools/life/server/export.gd','--',join(dir,'src/life.json')],{stdio:'inherit'});
   const install = (file, changes) => {

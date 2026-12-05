@@ -1,6 +1,82 @@
 {
-  "browns": {"name":"Huntington Bank Field","entrance":[-1928,-327],"approach":"Southeast stadium plaza"},
-  "guardians": {"name":"Progressive Field","entrance":[-846,850],"approach":"Carnegie and Ontario, outside the home plate gate"},
-  "rocket": {"name":"Rocket Arena","entrance":[-1181,614],"approach":"Huron Road atrium"},
-  "rockhall": {"name":"Rock & Roll Hall of Fame","entrance":[-1660,-656],"approach":"Museum plaza, east face of the glass pyramid"}
+  "browns": {
+    "name": "Huntington Bank Field",
+    "entrance": [
+      -1928,
+      -327
+    ],
+    "approach": "Southeast stadium plaza",
+    "box_offices": {
+      "south": {
+        "point": [
+          -1968,
+          0,
+          -294
+        ],
+        "yaw": 0.592,
+        "label": "Ticketmaster Ticket Office",
+        "seller": "Drew Ellis",
+        "location": "South side · beside the Browns Pro Shop",
+        "channel": "counter",
+        "greeting": "Which game are you coming to? I can send your ticket to your wallet.",
+        "hours": "Event days · hours vary"
+      }
+    }
+  },
+  "guardians": {
+    "name": "Progressive Field",
+    "entrance": [
+      -846,
+      850
+    ],
+    "approach": "Carnegie and Ontario, outside the home plate gate",
+    "box_offices": {
+      "left_field": {
+        "point": [
+          -951,
+          0,
+          699
+        ],
+        "yaw": -2.06,
+        "label": "Left Field Ticket Assistance",
+        "seller": "Casey Reed",
+        "location": "Left Field District Gate · window 1",
+        "channel": "assisted_mobile",
+        "greeting": "I can help you choose a seat and complete your digital purchase. Your ticket goes to your wallet.",
+        "hours": "Game-day assistance · digital tickets"
+      }
+    }
+  },
+  "rocket": {
+    "name": "Rocket Arena",
+    "entrance": [
+      -1181,
+      614
+    ],
+    "approach": "Huron Road atrium",
+    "box_offices": {
+      "ticket_lab": {
+        "point": [
+          -1064,
+          0,
+          550
+        ],
+        "yaw": 2.17,
+        "label": "SeatGeek Ticket Lab",
+        "seller": "Nina Ellis",
+        "location": "Cavs Center Court · East 6th at Huron",
+        "channel": "counter",
+        "greeting": "Which section would you like for today’s event? I’ll send your ticket to your wallet.",
+        "hours": "Weekday event days 11–5 · reopens with atrium\nWeekends from atrium opening"
+      }
+    }
+  },
+  "rockhall": {
+    "name": "Rock & Roll Hall of Fame",
+    "entrance": [
+      -1660,
+      -656
+    ],
+    "approach": "Museum plaza, east face of the glass pyramid"
+  }
 }

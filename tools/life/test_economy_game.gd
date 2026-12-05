@@ -20,6 +20,20 @@ func enabled_offer(shop: Node) -> Button:
 		if button is Button and not button.disabled: return button
 	return null
 
+func walk_to(player: CharacterBody3D, target: Vector3, reach := .35) -> bool:
+	var end := Time.get_ticks_msec() + 20000
+	while Time.get_ticks_msec() < end:
+		var delta := target - player.global_position
+		delta.y = 0
+		if delta.length() < reach:
+			player.drive = Vector3.ZERO
+			return true
+		player.drive = delta.normalized()*3
+		await physics_frame
+	printerr("Failed to reach service point ", target, " from ", player.global_position)
+	quit(1)
+	return false
+
 func run() -> void:
 	var profile := OS.get_environment("CSU_LIFE_TEST_PROFILE")
 	var addr := OS.get_environment("CSU_LIFE_TEST_URL")
@@ -39,12 +53,15 @@ func run() -> void:
 	var event := OS.get_environment("CSU_LIFE_TEST_EVENT")
 	var museum = life.get_node("museum")
 	var arenas = life.get_node("arenas")
-	var kiosk: Button = museum._button if id == "rockhall" else arenas.tickets
-	if not await until(func(): return kiosk.visible and not kiosk.disabled and not main.player.frozen, "street ticket control"): return
+	var kiosk: Button = museum._button if id == "rockhall" else arenas.use
+	if not await until(func(): return kiosk.visible and not kiosk.disabled and not main.player.frozen and (id == "rockhall" or arenas.action=="queue"), "street ticket control"): return
 	if life.has_ticket(id,event):
 		quit(1)
 		return
 	kiosk.pressed.emit()
+	if id != "rockhall":
+		if not await until(func(): return arenas.action=="seller","seller calls next"): return
+		kiosk.pressed.emit()
 	if not await until(func(): return shop.panel.visible, "menu"): return
 	if id != "rockhall":
 		for i in shop.games.item_count:
@@ -71,8 +88,14 @@ func run() -> void:
 		return
 	shop.panel.hide()
 	var enter: Button = museum._button if id == "rockhall" else arenas.use
-	if not await until(func(): return enter.visible and not enter.disabled and "enter" in enter.text.to_lower(), "paid gate"): return
+	if id != "rockhall":
+		if not await walk_to(main.player,arenas.offices[id].to_global(arenas.Office.SCAN)): return
+		if not await until(func(): return arenas.action=="gate", "paid gate"): return
+	elif not await until(func(): return enter.visible and not enter.disabled and "enter" in enter.text.to_lower(), "paid gate"): return
 	enter.pressed.emit()
+	if id != "rockhall":
+		if not await until(func(): return shop.panel.visible and shop.screen=="gate","show ticket"): return
+		shop.choices.get_child(-1).pressed.emit()
 	if not await until(func(): return museum._rooms != null if id == "rockhall" else arenas.admitted == id, "walk-in"): return
 	print("PASS Godot street kiosk → D1 → paid gate ", id, " ", event, " section ", shop.ticket_section(id,event), " cents ",debit)
 	if id != "rockhall":

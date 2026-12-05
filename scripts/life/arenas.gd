@@ -2,6 +2,7 @@ extends Node3D
 ## A street gate leads to a separately culled, walkable venue at the landmark's
 ## actual x/z. The normal player, input, camera, economy and clock stay active.
 const Bowl := preload("res://scripts/life/sports/bowl.gd")
+const Office := preload("res://scripts/life/sports/box_office.gd")
 const Kit := preload("res://scripts/life/sports/mesh.gd")
 const Shelf := preload("res://scripts/life/commerce/catalog.gd")
 const UI := preload("res://scripts/ui/common.gd")
@@ -19,9 +20,13 @@ var message := ""
 var message_until := 0
 var _buttons := HBoxContainer.new()
 var use := Button.new()
-var tickets := Button.new()
 var notice := Label.new()
 var score := Label.new()
+var offices := {}
+var office_near := ""
+var handoff := {}
+var scans := 0
+var entry_attendants := {}
 var _street := Node3D.new()
 var _timer := 0.0
 var _motion := 0.0
@@ -32,20 +37,24 @@ func setup(m: Node, service: Node) -> void:
 	main = m
 	life = service
 	add_child(_street)
+	Shelf.load_catalog()
 	for id: String in Bowl.CENTERS:
 		_street_gate(id)
+		var definitions: Dictionary = Shelf.catalog.venues[id].box_offices
+		for key in definitions:
+			var office := Office.new()
+			_street.add_child(office)
+			office.build(id,key,definitions[key],Color({"browns":"#a8492c","guardians":"#2b554c","rocket":"#722942"}[id]))
+			offices[id] = office
+	life.purchases.connect("seller_handoff",_seller_handoff)
+	life.purchases.connect("gate_presented",_scan)
 	UI.add_to_column(main,_buttons,5)
 	_buttons.alignment = BoxContainer.ALIGNMENT_END
-	_buttons.add_child(tickets)
 	_buttons.add_child(use)
-	tickets.text = "Tickets"
-	tickets.tooltip_text = "Ticket window (Shift+U)"
 	use.tooltip_text = "Use venue interaction (U)"
-	tickets.pressed.connect(_ticket_window)
 	use.pressed.connect(_activate)
-	for b in [tickets,use]:
-		b.custom_minimum_size.y = maxf(44,32*main._hud_scale)
-		b.focus_mode = Control.FOCUS_NONE
+	use.custom_minimum_size.y = maxf(44,32*main._hud_scale)
+	use.focus_mode = Control.FOCUS_NONE
 	main._hud_layer.add_child(notice)
 	notice.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	notice.position.y += 98*main._hud_scale
@@ -75,17 +84,19 @@ func _street_gate(id: String) -> void:
 	n.rotation.y = atan2(away.x,away.z)
 	var k := Kit.new()
 	var trim := Color({"browns":"#b95430","guardians":"#345848","rocket":"#742f47"}[id])
-	k.box(Vector3(-2.7,1.1,-0.7),Vector3(2.3,2.2,1.3),trim)
-	k.box(Vector3(-2.7,1.46,0.01),Vector3(1.78,0.77,0.12),Color("#233642"))
-	k.box(Vector3(-2.7,2.44,-0.52),Vector3(2.65,0.52,1.66),Bowl.NIGHT)
 	for x in [0.15,2.25]:
 		k.box(Vector3(x,0.58,-1.2),Vector3(0.48,1.16,1.0),Bowl.STEEL)
 		k.box(Vector3(x,1.19,-1.0),Vector3(0.31,0.08,0.40),trim)
 		k.box(Vector3(x,2.0,-1.6),Vector3(0.16,4,0.16),Bowl.STEEL)
 	k.box(Vector3(1.2,3.55,-1.58),Vector3(3.25,0.78,0.35),trim)
 	Kit.finish(n,k.mesh(),1)
-	Kit.sign_at(n,Vector3(-2.7,2.43,0.33),"Tickets",0.29,1)
+	Kit.sign_at(n,Vector3(1.2,3.05,-1.39),"Ticket help · "+str(Shelf.catalog.venues[id].box_offices.values()[0].location),0.14,1)
 	Kit.sign_at(n,Vector3(1.2,3.55,-1.39),"Ticket gate",0.30,1)
+	var attendant := Kit.finish(n,Bowl.Match.figure(Color("#487663"),"staff"),1)
+	attendant.position = Vector3(-0.65,0,-0.60)
+	attendant.rotation.y = PI
+	attendant.hide()
+	entry_attendants[id] = attendant
 	for part: GeometryInstance3D in n.get_children():
 		part.visibility_range_end = 65.0
 
@@ -99,6 +110,20 @@ func _process(dt: float) -> void:
 		arena.contest.sound_gain = ambient.volume if ambient else 0.0
 		arena.update(Clock.unix())
 	if _timer > 0: return
+	var now := int(Clock.unix())
+	for id: String in offices:
+		var office: Office = offices[id]
+		var gate_live: bool = not life.game_at(id,now).is_empty()
+		entry_attendants[id].visible = not arena and gate_live
+		var close_by := office.global_position.distance_squared_to(main.player.global_position) < 75*75 and not arena
+		office.visible = close_by
+		if office.crowd: office.crowd.set_process(close_by)
+		if close_by:
+			if office.lined_up and office.to_local(main.player.global_position).length() > 6.5:
+				office.reset_line()
+			office.update_service(now,gate_live,maxf(0.15,dt))
+		else:
+			office.reset_line()
 	_timer = 0.15
 	if not admitted.is_empty():
 		var offset := arena.to_local(main.player.global_position)
@@ -122,13 +147,22 @@ func _nearest_gate() -> String:
 	var at: Vector3 = main.player.global_position
 	if absf(at.y)>2.0: return ""
 	for id: String in Bowl.CENTERS:
-		if at.distance_to(_door(id))<=5.5: return id
+		var office: Office = offices[id]
+		if at.distance_to(office.to_global(Office.SCAN)) <= 2.5 or at.distance_to(_door(id)) <= 3.5: return id
 	return ""
 
 func _update_prompt() -> void:
 	action = ""
 	portal = ""
 	nearby = _nearest_gate() if not arena else ""
+	office_near = ""
+	if not arena:
+		for id: String in offices:
+			var office: Office = offices[id]
+			var at := office.to_local(main.player.global_position)
+			if absf(at.y)<2.0 and absf(at.x)<2.0 and at.z>=-0.7 and at.z<=5.6:
+				office_near = id
+				break
 	if arena:
 		var local := arena.to_local(main.player.global_position)
 		if in_section:
@@ -140,7 +174,7 @@ func _update_prompt() -> void:
 				if local.distance_to(arena.sections[id].gate)<2.7:
 					action = "section"
 					portal = id
-					use.text = "Enter "+arena.sections[id].label
+					use.text = "Show usher · "+arena.sections[id].label
 					break
 			if local.distance_to(arena.anchors.concessions)<=3:
 				action = "food"
@@ -150,10 +184,26 @@ func _update_prompt() -> void:
 				use.text = "Street exit"
 	elif nearby!="":
 		action = "gate"
-		use.text = "Enter gate"
-	tickets.visible = nearby!=""
+		use.text = "Scan ticket"
+	elif office_near!="":
+		var office: Office = offices[office_near]
+		if not office.staffed:
+			action = "hours"
+			use.text = "Window hours"
+		elif not office.lined_up:
+			action = "queue"
+			use.text = "Join ticket line"
+		elif office.ahead > 0:
+			action = "wait"
+			use.text = "In line · %d ahead" % office.ahead
+		elif Shelf.near_office(office_near,office.office_id,main.player.global_position):
+			action = "seller"
+			use.text = "Talk to "+str(office.data.seller)
+		else:
+			action = "approach"
+			use.text = "Step up to window 1"
 	use.visible = action!=""
-	_buttons.visible = use.visible or tickets.visible
+	_buttons.visible = use.visible
 	score.visible = in_section and arena!=null
 	if score.visible:
 		score.text = arena.board.text
@@ -165,18 +215,34 @@ func _update_prompt() -> void:
 		notice.reset_size()
 		notice.position.x = (get_viewport().get_visible_rect().size.x-notice.size.x)/2
 
-func _ticket_window() -> void:
-	if arena or main.player.frozen: return
-	var id := _nearest_gate()
-	if id!="": life.open_kiosk(id)
+func _open_seller() -> void:
+	var office: Office = offices[office_near]
+	var now := int(Clock.unix())
+	var ids := []
+	for game in life.calendar.upcoming(office_near,now):
+		if Shelf.office_allows(office_near,office.office_id,office.data.channel,game.id,now):
+			ids.append(game.id)
+	if ids.is_empty():
+		_feedback("No tickets available at this window")
+		return
+	var context := {"office_id":office.office_id, "event_ids":ids}
+	for key in ["location","greeting","channel","seller"]:
+		context[key] = office.data[key]
+	life.purchases.open_seller(office_near,context)
+
+func _seller_handoff(id: String, eid: String, item: String, order_id: String) -> void:
+	if not offices.has(id) or not life.has_ticket(id,eid): return
+	var office: Office = offices[id]
+	if not Shelf.near_office(id,office.office_id,main.player.global_position): return
+	office.hand_time = 2.4
+	office.reset_line()
+	handoff = {"venue":id, "event_id":eid, "section":item, "order":order_id}
+	_feedback("Ticket delivered to your wallet · present it at the scanner")
 
 func _unhandled_key_input(e: InputEvent) -> void:
 	if e is InputEventKey and e.pressed and not e.echo and e.physical_keycode==KEY_U and not main.player.frozen:
 		_update_prompt()
-		if e.shift_pressed and nearby!="":
-			get_viewport().set_input_as_handled()
-			_ticket_window()
-		elif action!="":
+		if action!="":
 			get_viewport().set_input_as_handled()
 			_activate()
 
@@ -185,6 +251,12 @@ func _activate() -> void:
 	_update_prompt()
 	match action:
 		"gate": _enter_gate()
+		"queue":
+			offices[office_near].join()
+			_feedback("The agent will call the next guest")
+		"wait", "approach": _feedback(use.text)
+		"hours": _feedback(offices[office_near].data.hours)
+		"seller": _open_seller()
 		"food": life.open_concessions(admitted)
 		"exit": _leave()
 		"section":
@@ -216,8 +288,17 @@ func _enter_gate() -> void:
 		_feedback("Gates closed • no home event admitting now")
 		return
 	if not life.has_ticket(id,g.id):
-		_feedback("A ticket for this home game is required")
+		var office: Office = offices[id]
+		var meters := roundi(office.global_position.distance_to(main.player.global_position))
+		_feedback("A ticket is required · %s (%d m) or Phone" % [office.data.label,meters])
 		return
+	life.purchases.open_gate_wallet(id,g.id,"Gate attendant")
+
+func _scan(id: String, eid: String) -> void:
+	if arena or _nearest_gate() != id: return
+	var now := int(Clock.unix())
+	var g: Dictionary = life.game_at(id,now)
+	if g.get("id","") != eid or not life.has_ticket(id,eid): return
 	section = life.purchases.ticket_section(id,g.id)
 	var rows := Shelf.rows(id,g.id,true,now)
 	if section=="": return
@@ -227,7 +308,13 @@ func _enter_gate() -> void:
 		"cam":main.player.cam.cull_mask,"indoor":main.player.indoor,"street":main.player.global_position,"yaw":main.player.yaw,"pitch":main.player.pitch}
 	arena = Bowl.new()
 	add_child(arena)
-	arena.build(id,g,life.venue(id).name,rows,section)
+	var phone: bool = main.has_method("_is_phone") and (main._is_phone() or main._args.has("phone"))
+	arena.build(id,g,life.venue(id).name,rows,section,phone)
+	var usher_poses := []
+	for bay: Dictionary in arena.sections.values():
+		usher_poses.append(Transform3D(Basis(Vector3.UP,PI),bay.gate+Vector3(0.82,0,0.36)))
+	Kit.instances(arena,"SectionUshers",Bowl.Match.figure(Color("#487663"),"staff"),usher_poses,Bowl.LAYER)
+	scans += 1
 	if not arena.sections.has(section):
 		_leave()
 		_feedback("Section unavailable for this event")
@@ -244,7 +331,7 @@ func _enter_gate() -> void:
 			mesh.layers |= Bowl.LAYER
 			_avatar_meshes.append(mesh)
 	_place(arena.to_global(arena.anchors.concourse),arena.rotation.y+1.97)
-	_feedback("Find "+arena.sections[section].label+" • section portals ahead")
+	_feedback("Scan accepted · show the usher your "+arena.sections[section].label+" ticket")
 
 func _place(pos: Vector3, yaw: float) -> void:
 	main.player.stand()
@@ -294,7 +381,18 @@ func stats() -> Dictionary:
 			targets[key] = _xyz(arena.to_global(arena.anchors[key]))
 		for key in ["seat","gate"]:
 			targets[key] = _xyz(arena.to_global(arena.sections[section][key]))
-	var id := admitted if arena else nearby
+	var id := admitted if arena else (office_near if office_near != "" else nearby)
+	if not arena and id == "":
+		# Keep targets across the short walk between the two service points.
+		for venue_id: String in offices:
+			if offices[venue_id].global_position.distance_to(main.player.global_position) < 90:
+				id = venue_id
+				break
+	if not arena and id != "":
+		var office: Office = offices[id]
+		targets.merge({"window":_xyz(office.global_position),"queue":_xyz(office.to_global(Office.LINE)),
+			"scanner":_xyz(office.to_global(Office.SCAN))})
+
 	var current_game: Dictionary = life.game_at(id,int(Clock.unix())) if id!="" else {}
 	var current_event := str(current_game.get("id",""))
 	var checkout: Dictionary = life.purchases.stats() if life.purchases and life.purchases.has_method("stats") else {}
@@ -305,4 +403,4 @@ func stats() -> Dictionary:
 		"scoreboard":arena.board.text if arena else "","phase":arena.contest.period if arena else "",
 		"players":arena.contest.athlete_count() if arena else 0,"fans":arena.crowd_count if arena else 0,
 		"cheering":arena.contest.reacting if arena else false,"play":arena.contest.activity if arena else "",
-		"positions":targets,"ticket_window":tickets.visible,"service_available":action=="food"}
+		"positions":targets,"ticket_window":office_near!="","office":office_near,"handoff":handoff,"scans":scans,"queue_ahead":offices[office_near].ahead if office_near!="" else 0,"service_available":action=="food"}
