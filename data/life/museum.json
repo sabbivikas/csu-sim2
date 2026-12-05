@@ -1,0 +1,38 @@
+{
+  "venue": "rockhall",
+  "source_date": "2026-12-05",
+  "timezone": "America/New_York",
+  "sources": {
+    "hours_and_tickets": "https://rockhall.com/visit/",
+    "eligibility": "https://rockhall.com/residency-service-and-college-student-discounts/",
+    "floors": "https://rockhall.com/exhibit-guide/",
+    "access": "https://rockhall.com/accessibility/",
+    "level_zero_map": "https://rockhall25.wpenginepowered.com/wp-content/uploads/2025/10/MEH-Floor-Plan-scaled-1.png"
+  },
+  "admission": {
+    "adult_usd": 45, "local_or_student_with_id_usd": 40,
+    "military_or_first_responder_with_id_usd": 40, "ages_6_to_12_usd": 30,
+    "ages_0_to_5_usd": 0, "members_usd": 0, "cle_vip_resident_with_id_usd": 0,
+    "free_dates": ["2027-01-18"]
+  },
+  "hours": {
+    "standard": [[600,1020],[600,1020],[600,1020],[600,1020],[600,1260],[600,1020],[600,1020]],
+    "summer": [[600,1020],[600,1020],[600,1020],[600,1020],[600,1200],[600,1200],[600,1200]],
+    "summer_months": [7,8],
+    "annual_closures": ["US Thanksgiving", "December 25"],
+    "exceptions": {
+      "2026-11-27": [600,1140], "2026-11-28": [600,1140], "2026-12-03": [600,1020],
+      "2026-12-17": [600,960], "2026-12-24": [600,900], "2026-12-31": [600,1020],
+      "2027-01-18": [540,1080], "2027-02-25": [600,1020], "2027-07-22": [600,1020]
+    }
+  },
+  "levels": [
+    {"name":"Main exhibit hall","title":"Roots & routes","caption":"1900–1950  /  Blues, gospel and rhythm and blues","accent":"cd7649","display":"strings"},
+    {"name":"Atrium","title":"Cleveland on the air","caption":"1950s  /  Local radio carried new sounds across the lake","accent":"bc5244","display":"radio"},
+    {"name":"Instrument workshop","title":"The garage","caption":"1960s  /  Amplifiers brought the rehearsal room to the stage","accent":"368c89","display":"drums"},
+    {"name":"Hall of Fame","title":"On the stage","caption":"1970s  /  Tailoring, colour and light became part of the show","accent":"aa5876","display":"costume"},
+    {"name":"Theater & mixing room","title":"Behind the console","caption":"1980s  /  Multitrack recording made the studio an instrument","accent":"635b9e","display":"console"},
+    {"name":"Legends gallery","title":"Independent voices","caption":"1980s–1990s  /  Small clubs and labels carried new guitar sounds","accent":"a96e35","display":"strings"},
+    {"name":"Changing gallery","title":"Building a set","caption":"1970s  /  Touring ensembles arranged songs for the road","accent":"497e9e","display":"drums"}
+  ]
+}
