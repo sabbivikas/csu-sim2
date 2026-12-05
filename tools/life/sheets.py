@@ -38,12 +38,12 @@ if __name__ == '__main__':
         'gateway-games':[('guardians-arrival','Progressive Field from the street'),('guardians-bowl','Baseball simulation'),
             ('rocket-concourse','Rocket Arena concourse'),('rocket-bowl','Basketball simulation'),
             ('rocket-arrival','Huron Road on game day'),('monsters-bowl','Hockey simulation')],
-        'downtown-week':[('rockhall-atrium','Rock Hall atrium'),('rockhall-gallery','Museum gallery'),
+        'downtown-week':[('rockhall-atrium','Rock Hall atrium'),('museum/gallery-detail.png','Museum gallery · instrument display'),
             ('bank-lobby','Public Square bank'),('east-fourth-lunch','East Fourth at lunch'),
             ('public-square-evening','Public Square after sunset')],
     }
     for name, group in groups.items():
-        sheet(ROOT/'docs/life/screens'/f'{name}.jpg',[(shots/(photo+'.jpg'),caption) for photo,caption in group],2)
+        sheet(ROOT/'docs/life/screens'/f'{name}.jpg',[(shots/(photo if Path(photo).suffix else photo+'.jpg'),caption) for photo,caption in group],2)
     real = ROOT/'private/life/photos/browns.jpg'
     if real.exists():
         sheet(shots/'comparisons/stadium.jpg',[(shots/'browns-arrival.jpg','Simulator · southeast approach'),

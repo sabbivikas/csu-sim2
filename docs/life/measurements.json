@@ -1,0 +1,346 @@
+{
+  "started": "2026-12-05T14:02:03.317Z",
+  "cpu": "Apple M4 Pro",
+  "ramGiB": 48,
+  "chrome": "158.0.8127.108",
+  "pckSha256": "ec94f28e12b63733410e6e1c04b5f83a4a108f5da149a2816773a1a1f2bed34b",
+  "viewport": [
+    1280,
+    720
+  ],
+  "views": [
+    {
+      "name": "browns_outside",
+      "clevelandTime": "2026-12-06T12:10",
+      "shots": {
+        "browns-arrival": "3f5fcd037daf68bed4a0e3cbefbfd6ee827a7ad104b060d84cbe59c480cc4db0"
+      },
+      "fps1": {
+        "fps": 124.85,
+        "renderedFps": 124.79,
+        "frames": 1000,
+        "elapsedMs": 8009.4000000000015,
+        "p95ms": 9.8,
+        "drawCalls": 426,
+        "triangles": 814022,
+        "engineSampleRange": [
+          119,
+          127
+        ]
+      },
+      "fps4": {
+        "fps": 42.31,
+        "renderedFps": 42.38,
+        "frames": 339,
+        "elapsedMs": 8013.100000000002,
+        "p95ms": 33.4,
+        "drawCalls": 408,
+        "triangles": 705036,
+        "engineSampleRange": [
+          36,
+          46
+        ]
+      }
+    },
+    {
+      "name": "guardians_outside",
+      "clevelandTime": "2026-10-18T16:18",
+      "shots": {
+        "guardians-arrival": "6c3baa5f65d746288fc25c0ec482ee4c41af8a5f2c1771353f04a4a413615928"
+      },
+      "fps1": {
+        "fps": 119.75,
+        "renderedFps": 119.79,
+        "frames": 958,
+        "elapsedMs": 8000.0999999999985,
+        "p95ms": 9.9,
+        "drawCalls": 767,
+        "triangles": 1207404,
+        "engineSampleRange": [
+          110,
+          122
+        ]
+      },
+      "fps4": {
+        "fps": 32.84,
+        "renderedFps": 32.91,
+        "frames": 263,
+        "elapsedMs": 8008.5,
+        "p95ms": 41.7,
+        "drawCalls": 738,
+        "triangles": 1122664,
+        "engineSampleRange": [
+          28,
+          40
+        ]
+      }
+    },
+    {
+      "name": "rocket_outside",
+      "clevelandTime": "2026-12-06T17:10",
+      "shots": {
+        "rocket-arrival": "e0df333b0bcd52a9cbdb90fbc6e65db587ad5cba13ae18b1743198e1a1089857"
+      },
+      "fps1": {
+        "fps": 126.17,
+        "renderedFps": 126.15,
+        "frames": 1010,
+        "elapsedMs": 8005.200000000001,
+        "p95ms": 9.8,
+        "drawCalls": 468,
+        "triangles": 921634,
+        "engineSampleRange": [
+          124,
+          129
+        ]
+      },
+      "fps4": {
+        "fps": 44.59,
+        "renderedFps": 44.51,
+        "frames": 357,
+        "elapsedMs": 8006.699999999997,
+        "p95ms": 30.4,
+        "drawCalls": 452,
+        "triangles": 833964,
+        "engineSampleRange": [
+          38,
+          47
+        ]
+      }
+    },
+    {
+      "name": "browns_inside",
+      "clevelandTime": "2026-12-06T13:00",
+      "shots": {
+        "browns-gate-refused": "da96d262e513260d21fdb4812f8af9e8fdb6d553c97c57bc76a6be64e4434589",
+        "browns-ticket-window": "747052c10a968554c8bc7e4640247669dbee6db62039599381e215814fffb7f0",
+        "browns-ticket-issued": "a7794126054093e3d4d063baa2c9bed06038269475d12ab9824b3d7e8817f4a4",
+        "browns-concourse": "421b5237f47cc9f1d7d03280c6176b2eb80a17d951c61b0a7a5985b9e28cf149",
+        "browns-concession-receipt": "026eaa379f3683d466ca395dc86da2038901826a9314d2c41197fa9ef9a44569",
+        "browns-bowl": "ad78fda08b7430a7d26b6bc59113d65c41812902cc775f83a5969345dc89846a"
+      },
+      "fps1": {
+        "fps": 122.38,
+        "renderedFps": 122.32,
+        "frames": 979,
+        "elapsedMs": 8000,
+        "p95ms": 9.7,
+        "drawCalls": 69,
+        "triangles": 197556,
+        "engineSampleRange": [
+          121,
+          124
+        ]
+      },
+      "fps4": {
+        "fps": 59.28,
+        "renderedFps": 59.62,
+        "frames": 475,
+        "elapsedMs": 8013.300000000003,
+        "p95ms": 25.2,
+        "drawCalls": 69,
+        "triangles": 197556,
+        "engineSampleRange": [
+          57,
+          76
+        ]
+      }
+    },
+    {
+      "name": "guardians_inside",
+      "clevelandTime": "2026-10-18T17:10",
+      "shots": {
+        "guardians-gate-refused": "5231390376af05185b5f9a0b72d2faded6c14feffa57a181bcea71cecf416351",
+        "guardians-ticket-window": "f93fbae08258fd99b93d4e9987f55b83ecf9629098e8dfdd9bac1c013728dadd",
+        "guardians-ticket-issued": "0b19e9acb78898d0d43088ac7d617e1581552d1f0e4d07e76a2f2c4122134708",
+        "guardians-concourse": "fcead4beafe6113f50b29850eefab802cd54a32dd30bf4413b21fe50653d4de1",
+        "guardians-concession-receipt": "d4ece44f05adf5ab1f30dea1e944bf1c5469e15cb657a9ecd71019235b7172a4",
+        "guardians-bowl": "4dda5d011a5eec619361f8574993fdc35a5c5d63b74bfe8c1c4c9b2f6b16b96e"
+      },
+      "fps1": {
+        "fps": 122.01,
+        "renderedFps": 122.01,
+        "frames": 977,
+        "elapsedMs": 8007.5,
+        "p95ms": 9.9,
+        "drawCalls": 68,
+        "triangles": 195136,
+        "engineSampleRange": [
+          121,
+          125
+        ]
+      },
+      "fps4": {
+        "fps": 61.26,
+        "renderedFps": 61.14,
+        "frames": 491,
+        "elapsedMs": 8014.799999999996,
+        "p95ms": 24.8,
+        "drawCalls": 68,
+        "triangles": 195136,
+        "engineSampleRange": [
+          58,
+          64
+        ]
+      }
+    },
+    {
+      "name": "rocket_inside",
+      "clevelandTime": "2026-12-06T18:02",
+      "shots": {
+        "rocket-gate-refused": "f52820911e4fd3ce9e7204e7667d36ac90c10c8704facac5baee030023f347e5",
+        "rocket-ticket-window": "673b815b9207999c7f0bd485bc07d10acbde308de0645c6f04cbd06940c88b65",
+        "rocket-ticket-issued": "736f1f6c349911136cc2192164c0f48112a0fcdd3f67b5d9e8496997a9a4f7b1",
+        "rocket-concourse": "0a25945dde449de5bac8217aab79756db4bea8a6148af1efcd114b2d921408cb",
+        "rocket-concession-receipt": "dba89b05b65f4b0d0844c755a29681c57b831f61320e707b27ed099ca04cde4a",
+        "rocket-bowl": "e27d3d59ed41d18db7c91d82fc2e70b926d11778ef2a56f20fb79304d3aed96f"
+      },
+      "fps1": {
+        "fps": 120.38,
+        "renderedFps": 120.37,
+        "frames": 963,
+        "elapsedMs": 8000,
+        "p95ms": 9.6,
+        "drawCalls": 59,
+        "triangles": 141946,
+        "engineSampleRange": [
+          120,
+          122
+        ]
+      },
+      "fps4": {
+        "fps": 63.34,
+        "renderedFps": 63.33,
+        "frames": 507,
+        "elapsedMs": 8003.9000000000015,
+        "p95ms": 24,
+        "drawCalls": 59,
+        "triangles": 141946,
+        "engineSampleRange": [
+          61,
+          67
+        ]
+      }
+    },
+    {
+      "name": "monsters_inside",
+      "clevelandTime": "2026-12-02T19:02",
+      "shots": {
+        "monsters-gate-refused": "c0bac098c17cca63196e3fa6ef8181986650fdf60e89806466fc1792a296f169",
+        "monsters-ticket-window": "70b8dbf27fe1340be51f7d6c161cde3b3794631d5ccaf20a724b95ae01a2fc65",
+        "monsters-ticket-issued": "34a339013cc6cedea51dc7cea32bb0e5b25bdc326a7c146c8a86217d562d1fb0",
+        "monsters-concourse": "cab258c99c799acb487244174ad81c92bfbd27b4d114d454b44e6e0a87086b20",
+        "monsters-concession-receipt": "38dbc2c802ed3c04010ca4fd6542820ab8664ca658fc08753d647b71464f407c",
+        "monsters-bowl": "f57f053182d2afd005ad1789feb7000cfe87b8a39758333f710ddfe38a6ca63c"
+      },
+      "fps1": {
+        "fps": 120.66,
+        "renderedFps": 120.67,
+        "frames": 966,
+        "elapsedMs": 8006.000000000004,
+        "p95ms": 9.8,
+        "drawCalls": 57,
+        "triangles": 118768,
+        "engineSampleRange": [
+          120,
+          122
+        ]
+      },
+      "fps4": {
+        "fps": 66.24,
+        "renderedFps": 65.89,
+        "frames": 530,
+        "elapsedMs": 8000.800000000003,
+        "p95ms": 24.8,
+        "drawCalls": 57,
+        "triangles": 118768,
+        "engineSampleRange": [
+          63,
+          71
+        ]
+      }
+    },
+    {
+      "name": "browns_tailgate",
+      "clevelandTime": "2026-12-06T11:25",
+      "shots": {
+        "muni-lot-tailgate": "d94315b8edbc269d5ff8773d76d18f2f33847af18f6084b071c9569eb12a1d98"
+      }
+    },
+    {
+      "name": "rockhall",
+      "clevelandTime": "2026-12-05T11:30",
+      "shots": {
+        "rockhall-atrium": "27ab57144e899cd79f5c5efdc9740dc44cc859d96d3322db98764189a09342cf",
+        "rockhall-gallery": "64116a9086a221621c44940d67f642c24de24054dd6a7e32fabe8b7f4ca63571"
+      }
+    },
+    {
+      "name": "bank",
+      "clevelandTime": "2026-12-04T12:10",
+      "shots": {
+        "bank-lobby": "27117e620b1b118b9f2c5231e9d518649396db6ff2fe4302e8a027066a65350e"
+      }
+    },
+    {
+      "name": "restaurant",
+      "clevelandTime": "2026-12-04T12:25",
+      "shots": {
+        "east-fourth-lunch": "16e83d75463984223b5d2e6b9c82f4fa298010cb069daf6e1186c864c77213a1"
+      }
+    },
+    {
+      "name": "square",
+      "clevelandTime": "2026-12-05T17:15",
+      "shots": {
+        "public-square-evening": "4321345fc35020706db2309659bfb4aaaf96773a3ecf119a87f6783e07e8910b"
+      }
+    },
+    {
+      "name": "guardians_presale",
+      "clevelandTime": "2026-12-05T13:15",
+      "shots": {
+        "guardians-april-presale": "17e0ad18f58fb215908890b4d877b6ee19f3d040fd6a504ddca7813db1300d49",
+        "guardians-quiet-december": "db81c9777d88e714e52d2d9faf21d0c13aad0036ac549b36891d800355fcfd9c"
+      }
+    }
+  ],
+  "simulators": [
+    {
+      "deviceModel": "iPhone 17 Pro",
+      "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+      "query": "at=-1928%2C-327&yaw=1.1&time=2026-12-06T12%3A35&server=off&notitle=&life-inspect=",
+      "viewport": [
+        874,
+        292
+      ],
+      "frames": {
+        "count": 117,
+        "fps": 14.563106796116505,
+        "p95ms": 74
+      },
+      "drawCalls": 205,
+      "touchPoints": 5,
+      "venue": "browns",
+      "screenshotSha256": "db2c6f97738b0cc3087c9ff1aa5e5a8e9fbd7fbdb7bf16778300dfcf63b4cb76"
+    },
+    {
+      "deviceModel": "iPad (A16)",
+      "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+      "query": "at=-1181%2C614&yaw=-2.05&time=2026-12-06T17%3A15&server=off&notitle=&life-inspect=",
+      "viewport": [
+        1180,
+        688
+      ],
+      "frames": {
+        "count": 89,
+        "fps": 11.054527387902123,
+        "p95ms": 132
+      },
+      "drawCalls": 281,
+      "touchPoints": 5,
+      "venue": "rocket",
+      "screenshotSha256": "25c5ace7a9e69ec4bd4de959f2c5bfdd8ae58152a02b003d04f11bc8727f1b27"
+    }
+  ]
+}
