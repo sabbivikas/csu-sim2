@@ -60,15 +60,8 @@ func _run() -> void:
 	if onboarding:
 		onboarding._shown_find = false
 		onboarding._step = ""
-	# 1. New player: origin, then "find housing first".
+	# 1. New player: "find housing first" (no domestic/international question since 4 Dec 2026).
 	_note("no lease yet: has_lease() false", not housing.has_lease())
-	await _until(func(): return onboarding._panel.visible and onboarding._step == "origin", 20.0)
-	_note("onboarding asks domestic or international", onboarding._panel.visible and onboarding._step == "origin")
-	if _shots:
-		await _snap("00_origin")
-	onboarding._origin("international")
-	await _until(func(): return str(econ.me().get("origin", "")) == "international", 5.0)
-	_note("origin set to international (F-1)", str(econ.me().get("origin", "")) == "international")
 	await _until(func(): return onboarding._panel.visible and onboarding._step == "find", 20.0)
 	_note("onboarding says find housing first", onboarding._step == "find" and onboarding._chip.visible)
 	if _shots:
@@ -157,7 +150,7 @@ func _run() -> void:
 		await _snap("09_evicted")
 	housing.close()
 	# 7. The Lofts: a 2-bedroom on floor 5 with a key through lofts.gd's corridor door 502.
-	econ._world.players[econ._pid].money = 200000
+	econ._world.players[econ._pid].money = 500000
 	econ._world.players[econ._pid].housing.status = "none"
 	econ._run_local("housing.sign", {"building": "lofts", "type": "2br", "unit": "lofts:2br:502"})
 	_note("signed 1900 Euclid Lofts 502 (Apartment 301 stays unrentable)", str(econ.me().get("lease", "")) == "lofts:2br:502")

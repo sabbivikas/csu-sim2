@@ -59,7 +59,8 @@ function index(ex) {
 }
 export const levelIndex = (num) => (num < 300 ? 0 : num < 500 ? 1 : num < 700 ? 2 : 3);
 
-export function makeExam(ex, code, exam, sem) {
+// salt: the server-only secret (env.EXAM_SECRET via data.exam_secret) mixed into the seed; '' gives the public paper.
+export function makeExam(ex, code, exam, sem, salt = '') {
   const bank = ex.bank || {}, courses = ex.courses || {}, c = courses.c || {};
   if (!c[code] || !(exam in WEEK)) return {};
   const I = index(ex);
@@ -71,7 +72,7 @@ export function makeExam(ex, code, exam, sem) {
   const cand = [['T', 0], ['S', 0], ['L', 0]];
   for (let i = 0; i < facts.length; i++) { cand.push(['F', i]); cand.push(['D', i]); }
   for (let i = 0; i < gen.length; i++) cand.push(['G', i]);
-  const r = rng(`${code}|${exam}|${sem}`);
+  const r = rng(`${code}|${exam}|${sem}` + (salt !== '' ? `|${salt}` : ''));
   shuffle(r, cand);
   const n = Math.trunc(bank.n[kindOf(exam)]);
   const qs = [], key = [];
@@ -168,13 +169,13 @@ function at(unix, cfg) {
 }
 
 const DEFAULTS = () => ({ level: '', subject: '', need: 0, min10: 0, sem: 0, items: [], rec: {}, done: {}, open: {},
-  hist: [], credits: 0, att_cr: 0, qp10: 0, standing: 'good', susp_until: 0, walked: 0, degrees: [], last: {} });
+  hist: [], credits: 0, att_cr: 0, qp10: 0, standing: 'good', susp_until: 0, walked: 0, degrees: [], last: {}, aid_m: 0 });
 const kindOfVal = (v) => (Array.isArray(v) ? 'a' : isObj(v) ? 'o' : typeof v);
 function sch_(p) {
   const s = isObj(p.school) ? p.school : {};
   const d = DEFAULTS();
   for (const k of Object.keys(d)) if (!(k in s) || kindOfVal(s[k]) !== kindOfVal(d[k])) s[k] = d[k];
-  for (const k of ['need', 'min10', 'sem', 'credits', 'att_cr', 'qp10', 'susp_until', 'walked']) s[k] = Math.trunc(s[k]);
+  for (const k of ['need', 'min10', 'sem', 'credits', 'att_cr', 'qp10', 'susp_until', 'walked', 'aid_m']) s[k] = Math.trunc(s[k]);
   return s;
 }
 const recNew = () => ({ on: 0, late: 0, miss: 0, hwDue: 0, hwDone: 0, hwMiss: 0, ex: {} });
@@ -242,12 +243,39 @@ const passedBefore = (sch, code) => sch.hist.some((h) => Array.isArray(h) && h.l
 const withdrawnIn = (sch, code, sem) => sch.hist.some((h) => Array.isArray(h) && h.length >= 4 && num(h[0]) === sem && String(h[1]) === code && String(h[3]) === 'W');
 const degreeName = (level) => ({ undergrad: "Bachelor's degree", masters: "Master's degree", phd: 'PhD' })[level] ?? level;
 
-function tick(p, sch, c, ev, pid) {
+function tick(p, sch, c, now, data, ev, pid) {
   if (sch.sem > 0 && sch.sem < c.semester) finalize(sch, ev, pid);
   if (sch.standing === 'suspended' && c.semester >= sch.susp_until) {
     sch.standing = 'probation';
     ev.push({ to: pid, kind: 'school', text: 'Your suspension is over: you may enroll again, on academic notice.' });
   }
+  aid(p, sch, c, now, data, ev, pid);
+}
+
+// CSU financial aid (owner's game rule, 4 Dec 2026; approximate, not a real CSU figure): data.college.aid_cents_month
+// paid once for each college month of a semester (weeks_per_month weeks from the semester's start; the last month is
+// shorter) while the student is enrolled that semester in good standing (not on academic notice). sch.aid_m is the
+// last month paid, semester * 100 + month (0 based). Paid by school.tick and on enrolment; a tick that comes late
+// pays the months it missed, but never months of this semester from before the first payment.
+function aid(p, sch, c, now, data, ev, pid) {
+  const cfg = data.college || {};
+  const cents = Math.trunc(Number(cfg.aid_cents_month ?? 0));
+  if (!(cents > 0) || sch.sem !== c.semester || sch.items.length === 0 || sch.standing !== 'good') return;
+  const m = Math.floor((c.week - 1) / Math.max(1, Math.trunc(Number(cfg.weeks_per_month ?? 4))));
+  let from = Math.floor(sch.aid_m / 100) === c.semester ? sch.aid_m % 100 + 1 : m;
+  for (; from <= m; from++) {
+    p.money = Math.trunc(Number(p.money ?? 0)) + cents;
+    if (!Array.isArray(p.ledger)) p.ledger = [];
+    p.ledger.push([now, cents, 'CSU financial aid']);
+    while (p.ledger.length > LEDGER_MAX) p.ledger.shift();
+    ev.push({ to: pid, kind: 'school', text: `CSU financial aid: ${usd(cents)} for month ${from + 1} of semester ${c.semester}.` });
+    sch.aid_m = c.semester * 100 + from;
+  }
+}
+const LEDGER_MAX = 50;
+function usd(c) {
+  const d = String(Math.floor(c / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return `$${d}.${String(c % 100).padStart(2, '0')}`;
 }
 
 function finalize(sch, ev, pid) {
@@ -304,7 +332,18 @@ function finalize(sch, ev, pid) {
   }
 }
 
-function enroll(p, sch, c, params, data, ev, pid) {
+// Meetings of a timetable item held so far this semester (ended before the college time c).
+export function heldSoFar(it, c) {
+  let n = 0;
+  for (const d of days_(it)) {
+    const cd = (d + 6) % 7;                      // timetable days 0 Sun .. 6 Sat; college dow 0 Mon
+    n += c.week - 1;
+    if (cd < c.dow || (cd === c.dow && c.hour >= Number(it.end))) n += 1;
+  }
+  return n;
+}
+
+function enroll(p, sch, c, params, now, data, ev, pid) {
   if (String(p.lease ?? '') === '') return 'find housing first';
   const cur = c.semester;
   if (sch.sem > 0 && sch.sem < cur) finalize(sch, ev, pid);
@@ -361,11 +400,20 @@ function enroll(p, sch, c, params, data, ev, pid) {
   const rec = {};
   for (const it of items) rec[it.code] = isObj(sch.rec[it.code]) ? sch.rec[it.code] : recNew();
   if (fresh && isObj(params.legacy)) {
+    // csu.school.v2 counts, once, clamped to 45 and to the meetings held so far this semester (attendance) and the
+    // meetings attended (homework): the server cannot check them (review 4 Dec 2026, finding 8).
     for (const code of Object.keys(params.legacy)) {
       if (rec[code] && isObj(params.legacy[code])) {
         const L = params.legacy[code], r = rec[code];
-        for (const f of ['on', 'late', 'miss', 'hwDone', 'hwMiss']) r[f] = Math.min(45, Math.max(0, num(L[f] ?? 0)));
-        r.hwDue = Math.min(1, Math.max(0, num(L.hwDue ?? 0)));
+        const held = heldSoFar(items.find((x) => x.code === code), c);
+        const cl = (v, m) => Math.min(45, Math.max(0, num(v ?? 0)), Math.max(0, m));
+        r.on = cl(L.on, held);
+        r.late = cl(L.late, held - r.on);
+        r.miss = cl(L.miss, held - r.on - r.late);
+        const att = r.on + r.late;
+        r.hwDone = cl(L.hwDone, att);
+        r.hwMiss = cl(L.hwMiss, att - r.hwDone);
+        r.hwDue = Math.min(1, Math.max(0, num(L.hwDue ?? 0)), Math.max(0, att - r.hwDone - r.hwMiss));
       }
     }
   }
@@ -377,6 +425,7 @@ function enroll(p, sch, c, params, data, ev, pid) {
   sch.items = items;
   sch.rec = rec;
   if (!isObj(sch.open) || !(String(sch.open.code ?? '') in rec)) sch.open = {};
+  aid(p, sch, c, now, data, ev, pid);
   return '';
 }
 
@@ -416,7 +465,11 @@ function homework(sch, c, params) {
   return 'no homework due';
 }
 
-function exam_(sch, c, params, now, data, ev, pid) {
+// school.paper (paper true): opens the exam and puts the paper, without the key, in school.open.paper; online the seed
+// has the relay's secret mixed in (data.exam_secret), so the key cannot be computed from public data (review 4 Dec 2026,
+// finding 7). school.exam without answers still opens an unsalted exam for clients of the previous release (remove
+// in the next release); school.exam with answers hands in and is scored with the seed it was opened with.
+function exam_(sch, c, params, now, data, ev, pid, paper) {
   if (sch.sem !== c.semester) return 'not enrolled this semester';
   const code = String(params.code ?? ''), exam = String(params.exam ?? '');
   const it = item_(sch, code);
@@ -427,6 +480,13 @@ function exam_(sch, c, params, now, data, ev, pid) {
   if (exam in r.ex) return 'already taken';
   const op = sch.open;
   const same = isObj(op) && String(op.code ?? '') === code && String(op.exam ?? '') === exam && num(op.sem ?? 0) === sch.sem;
+  const salt = String(data.exam_secret ?? '');
+  if (paper) {
+    const p = makeExam(data.exams || {}, code, exam, sch.sem, salt);
+    if (!p.key) return 'no exam data';
+    sch.open = { code, exam, sem: sch.sem, at: same ? num(op.at ?? now) : now, salted: 1, paper: { title: p.title, q: p.q } };
+    return '';
+  }
   const answers = params.answers;
   if (answers === undefined || answers === null) {
     if (!same) sch.open = { code, exam, sem: sch.sem, at: now };
@@ -434,7 +494,7 @@ function exam_(sch, c, params, now, data, ev, pid) {
   }
   if (!Array.isArray(answers)) return 'bad answers';
   if (!same) return 'open the exam first';
-  const e = makeExam(data.exams || {}, code, exam, sch.sem);
+  const e = makeExam(data.exams || {}, code, exam, sch.sem, num(op.salted ?? 0) === 1 ? salt : '');
   if (!e.key) return 'no exam data';
   let pct = 0;
   const late = now - num(op.at ?? 0) > LIMIT_S[kindOf(exam)];
@@ -470,11 +530,12 @@ export function apply(world0, pid, action, params, now, data) {
   params = params || {};
   let err = '';
   switch (action) {
-    case 'school.tick': tick(p, sch, c, ev, pid); break;
-    case 'school.enroll': err = enroll(p, sch, c, params, data, ev, pid); break;
+    case 'school.tick': tick(p, sch, c, now, data, ev, pid); break;
+    case 'school.enroll': err = enroll(p, sch, c, params, now, data, ev, pid); break;
     case 'school.attend': err = attend(sch, c, params); break;
     case 'school.homework': err = homework(sch, c, params); break;
-    case 'school.exam': err = exam_(sch, c, params, now, data, ev, pid); break;
+    case 'school.exam': err = exam_(sch, c, params, now, data, ev, pid, false); break;
+    case 'school.paper': err = exam_(sch, c, params, now, data, ev, pid, true); break;
     case 'school.graduate': err = graduate(p, sch, c, ev, pid); break;
     default: err = 'unknown action';
   }

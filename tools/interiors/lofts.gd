@@ -343,11 +343,11 @@ func _corridor(k: int) -> void:
 	while u > west:
 		B(u - 0.15, u + 0.15, yc - 0.03, yc, 12.85, 13.15, 0xfff0cf, false, 1.0, 1.6)
 		u -= 6.0
-	K.exit_sign(at(-4.6, y0, 12.0, 0, 1), {"y": 2.35})
+	K.exit_sign(at(-4.6, y0, 11.8, 0, 1), {"y": 2.35})          # on the stair's wall (v 11.8)
 	var ex := at(-5.2, y0, 14.1, 0, -1)
 	K.box(ex, Vector3(-0.22, 1.0, 0.0), Vector3(0.22, 1.7, 0.12), 0xb02a24)
 	K.box(ex, Vector3(-0.17, 1.06, 0.12), Vector3(0.17, 1.62, 0.125), 0x9fb4c0)
-	var ch := at(-6.0, y0, 11.9, 0, 1)
+	var ch := at(-6.0, y0, 11.8, 0, 1)
 	K.box(ch, Vector3(-0.3, 0.9, 0.0), Vector3(0.3, 1.35, 0.03), 0x9ea3a6)
 	K.box(ch, Vector3(-0.22, 1.25, 0.03), Vector3(0.22, 1.28, 0.06), 0x6e7376)
 	label(ch, Vector3(0, 1.48, 0.005), "TRASH CHUTE", 0.045, Color(0.25, 0.25, 0.25))
@@ -369,10 +369,12 @@ func _apt_door(u: float, v: float, k: int, side: int, num: String, shut: bool) -
 	if shut:
 		K.door(t, {"w": 1.0, "h": 2.15, "leaf": DARKW, "vision": false, "frame": 0x3a2a1e})
 	else:
-		# 301: frame only; the leaf is a node that swings (scripts/features/home.gd).
+		# 301: frame only; the leaf is a node that swings (scripts/features/home.gd). It wraps the opening.
+		K.note = " [door frame]"
 		K.box(t, Vector3(-0.55, 0.0, -0.075), Vector3(-0.5, 2.15, 0.075), 0x3a2a1e)
 		K.box(t, Vector3(0.5, 0.0, -0.075), Vector3(0.55, 2.2, 0.075), 0x3a2a1e)
 		K.box(t, Vector3(-0.55, 2.15, -0.075), Vector3(0.55, 2.2, 0.075), 0x3a2a1e)
+		K.note = ""
 	# Number plate (old game: a dark plate with cream numbers at 1.72 m), on the latch side.
 	K.box(t, Vector3(-0.17, 1.64, 0.0), Vector3(0.17, 1.8, 0.012), 0x3a2a1e)
 	label(t, Vector3(0, 1.72, 0.013), num, 0.08, Color(0.95, 0.91, 0.81))
@@ -403,7 +405,8 @@ func _stair() -> void:
 		var y0 := k * H
 		floor_(ST.u0, ST.u1, ST.v0, ST.door, y0 + 0.01, "plain", 0xe4e0d6)
 		B(ST.u0, ST.u1, y0 - 0.25, y0, ST.v0, ST.door, 0xf1efe8)
-		B(ST.u0, ST.u1, y0 + 2.6, y0 + 2.63, 5.5, 6.1, 0xfff0cf, false, 1.0, 1.6)
+		var ly := minf(y0 + H - 0.25, top - 0.3)        # under the landing above (the top: its ceiling)
+		B(ST.u0, ST.u1, ly - 0.03, ly, 5.5, 6.1, 0xfff0cf, false, 1.0, 1.6)
 		if k == 0:      # no way down from the ground floor: a rail across the west lane
 			B(ST.u0, ST.mid, 0.0, 1.0, ST.door - 0.04, ST.door + 0.04, DARKW, true)
 		if k == FLOORS - 1:
@@ -413,6 +416,7 @@ func _stair() -> void:
 		floor_(ST.u0, ST.u1, ST.far, ST.v1, yh, "plain", 0xe4e0d6)
 		B(ST.u0, ST.u1, yh - 0.25, yh, ST.far, ST.v1, 0xf1efe8)
 		var rise := H / 24.0
+		K.tread = true
 		for i in 12:
 			var a: float = ST.door + i * run / 12.0
 			var col := MARBLE_W if i % 2 else 0xdedad0
@@ -421,12 +425,16 @@ func _stair() -> void:
 			var b: float = ST.far - (i + 1) * run / 12.0
 			B(ST.u0, ST.mid - 0.05, yh + i * rise - 0.15, yh + (i + 1) * rise, b, b + run / 12.0, col)
 			B(ST.u0, ST.mid - 0.05, yh + (i + 1) * rise - 0.012, yh + (i + 1) * rise + 0.002, b + run / 12.0 - 0.03, b + run / 12.0, 0x55524c)
-		# Ramps you walk on (collision only), under the steps' noses.
-		_ramp(ST.mid + 0.05, ST.u1, ST.door, y0, ST.far, yh)
-		_ramp(ST.u0, ST.mid - 0.05, ST.far, yh, ST.door, y0 + H)
+		K.tread = false
+		# Ramps you walk on (collision only), through the steps' noses (a tread before the first nose at the floor, the
+		# last nose at the landing's height), then level over the top tread to the landing.
+		var t1 := run / 12.0
+		_ramp(ST.mid + 0.05, ST.u1, ST.door - t1, y0, ST.far - t1, yh)
+		_ramp(ST.mid + 0.05, ST.u1, ST.far - t1, yh, ST.far, yh)
+		_ramp(ST.u0, ST.mid - 0.05, ST.far + t1, yh, ST.door + t1, y0 + H)
+		_ramp(ST.u0, ST.mid - 0.05, ST.door + t1, y0 + H, ST.door, y0 + H)
 		# The wall between the flights, topped as a dark rail (old game).
 		WL("v", ST.mid, ST.door + 0.3, ST.far, y0, y0 + H, CREAM)
-		B(ST.mid - 0.05, ST.mid + 0.05, y0 + H, y0 + H + 0.06, ST.door + 0.3, ST.far, DARKW)
 	ceil_(ST.u0, ST.u1, ST.v0, ST.v1, top - 0.3)
 	zone(ST.u0, ST.u1, ST.v0, ST.v1, -0.5, top, "1900 Euclid Lofts stair, floors 1 to 8. White treads and a dark rail as the lobby photo shows its stair (ForRent, viewed 3 Dec 2026): approximate; the switchback stairwell, its place and size: no reference (the old game's plan).")
 
@@ -436,7 +444,7 @@ func _ramp(u0: float, u1: float, va: float, ya: float, vb: float, yb: float) -> 
 	var b := W3(u1, ya, va)
 	var c := W3(u1, yb, vb)
 	var d := W3(u0, yb, vb)
-	K.faces.append_array(PackedVector3Array([a, b, c, a, c, d]))
+	K.ramp(a, b, c, d)          # the invisible stair ramp (Kit.RAMP_LAYER)
 
 
 # --- the elevator --------------------------------------------------------------------------------------------------
@@ -621,7 +629,8 @@ func _apartment() -> void:
 		B(-27.3, -26.2, y0, y0 + 0.82, v1 - 0.55, v1 - 0.05, MAPLE, true)
 		B(-27.32, -26.18, y0 + 0.82, y0 + 0.85, v1 - 0.57, v1 - 0.03, COUNTER)
 		B(-27.0, -26.5, y0 + 0.85, y0 + 0.88, v1 - 0.45, v1 - 0.15, 0xf7f7f4)
-		B(-27.2, -26.3, y0 + 1.1, y0 + 1.8, v1 - 0.06, v1 - 0.04, 0xb9cfd6)
+		var vw: float = 10.2 if v1 < 11.0 else 11.9      # the wall behind the vanity: the mirror on it
+		B(-27.2, -26.3, y0 + 1.1, y0 + 1.8, vw - 0.012, vw - 0.002, 0xb9cfd6)
 		B(-29.3, -29.25, y0 + 1.2, y0 + 1.25, v0 + 0.05, v1 - 0.05, BRASS)
 		B(-29.3, -29.27, y0 + 0.5, y0 + 1.22, v0 + 0.3, v0 + 0.9, 0x0f6b4c)
 		B(-28.2, -27.6, yc - 0.03, yc, (v0 + v1) / 2 - 0.15, (v0 + v1) / 2 + 0.15, 0xfff0cf, false, 1.0, 1.5)
@@ -644,11 +653,11 @@ func _apartment() -> void:
 	B(-21.0, -20.2, y0, y0 + 0.42, 2.3, 3.1, 0x85705a, true)
 	B(-21.0, -20.2, y0 + 0.42, y0 + 0.9, 2.3, 2.5, 0x7a6652)
 	B(-21.25, -20.65, y0, y0 + 0.14, 6.95, 7.55, 0x9a5b4a)
-	B(-17.62, -17.47, y0 + 0.92, y0 + 1.88, tvv - 0.85, tvv + 0.85, 0x111214)       # TV frame
+	B(-17.56, -17.41, y0 + 0.92, y0 + 1.88, tvv - 0.85, tvv + 0.85, 0x111214)       # TV frame, on the east wall
 	B(-17.95, -17.45, y0, y0 + 0.5, tvv - 1.0, tvv + 1.0, DARKW, true)               # its stand
 	B(-17.9, -17.6, y0 + 0.5, y0 + 0.58, tvv - 0.5, tvv - 0.2, 0x1a1b1e)             # a games console
 	# Corner gas fireplace (P3): set across the north-east corner, tiled surround with wood trim, a ledge above.
-	var fp := Transform3D(F.basis * Basis(Vector3.UP, deg_to_rad(-135.0)), W3(-18.15, y0, 1.1))
+	var fp := Transform3D(F.basis * Basis(Vector3.UP, deg_to_rad(-135.0)), W3(-18.25, y0, 1.2))
 	K.box(fp, Vector3(-0.75, 0.0, -0.35), Vector3(0.75, 1.32, 0.0), GREY_WALL, 1.0, 0.0, true)
 	K.box(fp, Vector3(-0.62, 0.0, 0.0), Vector3(0.62, 1.12, 0.02), 0x9a8a78, Kit.FINISH.vct)
 	K.box(fp, Vector3(-0.65, 1.12, 0.0), Vector3(0.65, 1.16, 0.03), 0xc9a978)
@@ -783,6 +792,8 @@ func _bunk(u0: float, v0: float, head_low: bool) -> Array:
 	B(u0, u0 + 2.0, Y3 + 1.75, Y3 + 1.8, v0 + 0.94, v0 + 0.98, DARKW)
 	var lx := u0 + 1.5 if head_low else u0 + 0.4
 	var side := v0 - 0.05 if (v0 > 2.0 and v0 < 4.0) else v0 + 0.98
+	for e in [lx, lx + 0.37]:
+		B(e, e + 0.03, Y3, Y3 + 1.75, side, side + 0.05, DARKW)      # ladder rails
 	for i in 4:
 		B(lx, lx + 0.4, Y3 + 0.4 + i * 0.32, Y3 + 0.44 + i * 0.32, side, side + 0.05, DARKW)
 	K._box_faces(F, Vector3(u0, Y3, v0), Vector3(u0 + 2.0, Y3 + 1.95, v0 + 0.98))

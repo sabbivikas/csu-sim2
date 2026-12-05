@@ -25,7 +25,7 @@ export function apply(world, pid, action, params, now, data) {
     case 'jobs.apply': err = applyJob(p, pid, params, now, J, t, ev); break;
     case 'jobs.shift_start': err = shiftStart(p, pid, params, now, J, t, ev); break;
     case 'jobs.shift_end': err = shiftEnd(p, pid, params, now, J, t, ev); break;
-    case 'jobs.quit': err = quit(p, pid, params, now, ev); break;
+    case 'jobs.quit': err = quit(p, pid, params, now, t, ev); break;
     case 'jobs.set_food': {
       const plan = String(params.plan ?? '');
       if (!has((J.costs || {}).food_plans || {}, plan)) err = 'no such food plan';
@@ -97,7 +97,7 @@ function heldSlots(job, ids) {
 function ensure(p) {
   if (!isDict(p.jobs)) p.jobs = {};
   const j = p.jobs;
-  for (const k of ['list', 'shift', 'costs', 'last']) if (!isDict(j[k])) j[k] = {};
+  for (const k of ['list', 'shift', 'costs', 'last', 'left']) if (!isDict(j[k])) j[k] = {};
   if (!Array.isArray(j.history)) j.history = [];
   if (!has(j, 'food_plan')) j.food_plan = 'groceries';
   for (const k of ['owed', 'earned']) j[k] = int(j[k] ?? 0);
@@ -131,21 +131,20 @@ function credit(p, now, cents, reason) {
   if (take > 0) ledger(p, now, -take, 'owed bills paid from wages');
 }
 
-function weekHours(p, J, t, wk, campusOnly) {
+// Hours worked in college week wk, in jobs held and jobs left this semester (so quitting does not reset the weekly
+// limit); before: only shifts that began before that time (-1: all).
+function weekHours(p, J, t, wk, before = -1) {
   let h = 0;
-  for (const id of Object.keys(p.jobs.list)) {
-    const job = findJob(J, String(id));
-    if (campusOnly && !job.campus) continue;
-    for (const w of p.jobs.list[id].worked || []) if (wkOf(t, Number(w[0])) === wk) h += int(w[1]);
+  for (const src of [p.jobs.list, p.jobs.left]) for (const id of Object.keys(src)) {
+    for (const w of src[id].worked || []) if (wkOf(t, Number(w[0])) === wk && (before < 0 || int(w[0]) < before)) h += int(w[1]);
   }
   return h;
 }
 
-function schedHours(p, J, campusOnly) {
+function schedHours(p, J) {
   let h = 0;
   for (const id of Object.keys(p.jobs.list)) {
     const job = findJob(J, String(id));
-    if (campusOnly && !job.campus) continue;
     for (const s of heldSlots(job, p.jobs.list[id].slots || [])) h += int(s.hours);
   }
   return h;
@@ -175,15 +174,12 @@ const slotText = (s) => `${cap(DAYS[int(s.dow)])} ${int(s.start)}:00-${int(s.sta
 function applyJob(p, pid, params, now, J, t, ev) {
   const R = J.rules || {};
   if (String(p.lease ?? '') === '') return 'Find housing first';
-  const origin = String(p.origin ?? '');
-  if (origin !== 'domestic' && origin !== 'international') return 'choose domestic or international first';
   const id = String(params.job ?? '');
   const job = findJob(J, id);
   if (Object.keys(job).length === 0) return 'no such job';
   if (has(p.jobs.list, id)) return 'you already work here';
   const maxJobs = int(R.max_jobs ?? 3);
   if (Object.keys(p.jobs.list).length >= maxJobs) return `you already have ${maxJobs} jobs`;
-  if (origin === 'international' && !job.f1) return 'F-1 students can only work on campus';
   for (const h of p.jobs.history)
     if (String(h[1]) === id && String(h[2]) === 'fired' && semOf(t, Number(h[0])) === semOf(t, now)) return 'fired from this job this semester';
   const req = job.req || {};
@@ -191,7 +187,7 @@ function applyJob(p, pid, params, now, J, t, ev) {
   if (has(req, 'semesters') && semsDone(school) < int(req.semesters)) return `needs ${int(req.semesters)} completed semester(s)`;
   if (has(req, 'gpa') && !gpaAtLeast(school, Number(req.gpa))) return `needs a GPA of at least ${Number(req.gpa).toFixed(1)}`;
   const want = Array.isArray(params.slots) ? params.slots : [];
-  if (want.length === 0) return 'pick at least one shift';
+  // No shifts picked is fine: drop-in shifts only (nothing to miss). Picked shifts are commitments: missing one is a warning.
   const chosen = [];
   for (const w of want) {
     let found = null;
@@ -208,12 +204,24 @@ function applyJob(p, pid, params, now, J, t, ev) {
   }
   let add = 0;
   for (const c of chosen) add += c.hours;
-  const f1h = int(R.f1_week_hours ?? 20), camph = int(R.campus_week_hours ?? 20), maxh = int(R.max_week_hours ?? 40);
-  if (origin === 'international' && schedHours(p, J, false) + add > f1h) return `F-1 students can work at most ${f1h} hours a week`;
-  if (job.campus && schedHours(p, J, true) + add > camph) return `CSU student jobs: at most ${camph} hours a week in the semester`;
-  if (schedHours(p, J, false) + add > maxh) return `at most ${maxh} hours a week`;
-  p.jobs.list[id] = { id, slots: chosen.map((c) => c.id), hired: now, checked: now, misses: 0, worked: [], shifts: 0, earned: 0 };
-  ev.push({ to: pid, kind: 'jobs', text: `Hired: ${job.role} at ${job.place}. Shifts (college time): ${chosen.map(slotText).join(', ')}` });
+  // One weekly limit for everyone and every job (owner, 4 Dec 2026: no F-1 or campus-job caps in the game).
+  const maxh = int(R.max_week_hours ?? 40);
+  if (schedHours(p, J) + add > maxh) return `at most ${maxh} hours a week`;
+  const rec = { id, slots: chosen.map((c) => c.id), hired: now, checked: now, misses: 0, worked: [], shifts: 0, earned: 0 };
+  // The same job again in the semester you quit it: its warnings and hours come back (review 4 Dec 2026, finding 9).
+  const old = p.jobs.left[id];
+  if (isDict(old) && semOf(t, Number(old.left ?? 0)) === semOf(t, now)) {
+    rec.misses = int(old.misses ?? 0);
+    rec.worked = Array.isArray(old.worked) ? old.worked : [];
+    rec.shifts = int(old.shifts ?? 0);
+    rec.earned = int(old.earned ?? 0);
+  }
+  delete p.jobs.left[id];
+  p.jobs.list[id] = rec;
+  let txt = `Hired: ${job.role} at ${job.place}. Drop in for a shift any time, up to the weekly hour limit.`;
+  if (chosen.length > 0) txt += ` Shifts you committed to (college time): ${chosen.map(slotText).join(', ')}; missing one is a warning.`;
+  if (rec.misses > 0) txt += ` Your ${rec.misses} warning(s) from before still count.`;
+  ev.push({ to: pid, kind: 'jobs', text: txt });
   return '';
 }
 
@@ -234,16 +242,23 @@ function shiftStart(p, pid, params, now, J, t, ev) {
   const job = findJob(J, id);
   const rec = p.jobs.list[id];
   const cur = current(rec, job, now, t, R);
-  if (!cur) return 'not your shift now';
-  const occ = cur.occ;
-  if (worked(rec, occ)) return 'you already worked this shift';
-  const hours = int(cur.slot.hours);
-  const wk = wkOf(t, occ);
-  const f1h = int(R.f1_week_hours ?? 20), camph = int(R.campus_week_hours ?? 20);
-  if (String(p.origin ?? '') === 'international' && weekHours(p, J, t, wk, false) + hours > f1h) return `F-1 students can work at most ${f1h} hours a week`;
-  if (job.campus && weekHours(p, J, t, wk, true) + hours > camph) return `CSU student jobs: at most ${camph} hours a week in the semester`;
-  p.jobs.shift = { job: id, occ, started: now, hours };
-  ev.push({ to: pid, kind: 'jobs', text: `Clocked in at ${job.place}` });
+  const maxh = int(R.max_week_hours ?? 40);
+  if (cur && !worked(rec, cur.occ)) {           // a shift you committed to
+    const occ = cur.occ;
+    const hours = int(cur.slot.hours);
+    if (weekHours(p, J, t, wkOf(t, occ)) + hours > maxh) return `at most ${maxh} hours a week`;
+    p.jobs.shift = { job: id, occ, started: now, hours, drop: 0 };
+    ev.push({ to: pid, kind: 'jobs', text: `Clocked in at ${job.place}` });
+    return '';
+  }
+  if (params.drop_in !== true) return cur ? 'you already worked this shift' : 'not your shift now';
+  // A drop-in shift (review 4 Dec 2026, money balance): any time, drop_in_hours long or what is left of the weekly
+  // limit, whichever is less. It starts now; it never counts as a miss.
+  const all = weekHours(p, J, t, wkOf(t, now));
+  if (all >= maxh) return `at most ${maxh} hours a week`;
+  const hours = Math.min(int(R.drop_in_hours ?? 4), maxh - all);
+  p.jobs.shift = { job: id, occ: now, started: now, hours, drop: 1 };
+  ev.push({ to: pid, kind: 'jobs', text: `Clocked in at ${job.place} for a ${hours}-hour drop-in shift` });
   return '';
 }
 
@@ -295,19 +310,33 @@ function shiftEnd(p, pid, params, now, J, t, ev) {
   return '';
 }
 
-function quit(p, pid, params, now, ev) {
+function quit(p, pid, params, now, t, ev) {
   const id = String(params.job ?? '');
   if (!has(p.jobs.list, id)) return 'you do not work here';
   if (Object.keys(p.jobs.shift).length > 0 && String(p.jobs.shift.job) === id) return 'end your shift first';
-  delete p.jobs.list[id];
+  leave(p, t, now, id);
   history(p, now, id, 'quit');
   ev.push({ to: pid, kind: 'jobs', text: 'You quit.' });
   return '';
 }
 
+// A job record you leave (quit or fired) is kept for the rest of the semester: its hours still count toward the weekly
+// limits and its warnings come back if you apply again (review 4 Dec 2026, finding 9). Older ones are dropped.
+function leave(p, t, now, id) {
+  const rec = p.jobs.list[id];
+  delete p.jobs.list[id];
+  for (const k of Object.keys(p.jobs.left)) if (semOf(t, Number(p.jobs.left[k].left ?? 0)) !== semOf(t, now)) delete p.jobs.left[k];
+  p.jobs.left[id] = { misses: int(rec.misses ?? 0), worked: Array.isArray(rec.worked) ? rec.worked : [], shifts: int(rec.shifts ?? 0), earned: int(rec.earned ?? 0), left: now };
+}
+
 function history(p, now, id, what) {
   p.jobs.history.push([now, id, what]);
   while (p.jobs.history.length > HISTORY_MAX) p.jobs.history.shift();
+}
+
+// A shift you committed to that the weekly limit no longer allowed (the hours were already worked before it): not a miss.
+function full(p, J, t, job, s, occ) {
+  return weekHours(p, J, t, wkOf(t, occ), occ) + int(s.hours) > int((J.rules || {}).max_week_hours ?? 40);
 }
 
 // ---- tick ----
@@ -334,7 +363,7 @@ function tick(p, pid, now, J, t, ev) {
         const occ = occOf(t, wk, s);
         const deadline = occ + Number(R.late_h ?? 1.0) * t.hour_s;
         const onIt = Object.keys(p.jobs.shift).length > 0 && String(p.jobs.shift.job) === String(id) && int(p.jobs.shift.occ) === occ;
-        if (occ >= hired && deadline > checked && deadline <= now && !worked(rec, occ) && !onIt) {
+        if (occ >= hired && deadline > checked && deadline <= now && !worked(rec, occ) && !onIt && !full(p, J, t, job, s, occ)) {
           rec.misses = int(rec.misses ?? 0) + 1;
           if (rec.misses >= fire) { fired = true; break; }
           ev.push({ to: pid, kind: 'jobs_warning', text: `You missed your shift at ${job.place ?? id} (${slotText(s)}). Warning ${rec.misses} of ${fire - 1}: one more and you may be let go.` });
@@ -343,7 +372,7 @@ function tick(p, pid, now, J, t, ev) {
     }
     rec.checked = now;
     if (fired) {
-      delete p.jobs.list[id];
+      leave(p, t, now, String(id));
       history(p, now, String(id), 'fired');
       ev.push({ to: pid, kind: 'jobs_fired', text: `You were let go from ${job.place ?? id} after ${fire} missed shifts.` });
     }

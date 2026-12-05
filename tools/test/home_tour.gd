@@ -26,7 +26,7 @@ func _run() -> void:
 	home = main.features.get("home")
 	while main._playable_ms < 0:
 		await get_tree().process_frame
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://" + out_dir))
+	DirAccess.make_dir_recursive_absolute(_od())
 	# Stand on the pavement by the street door while the interior streams in.
 	var c: Vector3 = Vector3(-187.77, 0.3, 136.5)
 	_place(c + Vector3(-0.14, 0, -2.5), 0.0)
@@ -45,7 +45,7 @@ func _run() -> void:
 
 func _end() -> void:
 	print("TOUR done, %d checks failed" % _fails)
-	var f := FileAccess.open(ProjectSettings.globalize_path("res://%s/tour_log_%s.txt" % [out_dir, which]), FileAccess.WRITE)
+	var f := FileAccess.open(_od().path_join("tour_log_%s.txt" % which), FileAccess.WRITE)
 	f.store_string("\n".join(_log) + "\n")
 	f.close()
 	get_tree().quit()
@@ -228,7 +228,7 @@ func _walk(pts: Array, speed := 2.0, yaw = null) -> void:
 func _snap(name: String) -> void:
 	await _wait(0.6)
 	var img := get_viewport().get_texture().get_image()
-	img.save_png(ProjectSettings.globalize_path("res://%s/%s.png" % [out_dir, name]))
+	img.save_png(_od().path_join(name + ".png"))
 	print("TOUR shot %s" % name)
 
 
@@ -255,7 +255,7 @@ func _euclid_cam_check() -> void:
 	var ch: Dictionary = home.channels[home.channel]
 	_note("Euclid channel tuned (%s)" % ch.get("name", ""), String(ch.get("name", "")).contains("Euclid"))
 	await RenderingServer.frame_post_draw
-	home._cam_vp.get_texture().get_image().save_png(ProjectSettings.globalize_path("res://%s/17b_tv_euclid_feed.png" % out_dir))
+	home._cam_vp.get_texture().get_image().save_png(_od().path_join("17b_tv_euclid_feed.png"))
 	var eye := cam.global_position
 	var fwd := -cam.global_transform.basis.z
 	var hit := cam.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(eye, eye + fwd * 80.0))
@@ -283,3 +283,9 @@ func _euclid_cam_check() -> void:
 		if cam.is_position_in_frustum(Vector3(st.x, 1.0, st.z)) and Vector3(st.x, 1.0, st.z).distance_to(eye) < 300.0:
 			stations += 1
 	_note("Euclid cam shows traffic (%d vehicles, %d HealthLine buses) and %d HealthLine platform(s)" % [cars + buses, buses, stations], cars + buses >= 3 and stations >= 1)
+
+
+## An absolute --tour-out stays where it is; a relative one is under the project (an absolute path once got "res://"
+## put in front, so shots landed in the project and went into the web build as textures).
+func _od() -> String:
+	return out_dir if out_dir.is_absolute_path() else ProjectSettings.globalize_path("res://" + out_dir)

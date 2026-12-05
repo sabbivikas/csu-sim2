@@ -162,6 +162,14 @@ export class Loader {
   }
 }
 
+// The data the rules run with: the bundled static data plus the server-only exam secret (review 4 Dec 2026, finding 7).
+// Set it with `wrangler secret put EXAM_SECRET`; unset (local dev, tests) the exam seed is the public one, as before.
+// The secret never leaves the server: rules put only the paper without the key in a player's state.
+export function withSecret(data, env) {
+  const s = String(env?.EXAM_SECRET ?? '');
+  return s ? { ...data, exam_secret: s } : data;
+}
+
 const clone = (o) => JSON.parse(JSON.stringify(o));
 function validWorld(w) {
   if (!w || typeof w !== 'object' || typeof w.players !== 'object') return 'bad world';

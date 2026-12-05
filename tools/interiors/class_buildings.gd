@@ -444,7 +444,7 @@ func _rt_ground() -> void:
 	var a := _rt(Vector2(RT_CORE[2], RT_CORE[1]))
 	var b := _rt(Vector2(RT_CORE[2], RT_CORE[3]))
 	var at := Kit.on_wall(a, b, 4.0, 0.0, _rt(Vector2(RT_CORE[2] + 5.0, 2.5)))
-	at.origin += at.basis.z * 0.03                       # clear of the library's own wall
+	at.origin += at.basis.z * 0.012                      # clear of the library's own wall
 	var nums := rooms_meta.map(func(r): return String(r.num))
 	var lines := ["Rhodes Tower", "Floors %s" % ", ".join(built.filter(func(f): return f != 1).map(func(f): return str(f))), " · ".join(nums), "Stairs · Elevator"]
 	K.wall_sign(at, lines, {"y": 1.45, "w": _sign_w(lines)})
@@ -907,7 +907,8 @@ func _corridor(f: int) -> void:
 				opens.append(Kit.opening(L / 2.0, 1.4, y + 0.9, 1.5))
 				K.window(Kit.on_wall(a, b, L / 2.0, y, m + inn), 1.4, {"blinds": 0.3})
 			K.wall(a, b, y, y + CEIL, Kit.WALL_PAINT, opens)
-			K.wall_finish(a, b, y, m + inn, {"base": 0.1, "rail": 0.9, "wainscot": 0xcfc8b6, "skip": skip})
+			if L >= 0.6:        # (not on the short stubs where corridor pieces meet at an angle: they cross there)
+				K.wall_finish(a, b, y, m + inn, {"base": 0.1, "rail": 0.9, "wainscot": 0xcfc8b6, "skip": skip})
 		var on2: bool = f == 2 and B.il != ""
 		var txt := "%s, floor %s: corridor. Where it runs: no reference (no plan of this floor was found; a rule placed it on the building's long axis%s). Walls, floor and finishes: CSU house style (no photo of this corridor)." % [B.name, _fname(f), ", on the Innerlink corridor's line" if B.il != "" else ""]
 		if look == "ch":
@@ -1136,6 +1137,10 @@ func _stair(st: Dictionary) -> void:
 		else:
 			_doorway(K, fr, L - STAIR_LAND / 2.0, 1.0, {"kind": "main"}, "", true)
 			openings[f].clear()                   # no corridor on this floor
+			# The corridor wall the shut door and its exit sign sit in (with no corridor they hung in the air:
+			# furniture check, 4 Dec 2026).
+			var dxm: float = L - STAIR_LAND / 2.0
+			K.wall(p2(fr0, 0.0, -GAP), p2(fr0, L, -GAP), y, y + CEIL, Kit.WALL_PAINT, [[dxm - 0.55, dxm + 0.55, y, y + 2.25]])
 		K.text(Transform3D(Basis(B3.x * -1.0, Vector3.UP, B3.z * -1.0), at.call(L - STAIR_LAND / 2.0, y, W - 0.01)), Vector3(0, 1.8, 0), "Floor %s" % ("LL" if f == 0 else str(f)), 0.12, Color(0.2, 0.2, 0.2))
 		if i == floors.size() - 1:
 			break
@@ -1143,17 +1148,21 @@ func _stair(st: Dictionary) -> void:
 		var nr := ceili(h / 2.0 / 0.18)
 		var rise := h / 2.0 / nr
 		var tread := (xs - xe) / (nr - 1)
+		K.tread = true
 		for k in nr - 1:
 			var ty := y + (k + 1) * rise
 			K.box(fr, Vector3(xs - (k + 1) * tread, ty - y - rise - 0.12, zm + 0.02), Vector3(xs - k * tread, ty - y, W), col)
-		_ramp(K, at.call(xs, y, zm), at.call(xs, y, W), at.call(xe, y + h / 2.0, W), at.call(xe, y + h / 2.0, zm))
+		K.tread = false
+		_ramp(K, at.call(xs + tread, y, zm), at.call(xs + tread, y, W), at.call(xe, y + h / 2.0, W), at.call(xe, y + h / 2.0, zm))     # through the noses
 		var my := y + h / 2.0
 		K.flooring(rect_poly(fr0, 0.0, 0.0, xe, W), my + 0.004, "plain", 0x9a958c)
 		K.box(fr, Vector3(0.0, h / 2.0 - 0.25, 0.0), Vector3(xe, h / 2.0, W), col)
+		K.tread = true
 		for k in nr - 1:
 			var ty := my + (k + 1) * rise
 			K.box(fr, Vector3(xe + k * tread, ty - y - rise - 0.12, 0.0), Vector3(xe + (k + 1) * tread, ty - y, zm - 0.02), col)
-		_ramp(K, at.call(xe, my, 0.0), at.call(xe, my, zm), at.call(xs, y + h, zm), at.call(xs, y + h, 0.0))
+		K.tread = false
+		_ramp(K, at.call(xe - tread, my, 0.0), at.call(xe - tread, my, zm), at.call(xs, y + h, zm), at.call(xs, y + h, 0.0))
 		for s in [1.0, -1.0]:                        # handrails on the divider
 			var zr: float = zm + s * 0.07
 			if s > 0:
@@ -1161,7 +1170,7 @@ func _stair(st: Dictionary) -> void:
 			else:
 				K.k.add_cyl(at.call(xe, my + 0.9, zr), at.call(xs, y + h + 0.9, zr), 0.025, 0.025, 0x6a6a66, 6)
 		var ly := my + CEIL - 0.6
-		K.box(fr, Vector3(0.3, ly - y, zm - 0.3), Vector3(0.9, ly - y + 0.02, zm + 0.3), 0xffffff, 1.0, 2.0)
+		K.box(fr, Vector3(0.0, ly - y, zm - 0.3), Vector3(0.6, ly - y + 0.02, zm + 0.3), 0xffffff, 1.0, 2.0)   # on the end wall
 	# Divider, stairwell walls (doors on z = 0, one a floor), ceiling, a light over each landing.
 	K.wall(p2(fr0, xe, zm), p2(fr0, xs, zm), bottom, top, 0xd8d4cc)
 	var opens := []
@@ -1174,7 +1183,7 @@ func _stair(st: Dictionary) -> void:
 	K.ceiling(rect_poly(fr0, 0, 0, L, W), top, "plain")
 	for f in floors:
 		var fr := Transform3D(B3, fr0.origin + Vector3(0, fy[f], 0))
-		K.box(fr, Vector3(L - STAIR_LAND / 2.0 - 0.3, CEIL - 0.03, zm - 0.3), Vector3(L - STAIR_LAND / 2.0 + 0.3, CEIL - 0.01, zm + 0.3), 0xffffff, 1.0, 2.0)
+		K.box(fr, Vector3(L - STAIR_LAND / 2.0 - 0.3, CEIL - 0.03, 0.0), Vector3(L - STAIR_LAND / 2.0 + 0.3, CEIL - 0.01, 0.6), 0xffffff, 1.0, 2.0)   # on the door wall
 		K.exit_sign(Kit.on_wall(p2(fr0, 0, -GAP), p2(fr0, L, -GAP), L - STAIR_LAND / 2.0, fy[f], p2(fr0, L, -GAP - 1.0)), {"y": 2.32})
 	var unbuilt := floors.filter(func(f): return not f in built)
 	var note := "" if unbuilt.is_empty() else " Floors %s: only the landing is built (no class meets there); their doors stay shut." % ", ".join(unbuilt.map(func(f): return str(f)))
@@ -1182,7 +1191,7 @@ func _stair(st: Dictionary) -> void:
 
 
 func _ramp(K: Kit, a: Vector3, b: Vector3, c: Vector3, d: Vector3) -> void:
-	K.faces.append_array([a, b, c, a, c, d])
+	K.ramp(a, b, c, d)          # the invisible stair ramp (Kit.RAMP_LAYER)
 
 
 # --- the elevator (as build_interiors.gd _bh_lift; scripts/world/cb_elevator.gd runs it) -------------------------------

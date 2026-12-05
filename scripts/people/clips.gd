@@ -1,11 +1,11 @@
 extends RefCounted
-## Motion-capture clips on the shared eleven-bone rig (assets/anim/clips.res, baked by tools/anim/bake.gd from
-## Mixamo clips: see docs/overnight/anim.md). Loaded in a background thread the first time a person animates
+## Motion-capture clips on the people's 22-bone Mixamo skeleton (rig.gd; assets/anim/clips.res, baked by
+## tools/anim/bake.gd from Mixamo clips bone for bone). Loaded in a background thread the first time a person animates
 ## (after the title screen); until they arrive, and for anything they do not cover, anim.gd's procedural poses are
 ## used, so nothing waits on them.
 ##
-## Poses here are "quat poses" (QP): PackedFloat32Array of N * 4 (x, y, z, w per bone, anim.gd BONES order) + 3
-## (pelvis offset from its rest, metres). anim.gd's Euler poses convert with from_euler().
+## Poses here are "quat poses" (QP, rig.gd): Rig.N * 4 (x, y, z, w per bone, Rig.BONES order) + 3 (Hips offset
+## from its rest, metres). anim.gd's eleven-bone Euler poses convert with from_euler().
 ##
 ##   Clips.request()                     start loading (cheap to call every frame)
 ##   Clips.ready()                       true once loaded
@@ -13,10 +13,13 @@ extends RefCounted
 ##   Clips.info("walk")                  {length, speed, cycles, kind, fps}
 
 const Anim := preload("res://scripts/people/anim.gd")
+const Rig := preload("res://scripts/people/rig.gd")
 
 const PATH := "res://assets/anim/clips.res"
-const QN := Anim.N * 4 + 3
-const OFF := Anim.N * 4
+const QN := Rig.QN
+const OFF := Rig.OFF
+## Track paths in clips.res: "Visual/Skeleton:mixamorig_Hips" position, then one rotation track per Rig bone.
+const TRACK_PREFIX := "Visual/Skeleton:"
 
 static var _state := 0           # 0 not asked, 1 loading, 2 ready, 3 failed
 static var _lib: AnimationLibrary
@@ -90,12 +93,39 @@ static func _decode(name: String) -> Dictionary:
 	var n := int(round(a.length * fps)) + (0 if loop else 1)
 	var data := PackedFloat32Array()
 	data.resize(n * QN)
+	# Tracks by bone name; a clip still in the old eleven-bone layout (pelvis, torso, ...) is carried over with
+	# Rig.from_legacy_quat.
+	var rot := PackedInt32Array()
+	rot.resize(Rig.N)
+	rot.fill(-1)
+	var pos_t := -1
+	var legacy := a.find_track(NodePath(TRACK_PREFIX + "pelvis"), Animation.TYPE_POSITION_3D) >= 0
+	var old := PackedFloat32Array()
+	if legacy:
+		old.resize(Rig.LEGACY_N * 4 + 3)
+		pos_t = a.find_track(NodePath(TRACK_PREFIX + "pelvis"), Animation.TYPE_POSITION_3D)
+		for ob in Rig.LEGACY_N:
+			rot.set(ob, a.find_track(NodePath(TRACK_PREFIX + Anim.BONES[ob]), Animation.TYPE_ROTATION_3D))
+	else:
+		pos_t = a.find_track(NodePath(TRACK_PREFIX + Rig.BONES[Rig.HIPS]), Animation.TYPE_POSITION_3D)
+		for b in Rig.N:
+			rot.set(b, a.find_track(NodePath(TRACK_PREFIX + Rig.BONES[b]), Animation.TYPE_ROTATION_3D))
+	var tmp := Rig.new_pose()
 	for i in n:
 		var t := minf(float(i) / fps, a.length)
 		var o := i * QN
-		var p := a.position_track_interpolate(0, t)
-		for b in Anim.N:
-			var q := a.rotation_track_interpolate(b + 1, t)
+		var p := a.position_track_interpolate(pos_t, t) if pos_t >= 0 else Vector3.ZERO
+		if legacy:
+			for ob in Rig.LEGACY_N:
+				var q := a.rotation_track_interpolate(rot[ob], t) if rot[ob] >= 0 else Quaternion()
+				old[ob * 4] = q.x; old[ob * 4 + 1] = q.y; old[ob * 4 + 2] = q.z; old[ob * 4 + 3] = q.w
+			old[Rig.LEGACY_N * 4] = p.x; old[Rig.LEGACY_N * 4 + 1] = p.y; old[Rig.LEGACY_N * 4 + 2] = p.z
+			Rig.from_legacy_quat(old, tmp)
+			for c in QN:
+				data[o + c] = tmp[c]
+			continue
+		for b in Rig.N:
+			var q := a.rotation_track_interpolate(rot[b], t) if rot[b] >= 0 else Quaternion()
 			data[o + b * 4] = q.x
 			data[o + b * 4 + 1] = q.y
 			data[o + b * 4 + 2] = q.z
@@ -104,7 +134,10 @@ static func _decode(name: String) -> Dictionary:
 		data[o + OFF + 1] = p.y
 		data[o + OFF + 2] = p.z
 	var d := {"data": data, "n": n, "fps": fps, "length": a.length, "loop": loop, "speed": float(a.get_meta("speed", 0.0)),
-		"cycles": int(a.get_meta("cycles", 0)), "kind": String(a.get_meta("kind", "loop"))}
+		"cycles": int(a.get_meta("cycles", 0)), "kind": String(a.get_meta("kind", "loop")), "legacy": legacy}
+	for m in a.get_meta_list():          # the rest of bake.gd's metadata: dist, yaw, turn, lift, touch, join, ...
+		if not d.has(m):
+			d[m] = a.get_meta(m)
 	_decoded[name] = d
 	return d
 
@@ -130,7 +163,7 @@ static func sample(name: String, t: float, out: PackedFloat32Array) -> void:
 	var data: PackedFloat32Array = d.data
 	var a := i0 * QN
 	var b := i1 * QN
-	for bone in Anim.N:
+	for bone in Rig.N:
 		var o := bone * 4
 		var ax := data[a + o]; var ay := data[a + o + 1]; var az := data[a + o + 2]; var aw := data[a + o + 3]
 		var bx := data[b + o]; var by := data[b + o + 1]; var bz := data[b + o + 2]; var bw := data[b + o + 3]
@@ -152,104 +185,105 @@ static func cycle_length(name: String) -> float:
 	return d.speed * d.length / maxf(1.0, d.cycles)
 
 
-# ---- quat pose helpers -----------------------------------------------------------------------------------------
+# ---- quat pose helpers (rig.gd) ---------------------------------------------------------------------------------
 
 static func new_pose() -> PackedFloat32Array:
-	var p := PackedFloat32Array()
-	p.resize(QN)
-	for b in Anim.N:
-		p[b * 4 + 3] = 1.0
-	return p
+	return Rig.new_pose()
 
 
-## anim.gd Euler pose -> quat pose.
+## anim.gd Euler pose (old eleven-bone layout) -> quat pose on the rig.
 static func from_euler(e: PackedFloat32Array, out: PackedFloat32Array) -> void:
-	for b in Anim.N:
-		var q := Quaternion.from_euler(Vector3(e[b * 3], e[b * 3 + 1], e[b * 3 + 2]))
-		out[b * 4] = q.x; out[b * 4 + 1] = q.y; out[b * 4 + 2] = q.z; out[b * 4 + 3] = q.w
-	out[OFF] = e[Anim.N * 3]
-	out[OFF + 1] = e[Anim.N * 3 + 1]
-	out[OFF + 2] = e[Anim.N * 3 + 2]
+	Rig.from_legacy_euler(e, out)
 
 
 static func q(p: PackedFloat32Array, b: int) -> Quaternion:
-	return Quaternion(p[b * 4], p[b * 4 + 1], p[b * 4 + 2], p[b * 4 + 3])
+	return Rig.q(p, b)
 
 
 static func set_q(p: PackedFloat32Array, b: int, v: Quaternion) -> void:
-	p[b * 4] = v.x; p[b * 4 + 1] = v.y; p[b * 4 + 2] = v.z; p[b * 4 + 3] = v.w
+	Rig.set_q(p, b, v)
 
 
 static func off(p: PackedFloat32Array) -> Vector3:
-	return Vector3(p[OFF], p[OFF + 1], p[OFF + 2])
+	return Rig.off(p)
 
 
 static func set_off(p: PackedFloat32Array, v: Vector3) -> void:
-	p[OFF] = v.x; p[OFF + 1] = v.y; p[OFF + 2] = v.z
+	Rig.set_off(p, v)
 
 
-## out = a blended toward b by k (normalised lerp per bone; out may be a or b).
 static func blend(a: PackedFloat32Array, b: PackedFloat32Array, k: float, out: PackedFloat32Array) -> void:
-	if k <= 0.0:
-		for i in QN:
-			out[i] = a[i]
-		return
-	for bone in Anim.N:
-		var o := bone * 4
-		var s := 1.0 if a[o] * b[o] + a[o + 1] * b[o + 1] + a[o + 2] * b[o + 2] + a[o + 3] * b[o + 3] >= 0.0 else -1.0
-		var x := a[o] + (b[o] * s - a[o]) * k
-		var y := a[o + 1] + (b[o + 1] * s - a[o + 1]) * k
-		var z := a[o + 2] + (b[o + 2] * s - a[o + 2]) * k
-		var w := a[o + 3] + (b[o + 3] * s - a[o + 3]) * k
-		var l := sqrt(x * x + y * y + z * z + w * w)
-		out[o] = x / l; out[o + 1] = y / l; out[o + 2] = z / l; out[o + 3] = w / l
-	for c in 3:
-		out[OFF + c] = a[OFF + c] + (b[OFF + c] - a[OFF + c]) * k
+	Rig.blend(a, b, k, out)
 
 
-## Blend only some bones of b over a (a mask: e.g. procedural arms over clip legs), in place in a.
 static func blend_bones(a: PackedFloat32Array, b: PackedFloat32Array, bones: Array, k: float) -> void:
-	for bone in bones:
-		set_q(a, bone, q(a, bone).slerp(q(b, bone), k) if k < 1.0 else q(b, bone))
+	Rig.blend_bones(a, b, bones, k)
 
 
-## Model-space bone transforms of a quat pose (rest rotations are identity).
 static func globals(p: PackedFloat32Array) -> Array:
-	var g: Array = []
-	g.resize(Anim.N)
-	for b in Anim.N:
-		var par: int = Anim.PARENT[b]
-		var lp: Vector3 = Anim.REST[b] - (Anim.REST[par] if par >= 0 else Vector3.ZERO)
-		if b == Anim.PELVIS:
-			lp += off(p)
-		var tr := Transform3D(Basis(q(p, b)), lp)
-		g[b] = (g[par] * tr) if par >= 0 else tr
-	return g
+	return Rig.globals(p)
 
 
-## Skinning matrices (global * inverse rest) of a quat pose, for the crowd's baked texture.
 static func skin_matrices(p: PackedFloat32Array) -> Array:
-	var g := globals(p)
-	var out: Array = []
-	for b in Anim.N:
-		out.append((g[b] as Transform3D) * Transform3D(Basis(), -Anim.REST[b]))
-	return out
+	return Rig.skin_matrices(p)
 
 
-## The sole point under each ankle in model space ([right, left]), from globals().
-const FOOT := [Vector3(0.094, 0.03, -0.04), Vector3(-0.094, 0.03, -0.04)]
-
-
+## The lowest sole point of each foot in model space ([right, left], as the old FOOT order), from globals().
 static func feet(g: Array) -> Array:
-	return [(g[Anim.KNEE_R] as Transform3D) * (FOOT[0] - Anim.REST[Anim.KNEE_R]),
-		(g[Anim.KNEE_L] as Transform3D) * (FOOT[1] - Anim.REST[Anim.KNEE_L])]
+	var f := Rig.feet(g)
+	return [f[1], f[0]]
+
+
+## How many times an emote clip plays (Waving is a 0.53 s loop: 5 waves; Bboy Hip Hop Move is 2.2 s: 4 times; the
+## others are 7-8 s clips played once).
+const EMOTE_PLAYS := {"wave": 5, "dance3": 4}
 
 
 # ---- the crowd's baked rows --------------------------------------------------------------------------------------
 
+## An emote at t seconds as a whole-body quat pose, for the crowd's emote rows (crowd_mm.gd EMOTE_SEGS): the clip
+## when it is loaded (dances, yawn, Sad Idle, Warming Up, the wave), else anim.gd's procedural one. The wave (Mixamo
+## Waving: one raised hand) and the procedural yawn move the upper body only: they are laid over the standing idle.
+static func emote_frame(name: String, t: float, out: PackedFloat32Array) -> void:
+	if _state == 2 and has(name) and name == "wave" and has("idle"):
+		sample("idle", fposmod(t, _decode("idle").length), out)
+		var w := new_pose()
+		sample("wave", t, w)
+		blend_bones(out, w, Rig.UPPER, 1.0)
+		return
+	if _state == 2 and has(name):
+		sample(name, t, out)
+		return
+	var e := PackedFloat32Array()
+	e.resize(Anim.N * 3 + 3)
+	if _state == 2:
+		sample("idle", fposmod(t, _decode("idle").length), out)
+	else:
+		Anim.pose("idle", 0.0, t, 0.0, e)
+		from_euler(e, out)
+	if not Anim.EMOTES.has(name):         # Sad Idle, Warming Up before the clips arrive: standing
+		return
+	Anim.emote_pose(name, t, e)
+	var ep := new_pose()
+	from_euler(e, ep)
+	if Anim.EMOTES[name][1]:
+		for i in QN:
+			out[i] = ep[i]
+	else:
+		blend_bones(out, ep, Rig.UPPER, 1.0)
+
+
+## Seconds an emote row covers (a clip's length once loaded, anim.gd's procedural length otherwise).
+static func emote_seconds(name: String) -> float:
+	if _state == 2 and has(name):
+		return float(_decode(name).length) * float(EMOTE_PLAYS.get(name, 1))
+	return float(Anim.EMOTES[name][0]) if Anim.EMOTES.has(name) else Anim.LOOP
+
 ## Row `row` of anim.gd BAKED at frame f of `frames`, as a quat pose: the clips once loaded (walk and run over one
-## gait cycle, idle and seated loops over the crowd's 8-second idle loop, anim.gd's arms for gestures, the sleep
-## clip slowed), anim.gd's procedural pose otherwise (and for jump and floor sitting).
+## gait cycle, idle and seated loops over the crowd's 8-second idle loop, typing / writing / a raised hand from their
+## seated clips, the wave from Waving over the idle, the jump at the top of Jump, the sleep clip slowed; anim.gd's
+## arms where a prop is held, so the crowd's props, built for those arms, stay in the hands), anim.gd's procedural
+## pose otherwise (and for floor sitting).
 static func baked_pose(row: int, f: int, frames: int, out: PackedFloat32Array) -> void:
 	var args: Array = Anim.baked_args(row, f, frames)
 	var e := PackedFloat32Array()
@@ -261,7 +295,7 @@ static func baked_pose(row: int, f: int, frames: int, out: PackedFloat32Array) -
 	var name: String = Anim.BAKED[row]
 	var u := float(f) / frames
 	var proc := out.duplicate()
-	var arms := [Anim.ARM_R, Anim.ELBOW_R, Anim.ARM_L, Anim.ELBOW_L, Anim.HEAD]
+	var arms := Rig.ARMS_HEAD
 	match name:
 		"walk", "run", "carry_tray_walk":
 			var c := "run" if name == "run" else "walk"
@@ -272,12 +306,27 @@ static func baked_pose(row: int, f: int, frames: int, out: PackedFloat32Array) -
 		"sleep":                             # Laying Sleeping, slowed to two breaths over the 8-second loop (the
 			if has("sleep"):                 # crowd's idle rows step at 4 frames a second: no fast motion)
 				sample("sleep", fposmod(u * 2.0, 1.0) * _decode("sleep").length, out)
-		"idle", "carry_tray", "queue_idle", "wave", "talk", "phone":
+		"jump":
+			if has("jump"):
+				var d := _decode("jump")
+				sample("jump", lerpf(float(d.get("lift", 0.8)), float(d.get("touch", 1.3)), 0.45), out)
+		"wave":
+			sample("idle", u * _decode("idle").length, out)
+			if has("wave"):
+				var w := new_pose()
+				sample("wave", u * Anim.LOOP, w)
+				blend_bones(out, w, Rig.UPPER, 1.0)
+		"idle", "carry_tray", "queue_idle", "talk", "phone":
 			sample("idle", u * _decode("idle").length, out)
 			if name != "idle":
 				blend_bones(out, proc, arms, 1.0)
-		"sit", "sit_eat", "sit_phone", "sit_read", "sit_type", "sit_write", "sit_raise", "sit_talk":
-			var c := "sit" if name in ["sit", "sit_talk"] else "sit_desk"
+		"sit", "sit_talk", "sit_type", "sit_write", "sit_raise":
+			var c: String = {"sit": "sit", "sit_talk": "sit", "sit_type": "typing", "sit_write": "writing", "sit_raise": "ask"}[name]
+			if not has(c):
+				c = "sit_desk"
 			sample(c, u * _decode(c).length, out)
-			if name != "sit":
+			if name == "sit_talk":
 				blend_bones(out, proc, arms, 1.0)
+		"sit_eat", "sit_phone", "sit_read":
+			sample("sit_desk", u * _decode("sit_desk").length, out)
+			blend_bones(out, proc, arms, 1.0)

@@ -302,7 +302,16 @@ static func _catch_up(world: Dictionary, p: Dictionary, now: int, data: Dictiona
 			h.owed += s
 			h.next_due += k.month
 			h.status = "late" if h.late_fee > 0 else "due"
-			_ev(events, p.id, "Rent for %s is due: %s. Pay within 2 days (grace period) to avoid a late fee of %s." % [name, money(s), money(late_fee(data, t, s))])
+			if int(p.get("money", 0)) >= h.owed:      # paid automatically when the money is there (review 4 Dec 2026, finding 10)
+				var paid: int = h.owed
+				_charge(p, paid, "rent " + name + " (paid automatically)" + (" (with late fee)" if h.late_fee > 0 else ""), at)
+				h.owed = 0
+				h.owed_since = 0
+				h.late_fee = 0
+				h.status = "leased"
+				_ev(events, p.id, "Rent for %s was paid automatically: %s." % [name, money(paid)])
+			else:
+				_ev(events, p.id, "Rent for %s is due: %s. You have %s, not enough to pay it automatically. Pay within 2 days (grace period) to avoid a late fee of %s." % [name, money(s), money(maxi(0, int(p.get("money", 0)))), money(late_fee(data, t, s))])
 		elif what == 1:
 			var fee := late_fee(data, t, share_of(t, _occupants(world, p.lease), p.id))
 			h.late_fee = fee
@@ -326,7 +335,7 @@ static func _catch_up(world: Dictionary, p: Dictionary, now: int, data: Dictiona
 	var name := unit_label(data, p.lease)
 	if h.owed == 0 and h.next_due < h.lease_end and now >= h.next_due - _rint(data, "remind_before_s", 86400) and h.reminded != h.next_due:
 		h.reminded = h.next_due
-		_ev(events, p.id, "Reminder: rent for %s (%s) is due in less than a day." % [name, money(share_of(t, _occupants(world, p.lease), p.id))])
+		_ev(events, p.id, "Reminder: rent for %s (%s) is due in less than a day. It is paid automatically if you have the money then." % [name, money(share_of(t, _occupants(world, p.lease), p.id))])
 	if now >= h.lease_end - _rint(data, "lease_end_remind_s", 172800) and h.end_reminded != h.lease_end:
 		h.end_reminded = h.lease_end
 		_ev(events, p.id, "Your lease at %s ends with the semester in less than 2 days. Renew it or move out." % name)
@@ -343,8 +352,6 @@ static func _group_of(world: Dictionary, p: Dictionary) -> Variant:
 static func _sign(world: Dictionary, pid: String, params: Dictionary, now: int, data: Dictionary, events: Array) -> String:
 	var me: Dictionary = world.players[pid]
 	var k := clock(data)
-	if str(me.get("origin", "")) == "":
-		return "choose domestic or international first"
 	if str(me.get("lease", "")) != "":
 		return "you already have a lease"
 	var t = find_type(data, str(params.get("building", "")), str(params.get("type", "")))
@@ -365,8 +372,6 @@ static func _sign(world: Dictionary, pid: String, params: Dictionary, now: int, 
 				return "group member not found"
 			if str(q.get("lease", "")) != "":
 				return "%s already has a lease" % q.name
-			if str(q.get("origin", "")) == "":
-				return "%s has not chosen domestic or international yet" % q.name
 	var beds := mini(int(t.beds), _rint(data, "beds_max", 4))
 	if members.size() > beds:
 		return "the group is bigger than this unit"

@@ -98,7 +98,7 @@
   }
  },
  {
-  "name": "sign: origin first",
+  "name": "sign: no origin needed (origin is cosmetic since 4 Dec 2026)",
   "world": {
    "players": {
     "p1": {
@@ -125,10 +125,9 @@
   },
   "now": 1796446800,
   "expect": {
-   "ok": false,
-   "error": "choose domestic or international first",
+   "ok": true,
    "money": {
-    "p1": 200000
+    "p1": 75525
    }
   }
  },
@@ -2161,7 +2160,69 @@
   }
  },
  {
-  "name": "tick: rent falls due",
+  "name": "tick: rent falls due, too little money to pay it automatically",
+  "world": {
+   "players": {
+    "p1": {
+     "id": "p1",
+     "name": "Ana",
+     "origin": "domestic",
+     "money": 50000,
+     "created": 1796360400,
+     "lease": "fenn:double:201",
+     "housing": {
+      "status": "leased",
+      "unit": "fenn:double:201",
+      "building": "fenn",
+      "type": "double",
+      "signed": 1796446800,
+      "lease_end": 1797656400,
+      "next_due": 1796792400,
+      "owed": 0,
+      "owed_since": 0,
+      "late_fee": 0,
+      "deposit": 20000,
+      "reminded": 0,
+      "end_reminded": 0,
+      "group": "",
+      "invites": []
+     },
+     "jobs": {},
+     "school": {},
+     "ledger": []
+    }
+   },
+   "units": {
+    "fenn:double:201": {
+     "id": "fenn:double:201",
+     "building": "fenn",
+     "type": "double",
+     "occupants": [
+      "p1"
+     ]
+    }
+   },
+   "groups": {}
+  },
+  "pid": "p1",
+  "action": "housing.tick",
+  "params": {},
+  "now": 1796792400,
+  "expect": {
+   "ok": true,
+   "money": {
+    "p1": 50000
+   },
+   "paths": {
+    "players.p1.housing.owed": 104475,
+    "players.p1.housing.status": "due",
+    "players.p1.housing.owed_since": 1796792400,
+    "players.p1.housing.next_due": 1797138000
+   }
+  }
+ },
+ {
+  "name": "tick: rent paid automatically at the due date when the money covers it",
   "world": {
    "players": {
     "p1": {
@@ -2212,13 +2273,198 @@
   "expect": {
    "ok": true,
    "money": {
-    "p1": 200000
+    "p1": 95525
+   },
+   "paths": {
+    "players.p1.housing.owed": 0,
+    "players.p1.housing.status": "leased",
+    "players.p1.housing.owed_since": 0,
+    "players.p1.housing.late_fee": 0,
+    "players.p1.housing.next_due": 1797138000,
+    "players.p1.ledger.0.1": -104475,
+    "players.p1.ledger.0.0": 1796792400
+   }
+  }
+ },
+ {
+  "name": "tick: rent paid automatically with exactly enough money",
+  "world": {
+   "players": {
+    "p1": {
+     "id": "p1",
+     "name": "Ana",
+     "origin": "domestic",
+     "money": 104475,
+     "created": 1796360400,
+     "lease": "fenn:double:201",
+     "housing": {
+      "status": "leased",
+      "unit": "fenn:double:201",
+      "building": "fenn",
+      "type": "double",
+      "signed": 1796446800,
+      "lease_end": 1797656400,
+      "next_due": 1796792400,
+      "owed": 0,
+      "owed_since": 0,
+      "late_fee": 0,
+      "deposit": 20000,
+      "reminded": 0,
+      "end_reminded": 0,
+      "group": "",
+      "invites": []
+     },
+     "jobs": {},
+     "school": {},
+     "ledger": []
+    }
+   },
+   "units": {
+    "fenn:double:201": {
+     "id": "fenn:double:201",
+     "building": "fenn",
+     "type": "double",
+     "occupants": [
+      "p1"
+     ]
+    }
+   },
+   "groups": {}
+  },
+  "pid": "p1",
+  "action": "housing.tick",
+  "params": {},
+  "now": 1796792400,
+  "expect": {
+   "ok": true,
+   "money": {
+    "p1": 0
+   },
+   "paths": {
+    "players.p1.housing.owed": 0,
+    "players.p1.housing.status": "leased"
+   }
+  }
+ },
+ {
+  "name": "tick: one cent short: not paid automatically, owed in full",
+  "world": {
+   "players": {
+    "p1": {
+     "id": "p1",
+     "name": "Ana",
+     "origin": "domestic",
+     "money": 104474,
+     "created": 1796360400,
+     "lease": "fenn:double:201",
+     "housing": {
+      "status": "leased",
+      "unit": "fenn:double:201",
+      "building": "fenn",
+      "type": "double",
+      "signed": 1796446800,
+      "lease_end": 1797656400,
+      "next_due": 1796792400,
+      "owed": 0,
+      "owed_since": 0,
+      "late_fee": 0,
+      "deposit": 20000,
+      "reminded": 0,
+      "end_reminded": 0,
+      "group": "",
+      "invites": []
+     },
+     "jobs": {},
+     "school": {},
+     "ledger": []
+    }
+   },
+   "units": {
+    "fenn:double:201": {
+     "id": "fenn:double:201",
+     "building": "fenn",
+     "type": "double",
+     "occupants": [
+      "p1"
+     ]
+    }
+   },
+   "groups": {}
+  },
+  "pid": "p1",
+  "action": "housing.tick",
+  "params": {},
+  "now": 1796792400,
+  "expect": {
+   "ok": true,
+   "money": {
+    "p1": 104474
    },
    "paths": {
     "players.p1.housing.owed": 104475,
-    "players.p1.housing.status": "due",
-    "players.p1.housing.owed_since": 1796792400,
-    "players.p1.housing.next_due": 1797138000
+    "players.p1.housing.status": "due"
+   }
+  }
+ },
+ {
+  "name": "tick: away for days with the money: rent paid automatically, no late fee, no eviction",
+  "world": {
+   "players": {
+    "p1": {
+     "id": "p1",
+     "name": "Ana",
+     "origin": "domestic",
+     "money": 200000,
+     "created": 1796360400,
+     "lease": "fenn:double:201",
+     "housing": {
+      "status": "leased",
+      "unit": "fenn:double:201",
+      "building": "fenn",
+      "type": "double",
+      "signed": 1796446800,
+      "lease_end": 1797656400,
+      "next_due": 1796792400,
+      "owed": 0,
+      "owed_since": 0,
+      "late_fee": 0,
+      "deposit": 20000,
+      "reminded": 0,
+      "end_reminded": 0,
+      "group": "",
+      "invites": []
+     },
+     "jobs": {},
+     "school": {},
+     "ledger": []
+    }
+   },
+   "units": {
+    "fenn:double:201": {
+     "id": "fenn:double:201",
+     "building": "fenn",
+     "type": "double",
+     "occupants": [
+      "p1"
+     ]
+    }
+   },
+   "groups": {}
+  },
+  "pid": "p1",
+  "action": "housing.tick",
+  "params": {},
+  "now": 1797051605,
+  "expect": {
+   "ok": true,
+   "money": {
+    "p1": 95525
+   },
+   "paths": {
+    "players.p1.lease": "fenn:double:201",
+    "players.p1.housing.status": "leased",
+    "players.p1.housing.owed": 0,
+    "players.p1.housing.late_fee": 0
    }
   }
  },
@@ -2458,14 +2704,14 @@
   }
  },
  {
-  "name": "tick: offline for days: due, late fee and eviction in order",
+  "name": "tick: offline for days without the money: due, late fee and eviction in order",
   "world": {
    "players": {
     "p1": {
      "id": "p1",
      "name": "Ana",
      "origin": "domestic",
-     "money": 200000,
+     "money": 50000,
      "created": 1796360400,
      "lease": "fenn:double:201",
      "housing": {
@@ -2509,7 +2755,7 @@
   "expect": {
    "ok": true,
    "money": {
-    "p1": 200000
+    "p1": 50000
    },
    "paths": {
     "players.p1.lease": "",
@@ -2758,7 +3004,7 @@
      "id": "p1",
      "name": "Ana",
      "origin": "domestic",
-     "money": 200000,
+     "money": 50000,
      "created": 1796360400,
      "lease": "lumen:vignette:1004",
      "housing": {
@@ -2816,7 +3062,7 @@
      "id": "p1",
      "name": "Ana",
      "origin": "domestic",
-     "money": 200000,
+     "money": 50000,
      "created": 1796360400,
      "lease": "lumen:vignette:1004",
      "housing": {
@@ -2874,7 +3120,7 @@
      "id": "p1",
      "name": "Ana",
      "origin": "domestic",
-     "money": 200000,
+     "money": 50000,
      "created": 1796360400,
      "lease": "lumen:vignette:1004",
      "housing": {
@@ -3187,14 +3433,14 @@
   }
  },
  {
-  "name": "pay: catches up first (the rent fell due while offline)",
+  "name": "pay: catches up first (the rent fell due while offline, too little money to pay it automatically)",
   "world": {
    "players": {
     "p1": {
      "id": "p1",
      "name": "Ana",
      "origin": "domestic",
-     "money": 150000,
+     "money": 50000,
      "created": 1796360400,
      "lease": "fenn:double:201",
      "housing": {
@@ -3236,10 +3482,8 @@
   "params": {},
   "now": 1796792460,
   "expect": {
-   "ok": true,
-   "money": {
-    "p1": 45525
-   }
+   "ok": false,
+   "error": "not enough money: you owe $1,044.75"
   }
  },
  {
@@ -3443,7 +3687,7 @@
      "id": "p1",
      "name": "Ana",
      "origin": "domestic",
-     "money": 200000,
+     "money": 50000,
      "created": 1796360400,
      "lease": "fenn:double:201",
      "housing": {

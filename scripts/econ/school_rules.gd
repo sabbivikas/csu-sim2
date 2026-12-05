@@ -10,8 +10,12 @@ extends RefCounted
 ##   school.enroll    {level, subject, items: [{code, sect} | {code: "TA"|"LAB"|"ADV", room}], legacy?}
 ##   school.attend    {code, missed?}      a class meeting now (college time); missed: one that ended today, unattended
 ##   school.homework  {code?}              one homework done (the client checks the library)
-##   school.exam      {code, exam}         opens an exam of this week; {code, exam, answers: [int]} hands it in
-##   school.tick      {}                   semester over: final grades, credits, GPA, standing, degree
+##   school.paper     {code, exam}         opens an exam of this week: school.open.paper = {title, q} (no key; online
+##                                         the seed has the relay's secret, data.exam_secret, mixed in)
+##   school.exam      {code, exam, answers: [int]} hands it in (scored by the rules); {code, exam} without answers:
+##                                         the previous release's unsalted open (kept one release)
+##   school.tick      {}                   semester over: final grades, credits, GPA, standing, degree; CSU financial
+##                                         aid for each college month enrolled in good standing (also on enrolment)
 ##   school.graduate  {}                   walk the stage at commencement (Saturday of week 15, 12:30 to 4 pm)
 ## Sources and rules: research/school-2026-12-04.md, docs/overnight/school.md.
 
@@ -68,7 +72,9 @@ static func apply(world: Dictionary, pid: String, action: String, params: Dictio
 		"school.homework":
 			err = _homework(sch, c, params)
 		"school.exam":
-			err = _exam(sch, c, params, now, data, ev, pid)
+			err = _exam(sch, c, params, now, data, ev, pid, false)
+		"school.paper":
+			err = _exam(sch, c, params, now, data, ev, pid, true)
 		"school.graduate":
 			err = _graduate(p, sch, c, data, ev, pid)
 		_:
@@ -104,11 +110,11 @@ static func _sch(p: Dictionary) -> Dictionary:
 	if not (s is Dictionary):
 		s = {}
 	var d := {"level": "", "subject": "", "need": 0, "min10": 0, "sem": 0, "items": [], "rec": {}, "done": {}, "open": {},
-		"hist": [], "credits": 0, "att_cr": 0, "qp10": 0, "standing": "good", "susp_until": 0, "walked": 0, "degrees": [], "last": {}}
+		"hist": [], "credits": 0, "att_cr": 0, "qp10": 0, "standing": "good", "susp_until": 0, "walked": 0, "degrees": [], "last": {}, "aid_m": 0}
 	for k in d:
 		if not s.has(k) or typeof(s[k]) != typeof(d[k]) and not (d[k] is int and s[k] is float):
 			s[k] = d[k]
-	for k in ["need", "min10", "sem", "credits", "att_cr", "qp10", "susp_until", "walked"]:
+	for k in ["need", "min10", "sem", "credits", "att_cr", "qp10", "susp_until", "walked", "aid_m"]:
 		s[k] = int(s[k])
 	return s
 
@@ -250,6 +256,42 @@ static func _tick(p: Dictionary, sch: Dictionary, c: Dictionary, now: int, data:
 	if sch.standing == "suspended" and cur >= sch.susp_until:
 		sch.standing = "probation"
 		ev.append({"to": pid, "kind": "school", "text": "Your suspension is over: you may enroll again, on academic notice."})
+	_aid(p, sch, c, now, data, ev, pid)
+
+
+## CSU financial aid (owner's game rule, 4 Dec 2026; approximate, not a real CSU figure): data.college.aid_cents_month
+## paid once for each college month of a semester (weeks_per_month weeks from the semester's start; the last month is
+## shorter) while the student is enrolled that semester in good standing (not on academic notice). sch.aid_m is the
+## last month paid, semester * 100 + month (0 based). Paid by school.tick and on enrolment; a tick that comes late
+## pays the months it missed, but never months of this semester from before the first payment.
+static func _aid(p: Dictionary, sch: Dictionary, c: Dictionary, now: int, data: Dictionary, ev: Array, pid: String) -> void:
+	var cfg: Dictionary = data.get("college", {})
+	var cents := int(cfg.get("aid_cents_month", 0))
+	var cur: int = c.semester
+	if cents <= 0 or sch.sem != cur or sch.items.is_empty() or sch.standing != "good":
+		return
+	var m: int = (int(c.week) - 1) / maxi(1, int(cfg.get("weeks_per_month", 4)))
+	var from: int = sch.aid_m % 100 + 1 if sch.aid_m / 100 == cur else m
+	while from <= m:
+		p["money"] = int(p.get("money", 0)) + cents
+		if not (p.get("ledger") is Array):
+			p["ledger"] = []
+		p.ledger.append([now, cents, "CSU financial aid"])
+		while p.ledger.size() > 50:
+			p.ledger.pop_front()
+		ev.append({"to": pid, "kind": "school", "text": "CSU financial aid: %s for month %d of semester %d." % [_usd(cents), from + 1, cur]})
+		sch.aid_m = cur * 100 + from
+		from += 1
+
+
+## "$1,186.25" (as housing_rules.money).
+static func _usd(c: int) -> String:
+	var d := str(c / 100)
+	var out := ""
+	while d.length() > 3:
+		out = "," + d.substr(d.length() - 3) + out
+		d = d.substr(0, d.length() - 3)
+	return "$" + d + out + "." + str(c % 100).pad_zeros(2)
 
 
 static func _finalize(sch: Dictionary, ev: Array, pid: String) -> void:
@@ -318,6 +360,21 @@ static func _finalize(sch: Dictionary, ev: Array, pid: String) -> void:
 
 static func _degree_name(level: String) -> String:
 	return {"undergrad": "Bachelor's degree", "masters": "Master's degree", "phd": "PhD"}.get(level, level)
+
+
+## Meetings of a timetable item held so far this semester (ended before the college time c).
+static func held_so_far(it: Dictionary, c: Dictionary) -> int:
+	var n := 0
+	for d in _days(it):
+		var cd := (int(d) + 6) % 7            # timetable days 0 Sun .. 6 Sat; college dow 0 Mon
+		n += int(c.week) - 1
+		if cd < int(c.dow) or (cd == int(c.dow) and float(c.hour) >= float(it.end)):
+			n += 1
+	return n
+
+
+static func _cl(v, m: int) -> int:
+	return mini(clampi(_num(v), 0, 45), maxi(0, m))
 
 
 static func _enroll(p: Dictionary, sch: Dictionary, c: Dictionary, params: Dictionary, now: int, data: Dictionary, ev: Array, pid: String) -> String:
@@ -406,14 +463,24 @@ static func _enroll(p: Dictionary, sch: Dictionary, c: Dictionary, params: Dicti
 	var rec := {}
 	for it in items:
 		rec[it.code] = sch.rec[it.code] if sch.rec.get(it.code) is Dictionary else _rec_new()
-	if fresh and params.get("legacy") is Dictionary:      # csu.school.v2 counts, once, clamped
+	if fresh and params.get("legacy") is Dictionary:
+		# csu.school.v2 counts, once, clamped to 45 and to the meetings held so far this semester (attendance) and the
+		# meetings attended (homework): the server cannot check them (review 4 Dec 2026, finding 8).
 		for code in params.legacy:
 			if rec.has(code) and params.legacy[code] is Dictionary:
 				var L: Dictionary = params.legacy[code]
 				var r: Dictionary = rec[code]
-				for f in ["on", "late", "miss", "hwDone", "hwMiss"]:
-					r[f] = clampi(_num(L.get(f, 0)), 0, 45)
-				r["hwDue"] = clampi(_num(L.get("hwDue", 0)), 0, 1)
+				var held := 0
+				for it in items:
+					if it.code == code:
+						held = held_so_far(it, c)
+				r["on"] = _cl(L.get("on", 0), held)
+				r["late"] = _cl(L.get("late", 0), held - r.on)
+				r["miss"] = _cl(L.get("miss", 0), held - r.on - r.late)
+				var att: int = r.on + r.late
+				r["hwDone"] = _cl(L.get("hwDone", 0), att)
+				r["hwMiss"] = _cl(L.get("hwMiss", 0), att - r.hwDone)
+				r["hwDue"] = mini(clampi(_num(L.get("hwDue", 0)), 0, 1), maxi(0, att - r.hwDone - r.hwMiss))
 	sch.level = level
 	sch.subject = String(params.get("subject", "")).substr(0, 8)
 	sch.need = need_of(level, sch.subject)
@@ -423,6 +490,7 @@ static func _enroll(p: Dictionary, sch: Dictionary, c: Dictionary, params: Dicti
 	sch.rec = rec
 	if not (sch.open is Dictionary) or not rec.has(String(sch.open.get("code", ""))):
 		sch.open = {}
+	_aid(p, sch, c, now, data, ev, pid)
 	return ""
 
 
@@ -476,7 +544,11 @@ static func _homework(sch: Dictionary, c: Dictionary, params: Dictionary) -> Str
 	return "no homework due"
 
 
-static func _exam(sch: Dictionary, c: Dictionary, params: Dictionary, now: int, data: Dictionary, ev: Array, pid: String) -> String:
+## school.paper (paper true): opens the exam and puts the paper, without the key, in school.open.paper; online the seed
+## has the relay's secret mixed in (data.exam_secret), so the key cannot be computed from public data (review 4 Dec
+## 2026, finding 7). school.exam without answers still opens an unsalted exam for clients of the previous release
+## (remove in the next release); school.exam with answers hands in and is scored with the seed it was opened with.
+static func _exam(sch: Dictionary, c: Dictionary, params: Dictionary, now: int, data: Dictionary, ev: Array, pid: String, paper: bool) -> String:
 	if sch.sem != int(c.semester):
 		return "not enrolled this semester"
 	var code := String(params.get("code", ""))
@@ -493,6 +565,14 @@ static func _exam(sch: Dictionary, c: Dictionary, params: Dictionary, now: int, 
 		return "already taken"
 	var op = sch.open
 	var same: bool = op is Dictionary and String(op.get("code", "")) == code and String(op.get("exam", "")) == exam and _num(op.get("sem", 0)) == sch.sem
+	var salt := str(data.get("exam_secret", "")) if data.get("exam_secret") != null else ""
+	if paper:
+		var pp := Exams.make(data.get("exams", {}), code, exam, sch.sem, salt)
+		if pp.is_empty():
+			return "no exam data"
+		sch.open = {"code": code, "exam": exam, "sem": sch.sem, "at": _num(op.get("at", now)) if same else now, "salted": 1,
+			"paper": {"title": pp.title, "q": pp.q}}
+		return ""
 	var answers = params.get("answers")
 	if answers == null:
 		if not same:
@@ -502,7 +582,7 @@ static func _exam(sch: Dictionary, c: Dictionary, params: Dictionary, now: int, 
 		return "bad answers"
 	if not same:
 		return "open the exam first"
-	var e := Exams.make(data.get("exams", {}), code, exam, sch.sem)
+	var e := Exams.make(data.get("exams", {}), code, exam, sch.sem, salt if _num(op.get("salted", 0)) == 1 else "")
 	if e.is_empty():
 		return "no exam data"
 	var pct := 0

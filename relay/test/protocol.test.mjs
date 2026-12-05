@@ -77,7 +77,7 @@ async function main() {
   G.send({ t: 'acct' });
   const ac = await G.wait('acct', 8000);
   ok(/^g[0-9A-Z]{12}$/.test(ac.id) && ac.key?.length >= 40 && /^[0-9A-Z]{5}(-[0-9A-Z]{5}){3}$/.test(ac.code), 'acct create: id, key, recovery code', ac.code ? 'code XXXXX-...' : '');
-  ok(ac.st?.money === 200000 && ac.st?.id === ac.id, 'new player has $2,000 (200000 cents)', String(ac.st?.money));
+  ok(ac.st?.money === 500000 && ac.st?.id === ac.id, 'new player has $5,000 (500000 cents)', String(ac.st?.money));
   G.send({ t: 'profile', name: 'Tester ' + tag, look: { ...LOOK, top: 'jacket' } });
   await sleep(500);
   G.send({ t: 'hello', look: { ...LOOK } });
@@ -85,7 +85,7 @@ async function main() {
   ok(wg.id < 1000000, 'account players get their account number as id', String(wg.id));
   G.send({ t: 'act', rid: 1, a: 'core.state', p: { money: 99999999 } });
   const r1 = await G.wait((m) => m.t === 'res' && m.rid === 1, 8000);
-  ok(r1.ok && r1.st.money === 200000, 'act core.state -> res ok with st; money in params ignored');
+  ok(r1.ok && r1.st.money === 500000, 'act core.state -> res ok with st; money in params ignored');
   G.send({ t: 'act', rid: 2, a: 'housing.tick' });
   ok((await G.wait((m) => m.t === 'res' && m.rid === 2)).err === 'unknown action', 'clients cannot run ticks');
   G.send({ t: 'act', rid: 3, a: 'bank.give', p: { cents: 100 } });
@@ -106,7 +106,7 @@ async function main() {
     const l1 = await act(G, 'housing.listings', {});
     ok(l1.ok && Object.keys(l1.st.housing?.vacancy || {}).length > 0, 'housing.listings fills vacancy', l1.err);
     const s1 = await act(G, 'housing.sign', { building: 'fenn', type: 'quad' });
-    ok(s1.ok && s1.st.lease && s1.st.money < 200000 && s1.st.units[s1.st.lease]?.occupants?.includes(ac.id), 'housing.sign: lease, money paid, unit row', `${s1.err} money ${s1.st.money} lease ${s1.st.lease}`);
+    ok(s1.ok && s1.st.lease && s1.st.money < 500000 && s1.st.units[s1.st.lease]?.occupants?.includes(ac.id), 'housing.sign: lease, money paid, unit row', `${s1.err} money ${s1.st.money} lease ${s1.st.lease}`);
     // a second player signs into the same building and is matched into the same (fullest) unit
     const G2 = await new Client(URL_, 'G2').open();
     G2.send({ t: 'acct' }); const ac2 = await G2.wait('acct', 8000);
@@ -119,6 +119,9 @@ async function main() {
     const evs = G.msgs.filter((m) => m.t === 'ev').length + G2.msgs.filter((m) => m.t === 'ev').length;
     ok(evs >= 1, 'ev messages for housing events', `${evs}`);
     G2.close();
+    // school.paper (review 4 Dec 2026, finding 7) reaches the rules: not enrolled yet, so the rules refuse it
+    const pp = await act(G, 'school.paper', { code: 'ACT 221', exam: 'q3' });
+    ok(!pp.ok && pp.err === 'not enrolled this semester' && !JSON.stringify(pp.st).includes('exam_secret'), 'act school.paper goes to the school rules', pp.err);
   }
   G.close();
   // resume on a second connection

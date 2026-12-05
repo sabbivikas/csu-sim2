@@ -108,9 +108,13 @@ func box(p0: Vector3, p1: Vector3, colour, collide := false, glow := 0.0, finish
 	K.box(Transform3D(), p0, p1, colour, finish, glow, collide)
 
 
-## A ramp surface along z from (z0, y0) to (z1, y1), x0..x1, drawn and walkable.
-func ramp(x0: float, x1: float, z0: float, y0: float, z1: float, y1: float, colour, finish := 1.0, collide := true) -> void:
+## A ramp surface along z from (z0, y0) to (z1, y1), x0..x1, drawn and walkable. stair: the invisible ramp under a
+## drawn flight instead (not drawn; collision on Kit.RAMP_LAYER).
+func ramp(x0: float, x1: float, z0: float, y0: float, z1: float, y1: float, colour, finish := 1.0, collide := true, stair := false) -> void:
 	var p := [Vector3(x0, y0, z0), Vector3(x1, y0, z0), Vector3(x1, y1, z1), Vector3(x0, y1, z1)]
+	if stair:
+		K.ramp(p[0], p[1], p[2], p[3])
+		return
 	var up: Vector3 = (p[1] - p[0]).cross(p[3] - p[0]).normalized()
 	if up.y < 0.0:
 		up = -up
@@ -121,8 +125,11 @@ func ramp(x0: float, x1: float, z0: float, y0: float, z1: float, y1: float, colo
 
 
 ## The same along x: from (x0, y0) to (x1, y1), z0..z1.
-func ramp_x(z0: float, z1: float, x0: float, y0: float, x1: float, y1: float, colour, finish := 1.0, collide := true) -> void:
+func ramp_x(z0: float, z1: float, x0: float, y0: float, x1: float, y1: float, colour, finish := 1.0, collide := true, stair := false) -> void:
 	var p := [Vector3(x0, y0, z0), Vector3(x0, y0, z1), Vector3(x1, y1, z1), Vector3(x1, y1, z0)]
+	if stair:
+		K.ramp(p[0], p[1], p[2], p[3])
+		return
 	K.k.add_quad(p[0], p[1], p[2], p[3], colour, 0.0, finish, Vector3.UP)
 	K.k.add_quad(p[0], p[1], p[2], p[3], colour, 0.0, finish, Vector3.DOWN)
 	if collide:
@@ -162,17 +169,21 @@ func stair(x0: float, z0: float, x1: float, z1: float, ys: Array, label: String,
 		var h: float = ys[i + 1] - fy
 		var rise := h / 2.0 / nr
 		var tread := (zs - ze) / (nr - 1)
+		K.tread = true
 		for j in nr - 1:
 			var ty := fy + (j + 1) * rise
 			box(Vector3(xm + 0.02, ty - rise - 0.12, zs - (j + 1) * tread), Vector3(x1, ty, zs - j * tread), col)
-		ramp(xm, x1, zs, fy, ze, fy + h / 2.0, col, 1.0)
+		K.tread = false
+		ramp(xm, x1, zs + tread, fy, ze, fy + h / 2.0, col, 1.0, true, true)     # through the noses
 		var my := fy + h / 2.0
 		K.flooring(rect(x0, z0, x1, ze), my + 0.004, "rubber", 0x55585c)
 		box(Vector3(x0, my - 0.25, z0), Vector3(x1, my, ze), col)
+		K.tread = true
 		for j in nr - 1:
 			var ty := my + (j + 1) * rise
 			box(Vector3(x0, ty - rise - 0.12, ze + j * tread), Vector3(xm - 0.02, ty, ze + (j + 1) * tread), col)
-		ramp(x0, xm, ze, my, zs, my + h / 2.0, col, 1.0)
+		K.tread = false
+		ramp(x0, xm, ze - tread, my, zs, my + h / 2.0, col, 1.0, true, true)
 		for s: float in [-1.0, 1.0]:
 			var xr := xm + s * 0.07
 			var ya := fy + 0.9 if s > 0 else my + 0.9
@@ -196,7 +207,7 @@ func stair(x0: float, z0: float, x1: float, z1: float, ys: Array, label: String,
 	K.ceiling(rect(x0, z0, x1, z1), top, "plain")
 	for i in ys.size():
 		var ly: float = ys[i] + 2.9
-		box(Vector3(xm - 0.3, ly, z1 - land / 2.0 - 0.3), Vector3(xm + 0.3, ly + 0.02, z1 - land / 2.0 + 0.3), 0xffffff, false, 2.0)
+		box(Vector3(xm - 0.3, ly, z1 - 0.6), Vector3(xm + 0.3, ly + 0.02, z1), 0xffffff, false, 2.0)   # on the landing's wall (it hung in the air)
 		# Stair doors: steel, with a narrow vision panel, held open (magnetic hold-open, house style), exit sign.
 		if i in closed:
 			continue
@@ -220,6 +231,12 @@ func lift(id: String, x0: float, z0: float, x1: float, z1: float, stops: Array, 
 		var fy: float = stops[i]
 		opens.append([cz - z0 - 0.55, cz - z0 + 0.55, fy, fy + 2.2])
 		K.flooring(rect(x0 - 0.2, cz - 0.6, x0 + 0.1, cz + 0.6), fy + 0.006, "plain", 0x9a9a98)
+		# A surround the wall's depth (0.2 m) round the landing door: a head and two piers, set 5 mm behind the face
+		# of a lobby wall where there is one; the floor display and the call button are on it (with no lobby wall
+		# they hung in the air: furniture check, 4 Dec 2026).
+		box(Vector3(x0 - 0.195, fy + 2.2, cz - 0.95), Vector3(x0, fy + 2.6, cz + 0.95), wallc)
+		for sz in [-1.0, 1.0]:
+			box(Vector3(x0 - 0.195, fy, cz + sz * 0.6 - (0.35 if sz < 0 else 0.0)), Vector3(x0, fy + 2.2, cz + sz * 0.6 + (0.35 if sz > 0 else 0.0)), wallc)
 		box(Vector3(x0 - 0.22, fy + 2.3, cz - 0.4), Vector3(x0 - 0.2, fy + 2.5, cz + 0.4), 0x2a2d30)
 		var t: Label3D = K.text(Transform3D(), Vector3.ZERO, String(names[i]), 0.11)
 		t.position = Vector3(x0 - 0.225, fy + 2.4, cz)

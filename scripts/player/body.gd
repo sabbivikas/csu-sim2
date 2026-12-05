@@ -9,6 +9,7 @@ extends RefCounted
 ## Same rotation convention as anim.gd: +x on a leg or arm swings it forward, -x on the torso leans forward.
 
 const Anim := preload("res://scripts/people/anim.gd")
+const Rig := preload("res://scripts/people/rig.gd")
 
 var w := {"ride": 0.0, "hang": 0.0, "crouch": 0.0, "glide": 0.0}
 var pedal := 0.0
@@ -72,8 +73,15 @@ func _put(b: int, x: float, z: float) -> void:
 	_p[b * 3 + 2] = z
 
 
+## The pose is written for the old eleven-bone rig; rig.gd carries it onto the 22-bone skeleton (Rig.LEGACY).
+var _qp := Rig.new_pose()
+
+
 func _blend(sk: Skeleton3D, k: float) -> void:
-	for b in Anim.N:
-		if b == Anim.PELVIS or b == Anim.HEAD:
+	Rig.from_legacy_euler(_p, _qp)
+	for ob in Anim.N:
+		if ob == Anim.PELVIS or ob == Anim.HEAD:
 			continue
-		sk.set_bone_pose_rotation(b, sk.get_bone_pose_rotation(b).slerp(Anim.quat(_p, b), k))
+		for part in Rig.LEGACY[ob]:
+			var b: int = part[0]
+			sk.set_bone_pose_rotation(b, sk.get_bone_pose_rotation(b).slerp(Rig.q(_qp, b), k))

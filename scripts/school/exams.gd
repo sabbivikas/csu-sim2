@@ -6,6 +6,8 @@ extends RefCounted
 ## tools/test/school_exam_test.gd checks both against tests/econ/school_exam_fixture.json).
 ##   const Exams := preload("res://scripts/school/exams.gd")
 ##   Exams.make(data.exams, "CHM 151", "q3", 1) -> {id, kind, title, q: [{s, c: [4]}], key: [int]}
+##   Exams.make(data.exams, "CHM 151", "q3", 1, salt): online, with the relay's secret (the client never has it; it
+##   gets the paper without the key from school.paper, see scripts/econ/school_rules.gd)
 ## data.exams = {bank: data/exams/bank.json, courses: data/exams/courses.json} (as scripts/econ/econ.gd loads them).
 ##
 ## Schedule (game rule, college time): quizzes in weeks 3, 6, 10 and 13; the midterm in week 8; the final in week 15.
@@ -112,7 +114,9 @@ static func level_index(num: int) -> int:
 
 
 ## One exam. Empty dictionary when the course is unknown.
-static func make(ex: Dictionary, code: String, exam: String, sem: int) -> Dictionary:
+## salt: a server-only secret (the relay's EXAM_SECRET) mixed into the seed online; "" (offline, tests, a relay
+## without the secret) gives the public paper.
+static func make(ex: Dictionary, code: String, exam: String, sem: int, salt: String = "") -> Dictionary:
 	var bank: Dictionary = ex.get("bank", {})
 	var courses: Dictionary = ex.get("courses", {})
 	var c: Dictionary = courses.get("c", {})
@@ -133,7 +137,7 @@ static func make(ex: Dictionary, code: String, exam: String, sem: int) -> Dictio
 		cand.append(["D", i])
 	for i in gen.size():
 		cand.append(["G", i])
-	var r := _rng("%s|%s|%d" % [code, exam, sem])
+	var r := _rng(("%s|%s|%d" % [code, exam, sem]) + (("|" + salt) if salt != "" else ""))
 	_shuffle(r, cand)
 	var n: int = int(bank.n[kind_of(exam)])
 	var qs := []

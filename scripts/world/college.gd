@@ -15,7 +15,7 @@ static func cfg() -> Dictionary:
 		var f := FileAccess.open("res://data/college.json", FileAccess.READ)
 		_cfg = JSON.parse_string(f.get_as_text()) if f else {}
 		if _cfg.is_empty():
-			_cfg = {"real_days_per_college_week": 1.0, "epoch_utc": 1796360400, "weeks_per_semester": 15, "weeks_per_month": 4, "start_money_cents": 200000}
+			_cfg = {"real_days_per_college_week": 1.0, "epoch_utc": 1796360400, "weeks_per_semester": 15, "weeks_per_month": 4, "start_money_cents": 500000}
 	return _cfg
 
 

@@ -25,7 +25,7 @@ func _init() -> void:
 		w.players[p[0]] = Econ.new_player(p[0], p[1], now, data)
 	for pid in w.players:
 		_do(pid, "housing.set_origin", {"origin": "international" if pid == "gCY" else "domestic"})
-	_check("origins chosen (Cy is international, F-1)", w.players.gCY.origin == "international")
+	_check("origins chosen (cosmetic since 4 Dec 2026)", w.players.gCY.origin == "international")
 	_do("gANA", "housing.group_create", {})
 	var gid: String = w.players.gANA.housing.group
 	var code: String = w.groups[gid].code
@@ -40,7 +40,11 @@ func _init() -> void:
 	_do("gDEE", "housing.sign", {"building": "ec", "type": "4bd2ba"})
 	_check("Dee was matched into the group's free bed", w.players.gDEE.lease == uid and w.units[uid].occupants.size() == 4)
 	_expect_fail("gDEE", "housing.sign", {"building": "ec", "type": "4bd2ba"}, "you already have a lease")
-	_check("each paid $200 + $1,326.50", int(w.players.gANA.money) == 200000 - 20000 - 132650)
+	_check("each paid $200 + $1,326.50", int(w.players.gANA.money) == int(data.college.start_money_cents) - 20000 - 132650)
+	# Cy spends the rest of the start money ($5,000 since 4 Dec 2026) so rent cannot be paid automatically.
+	var cy := int(w.players.gCY.money)
+	w.players.gCY.money = 0
+	w.players.gCY.ledger.append([now, -cy, "test: spent elsewhere"])
 	# Give them some income so the semester can be paid (jobs are another part).
 	for pid in ["gANA", "gBEN", "gDEE"]:
 		w.players[pid].money = int(w.players[pid].money) + 500000
@@ -70,7 +74,7 @@ func _init() -> void:
 	_check("only Ana is left in the unit", w.units[uid].occupants == ["gANA"])
 	for pid in w.players:
 		var p: Dictionary = w.players[pid]
-		var sum := 200000
+		var sum := int(data.college.start_money_cents)
 		for e in p.ledger:
 			sum += int(e[1])
 		_check("%s: money %d = start + ledger (%d)" % [p.name, int(p.money), sum], sum == int(p.money) or p.ledger.size() >= 50)

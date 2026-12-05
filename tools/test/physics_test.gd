@@ -17,7 +17,7 @@ extends Node
 ## The glass and fuzz runs use probe bodies (the player's capsule, mask and floor rules, many at once); fall, npc and
 ## the hours walks use the player itself. Prints TEST lines and writes DIR/<test>.json.
 
-const MASK := 1 | 4 | 16 | 32
+const MASK := 1 | 4 | 16 | 32 | 64      # as the player (scripts/player.gd): stair ramps on 64
 const SPRINT := 6.5
 
 var main: Node
@@ -32,7 +32,7 @@ class Probe extends CharacterBody3D:
 	var jump := false
 	func _init() -> void:
 		collision_layer = 0
-		collision_mask = 1 | 4 | 16 | 32
+		collision_mask = 1 | 4 | 16 | 32 | 64
 		var cs := CollisionShape3D.new()
 		var cap := CapsuleShape3D.new()
 		cap.radius = 0.3
@@ -40,7 +40,7 @@ class Probe extends CharacterBody3D:
 		cs.shape = cap
 		cs.position.y = 0.875
 		add_child(cs)
-		floor_snap_length = 0.45
+		floor_snap_length = 0.5
 		floor_max_angle = deg_to_rad(45.0)
 	func _physics_process(dt: float) -> void:
 		velocity.x = drive.x
@@ -103,7 +103,7 @@ func _space() -> PhysicsDirectSpaceState3D:
 	return main.get_world_3d().direct_space_state
 
 
-func _ray(a: Vector3, b: Vector3, mask := 1 | 4) -> Dictionary:
+func _ray(a: Vector3, b: Vector3, mask := 1 | 4 | 64) -> Dictionary:
 	var q := PhysicsRayQueryParameters3D.create(a, b, mask)
 	q.hit_back_faces = true
 	return _space().intersect_ray(q)

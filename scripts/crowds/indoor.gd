@@ -342,7 +342,7 @@ func physics_step() -> void:
 			return
 	var space: PhysicsDirectSpaceState3D = main.get_world_3d().direct_space_state
 	var q := PhysicsRayQueryParameters3D.new()
-	q.collision_mask = 4
+	q.collision_mask = 4 | 64          # interiors and their stair ramps (the drawn steps' treads are 128: not walked)
 	q.hit_back_faces = true
 	var budget := rays_per_frame
 	var cells: Array = _job.cells

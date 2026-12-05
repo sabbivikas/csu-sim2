@@ -13,7 +13,8 @@ extends SceneTree
 ## Photo pass (4 Dec 2026): STYLE below dresses each place from research/interiors-photos-2026-12-04.md section 10
 ## (Google Maps place photos with Google's photo dates, Wanderlog; hex colours are estimates read off photos).
 ## What was seen is built in kit boxes and flat colours; what was not seen (room size, kitchens, most seating, any
-## counter not in a photo) stays plain and the zone text says so. Dunkin' has no interior photo: plain, approximate.
+## counter not in a photo) stays plain and the zone text says so. Dunkin': three Yelp interior photos (Oct 2026), found
+## in the gap search the same day.
 ## No logos, murals or printed graphics: plain names and generic dishes only (scripts/jobs/content.gd), never the
 ## real menus.
 const Parts := preload("res://tools/interiors/lg_parts.gd")
@@ -51,9 +52,9 @@ const STYLE := {
 		"approx": "the room's size and depth, the kitchen behind, which side wall the line runs along"},
 	"bombay": {"floor": "wood", "floor_col": 0x4a3426, "wall": 0xc8a878, "ceil": "plain", "ceil_col": BLACK_CEIL, "counter": "back",
 		"front": 0x2a2a2c, "top": 0x1a1a1a, "kitchen": "wall", "menu": "screens", "n": 4, "leaf": 0x3a6a2a, "seats": "communal",
-		"dark_x0": 0x2a2a2c, "columns": 0xb8902a, "bulbs": true,
+		"dark_x0": 0x2a2a2c, "columns": 0x86693a, "bulbs": true,
 		"photo": "Google Maps interior photo, Nov 2026, and Wanderlog's Google photos, undated",
-		"seen": "a black ceiling with many hanging bare-bulb pendants and red cage pendants, gold round columns, warm tan walls, long high communal tables with black ladder-back stools, white cafe tables, the counter at the back under a row of black back-lit menu screens with a green leaf-texture panel below them, a dark wood floor. A large mural on one wall is a real artwork and is not modelled: that wall is plain dark",
+		"seen": "a black ceiling with many hanging bare-bulb pendants and red cage pendants, round columns in a mottled bronze-gold leaf finish, warm tan walls, long high communal tables with black ladder-back stools, white cafe tables, the counter at the back under a row of black back-lit menu screens with a green leaf-texture panel below them, a dark wood floor. A large mural on one wall is a real artwork and is not modelled: that wall is plain dark",
 		"approx": "the room's size, the counter's front and the kitchen behind"},
 	"yum": {"floor": "plain", "floor_col": 0x9a8a78, "wall": 0x2a3038, "ceil": "plain", "ceil_col": BLACK_CEIL, "counter": "back",
 		"front": 0x7a5a3a, "front_fin": 12.25, "top": 0x2f2f30, "kitchen": "open", "back_tile": 0xf2f0ea, "menu": "tvs", "n": 3,
@@ -90,7 +91,12 @@ const STYLE := {
 		"photo": "Google Maps interior photos, Jan 2017 (old: the place is listed, not marked closed, on 4 Dec 2026)",
 		"seen": "exposed red brick, a polished light terrazzo floor, oxblood channel-tufted booths along the wall with white tables, a long white marble-look counter with chrome swivel stools in burgundy vinyl, round white high-tops, Edison bulb clusters, tall windows with grey curtains, a wall TV",
 		"approx": "everything may have changed since 2017; the room's size, the kitchen behind the pass"},
-	"dunkin": {},
+	"dunkin": {"floor": "vct", "floor_col": 0xcdb79a, "ceil": "lay_in", "ceil_col": 0xe8e8e6, "counter": "back", "front": 0xc8cbcc,
+		"top": 0x3a3533, "kitchen": "wall", "pass_col": 0xe3d9c6, "pass_fin": 12.25, "menu": "screens", "n": 4, "screen_bg": 0x2a2350,
+		"donut": true, "soffit": true, "pickup": true, "seats": "ledge", "cooler": true, "cooler_window": true, "cones": true, "mat": true,
+		"photo": "Yelp photos of the 1750 Euclid shop, posted 9 Oct 2026 (three interior photos)",
+		"seen": "large beige floor tile, a white 2x2 tile ceiling with flat LED panels and downlights, a dark red-brown soffit over the counter with an orange lit underside, a long counter with a stainless front and a dark speckled granite top, a free-standing glass donut case on a wood-grain plinth at the end nearest the door, a cream large-tile back wall with four dark lit menu screens in a row under the ceiling, a stainless column between the counter and the mobile pick-up shelf (a red hanging sign over it), a black upright drinks cooler by the street window, a dark wood window-ledge counter with tall stools (grey steel frames, light oak seats), red-orange and dark perforated cone pendants at the window, a queue post. Brand logos on the cooler and the menu artwork are not modelled",
+		"approx": "the room's size and depth, the kitchen behind the back wall, how many stools there are"},
 }
 
 var K                             # the Kit of the room being built (local coordinates)
@@ -287,10 +293,12 @@ func _build(j: Dictionary, rings: Array, spots: Dictionary, views: Dictionary) -
 	var pass_col: int = st.get("pass_col", wall_c)
 	if kit == "pass":
 		K.wall(Vector2(x0, zp), Vector2(x1, zp), 0.0, H, pass_col, [Kit.opening(pass_c - x0, 2.2, 1.05, 0.75), Kit.opening(x1 - 0.8 - x0, 0.9, 0.0, 2.1)], true, wall_f)
-		bx(pass_c - 1.15, pass_c + 1.15, 1.0, 1.05, zp - 0.25, zp + 0.25, STEEL)
-		bx(pass_c - 1.0, pass_c + 1.0, 1.85, 1.9, zp - 0.2, zp + 0.2, 0xffe9c0, false, 1.0, 1.2)   # heat lamp
+		# The shelf on the opening's sill and the lamp under its head, inside the opening (they ran 5 cm into the wall
+		# either side: furniture check, 4 Dec 2026).
+		bx(pass_c - 1.1, pass_c + 1.1, 1.05, 1.1, zp - 0.25, zp + 0.25, STEEL)
+		bx(pass_c - 1.0, pass_c + 1.0, 1.75, 1.8, zp - 0.2, zp + 0.2, 0xffe9c0, false, 1.0, 1.2)   # heat lamp
 	elif kit == "wall" or kit == "prep":
-		K.wall(Vector2(x0, zp), Vector2(x1, zp), 0.0, H, pass_col, [Kit.opening(x1 - 0.8 - x0, 0.9, 0.0, 2.1)], true, wall_f if pass_col == wall_c else 1.0)
+		K.wall(Vector2(x0, zp), Vector2(x1, zp), 0.0, H, pass_col, [Kit.opening(x1 - 0.8 - x0, 0.9, 0.0, 2.1)], true, st.get("pass_fin", wall_f if pass_col == wall_c else 1.0))
 	# Kitchen behind: steel counters along the back wall, a range or oven.
 	bx(x0 + 0.3, x1 - 1.6, 0, 0.92, D - 0.75, D - 0.1, STEEL, true)
 	var oven := id in ["rascal", "pizzahut"]
@@ -355,9 +363,47 @@ func _build(j: Dictionary, rings: Array, spots: Dictionary, views: Dictionary) -
 	else:
 		var cx0 := x0 + 0.3
 		var cx1 := x1 - 1.3
+		if st.get("donut", false):
+			# Dunkin' (photos, Oct 2026): a free-standing glass donut case at the counter's end nearest the door: a
+			# wood-grain plinth, a dark granite ledge, angled glass over wire trays, a light wood top shelf.
+			var dc0 := cx0
+			var dc1 := cx0 + 1.8
+			bx(dc0, dc1, 0.0, 0.12, zc - 0.33, zc + 0.33, 0xcdb79a, true)
+			bx(dc0, dc1, 0.12, 0.45, zc - 0.35, zc + 0.35, 0x6e4a30, true, Kit.FINISH.wood_panel)
+			bx(dc0 - 0.02, dc1 + 0.02, 0.45, 0.5, zc - 0.4, zc + 0.37, 0x4a4440)
+			bx(dc0, dc1, 0.5, 1.35, zc - 0.05, zc + 0.35, 0xcfe0e8, true, 1.0, 0.3)
+			bx(dc0, dc1, 0.5, 1.35, zc - 0.36, zc - 0.34, 0xcfe0e8, false, 1.0, 0.3)
+			for ex in [dc0, dc1 - 0.04]:
+				bx(ex, ex + 0.04, 0.5, 1.37, zc - 0.36, zc + 0.35, 0xb9bcbe)
+			bx(dc0, dc1, 1.35, 1.39, zc - 0.36, zc + 0.35, 0xb9bcbe)
+			for ty in [0.62, 0.84, 1.06]:
+				bx(dc0 + 0.06, dc1 - 0.06, ty, ty + 0.015, zc - 0.28, zc + 0.3, 0x9a9c9e)
+				for i in 6:
+					var tx0 := dc0 + 0.1 + i * 0.27
+					bx(tx0, tx0 + 0.2, ty + 0.015, ty + 0.06, zc - 0.2, zc + 0.1, [0xc8904a, 0x6a3a2a, 0xe8b8c8, 0xd8a868][(i + int(ty * 10)) % 4])
+			bx(dc0 + 0.06, dc1 - 0.06, 1.18, 1.21, zc - 0.28, zc + 0.3, 0xc8a878)
+			bx(dc0 - 0.06, dc0, 0.0, 1.05, zc - 0.4, zc + 0.4, 0x3a3533, true)         # the granite end panel
+			cx0 = dc1 + 0.02
 		bx(cx0, cx1, 0, 1.0, zc - 0.35, zc + 0.35, front, true, front_fin)
 		bx(cx0 - 0.05, cx1 + 0.05, 1.0, 1.05, zc - 0.4, zc + 0.4, top)
 		reg = (cx0 + cx1) / 2.0
+		if st.get("pickup", false):
+			# Dunkin' (photo): a stainless column, then the mobile pick-up shelf under a red hanging sign, at the far end.
+			bx(cx1 + 0.08, cx1 + 0.38, 0.0, H, zc - 0.15, zc + 0.15, 0xb9bcbe, true)
+			bx(cx1 + 0.4, x1 - 0.05, 0.0, 0.9, zc - 0.3, zc + 0.3, 0xb9bcbe, true)
+			bx(cx1 + 0.4, x1 - 0.05, 0.9, 0.94, zc - 0.32, zc + 0.32, 0x8a8c8e)
+			var pf := Transform3D(Basis(Vector3.UP, PI), Vector3((cx1 + 0.4 + x1) / 2.0, 0.0, zc - 0.31))
+			K.box(pf, Vector3(-0.5, 2.15, -0.02), Vector3(0.5, 2.6, 0.0), 0xd2332e)
+			K.text(pf, Vector3(0, 2.46, 0.004), "PICK UP", 0.11, Color(1, 1, 1))
+			K.text(pf, Vector3(0, 2.26, 0.004), "MOBILE & DELIVERY", 0.055, Color(1, 1, 1))
+			for hx in [-0.4, 0.4]:
+				K.box(pf, Vector3(hx - 0.004, 2.6, -0.012), Vector3(hx + 0.004, H, -0.008), 0x1a1a1a)
+		if st.get("soffit", false):
+			# Dunkin' (photo): a dark red-brown soffit along the counter with an orange LED strip under it.
+			bx(x0, x1, H - 0.4, H, zc - 0.75, zc - 0.55, 0x5a2a1e)
+			bx(x0, x1, H - 0.42, H - 0.4, zc - 0.75, zc - 0.55, 0xf07a2a, false, 1.0, 1.6)
+			bx(cx0 - 1.0, cx0 - 0.95, 0.0, 1.0, zc - 1.6, zc - 1.55, 0x1a1a1a)                # queue post
+			bx(cx0 - 1.1, cx0 - 0.85, 0.0, 0.03, zc - 1.7, zc - 1.45, 0x1a1a1a)
 		if st.get("case", false):
 			# Rascal House (photo): a glass dessert case in the middle of the counter; the register to its right.
 			bx(reg - 0.7, reg + 0.7, 1.05, 1.4, zc - 0.32, zc + 0.3, 0xcfe0e8, false, 1.0, 0.5)
@@ -371,7 +417,7 @@ func _build(j: Dictionary, rings: Array, spots: Dictionary, views: Dictionary) -
 		bx(reg - 0.17, reg + 0.17, 1.2, 1.42, zc + 0.02, zc + 0.06, 0x203040, false, 1.0, 0.6)
 		if lay == "carryout":
 			bx(reg + 0.35, reg + 0.5, 1.05, 1.18, zc - 0.25, zc - 0.15, 0x2a2a2c)                # card reader
-		if id in ["bombay", "sittoos", "dunkin"]:      # a glass-front food case on the counter (generic)
+		if id in ["bombay", "sittoos"]:      # a glass-front food case on the counter (generic)
 			bx(reg + 0.5, cx1 - 0.1, 1.05, 1.1, zc - 0.3, zc + 0.3, STEEL)
 			bx(reg + 0.5, cx1 - 0.1, 1.1, 1.45, zc - 0.32, zc - 0.3, 0xbfd4dc)
 		spot = Vector3(reg, 0, zc + 0.8)
@@ -419,7 +465,11 @@ func _build(j: Dictionary, rings: Array, spots: Dictionary, views: Dictionary) -
 				tc = Color(1.0, 0.45, 0.85)
 			# A frame per screen (on_wall may flip local x to face the room, so offsets go in t, not in x).
 			mf = Kit.on_wall(Vector2(x0, zp), Vector2(x1, zp), sx0 + sw * (i + 0.5) - x0, 0.0, Vector2(xm, zf))
-			screen(mf, 0.0, sw - 0.12, 2.05, 2.6, title, ln, 0x111214, tc)
+			if st.has("screen_bg"):
+				# Dunkin' (photo): the screens hang high, frame to frame, just under the ceiling.
+				screen(mf, 0.0, sw - 0.03, 2.35, 3.05, title, ln, st.screen_bg, tc)
+			else:
+				screen(mf, 0.0, sw - 0.12, 2.05, 2.6, title, ln, 0x111214, tc)
 	elif mk == "tvs":
 		# Wall TVs over the counter, hung from the ceiling (the kitchen behind is open).
 		var n: int = st.n
@@ -468,8 +518,12 @@ func _build(j: Dictionary, rings: Array, spots: Dictionary, views: Dictionary) -
 				stool(xm - 0.75, z, 0.75, 0x1a1a1a, 0x1a1a1a, true)
 				stool(xm + 0.75, z, 0.75, 0x1a1a1a, 0x1a1a1a, true)
 				z += 0.7
+			# The columns (Google Maps interior photo, Nov 2026, viewed 4 Dec 2026): round, about 0.5 m across, clad in
+			# a mottled bronze-gold leaf finish, fine-grained and low in contrast (it read as yellow sponge when built
+			# as a square box with the terrazzo chips at full contrast). A 16-sided round column, the chips toned down.
 			for cz in [cz0 - 0.55, cz1 + 0.55]:
-				bx(xm - 0.22, xm + 0.22, 0.0, H, cz - 0.22, cz + 0.22, st.columns, true, Kit.FINISH.terrazzo)
+				K.k.add_cyl(Vector3(xm, 0.0, cz), Vector3(xm, H, cz), 0.25, 0.25, st.columns, 16, 0.0, 4.14, false)
+				K._box_faces(Transform3D(), Vector3(xm - 0.18, 0.0, cz - 0.18), Vector3(xm + 0.18, H, cz + 0.18))
 			for tz in [sz0 + 0.8, sz0 + 2.6]:
 				table(x1 - 0.75, tz, 0.7, 0.7, 0.75, 0xf2f2f0)
 				bx(x1 - 1.05, x1 - 0.45, 0.751, 0.755, tz - 0.05, tz + 0.12, 0x3a8a4a)          # the green swoosh
@@ -501,6 +555,17 @@ func _build(j: Dictionary, rings: Array, spots: Dictionary, views: Dictionary) -
 					chair(tx - 0.55, tz, 1, 0, c, -1, c == 0xb08a5a)
 					chair(tx + 0.55, tz, -1, 0, c, -1, c == 0xb08a5a)
 					k += 1
+		"ledge":
+			# Dunkin' (photo): a dark wood ledge counter along the street window with tall stools (grey steel frames,
+			# light oak seats with a slot in the back).
+			bx(w0 + 0.1, x1 - 1.0, 1.0, 1.05, zf + 0.12, zf + 0.5, 0x5b3a26, true, Kit.FINISH.wood_panel)
+			for lx in [w0 + 0.2, x1 - 1.1]:
+				bx(lx, lx + 0.04, 0.0, 1.0, zf + 0.15, zf + 0.45, 0x5b3a26)
+			var lsx := w0 + 0.55
+			while lsx < x1 - 1.2:
+				stool(lsx, zf + 0.8, 0.75, 0xc9ae88, 0x9a9c9e)
+				bx(lsx - 0.17, lsx + 0.17, 0.75, 1.1, zf + 0.96, zf + 0.98, 0xc9ae88)
+				lsx += 0.7
 		"diner":
 			# Yours Truly (2017 photos): oxblood channel-tufted booths along the right wall with white tables, round
 			# white high-tops in the middle, chrome swivel stools in burgundy vinyl along the counter.
@@ -533,8 +598,14 @@ func _build(j: Dictionary, rings: Array, spots: Dictionary, views: Dictionary) -
 		elif lay == "carryout":
 			cz = zf + 0.6
 		var cxs := x0 + 0.05 if lay != "carryout" else x1 - 0.85
+		if st.get("cooler_window", false):
+			# Dunkin' (photo): the cooler stands by the street window, a low granite-top cabinet beside it.
+			cxs = x1 - 0.85
+			cz = zf + 0.6
+			bx(x1 - 0.9, x1 - 0.05, 0.0, 0.9, zf + 1.45, zf + 2.1, 0x7a5233, true, Kit.FINISH.wood_panel)
+			bx(x1 - 0.92, x1 - 0.05, 0.9, 0.94, zf + 1.43, zf + 2.12, 0x3a3533)
 		bx(cxs, cxs + 0.8, 0.0, 2.0, cz, cz + 0.75, 0x2a2a2c, true)
-		var gx := cxs + 0.8 if lay != "carryout" else cxs
+		var gx := cxs + 0.8 if lay != "carryout" and not st.get("cooler_window", false) else cxs
 		bx(gx - 0.01, gx + 0.01, 0.1, 1.9, cz + 0.05, cz + 0.7, 0xdff0ff, false, 1.0, 0.8)
 	if st.get("shelf", false):
 		K.place("shelf", Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(x0 + 0.02, 0, zf + 2.0)))
@@ -557,11 +628,12 @@ func _build(j: Dictionary, rings: Array, spots: Dictionary, views: Dictionary) -
 		# doors standing open, the name above them in big black letters (plain text).
 		var vx := dx + 1.05
 		var vz := zf + 1.8
-		K.wall(Vector2(vx, zf), Vector2(vx, vz), 0.0, H - 0.6, 0xeee4cc)
-		K.wall(Vector2(x0, vz), Vector2(vx, vz), 0.0, H - 0.6, 0xeee4cc, [Kit.opening(dx - x0, 1.6, 0.0, 2.3)])
+		# Up to the vault's springing (2.45 m): taller, they stood up through the vault (furniture check, 4 Dec 2026).
+		K.wall(Vector2(vx, zf), Vector2(vx, vz), 0.0, 2.45, 0xeee4cc)
+		K.wall(Vector2(x0, vz), Vector2(vx, vz), 0.0, 2.45, 0xeee4cc, [Kit.opening(dx - x0, 1.6, 0.0, 2.3)])
 		K.door(Kit.on_wall(Vector2(x0, vz), Vector2(vx, vz), dx - x0, 0.0, Vector2(dx, zf)), {"w": 1.6, "h": 2.3, "double": true, "glass_door": true, "open": 90, "swing_in": true, "frame": 0xf4f3ef, "leaf": 0xf4f3ef})
 		var nt := Kit.on_wall(Vector2(x0, vz), Vector2(vx, vz), (vx - x0) / 2.0, 0.0, Vector2(dx, zf))
-		K.text(nt, Vector3(0, 2.48, 0.03), str(j.place), 0.16, Color(0.05, 0.05, 0.05))
+		K.text(nt, Vector3(0, 2.375, 0.012), str(j.place), 0.1, Color(0.05, 0.05, 0.05))
 		K.wall_finish(Vector2(vx, zf), Vector2(vx, vz), 0.0, Vector2(dx, zf + 0.9), {"rail": 0.9, "rail_colour": 0x7a5a3a})
 		K.wall_finish(Vector2(x0, zf), Vector2(x0, vz), 0.0, Vector2(dx, zf + 0.9), {"rail": 0.9, "rail_colour": 0x7a5a3a})
 	if st.has("vault"):
@@ -571,7 +643,8 @@ func _build(j: Dictionary, rings: Array, spots: Dictionary, views: Dictionary) -
 		var half := (x1 - x0) / 2.0
 		var nseg := 10
 		var zl0 := zf
-		var zl1 := D
+		var zl1 := zp if kit in ["pass", "wall", "prep"] else D     # to the kitchen wall, not through it
+		K.note = " [vault]"           # curved on purpose: the furniture check allows its tilted boxes
 		for i in nseg:
 			var t0 := PI * float(i) / nseg
 			var t1 := PI * float(i + 1) / nseg
@@ -585,6 +658,7 @@ func _build(j: Dictionary, rings: Array, spots: Dictionary, views: Dictionary) -
 			while rz < zl1:
 				K.box(Transform3D(Basis(Vector3(0, 0, 1), ang), Vector3(c.x, c.y, rz)), Vector3(-len / 2 - 0.01, -0.09, -0.06), Vector3(len / 2 + 0.01, -0.02, 0.06), 0x0e0e0e)
 				rz += 1.5
+		K.note = ""
 	if st.get("duct", false):
 		bx(xm - 0.25, xm + 0.25, H - 0.6, H - 0.12, zf + 0.4, D - 0.3, 0xa8aaac)
 		var dz := zf + 0.9
@@ -621,6 +695,15 @@ func _build(j: Dictionary, rings: Array, spots: Dictionary, views: Dictionary) -
 		for p in [[x0 + 2.6, sz0 + 0.3], [x1 - 1.2, sz0 + 0.3], [x0 + 2.6, sz0 + 1.9], [x1 - 1.2, sz0 + 1.9], [xm + 0.6, sz0 + 3.5]]:
 			pendant(p[0], p[1], 2.25, 0xa08a60, 0.22, 1.4)
 		lights = [zc + 0.6, D - 1.2]
+	elif st.get("cones", false):
+		# Dunkin' (photo): red-orange and dark perforated cone pendants over the window ledge; the rest flat panels.
+		var k := 0
+		var px := w0 + 0.6
+		while px < x1 - 1.2:
+			pendant(px, zf + 0.35, 2.3, 0xc8462e if k % 2 == 0 else 0x2a2a2c, 0.1, 1.6)
+			px += 1.4
+			k += 1
+		lights = [(zf + zc) / 2.0, zc + 0.6, D - 1.2]
 	elif st.get("track", false):
 		for tz in [zf + 2.0, zc - 0.8]:
 			bx(x0 + 0.6, x1 - 0.6, H - 0.06, H - 0.02, tz - 0.02, tz + 0.02, 0x1a1a1a)
@@ -637,7 +720,7 @@ func _build(j: Dictionary, rings: Array, spots: Dictionary, views: Dictionary) -
 			pendant(xm, lz, 2.35, 0x1a1a1a, 0.16, 1.8)     # hung from the vault's crown
 		else:
 			bx(-0.6, 0.6, H - 0.03, H - 0.01, lz - 0.3, lz + 0.3, 0xffffff, false, 1.0, 1.6)
-	K.place("bin", Transform3D(Basis(), Vector3(x1 - 0.4, 0, zf + 0.5 if lay != "carryout" else zc - 0.7)))
+	K.place("bin", Transform3D(Basis(), Vector3(x1 - 0.4, 0, (zf + 0.5 if lay != "carryout" else zc - 0.7) if not st.get("cooler_window", false) else zf + 2.6)))
 	var pname := str(j.place)
 	var ztxt := ""
 	if st.has("seen"):

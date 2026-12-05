@@ -5,11 +5,15 @@ extends RefCounted
 ## data.college (1 real day = 1 college week; weeks start at epoch_utc). Static data: data.jobs = data/jobs.json.
 ##
 ## Actions
-##   jobs.apply      {job, slots: ["tue-11", ...]}  needs a lease; F-1 (origin "international"): on-campus jobs only;
+##   jobs.apply      {job, slots: ["tue-11", ...]}  slots: the shifts you commit to (may be none: drop-in only; a
+##                   committed shift not worked is a miss); a job quit this semester comes back with its misses and
+##                   hours (jobs.left); needs a lease; any job for anyone (origin changes nothing since 4 Dec 2026);
 ##                   requirements (RA: 1 completed semester and GPA 2.5; tutor: GPA 3.0) from player.school
-##                   {semesters_done | completed_semesters, gpa}; weekly hours: F-1 <= 20, CSU jobs <= 20 (S2), all <= 40
-##   jobs.shift_start {job}                         within [start - early_h, start + late_h] college hours of a slot;
-##                   F-1 and CSU 20 h caps counted on hours worked in that college week
+##                   {semesters_done | completed_semesters, gpa}; weekly hours: all jobs <= max_week_hours (40) for everyone
+##   jobs.shift_start {job, drop_in?}              within [start - early_h, start + late_h] college hours of a committed
+##                   slot: that shift; otherwise, with drop_in: true, a drop-in shift starting now, drop_in_hours long
+##                   (or what is left of the weekly limit). The 40 h limit counted on
+##                   hours worked in that college week, jobs left this semester included
 ##   jobs.shift_end  {done, errors}                 at least min_real_s after the start, before the end + grace_h; pay =
 ##                   hours x wage, tips (tipped jobs) = hours x tip_max x score, Ohio make-up to the minimum wage
 ##   jobs.quit {job} · jobs.set_food {plan} · jobs.buy_food {kind: "swipe"}
@@ -18,7 +22,8 @@ extends RefCounted
 ##                   the player has a lease, and pays the RA housing credit (monthly). Bills a player cannot pay are
 ##                   kept in jobs.owed and taken from the next wages; money never goes below zero here.
 ## Player.jobs: {list: {job_id: {id, slots, hired, checked, misses, worked: [[occ, hours]], shifts, earned}},
-##   shift: {job, occ, started, hours} or {}, history: [[unix, job, "quit"|"fired"]], costs: {since, phone_next,
+##   shift: {job, occ, started, hours, drop: 0|1} or {}, history: [[unix, job, "quit"|"fired"]],
+##   left: {job_id: {misses, worked, shifts, earned, left: unix}} (jobs quit or lost this semester), costs: {since, phone_next,
 ##   food_next, books_sem, ra_next}, food_plan, owed, earned, last: {...last shift's pay}}
 
 const DAYS := ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
@@ -44,7 +49,7 @@ static func apply(world: Dictionary, pid: String, action: String, params: Dictio
 		"jobs.shift_end":
 			err = _shift_end(p, pid, params, now, J, t, ev)
 		"jobs.quit":
-			err = _quit(p, pid, params, now, ev)
+			err = _quit(p, pid, params, now, t, ev)
 		"jobs.set_food":
 			var plan := str(params.get("plan", ""))
 			if not J.get("costs", {}).get("food_plans", {}).has(plan):
@@ -147,7 +152,7 @@ static func _ensure(p: Dictionary) -> void:
 	if not (p.get("jobs") is Dictionary):
 		p["jobs"] = {}
 	var j: Dictionary = p.jobs
-	for k in ["list", "shift", "costs", "last"]:
+	for k in ["list", "shift", "costs", "last", "left"]:
 		if not (j.get(k) is Dictionary):
 			j[k] = {}
 	if not (j.get("history") is Array):
@@ -191,25 +196,22 @@ static func _credit(p: Dictionary, now: int, cents: int, reason: String) -> void
 		_ledger(p, now, -take, "owed bills paid from wages")
 
 
-## Hours worked (and on shift) in college week wk; campus_only: CSU jobs only.
-static func _week_hours(p: Dictionary, J: Dictionary, t: Dictionary, wk: int, campus_only: bool) -> int:
+## Hours worked in college week wk, in jobs held and jobs left this semester (so quitting does not reset the
+## weekly limit); before: only shifts that began before that time (-1: all).
+static func _week_hours(p: Dictionary, J: Dictionary, t: Dictionary, wk: int, before: int = -1) -> int:
 	var h := 0
-	for id in p.jobs.list:
-		var job := find_job(J, str(id))
-		if campus_only and not bool(job.get("campus", false)):
-			continue
-		for w in p.jobs.list[id].get("worked", []):
-			if _wk(t, float(w[0])) == wk:
-				h += int(w[1])
+	for src in [p.jobs.list, p.jobs.left]:
+		for id in src:
+			for w in src[id].get("worked", []):
+				if _wk(t, float(w[0])) == wk and (before < 0 or int(w[0]) < before):
+					h += int(w[1])
 	return h
 
 
-static func _sched_hours(p: Dictionary, J: Dictionary, campus_only: bool) -> int:
+static func _sched_hours(p: Dictionary, J: Dictionary) -> int:
 	var h := 0
 	for id in p.jobs.list:
 		var job := find_job(J, str(id))
-		if campus_only and not bool(job.get("campus", false)):
-			continue
 		for s in _held_slots(job, p.jobs.list[id].get("slots", [])):
 			h += int(s.hours)
 	return h
@@ -252,9 +254,6 @@ static func _apply_job(p: Dictionary, pid: String, params: Dictionary, now: int,
 	var R: Dictionary = J.get("rules", {})
 	if str(p.get("lease", "")) == "":
 		return "Find housing first"
-	var origin := str(p.get("origin", ""))
-	if origin != "domestic" and origin != "international":
-		return "choose domestic or international first"
 	var id := str(params.get("job", ""))
 	var job := find_job(J, id)
 	if job.is_empty():
@@ -263,8 +262,6 @@ static func _apply_job(p: Dictionary, pid: String, params: Dictionary, now: int,
 		return "you already work here"
 	if p.jobs.list.size() >= int(R.get("max_jobs", 3)):
 		return "you already have %d jobs" % int(R.get("max_jobs", 3))
-	if origin == "international" and not bool(job.get("f1", false)):
-		return "F-1 students can only work on campus"
 	for h in p.jobs.history:
 		if str(h[1]) == id and str(h[2]) == "fired" and _sem(t, float(h[0])) == _sem(t, now):
 			return "fired from this job this semester"
@@ -275,8 +272,7 @@ static func _apply_job(p: Dictionary, pid: String, params: Dictionary, now: int,
 	if req.has("gpa") and not _gpa_at_least(school, float(req.gpa)):
 		return "needs a GPA of at least %.1f" % float(req.gpa)
 	var want: Array = params.get("slots", []) if params.get("slots") is Array else []
-	if want.is_empty():
-		return "pick at least one shift"
+	# No shifts picked is fine: drop-in shifts only (nothing to miss). Picked shifts are commitments: missing one is a warning.
 	var chosen := []
 	for w in want:
 		var found := {}
@@ -302,19 +298,30 @@ static func _apply_job(p: Dictionary, pid: String, params: Dictionary, now: int,
 	var add := 0
 	for c in chosen:
 		add += int(c.hours)
-	if origin == "international" and _sched_hours(p, J, false) + add > int(R.get("f1_week_hours", 20)):
-		return "F-1 students can work at most %d hours a week" % int(R.get("f1_week_hours", 20))
-	if bool(job.get("campus", false)) and _sched_hours(p, J, true) + add > int(R.get("campus_week_hours", 20)):
-		return "CSU student jobs: at most %d hours a week in the semester" % int(R.get("campus_week_hours", 20))
-	if _sched_hours(p, J, false) + add > int(R.get("max_week_hours", 40)):
+	# One weekly limit for everyone and every job (owner, 4 Dec 2026: no F-1 or campus-job caps in the game).
+	if _sched_hours(p, J) + add > int(R.get("max_week_hours", 40)):
 		return "at most %d hours a week" % int(R.get("max_week_hours", 40))
 	var ids := []
 	var texts := []
 	for c in chosen:
 		ids.append(c.id)
 		texts.append(_slot_text(c))
-	p.jobs.list[id] = {"id": id, "slots": ids, "hired": now, "checked": now, "misses": 0, "worked": [], "shifts": 0, "earned": 0}
-	ev.append({"to": pid, "kind": "jobs", "text": "Hired: %s at %s. Shifts (college time): %s" % [str(job.role), str(job.place), ", ".join(texts)]})
+	var rec := {"id": id, "slots": ids, "hired": now, "checked": now, "misses": 0, "worked": [], "shifts": 0, "earned": 0}
+	# The same job again in the semester you quit it: its warnings and hours come back (review 4 Dec 2026, finding 9).
+	var old = p.jobs.left.get(id)
+	if old is Dictionary and _sem(t, float(old.get("left", 0))) == _sem(t, now):
+		rec.misses = int(old.get("misses", 0))
+		rec.worked = old.worked if old.get("worked") is Array else []
+		rec.shifts = int(old.get("shifts", 0))
+		rec.earned = int(old.get("earned", 0))
+	p.jobs.left.erase(id)
+	p.jobs.list[id] = rec
+	var txt := "Hired: %s at %s. Drop in for a shift any time, up to the weekly hour limit." % [str(job.role), str(job.place)]
+	if not chosen.is_empty():
+		txt += " Shifts you committed to (college time): %s; missing one is a warning." % ", ".join(texts)
+	if int(rec.misses) > 0:
+		txt += " Your %d warning(s) from before still count." % int(rec.misses)
+	ev.append({"to": pid, "kind": "jobs", "text": txt})
 	return ""
 
 
@@ -339,19 +346,25 @@ static func _shift_start(p: Dictionary, pid: String, params: Dictionary, now: in
 	var job := find_job(J, id)
 	var rec: Dictionary = p.jobs.list[id]
 	var cur := _current(rec, job, now, t, R)
-	if cur.is_empty():
-		return "not your shift now"
-	var occ: int = cur.occ
-	if _worked(rec, occ):
-		return "you already worked this shift"
-	var hours := int(cur.slot.hours)
-	var wk := _wk(t, occ)
-	if str(p.get("origin", "")) == "international" and _week_hours(p, J, t, wk, false) + hours > int(R.get("f1_week_hours", 20)):
-		return "F-1 students can work at most %d hours a week" % int(R.get("f1_week_hours", 20))
-	if bool(job.get("campus", false)) and _week_hours(p, J, t, wk, true) + hours > int(R.get("campus_week_hours", 20)):
-		return "CSU student jobs: at most %d hours a week in the semester" % int(R.get("campus_week_hours", 20))
-	p.jobs.shift = {"job": id, "occ": occ, "started": now, "hours": hours}
-	ev.append({"to": pid, "kind": "jobs", "text": "Clocked in at %s" % str(job.place)})
+	var maxh := int(R.get("max_week_hours", 40))
+	if not cur.is_empty() and not _worked(rec, int(cur.occ)):     # a shift you committed to
+		var occ: int = cur.occ
+		var hours := int(cur.slot.hours)
+		if _week_hours(p, J, t, _wk(t, occ)) + hours > maxh:
+			return "at most %d hours a week" % maxh
+		p.jobs.shift = {"job": id, "occ": occ, "started": now, "hours": hours, "drop": 0}
+		ev.append({"to": pid, "kind": "jobs", "text": "Clocked in at %s" % str(job.place)})
+		return ""
+	if not (params.get("drop_in") is bool and params.get("drop_in") == true):
+		return "you already worked this shift" if not cur.is_empty() else "not your shift now"
+	# A drop-in shift (review 4 Dec 2026, money balance): any time, drop_in_hours long or what is left of the weekly
+	# limit, whichever is less. It starts now; it never counts as a miss.
+	var all := _week_hours(p, J, t, _wk(t, now))
+	if all >= maxh:
+		return "at most %d hours a week" % maxh
+	var hours := mini(int(R.get("drop_in_hours", 4)), maxh - all)
+	p.jobs.shift = {"job": id, "occ": now, "started": now, "hours": hours, "drop": 1}
+	ev.append({"to": pid, "kind": "jobs", "text": "Clocked in at %s for a %d-hour drop-in shift" % [str(job.place), hours]})
 	return ""
 
 
@@ -413,22 +426,39 @@ static func _shift_end(p: Dictionary, pid: String, params: Dictionary, now: int,
 	return ""
 
 
-static func _quit(p: Dictionary, pid: String, params: Dictionary, now: int, ev: Array) -> String:
+static func _quit(p: Dictionary, pid: String, params: Dictionary, now: int, t: Dictionary, ev: Array) -> String:
 	var id := str(params.get("job", ""))
 	if not p.jobs.list.has(id):
 		return "you do not work here"
 	if not p.jobs.shift.is_empty() and str(p.jobs.shift.job) == id:
 		return "end your shift first"
-	p.jobs.list.erase(id)
+	_leave(p, t, now, id)
 	_history(p, now, id, "quit")
 	ev.append({"to": pid, "kind": "jobs", "text": "You quit."})
 	return ""
+
+
+## A job record you leave (quit or fired) is kept for the rest of the semester: its hours still count toward the weekly
+## limits and its warnings come back if you apply again (review 4 Dec 2026, finding 9). Older ones are dropped.
+static func _leave(p: Dictionary, t: Dictionary, now: int, id: String) -> void:
+	var rec: Dictionary = p.jobs.list[id]
+	p.jobs.list.erase(id)
+	for k in p.jobs.left.keys():
+		if _sem(t, float(p.jobs.left[k].get("left", 0))) != _sem(t, now):
+			p.jobs.left.erase(k)
+	p.jobs.left[id] = {"misses": int(rec.get("misses", 0)), "worked": rec.worked if rec.get("worked") is Array else [],
+		"shifts": int(rec.get("shifts", 0)), "earned": int(rec.get("earned", 0)), "left": now}
 
 
 static func _history(p: Dictionary, now: int, id: String, what: String) -> void:
 	p.jobs.history.append([now, id, what])
 	while p.jobs.history.size() > HISTORY_MAX:
 		p.jobs.history.pop_front()
+
+
+## A shift you committed to that the weekly limit no longer allowed (the hours were already worked before it): not a miss.
+static func _full(p: Dictionary, J: Dictionary, t: Dictionary, _job: Dictionary, s: Dictionary, occ: int) -> bool:
+	return _week_hours(p, J, t, _wk(t, occ), occ) + int(s.hours) > int(J.get("rules", {}).get("max_week_hours", 40))
 
 
 # ---- tick --------------------------------------------------------------------------------------------------------
@@ -457,7 +487,7 @@ static func _tick(p: Dictionary, pid: String, now: int, J: Dictionary, t: Dictio
 				var occ := _occ(t, wk, s)
 				var deadline: float = float(occ) + float(R.get("late_h", 1.0)) * t.hour_s
 				var on_it: bool = not p.jobs.shift.is_empty() and str(p.jobs.shift.job) == str(id) and int(p.jobs.shift.occ) == occ
-				if float(occ) >= hired and deadline > checked and deadline <= now and not _worked(rec, occ) and not on_it:
+				if float(occ) >= hired and deadline > checked and deadline <= now and not _worked(rec, occ) and not on_it and not _full(p, J, t, job, s, occ):
 					rec.misses = int(rec.get("misses", 0)) + 1
 					if int(rec.misses) >= fire:
 						fired = true
@@ -467,7 +497,7 @@ static func _tick(p: Dictionary, pid: String, now: int, J: Dictionary, t: Dictio
 				break
 		rec.checked = now
 		if fired:
-			p.jobs.list.erase(id)
+			_leave(p, t, now, str(id))
 			_history(p, now, str(id), "fired")
 			ev.append({"to": pid, "kind": "jobs_fired", "text": "You were let go from %s after %d missed shifts." % [str(job.get("place", id)), fire]})
 	# Living costs, from the lease on (jobs and classes unlock with it).
@@ -541,6 +571,19 @@ static func upcoming(p: Dictionary, data: Dictionary, now: int) -> Array:
 
 static func slot_text(s: Dictionary) -> String:
 	return _slot_text(s)
+
+
+## Hours worked this college week and the hours a drop-in shift at job_id would get now (0: the weekly limit is
+## reached), as _shift_start counts them: {worked, limit, drop}.
+static func week_hours(p: Dictionary, data: Dictionary, now: int, _job_id: String = "") -> Dictionary:
+	var q := {"jobs": (p.get("jobs", {}) as Dictionary).duplicate(true) if p.get("jobs") is Dictionary else {}}
+	_ensure(q)
+	var t := _time(data)
+	var J: Dictionary = data.get("jobs", {})
+	var R: Dictionary = J.get("rules", {})
+	var all := _week_hours(q, J, t, _wk(t, now))
+	var limit := int(R.get("max_week_hours", 40))
+	return {"worked": all, "limit": limit, "drop": maxi(mini(int(R.get("drop_in_hours", 4)), limit - all), 0)}
 
 
 static func usd(c: int) -> String:

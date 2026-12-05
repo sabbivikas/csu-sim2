@@ -2,8 +2,8 @@ extends SceneTree
 ## Headless flow test for jobs (jobs agent, 4 Dec 2026): the offline economy path (scripts/econ/econ.gd dispatching to
 ## scripts/econ/jobs_rules.gd) over a realistic timeline, plus the shift task UI played by its test hook.
 ##   gtimeout 600 godot --headless --path . --script res://scripts/jobs/test_flow.gd
-## Checks: no lease -> refused; apply -> schedule; clock in -> task -> clock out -> paid; F-1 blocked off campus and
-## capped at 20 h; missed shifts -> warned -> warned -> fired; living costs charged; every feature script compiles.
+## Checks: no lease -> refused; apply -> schedule; clock in -> task -> clock out -> paid; any job for anyone,
+## 40 h a week in all; missed shifts -> warned -> warned -> fired; living costs charged; every feature script compiles.
 
 const Econ := preload("res://scripts/econ/econ.gd")
 const Rules := preload("res://scripts/econ/jobs_rules.gd")
@@ -106,27 +106,27 @@ func _init() -> void:
 	act("dom", "jobs.tick", {}, int(E + 86400 + 4 * D))
 	ok(not world.players.dom.jobs.list.has("subway"), "next Thursday missed: fired")
 	ok(not act("dom", "jobs.apply", {"job": "subway", "slots": ["tue-11"]}, int(E + 86400 + 4 * D) + 10).ok, "no rehire this semester")
-	# F-1: blocked off campus; capped at 20 h a week.
+	# Any job for anyone, 40 h a week in all (owner, 4 Dec 2026: no F-1 or campus-job caps; origin is cosmetic).
 	world.players["intl"] = Econ.new_player("intl", "Ife", E, data)
 	world.players.intl.origin = "international"
 	world.players.intl.lease = "u2"
 	r = act("intl", "jobs.apply", {"job": "dunkin", "slots": ["mon-6"]}, E + 60)
-	ok(not r.ok and r.error == "F-1 students can only work on campus", "F-1 blocked off campus (%s)" % r.error)
-	ok(act("intl", "jobs.apply", {"job": "cfa", "slots": ["mon-11", "tue-11", "wed-11", "thu-11"]}, E + 60).ok, "F-1 hired at Chick-fil-A, 16 h a week")
-	r = act("intl", "jobs.apply", {"job": "lib_desk", "slots": ["mon-15", "tue-15"]}, E + 60)
-	ok(not r.ok and r.error.begins_with("F-1 students can work at most 20"), "F-1 capped at 20 h a week (%s)" % r.error)
-	ok(act("intl", "jobs.apply", {"job": "lib_desk", "slots": ["fri-9"]}, E + 60).ok, "F-1 at exactly 20 h a week")
-	# Work the four Chick-fil-A shifts of the week, then the Friday library shift is still allowed (20 h).
+	ok(r.ok, "an international student hired off campus at Dunkin', 4 h a week (%s)" % r.error)
+	ok(act("intl", "jobs.apply", {"job": "cfa", "slots": ["mon-11", "tue-11", "wed-11", "thu-11"]}, E + 60).ok, "and at Chick-fil-A, 16 h a week (20 h in all)")
+	r = act("intl", "jobs.apply", {"job": "lib_desk", "slots": ["mon-15", "tue-15", "wed-15", "thu-15", "fri-9", "sun-14"]}, E + 60)
+	ok(not r.ok and r.error == "at most 40 hours a week", "44 h a week refused (%s)" % r.error)
+	ok(act("intl", "jobs.apply", {"job": "lib_desk", "slots": ["mon-15", "tue-15", "wed-15", "thu-15", "fri-9"]}, E + 60).ok, "exactly 40 h a week in three jobs")
+	# Work the four Chick-fil-A shifts of the week, then the Friday library shift is still allowed.
 	var paid := 0
 	for dow in 4:
 		var o := int(floor(E + dow * D + 11.0 * H))
 		var m0 := money("intl")
-		ok(act("intl", "jobs.shift_start", {"job": "cfa"}, o).ok, "F-1 clocks in, day %d" % dow)
+		ok(act("intl", "jobs.shift_start", {"job": "cfa"}, o).ok, "clocks in at Chick-fil-A, day %d" % dow)
 		act("intl", "jobs.shift_end", {"done": 10, "errors": 0}, o + 100)
 		paid += money("intl") - m0
-	ok(paid == 4 * 4 * 1500, "F-1 paid 16 h x $15.00 (%d)" % paid)
+	ok(paid == 4 * 4 * 1500, "paid 16 h x $15.00 (%d)" % paid)
 	var of := int(floor(E + 4 * D + 9.0 * H))
-	ok(act("intl", "jobs.shift_start", {"job": "lib_desk"}, of).ok, "20th hour allowed")
+	ok(act("intl", "jobs.shift_start", {"job": "lib_desk"}, of).ok, "the Friday library shift is allowed")
 	print("jobs flow: %d checks, %d failed" % [checks, fails])
 	# Compile check of the feature scripts (they need the game to run).
 	for p in ["res://scripts/features/jobs.gd", "res://scripts/features/budget.gd", "res://scripts/jobs/content.gd", "res://scripts/jobs/tour.gd"]:

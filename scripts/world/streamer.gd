@@ -34,6 +34,10 @@ var _base := ""
 const MAX_FETCH := 4
 const MAX_FETCH_START := 10   # before play starts: what the player waits for comes in all at once
 var outdoor_visible := true   # interiors.gd hides the outdoor world in rooms with no view out
+## Inside an open zone (atrium, garage deck) the outdoors is drawn only this close (m, chunk edge to the player);
+## 0 = no limit. The whole city plus sun shadows behind glass cost 600-1,050 draw calls (docs/perf/interiors-fps-2026-12-04.md).
+var outdoor_limit := 0.0
+var _limit_at := Vector3.ZERO
 var starting := true
 var load_log: Array = []      # [id, load ms, instance ms, at ms] for the first chunks
 ## Desktop: each tile's and landmark's static sun-shadow casters merged into one shadow-only mesh
@@ -82,8 +86,15 @@ func _process(_delta: float) -> void:
 	if target == null:
 		return
 	var p := target.global_position
-	RenderingServer.global_shader_parameter_set("look_far_switch", load_radius - 50.0)
-	RenderingServer.global_shader_parameter_set("look_far_switch_lm", load_radius + landmark_bonus - 50.0)
+	# In an open zone only the near tiles are drawn (outdoor_limit), so the far city takes over sooner: its buildings
+	# fill in from there and the view out stays whole. 60 m short of the limit covers a building's own radius.
+	var sw := load_radius - 50.0
+	var sw_lm := load_radius + landmark_bonus - 50.0
+	if outdoor_limit > 0.0:
+		sw = minf(sw, outdoor_limit - 60.0)
+		sw_lm = minf(sw_lm, outdoor_limit - 60.0)
+	RenderingServer.global_shader_parameter_set("look_far_switch", sw)
+	RenderingServer.global_shader_parameter_set("look_far_switch_lm", sw_lm)
 	var t := Time.get_ticks_usec()
 	if Engine.get_process_frames() % 15 == 0:
 		_plan(p)
@@ -380,7 +391,7 @@ func _instance(c: Dictionary, ps: PackedScene) -> void:
 	add_child(n)
 	loaded[c.id] = n
 	if not String(c.id).begins_with("in_"):
-		n.visible = outdoor_visible
+		n.visible = _outdoor_vis(c)
 	if label_fix:
 		for l in n.find_children("*", "Label3D", true, false):
 			if l.alpha_cut == Label3D.ALPHA_CUT_OPAQUE_PREPASS:
@@ -413,12 +424,24 @@ func _instance(c: Dictionary, ps: PackedScene) -> void:
 	chunk_loaded.emit(c.id)
 
 
-## Show or hide every outdoor chunk (all but the interiors).
-func set_outdoor(on: bool) -> void:
+## Show or hide every outdoor chunk (all but the interiors). With limit > 0, only chunks within limit m of at.
+func set_outdoor(on: bool, limit := 0.0, at := Vector3.ZERO) -> void:
 	outdoor_visible = on
+	outdoor_limit = limit
+	_limit_at = at
 	for id in loaded:
 		if not String(id).begins_with("in_"):
-			loaded[id].visible = on
+			loaded[id].visible = _outdoor_vis(_chunk(id))
+
+
+func _outdoor_vis(c: Dictionary) -> bool:
+	if not outdoor_visible:
+		return false
+	if outdoor_limit <= 0.0 or c.is_empty():
+		return true
+	if c.kind == "far":
+		return true
+	return Vector2(float(c.cx) - _limit_at.x, float(c.cz) - _limit_at.z).length() - float(c.r) < outdoor_limit
 
 
 func _chunk(id: String) -> Dictionary:

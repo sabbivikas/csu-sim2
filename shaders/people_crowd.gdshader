@@ -2,7 +2,9 @@
 // from a small texture of baked bone matrices (scripts/people/anim.gd poses, 16 animations x 32 frames), so a
 // crowd costs one draw call per shape and no CPU skinning. Colours come from per-instance palette indices.
 //
-// Mesh (scripts/people/body_mesh.gd crowd_mesh): UV = (bone a, bone b), UV2 = (weight a, slot + 32 * prop id).
+// Mesh (scripts/people/body_mesh.gd crowd_mesh): the 22-bone rig (scripts/people/rig.gd), up to 4 bones a vertex:
+// UV = (bone 0 + 32 * bone 1, bone 2 + 32 * bone 3), UV2 = (weights 1..3 as w1 + 256 w2 + 65536 w3 in 1/255 steps,
+// weight 0 = 1 - their sum; far meshes: weights 2 and 3 are 0, and zero weights are skipped; slot + 32 * prop id).
 // INSTANCE_CUSTOM (small integers, exact even as half floats):
 //   r = animation row * 32 + frame (0..31)
 //   g = skin * 128 + hair * 8 + pants          b = top * 128 + shoes * 16 + hat * 2
@@ -13,7 +15,7 @@ shader_type spatial;
 
 #include "res://shaders/look.gdshaderinc"
 
-uniform sampler2D bones : filter_nearest, repeat_disable;     // width 11 * 3 texels (rows of 3x4), height anims*32
+uniform sampler2D bones : filter_nearest, repeat_disable;     // width 22 * 3 texels (rows of 3x4), height anims*32 + emote rows
 uniform bool indoor = false;
 uniform vec3 skin_pal[12];
 uniform vec3 hair_pal[10];
@@ -47,12 +49,20 @@ void vertex() {
 	if (prop != 0 && prop != want) {
 		VERTEX = vec3(0.0); NORMAL = vec3(0.0, 1.0, 0.0);      // a prop this person is not holding: collapsed
 	} else {
-		mat4 ma = bone_m(int(UV.x + 0.5), row);
-		mat4 mb = bone_m(int(UV.y + 0.5), row);
-		float wa = UV2.x;
+		int i01 = int(UV.x + 0.5), i23 = int(UV.y + 0.5);
+		int wq = int(UV2.x + 0.5);
+		vec4 w;
+		w.w = float(wq / 65536) / 255.0;
+		w.z = float((wq / 256) - (wq / 65536) * 256) / 255.0;
+		w.y = float(wq - (wq / 256) * 256) / 255.0;
+		w.x = 1.0 - w.y - w.z - w.w;
 		vec4 p = vec4(VERTEX, 1.0);
-		VERTEX = (ma * p * wa + mb * p * (1.0 - wa)).xyz;
-		NORMAL = normalize(mat3(ma) * NORMAL * wa + mat3(mb) * NORMAL * (1.0 - wa));
+		mat4 m = bone_m(i01 - (i01 / 32) * 32, row) * w.x;
+		if (w.y > 0.0) m += bone_m(i01 / 32, row) * w.y;
+		if (w.z > 0.0) m += bone_m(i23 - (i23 / 32) * 32, row) * w.z;
+		if (w.w > 0.0) m += bone_m(i23 / 32, row) * w.w;
+		VERTEX = (m * p).xyz;
+		NORMAL = normalize(mat3(m) * NORMAL);
 	}
 	v_rest = vertex_rest;
 	int pat = a / 64;

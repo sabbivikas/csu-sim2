@@ -1,8 +1,8 @@
 extends Control
 ## The exam paper (overnight build, 4 Dec 2026): a quiz, midterm or final as a short multiple-choice screen, taken
 ## in the classroom. One question at a time, four choices (tap, click, or keys 1-4), a progress line and the time
-## left (real minutes), then "Hand in". The answers go to the server (school.exam), which holds the key and scores
-## them; the result screen shows what the server recorded. Built from plain Controls on main's HUD layer.
+## left (real minutes), then "Hand in". The paper comes without its key (school.paper); the answers go to the server
+## (school.exam), which holds the key and scores them; the result screen shows what the server recorded. Built from plain Controls on main's HUD layer.
 ##   open(title, questions [{s, c: [4]}], limit_s, on_done: Callable(answers: Array))
 ##   show_result(text)   close()
 

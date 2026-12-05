@@ -79,7 +79,7 @@ enr = {"level": "undergrad", "subject": "ACT", "items": [{"code": "ACT 221", "se
 case("enroll: two real sections", world(), "school.enroll", enr, mon8, paths={
     S + "level": "undergrad", S + "subject": "ACT", S + "sem": 1, S + "need": 120, S + "min10": 20,
     S + "items.0.room": "BU 202", S + "items.0.days": [1, 3, 5], S + "items.0.credits": 3, S + "items.1.room": "BH 201",
-    S + "rec.ACT 221.on": 0, S + "standing": "good", "players.p1.money": 200000})
+    S + "rec.ACT 221.on": 0, S + "standing": "good"})
 case("enroll: needs a lease", world(lease=""), "school.enroll", enr, mon8, ok=False, error="find housing first")
 case("enroll: unknown level", world(), "school.enroll", dict(enr, level="sophomore"), mon8, ok=False, error="unknown level")
 case("enroll: graduate course as undergrad", world(), "school.enroll",
@@ -111,10 +111,24 @@ case("enroll: PhD with research block", world(), "school.enroll",
      paths={S + "need": 90, S + "items.0.kind": "research", S + "items.0.credits": 9, S + "items.0.room": "BH 418"})
 case("enroll: course already passed", world(school(sem=0, items=[], recs={}, hist=[[1, "ACT 221", 3, "A", 40, 100, 1]], credits=3, att_cr=3, qp10=120)),
      "school.enroll", enr, T(2, 1, 0, 8.0), ok=False, error="ACT 221 already passed")
-case("enroll: old csu.school.v2 counts carried over once, clamped", world(), "school.enroll",
-     dict(enr, legacy={"ACT 221": {"on": 99, "late": 2, "hwDue": 5, "hwDone": 3}, "NOPE 1": {"on": 3}}), mon8,
-     paths={S + "rec.ACT 221.on": 45, S + "rec.ACT 221.late": 2, S + "rec.ACT 221.hwDue": 1, S + "rec.ACT 221.hwDone": 3,
-            S + "rec.PSY 101.on": 0})
+# Old counts are clamped to 45 and (review 4 Dec 2026, finding 8) to the meetings held so far this semester; homework
+# to the meetings attended. Wednesday 12:00 of week 3: ACT 221 (Mon/Wed/Fri 9:10-10:00) has met 2 x 3 + Mon + Wed = 8
+# times; PSY 101 (Tue/Thu 12:30-13:45) 2 x 2 + Tue = 5 times.
+case("enroll: old csu.school.v2 counts carried over once, clamped to the meetings held so far", world(), "school.enroll",
+     dict(enr, legacy={"ACT 221": {"on": 99, "late": 2, "hwDue": 5, "hwDone": 3}, "NOPE 1": {"on": 3},
+                       "PSY 101": {"on": 3, "late": 1, "miss": 4, "hwDone": 9, "hwMiss": 2, "hwDue": 1}}), T(1, 3, 2, 12.0),
+     paths={S + "rec.ACT 221": rec(on=8, hwDone=3, hwDue=1), S + "rec.PSY 101": rec(on=3, late=1, miss=1, hwDone=4)})
+case("enroll: old counts at the start of the semester count nothing (no class has met)", world(), "school.enroll",
+     dict(enr, legacy={"ACT 221": {"on": 99, "late": 2, "hwDue": 5, "hwDone": 3}}), mon8,
+     paths={S + "rec.ACT 221": rec(), S + "rec.PSY 101": rec()})
+case("enroll: a class that has not ended yet today does not count", world(), "school.enroll",
+     dict(enr, legacy={"ACT 221": {"on": 5}}), T(1, 2, 0, 9.5), paths={S + "rec.ACT 221.on": 3})
+case("enroll: old counts still clamped to 45 at the end of the semester", world(), "school.enroll",
+     dict(enr, legacy={"ACT 221": {"on": 99, "hwDone": 99}}), T(1, 15, 6, 23.0),
+     paths={S + "rec.ACT 221.on": 45, S + "rec.ACT 221.hwDone": 45, S + "rec.ACT 221.hwDue": 0})
+case("enroll: old counts only for a fresh record", world(school(sem=0, items=[], recs={}, hist=[[1, "PSY 101", 3, "B", 30, 85, 1]], credits=3, att_cr=3, qp10=90)),
+     "school.enroll", dict(enr, items=[{"code": "ACT 221", "sect": "1"}], legacy={"ACT 221": {"on": 3}}), T(2, 3, 2, 12.0),
+     paths={S + "rec.ACT 221.on": 0})
 case("enroll: dropping a started course leaves a W", world(school(recs={"ACT 221": rec(on=2), "PSY 101": rec()})),
      "school.enroll", {"level": "undergrad", "subject": "ACT", "items": [{"code": "PSY 101", "sect": "2"}]}, T(1, 2, 0, 8.0),
      paths={S + "hist.0": [1, "ACT 221", 3, "W", -1, 0, 0], S + "items.0.code": "PSY 101", S + "credits": 0})
@@ -172,12 +186,15 @@ case("exam: open quiz 1", world(school()), "school.exam", {"code": "ACT 221", "e
      paths={S + "open.code": "ACT 221", S + "open.exam": "q3", S + "open.at": w3, S + "open.sem": 1})
 case("exam: hand in without opening", world(school()), "school.exam", {"code": "ACT 221", "exam": "q3", "answers": [0, 0, 0, 0, 0]},
      w3, ok=False, error="open the exam first")
+SECRET = "case-secret"
 key = json.loads(subprocess.check_output(["node", "--input-type=module", "-e", """
 import {makeExam} from './relay/src/rules/school.js';
 import {readFileSync} from 'node:fs';
 const ex = {bank: JSON.parse(readFileSync('data/exams/bank.json')), courses: JSON.parse(readFileSync('data/exams/courses.json'))};
-console.log(JSON.stringify({q3: makeExam(ex, 'ACT 221', 'q3', 1).key, mid: makeExam(ex, 'PSY 101', 'mid', 1).key, fin: makeExam(ex, 'CIS 524', 'fin', 1).key}));
-"""], cwd=ROOT))
+const pub = makeExam(ex, 'ACT 221', 'q3', 1), sal = makeExam(ex, 'ACT 221', 'q3', 1, '%s');
+console.log(JSON.stringify({q3: pub.key, mid: makeExam(ex, 'PSY 101', 'mid', 1).key, fin: makeExam(ex, 'CIS 524', 'fin', 1).key,
+  paper: {title: pub.title, q: pub.q}, q3s: sal.key, paper_s: {title: sal.title, q: sal.q}}));
+""" % SECRET], cwd=ROOT))
 opened = lambda code, exam, at: {"code": code, "exam": exam, "sem": 1, "at": at}
 case("exam: all right", world(school(open=opened("ACT 221", "q3", w3 - 120))), "school.exam",
      {"code": "ACT 221", "exam": "q3", "answers": key["q3"]}, w3, paths={S + "rec.ACT 221.ex.q3": 100, S + "open": {}})
@@ -200,6 +217,41 @@ case("exam: midterm in week 8, 9 of 10", world(school(open=opened("PSY 101", "mi
 w15 = T(1, 15, 1, 20.0)
 case("exam: final in week 15 (master's)", world(school(level="masters", items=[CIS], open=opened("CIS 524", "fin", w15 - 1500))),
      "school.exam", {"code": "CIS 524", "exam": "fin", "answers": key["fin"]}, w15, paths={S + "rec.CIS 524.ex.fin": 100})
+# Review 4 Dec 2026, finding 7: school.paper gives the paper without the key; online the relay mixes its secret
+# (EXAM_SECRET, here the case's data.exam_secret) into the seed and scores with the seed the exam was opened with.
+assert key["q3s"] != key["q3"] and key["paper_s"] != key["paper"]
+case("exam paper: opens the exam and gives the paper without the key", world(school()), "school.paper",
+     {"code": "ACT 221", "exam": "q3"}, w3,
+     paths={S + "open.code": "ACT 221", S + "open.exam": "q3", S + "open.at": w3, S + "open.sem": 1, S + "open.salted": 1,
+            S + "open.paper": key["paper"], S + "open.key": None, S + "open.paper.key": None})
+sec = {"exam_secret": SECRET}
+c0 = len(cases)
+case("exam paper with the relay's secret: a different paper", world(school()), "school.paper",
+     {"code": "ACT 221", "exam": "q3"}, w3, paths={S + "open.paper": key["paper_s"], S + "open.salted": 1})
+case("exam paper with the secret: the secret's key scores 100%", world(school(open=dict(opened("ACT 221", "q3", w3 - 120), salted=1))),
+     "school.exam", {"code": "ACT 221", "exam": "q3", "answers": key["q3s"]}, w3, paths={S + "rec.ACT 221.ex.q3": 100, S + "open": {}})
+pub_pct = round(100 * sum(1 for a, b in zip(key["q3"], key["q3s"]) if a == b) / len(key["q3"]))
+case("exam paper with the secret: the public key does not score 100%", world(school(open=dict(opened("ACT 221", "q3", w3 - 120), salted=1))),
+     "school.exam", {"code": "ACT 221", "exam": "q3", "answers": key["q3"]}, w3, paths={S + "rec.ACT 221.ex.q3": pub_pct})
+assert pub_pct < 100
+case("exam: an exam opened the old way (previous release) is scored with the public paper", world(school(open=opened("ACT 221", "q3", w3 - 120))),
+     "school.exam", {"code": "ACT 221", "exam": "q3", "answers": key["q3"]}, w3, paths={S + "rec.ACT 221.ex.q3": 100})
+for c in cases[c0:]:
+    c["data"] = sec
+case("exam paper without a secret (offline, local relay) is the public paper", world(school(open=dict(opened("ACT 221", "q3", w3 - 120), salted=1))),
+     "school.exam", {"code": "ACT 221", "exam": "q3", "answers": key["q3"]}, w3, paths={S + "rec.ACT 221.ex.q3": 100})
+case("exam paper: asking again keeps the start time (the time limit runs on)", world(school(open=dict(opened("ACT 221", "q3", w3 - 300), salted=1))),
+     "school.paper", {"code": "ACT 221", "exam": "q3"}, w3, paths={S + "open.at": w3 - 300, S + "open.paper": key["paper"]})
+case("exam paper: an exam opened the old way keeps its start time", world(school(open=opened("ACT 221", "q3", w3 - 300))),
+     "school.paper", {"code": "ACT 221", "exam": "q3"}, w3, paths={S + "open.at": w3 - 300, S + "open.salted": 1})
+case("exam paper: quiz 1 is in week 3", world(school()), "school.paper", {"code": "ACT 221", "exam": "q3"}, T(1, 2, 2, 11.0),
+     ok=False, error="Quiz 1 is in week 3")
+case("exam paper: taken once", world(school(recs={"ACT 221": rec(ex={"q3": 80}), "PSY 101": rec()})), "school.paper",
+     {"code": "ACT 221", "exam": "q3"}, w3, ok=False, error="already taken")
+case("exam paper: dropping the course after getting the paper leaves a W",
+     world(school(open=dict(opened("ACT 221", "q3", w3 - 60), salted=1, paper=key["paper"]))), "school.enroll",
+     {"level": "undergrad", "subject": "ACT", "items": [{"code": "PSY 101", "sect": "2"}]}, w3,
+     paths={S + "hist.0": [1, "ACT 221", 3, "W", -1, 0, 0], S + "open": {}})
 case("exam: not for a research block", world(school(level="phd", items=[LAB])), "school.exam", {"code": "LAB", "exam": "q3"}, w3,
      ok=False, error="not in your timetable")
 case("exam: unknown exam", world(school()), "school.exam", {"code": "ACT 221", "exam": "q4"}, w3, ok=False, error="unknown exam")
@@ -261,6 +313,45 @@ case("graduate: once", world(school(credits=114, att_cr=114, qp10=114 * 30, walk
 case("graduate: PhD research counts as in progress", world(school(level="phd", items=[LAB], recs={"LAB": rec()}, credits=81, att_cr=30, qp10=1050)),
      "school.graduate", {}, cer, paths={S + "walked": 1})
 case("graduate: not in a program", world(), "school.graduate", {}, cer, ok=False, error="not in a degree program")
+
+# ---- CSU financial aid (owner's game rule, 4 Dec 2026): data.college.aid_cents_month each college month while
+# enrolled this semester in good standing. The amount is laid over the real college data, so these cases do not move
+# when data/college.json's aid changes. ----
+COLLEGE = json.load(open(os.path.join(ROOT, "data/college.json")))
+
+
+def aid_case(name, w, action, params, now, ok=True, error=None, paths=None, cents=40000):
+    case(name, w, action, params, now, ok, error, paths)
+    cases[-1]["data"] = {"college": dict(COLLEGE, aid_cents_month=cents)}
+
+
+aid_case("aid: enrolling pays this month's aid", world(), "school.enroll", enr, mon8, paths={
+    "players.p1.money": 240000, S + "aid_m": 100, "players.p1.ledger.0.1": 40000, "players.p1.ledger.0.2": "CSU financial aid"})
+aid_case("aid: enrolling in week 6 pays month 2 only", world(), "school.enroll", enr, T(1, 6, 0, 8.0), paths={
+    "players.p1.money": 240000, S + "aid_m": 101})
+aid_case("aid: not when the setting is 0", world(), "school.enroll", enr, mon8, cents=0, paths={
+    "players.p1.money": 200000, S + "aid_m": 0})
+aid_case("aid: tick in the same month pays nothing more", world(school(aid_m=100)), "school.tick", {}, T(1, 4, 6, 20.0), paths={
+    "players.p1.money": 200000, S + "aid_m": 100})
+aid_case("aid: tick in week 5 pays month 2", world(school(aid_m=100)), "school.tick", {}, T(1, 5, 0, 0.5), paths={
+    "players.p1.money": 240000, S + "aid_m": 101})
+aid_case("aid: a late tick pays the months it missed (weeks 5-8, 9-12, 13-15)", world(school(aid_m=100)), "school.tick", {}, T(1, 14, 2, 9.0), paths={
+    "players.p1.money": 320000, S + "aid_m": 103, "players.p1.ledger.2.2": "CSU financial aid"})
+aid_case("aid: a record from before aid gets this month only", world(school()), "school.tick", {}, T(1, 10, 0, 9.0), paths={
+    "players.p1.money": 240000, S + "aid_m": 102})
+aid_case("aid: none on academic notice (probation)", world(school(standing="probation", att_cr=12, qp10=180)), "school.tick", {}, T(1, 5, 0, 9.0), paths={
+    "players.p1.money": 200000, S + "aid_m": 0})
+aid_case("aid: none when not enrolled this semester", world(school(sem=1, aid_m=103)), "school.tick", {}, T(2, 2, 0, 9.0), paths={
+    "players.p1.money": 200000, S + "aid_m": 103})
+aid_case("aid: none without classes", world(school(items=[], recs={})), "school.tick", {}, T(1, 5, 0, 9.0), paths={
+    "players.p1.money": 200000})
+aid_case("aid: re-enrolling the same month pays nothing more", world(school(aid_m=100)), "school.enroll", enr, T(1, 2, 0, 8.0), paths={
+    "players.p1.money": 200000, S + "aid_m": 100})
+aid_case("aid: a new semester's enrolment pays its first month", world(school(sem=1, aid_m=103, items=[ACT], recs={"ACT 221": A_REC})), "school.enroll",
+         dict(enr, items=[{"code": "PSY 101", "sect": "2"}]), T(2, 1, 0, 8.0), paths={
+    "players.p1.money": 240000, S + "aid_m": 200, S + "credits": 3})
+aid_case("aid: another amount ($1,186.25), week 9 = month 3", world(school()), "school.tick", {}, T(1, 9, 0, 9.0), cents=118625, paths={
+    "players.p1.money": 318625, S + "aid_m": 102})
 
 # ---- misc ----
 case("no such player", {"players": {}, "units": {}, "groups": {}}, "school.tick", {}, s2, ok=False, error="no such player")

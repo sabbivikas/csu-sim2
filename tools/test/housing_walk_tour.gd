@@ -28,7 +28,7 @@ func _v3(a) -> Vector3:
 
 func _run() -> void:
 	player = main.player
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://" + out_dir))
+	DirAccess.make_dir_recursive_absolute(_out(""))
 	await _until(func(): return main._playable_ms >= 0, 60.0)
 	var hb: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://world/manifest_parts/housing.json"))
 	var homes: Dictionary = hb.get("homes", {})
@@ -116,6 +116,7 @@ func _walk(pts: Array, speed := 2.0) -> void:
 	for q in pts:
 		var t0 := Time.get_ticks_msec()
 		var asides := 0
+		var waits := 0
 		while true:
 			var p := player.global_position
 			var d := Vector2(q.x - p.x, q.y - p.z)
@@ -142,6 +143,22 @@ func _walk(pts: Array, speed := 2.0) -> void:
 					await get_tree().physics_frame
 				t0 = Time.get_ticks_msec() - 4000
 				continue
+			if Time.get_ticks_msec() - t0 > 9000 and waits < 3 and bump and str(bump.get_collider().name).begins_with("Person"):
+				# Still held up by a passer-by after stepping aside (one stood in The Lumen's unit doorway, 4 Dec
+				# 2026): stand still a moment and let them walk on, as a person would, then try again.
+				waits += 1
+				# Back off a step along the way we came first: face to face in a narrow entry (The Langston, 4 Dec
+				# 2026) the walker waits for the player as the player waits for it.
+				var bk := (prev - Vector2(p.x, p.z))
+				if bk.length() > 0.1:
+					bk = bk.normalized() * minf(1.2, bk.length())
+					for f in 45:
+						player.drive = Vector3(bk.x, 0, bk.y)
+						await get_tree().physics_frame
+				player.drive = Vector3.ZERO
+				await _wait(2.5)
+				t0 = Time.get_ticks_msec() - 4000
+				continue
 			if Time.get_ticks_msec() - t0 > 9000:
 				var col := player.get_last_slide_collision()
 				var hit := ""
@@ -162,13 +179,36 @@ func _walk(pts: Array, speed := 2.0) -> void:
 	player.velocity = Vector3.ZERO
 
 
+var _drawn := false
+
+
+func _on_drawn() -> void:
+	_drawn = true
+
+
 func _snap(name: String) -> void:
 	await _wait(0.6)
-	await RenderingServer.frame_post_draw
+	# Wait for a drawn frame, but not for ever: a window that is covered or on another desktop stops drawing, and
+	# frame_post_draw never came (two tours stalled at a screenshot, 4 Dec 2026). Then the last frame is saved.
+	_drawn = false
+	if not RenderingServer.frame_post_draw.is_connected(_on_drawn):
+		RenderingServer.frame_post_draw.connect(_on_drawn)
+	var t0 := Time.get_ticks_msec()
+	while not _drawn and Time.get_ticks_msec() - t0 < 3000:
+		await get_tree().physics_frame
+	if not _drawn:
+		print("TOUR      no frame drawn for %s (window not drawing); saved the last one" % name)
 	var img := get_viewport().get_texture().get_image()
 	img.resize(960, 540)
-	img.save_jpg(ProjectSettings.globalize_path("res://%s/%s.jpg" % [out_dir, name]), 0.8)
+	img.save_jpg(_out(name + ".jpg"), 0.8)
 
 
 func _closest_on(a: Vector2, b: Vector2, p: Vector2) -> Vector2:
 	return Geometry2D.get_closest_point_to_segment(p, a, b)
+
+
+## An absolute --tour-out stays where it is; a relative one is under the project. (An absolute path once got "res://"
+## put in front, so shots landed in the project as private/tmp/... and went into the web build as textures.)
+func _out(file: String) -> String:
+	var d := out_dir if out_dir.is_absolute_path() else ProjectSettings.globalize_path("res://" + out_dir)
+	return d.path_join(file) if file != "" else d

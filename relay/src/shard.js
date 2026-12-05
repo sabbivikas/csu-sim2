@@ -14,7 +14,7 @@ import { DurableObject } from 'cloudflare:workers';
 import { cleanLook, cleanName, cleanText, cleanEmote, num, Bucket, Windows } from './util.js';
 import { zoneOf, layout, shards, shardDist, SPAWN, NEAR, FAR, FAR_OUT } from './zones.js';
 import { createGuest, resume, recover, saveProfile } from './accounts.js';
-import { runActions, stateOf, loadState } from './econ.js';
+import { runActions, stateOf, loadState, withSecret } from './econ.js';
 import { domains } from './gen/domains.js';
 import DATA from './gen/data.js';
 
@@ -31,6 +31,7 @@ export class Shard extends DurableObject {
     this.env = env;
     this.mode = env.SHARDS === 'zones' ? 'zones' : 'one';
     this.maxClients = +env.MAX_CLIENTS || 600;
+    this.data = withSecret(DATA, env);  // the rules' data plus the server-only exam secret (EXAM_SECRET), if set
     this.conns = new Map();          // ws -> c
     this.byId = new Map();           // cid -> c (joined or not)
     this.ghosts = new Map();         // id -> {id, name, look, st, lastMove, chg, ts, from, departing}
@@ -235,7 +236,7 @@ export class Shard extends DurableObject {
           return await this.signedIn(c, r, {});
         }
         if (!this.ipCreate.hit(c.ip) || !this.shardCreate.hit('all')) return this.out(c.ws, { t: 'err', e: 'slow down' });
-        const r = await createGuest(this.env.DB, now, DATA.college?.start_money_cents ?? 200000);
+        const r = await createGuest(this.env.DB, now, DATA.college?.start_money_cents ?? 500000);
         this.stats.accounts++;
         return await this.signedIn(c, r, { key: r.key, code: r.code });
       } catch (e) { this.stats.errors++; this.out(c.ws, { t: 'err', e: 'server busy' }); }
@@ -297,7 +298,7 @@ export class Shard extends DurableObject {
       if (Math.floor(Date.now() / 1000) - c.lastTick >= TICK_EVERY_S) await this.runTicks(c, false);
       const now = Math.floor(Date.now() / 1000);
       let r;
-      try { r = await runActions(this.env.DB, c.pid, [[a, p]], now, DATA, domains); }
+      try { r = await runActions(this.env.DB, c.pid, [[a, p]], now, this.data, domains); }
       catch (e) { this.stats.errors++; r = { ok: false, error: 'server busy', events: [], changed: [] }; }
       if (r.ok) this.stats.actsOk++;
       const st = r.world ? stateOf(r.world, c.pid) : await loadState(this.env.DB, c.pid).catch(() => null);
@@ -310,7 +311,7 @@ export class Shard extends DurableObject {
     c.lastTick = Math.floor(Date.now() / 1000);
     this.stats.ticksRun++;
     try {
-      const r = await runActions(this.env.DB, c.pid, [['housing.tick', {}, { soft: true }], ['jobs.tick', {}, { soft: true }], ['school.tick', {}, { soft: true }]], c.lastTick, DATA, domains);
+      const r = await runActions(this.env.DB, c.pid, [['housing.tick', {}, { soft: true }], ['jobs.tick', {}, { soft: true }], ['school.tick', {}, { soft: true }]], c.lastTick, this.data, domains);
       if (!r.ok) return null;
       const st = stateOf(r.world, c.pid);
       if (!quiet && r.changed.includes(c.pid)) this.out(c.ws, { t: 'st', st });
