@@ -12,6 +12,7 @@ class Game extends Node:
 	var player := Player.new()
 	var _hud_layer := CanvasLayer.new()
 	var _hud_scale := 1.0
+	func _is_phone() -> bool: return false # main's polish: ui/common.gd asks every dialog's game
 	var _args := {}
 	var _playable_ms := 0
 class Service extends Node:
