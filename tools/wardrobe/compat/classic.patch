@@ -1,0 +1,59 @@
+diff --git a/src/character.js b/src/character.js
+index 4c820ec..bb844c8 100644
+--- a/src/character.js
++++ b/src/character.js
+@@ -38,2 +38,3 @@ export function cleanLook(raw) {
+   for (const k of COLOURS) if (OPTIONS[k].includes(o[k])) out[k] = o[k];
++  if (o.hat === 'facecover' || o.hat === 'niqab' || o.wardrobe?.hat === 'niqab') out.hat = 'facecover';
+   if (typeof o.name === 'string') out.name = o.name.replace(/[^\p{L}\p{N} _.-]/gu, '').trim().slice(0, 16);
+@@ -77,3 +78,3 @@ export function createCharacter(initial = DEFAULT_LOOK) {
+     body.clear();
+-    rig=buildPerson(body,look);
++    rig = look.hat === 'facecover' ? null : buildPerson(body,look);
+     if(rig) { mats=[]; return; }
+@@ -106,11 +107,17 @@ export function createCharacter(initial = DEFAULT_LOOK) {
+     const head = new THREE.Group(); head.position.y = 0.62;
+-    head.add(box(0.2, 0.22, 0.21, 'skin', 0, 0.11, 0), box(0.035, 0.03, 0.02, 'eye', -0.05, 0.125, 0.105), box(0.035, 0.03, 0.02, 'eye', 0.05, 0.125, 0.105));
+-    const hair = { short: [[0.22, 0.1, 0.23, 0, 0.21, -0.01], [0.22, 0.14, 0.06, 0, 0.13, -0.1]],
+-      buzz: [[0.21, 0.05, 0.22, 0, 0.225, 0]],
+-      long: [[0.23, 0.1, 0.24, 0, 0.21, -0.01], [0.24, 0.36, 0.07, 0, 0.02, -0.115], [0.04, 0.24, 0.17, -0.118, 0.08, -0.02], [0.04, 0.24, 0.17, 0.118, 0.08, -0.02]],
+-      pony: [[0.22, 0.1, 0.23, 0, 0.21, -0.01], [0.22, 0.12, 0.06, 0, 0.14, -0.1], [0.09, 0.08, 0.08, 0, 0.17, -0.15], [0.07, 0.26, 0.07, 0, 0.04, -0.18]] }[look.hair] || [];
+-    for (const [w, h, d, x, y, z] of hair) head.add(box(w, h, d, 'hair', x, y, z));
+-    if (look.hat === 'cap') head.add(box(0.235, 0.09, 0.245, 'hat', 0, 0.262, -0.005), box(0.2, 0.025, 0.13, 'hatDark', 0, 0.23, 0.17));          // crown, brim
+-    if (look.hat === 'beanie') head.add(box(0.24, 0.13, 0.25, 'hat', 0, 0.265, -0.005), box(0.25, 0.05, 0.26, 'hatDark', 0, 0.21, -0.005));       // knit, folded band
+-    if (look.glasses === 'shades') head.add(box(0.085, 0.05, 0.02, 'eye', -0.052, 0.125, 0.112), box(0.085, 0.05, 0.02, 'eye', 0.052, 0.125, 0.112), box(0.03, 0.015, 0.02, 'eye', 0, 0.135, 0.112));
++    if (look.hat === 'facecover') {
++      const mask = box(0.255, 0.35, 0.265, 'hat', 0, 0.105, 0);
++      mask.name = 'opaque-face-cover';
++      head.add(mask);
++    } else {
++      head.add(box(0.2, 0.22, 0.21, 'skin', 0, 0.11, 0), box(0.035, 0.03, 0.02, 'eye', -0.05, 0.125, 0.105), box(0.035, 0.03, 0.02, 'eye', 0.05, 0.125, 0.105));
++      const hair = { short: [[0.22, 0.1, 0.23, 0, 0.21, -0.01], [0.22, 0.14, 0.06, 0, 0.13, -0.1]],
++        buzz: [[0.21, 0.05, 0.22, 0, 0.225, 0]],
++        long: [[0.23, 0.1, 0.24, 0, 0.21, -0.01], [0.24, 0.36, 0.07, 0, 0.02, -0.115], [0.04, 0.24, 0.17, -0.118, 0.08, -0.02], [0.04, 0.24, 0.17, 0.118, 0.08, -0.02]],
++        pony: [[0.22, 0.1, 0.23, 0, 0.21, -0.01], [0.22, 0.12, 0.06, 0, 0.14, -0.1], [0.09, 0.08, 0.08, 0, 0.17, -0.15], [0.07, 0.26, 0.07, 0, 0.04, -0.18]] }[look.hair] || [];
++      for (const [w, h, d, x, y, z] of hair) head.add(box(w, h, d, 'hair', x, y, z));
++      if (look.hat === 'cap') head.add(box(0.235, 0.09, 0.245, 'hat', 0, 0.262, -0.005), box(0.2, 0.025, 0.13, 'hatDark', 0, 0.23, 0.17));          // crown, brim
++      if (look.hat === 'beanie') head.add(box(0.24, 0.13, 0.25, 'hat', 0, 0.265, -0.005), box(0.25, 0.05, 0.26, 'hatDark', 0, 0.21, -0.005));       // knit, folded band
++      if (look.glasses === 'shades') head.add(box(0.085, 0.05, 0.02, 'eye', -0.052, 0.125, 0.112), box(0.085, 0.05, 0.02, 'eye', 0.052, 0.125, 0.112), box(0.03, 0.015, 0.02, 'eye', 0, 0.135, 0.112));
++    }
+     torso.add(head);
+diff --git a/src/net.js b/src/net.js
+index dbb3343..6c97195 100644
+--- a/src/net.js
++++ b/src/net.js
+@@ -20,3 +20,3 @@ export function createNet({ scene, camera }) {
+   let ws = null, me = null, wantJoin = false, clock = 0, sendTimer = 0, retry = 0, myLook = null;
+-  const hello = () => ws.send(JSON.stringify({ t: 'hello', look: myLook }));
++  const hello = () => cleanLook(myLook).hat === 'facecover' ? ws.close() : ws.send(JSON.stringify({ t: 'hello', look: myLook }));
+ 
+@@ -76,3 +76,3 @@ export function createNet({ scene, camera }) {
+     try { ws = new WebSocket(url); } catch { return; }
+-    ws.onopen = () => { retry = 0; if (wantJoin) hello(); };
++    ws.onopen = () => { retry = 0; ws.send(JSON.stringify({t: 'cover', v: 1})); if (wantJoin) hello(); };
+     ws.onmessage = (e) => { try { onMessage(JSON.parse(e.data)); } catch { /* ignore a malformed message */ } };
+@@ -103,3 +103,3 @@ export function createNet({ scene, camera }) {
+     /** Tell everyone the local player changed how they look or what they are called. */
+-    setLook(look) { myLook = look; if (open() && me) ws.send(JSON.stringify({ t: 'look', look })); },
++    setLook(look) { myLook = look; if (open() && cleanLook(look).hat === 'facecover') { ws.close(); return; } if (open() && me) ws.send(JSON.stringify({ t: 'look', look })); },
+     openChat() { if (!open() || !me) return false; document.exitPointerLock?.(); $('chat').classList.add('typing'); input.focus(); return true; },
