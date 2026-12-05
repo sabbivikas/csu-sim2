@@ -122,6 +122,19 @@ static func _draw_kit(b, look: Dictionary, level: Array) -> void:
 	b.detail_kind = 0
 
 
+# MPFB joint spans normalized by stature, from tools/wardrobe2_heads/body_profiles.py.
+const BUILD_BREADTH := [
+	Vector2(-0.03653, -0.03252),
+	Vector2(-0.02453, 0.00638),
+	Vector2(-0.01049, 0.00281),
+	Vector2(0.02695, 0.00653),
+	Vector2(-0.02449, -0.02536),
+	Vector2(-0.01531, -0.01830),
+	Vector2(-0.02490, 0.02978),
+	Vector2(-0.01710, 0.00527),
+]
+
+
 static func proportions(b, look: Dictionary) -> void:
 	var shoulder := 0.0
 	var hip := 0.0
@@ -129,6 +142,9 @@ static func proportions(b, look: Dictionary) -> void:
 		"broad": shoulder = .046; hip = .018
 		"slim": shoulder = -.026; hip = -.025
 		"f": shoulder = -.028; hip = .043
+	var breadth: Vector2 = BUILD_BREADTH[int(look.get("features", 0)) % BUILD_BREADTH.size()]
+	shoulder += breadth.x
+	hip += breadth.y
 	for i in b.pos.size():
 		if b.props[i] != 0 or b.region[i] < 0:
 			continue

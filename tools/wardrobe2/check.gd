@@ -21,6 +21,22 @@ func _init() -> void:
 
 
 func exercise() -> void:
+	var kit := preload("res://scripts/wardrobe2_heads/kit.gd")
+	for face in Body.HeadDetail.NAMES:
+		var file: String = "face-%s.wface" % face
+		check(kit.install(file, FileAccess.get_file_as_bytes("res://assets/wardrobe2/" + file)), file + " decodes")
+		if not kit.levels.has(file):
+			continue
+		var fine: Array = kit.levels[file][0]
+		var middle: Array = kit.levels[file][1]
+		check(fine[3].size() >= 9000 and fine[3].size() <= 18000, file + " conversation detail")
+		check(middle[3].size() < fine[3].size() / 2, file + " simplified silhouette")
+		for level in [fine, middle]:
+			for point: Vector3 in level[0]:
+				check(point.is_finite() and absf(point.x) < .2 and absf(point.z) < .23
+					and point.y > 1.4 and point.y < 1.85, file + " bind-space bounds")
+			for i in level[3]:
+				check(i >= 0 and i < level[0].size(), file + " triangle index")
 	for group in Catalog.ITEMS:
 		for id in Catalog.ITEMS[group]:
 			var key: String = group + "-" + id
@@ -32,6 +48,9 @@ func exercise() -> void:
 			)
 			for r in levels:
 				for vertex in r.pos.size():
+					if group == "hair":
+						var point: Vector3 = r.pos[vertex]
+						check(absf(point.x) < .27 and absf(point.z) < .27 and point.y > 1.15 and point.y < 2.0, key + " fits head bounds")
 					var sum := 0.0
 					for k in 4:
 						var i: int = vertex * 4 + k
