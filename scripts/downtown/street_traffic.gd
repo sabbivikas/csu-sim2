@@ -16,7 +16,7 @@ const SIM_STEP := 0.05         # seconds between steps of the simulation
 const Sim := preload("res://scripts/downtown/street_sim.gd")
 const Vehicles := preload("res://scripts/traffic/vehicles.gd")
 const Signals := preload("res://scripts/traffic/signals.gd")
-const Riders := preload("res://scripts/traffic/riders.gd")
+const Riders := preload("res://scripts/life/streets/event_riders.gd") # downtown-life
 
 const STRIDE := 16
 const COLLIDERS := 6
