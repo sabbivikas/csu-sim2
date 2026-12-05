@@ -1,0 +1,291 @@
+{
+  "engine": "Godot 4.7.2",
+  "blender": "5.3.0",
+  "macOS": "26.3.1",
+  "web": {
+    "baseline": {
+      "index.html": {
+        "raw": 5513,
+        "brotli": 1736
+      },
+      "index.js": {
+        "raw": 279815,
+        "brotli": 59854
+      },
+      "index.wasm": {
+        "raw": 39514754,
+        "brotli": 6902599
+      },
+      "index.pck": {
+        "raw": 3167976,
+        "brotli": 2287046
+      },
+      "index.audio.worklet.js": {
+        "raw": 7298,
+        "brotli": 1821
+      },
+      "index.audio.position.worklet.js": {
+        "raw": 2973,
+        "brotli": 895
+      }
+    },
+    "wardrobe2": {
+      "index.html": {
+        "raw": 5513,
+        "brotli": 1734
+      },
+      "index.js": {
+        "raw": 279815,
+        "brotli": 59854
+      },
+      "index.wasm": {
+        "raw": 39514754,
+        "brotli": 6902599
+      },
+      "index.pck": {
+        "raw": 2761332,
+        "brotli": 1882198
+      },
+      "index.audio.worklet.js": {
+        "raw": 7298,
+        "brotli": 1821
+      },
+      "index.audio.position.worklet.js": {
+        "raw": 2973,
+        "brotli": 895
+      }
+    },
+    "streamed": {
+      "wmesh": 4826393,
+      "wface": 594281,
+      "png": 385677,
+      "res": 465788,
+      "json": 31633
+    }
+  },
+  "browserRuns": [
+    {
+      "place": "lawn",
+      "rate": 1,
+      "cpu": "Apple M4 Pro",
+      "cpuCores": 14,
+      "ramGiB": 48,
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "screenshotSha256": "e0f32933ff515f15ef409113bd5e17b3c4f04186997b7a231c90086c09d37160",
+      "assets": {
+        "index.pck": {
+          "bytes": 2761332,
+          "sha256": "051584dfac9bd65204225d03a6b19edc525d379dff74c09ca45a3d1b0f3b2147"
+        },
+        "wardrobe/pieces.json": {
+          "bytes": 31633,
+          "sha256": "271085e1dfc2560d54e03dfe11f0dd98171735e5a486674fc2fbf79d100851fb"
+        }
+      },
+      "errors": [],
+      "nearModels": 0,
+      "wardrobe2Models": 80,
+      "pixelVisible": 200,
+      "minBodyPixels": 27,
+      "chrome": "158.0.8127.108",
+      "visible": 200,
+      "rafFPS": 120.90690168570195,
+      "foreground": true,
+      "frames": 1210,
+      "elapsedMs": 10007.700000000004,
+      "engineMin": 119,
+      "p95ms": 9.799999999999272,
+      "p99ms": 10.200000000000728,
+      "worstMs": 10.30000000000291,
+      "over60Budget": 0,
+      "over30Budget": 0,
+      "engineFPS": [
+        121,
+        123,
+        121,
+        121,
+        121,
+        121,
+        120,
+        119,
+        121,
+        120
+      ]
+    },
+    {
+      "place": "lawn",
+      "rate": 4,
+      "cpu": "Apple M4 Pro",
+      "cpuCores": 14,
+      "ramGiB": 48,
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "screenshotSha256": "4d42141151ffcd9d83f329d6631c2d6080d34c75efb84349cfb12989e1422a7f",
+      "assets": {
+        "index.pck": {
+          "bytes": 2761332,
+          "sha256": "051584dfac9bd65204225d03a6b19edc525d379dff74c09ca45a3d1b0f3b2147"
+        },
+        "wardrobe/pieces.json": {
+          "bytes": 31633,
+          "sha256": "271085e1dfc2560d54e03dfe11f0dd98171735e5a486674fc2fbf79d100851fb"
+        }
+      },
+      "errors": [],
+      "nearModels": 0,
+      "wardrobe2Models": 80,
+      "pixelVisible": 200,
+      "minBodyPixels": 19,
+      "chrome": "158.0.8127.108",
+      "visible": 200,
+      "rafFPS": 36.867924905332345,
+      "foreground": true,
+      "frames": 369,
+      "elapsedMs": 10008.700000000004,
+      "engineMin": 36,
+      "p95ms": 34.39999999999418,
+      "p99ms": 35.30000000000291,
+      "worstMs": 41.400000000001455,
+      "over60Budget": 363,
+      "over30Budget": 45,
+      "engineFPS": [
+        38,
+        38,
+        39,
+        37,
+        37,
+        36,
+        37,
+        36,
+        36,
+        36
+      ]
+    },
+    {
+      "place": "rec",
+      "rate": 1,
+      "cpu": "Apple M4 Pro",
+      "cpuCores": 14,
+      "ramGiB": 48,
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "screenshotSha256": "5857cf25f54b4fd4c8df447d23298cd0efbf12b11e059ab6d54efe31e2e41be1",
+      "assets": {
+        "index.pck": {
+          "bytes": 2761332,
+          "sha256": "051584dfac9bd65204225d03a6b19edc525d379dff74c09ca45a3d1b0f3b2147"
+        },
+        "wardrobe/pieces.json": {
+          "bytes": 31633,
+          "sha256": "271085e1dfc2560d54e03dfe11f0dd98171735e5a486674fc2fbf79d100851fb"
+        }
+      },
+      "errors": [],
+      "nearModels": 16,
+      "wardrobe2Models": 77,
+      "pixelVisible": 16,
+      "minBodyPixels": 261,
+      "chrome": "158.0.8127.108",
+      "visible": 16,
+      "rafFPS": 120.8,
+      "foreground": true,
+      "frames": 1208,
+      "elapsedMs": 10000,
+      "engineMin": 120,
+      "p95ms": 9.700000000000728,
+      "p99ms": 10.299999999999272,
+      "worstMs": 10.400000000001455,
+      "over60Budget": 0,
+      "over30Budget": 0,
+      "engineFPS": [
+        120,
+        121,
+        120,
+        121,
+        121,
+        122,
+        122,
+        121,
+        120,
+        120
+      ]
+    },
+    {
+      "place": "lawn-mixed",
+      "rate": 4,
+      "cpu": "Apple M4 Pro",
+      "cpuCores": 14,
+      "ramGiB": 48,
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "screenshotSha256": "65797c1f88bd78aea64bc6b537ebee6846d271da18396e9b70aeb1270d8d02b7",
+      "assets": {
+        "index.pck": {
+          "bytes": 2761332,
+          "sha256": "051584dfac9bd65204225d03a6b19edc525d379dff74c09ca45a3d1b0f3b2147"
+        },
+        "wardrobe/pieces.json": {
+          "bytes": 31633,
+          "sha256": "271085e1dfc2560d54e03dfe11f0dd98171735e5a486674fc2fbf79d100851fb"
+        }
+      },
+      "errors": [],
+      "nearModels": 13,
+      "wardrobe2Models": 80,
+      "pixelVisible": 200,
+      "minBodyPixels": 33,
+      "chrome": "158.0.8127.108",
+      "visible": 200,
+      "rafFPS": 36.35419371591795,
+      "foreground": true,
+      "frames": 364,
+      "elapsedMs": 10012.599999999999,
+      "engineMin": 35,
+      "p95ms": 34.69999999999709,
+      "p99ms": 42.400000000001455,
+      "worstMs": 50,
+      "over60Budget": 355,
+      "over30Budget": 55,
+      "engineFPS": [
+        38,
+        39,
+        39,
+        39,
+        37,
+        36,
+        35,
+        35,
+        36,
+        36
+      ]
+    }
+  ],
+  "reviewImages": {
+    "pieceSheets": 115,
+    "outfitSheets": 5,
+    "viewsPerSheet": 18,
+    "styledLooks": 6
+  },
+  "assetVerification": {
+    "models": 115,
+    "lodsPerModel": 2,
+    "weightedVertices": 155759,
+    "jointCount": 22,
+    "savedBlendRoundTrip": {
+      "positionsMaxDelta": 0,
+      "normalsMaxDelta": 1.1920928955078125e-07,
+      "weightsMaxDelta": 5.960464477539063e-08
+    },
+    "editableMeshPairs": 129,
+    "maximumMeasuredSpringTravelMetres": 0.03200000524521
+  }
+}
