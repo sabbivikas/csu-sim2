@@ -22,12 +22,12 @@ Across 120 live physics frames, all 1,200 spectator positions, 18,720 ordinary w
 
 Both cameras use the normal streamed world at 1100 × 650. The lit star and fence are visible in the tree close-up. The rink view shows people on the ice, the boards, the west-side rental buildings and the tree beyond. Full-resolution evidence is local under `shots/life/review/`.
 
-| View | World camera → look-at (X, Y, Z) | Native | Chrome |
-| --- | --- | --- | --- |
-| Tree | `(-1568, 2.8, 276) → (-1551.5, 6.1, 297.2)` | [Tree PNG](../../shots/life/review/holiday-native-tree.png) | [Tree PNG](../../shots/life/review/holiday-web-tree.png) |
-| Rink | `(-1502, 5.2, 358) → (-1529, 3.6, 326)` | [Rink PNG](../../shots/life/review/holiday-native-rink.png) | [Rink PNG](../../shots/life/review/holiday-web-rink.png) |
+[Compare the tree and rink in native Godot and Chrome](screens/public-square-holiday.jpg). The local playtest also saves the full-size captures as `holiday-native-{tree,rink}.png` and `holiday-web-{tree,rink}.png` in `shots/life/review/`.
 
-See the [native check counts and three seasonal states](../../shots/life/review/holiday-native-checks.json), [Chrome rink inspection](../../shots/life/review/holiday-web-rink.json) and [Chrome tree inspection](../../shots/life/review/holiday-web-tree.json).
+| View | World camera → look-at (X, Y, Z) |
+| --- | --- |
+| Tree | `(-1568, 2.8, 276) → (-1551.5, 6.1, 297.2)` |
+| Rink | `(-1502, 5.2, 358) → (-1529, 3.6, 326)` |
 
 ## Reproduce
 
