@@ -74,8 +74,9 @@ def main():
     groups = {
         'browns-game-day': [
             ('muni-lot-tailgate','Municipal Lot before kickoff'), ('browns-arrival','Approach to Huntington Bank Field'),
-            ('browns-staffed-line','Join the ticket line'), ('browns-ticket-window','The agent calls the next guest'),
-            ('browns-ticket-issued','Ticket issued for the selected section'), ('browns-gate-wallet','Present the saved ticket at the scanner'),
+            ('browns-gate-refused','The gate requires a ticket'), ('browns-staffed-line','Join the ticket line'),
+            ('browns-ticket-window','The agent calls the next guest'), ('browns-ticket-issued','Ticket issued for the selected section'),
+            ('browns-bag-check','Bag tray at the entry check'), ('browns-gate-wallet','Present the saved ticket at the scanner'),
             ('browns-concourse','Inside after the gate scan'), ('browns-bowl','The game from the purchased section')],
         'gate-to-seat': [
             (offices/'browns-gate.png','Gate before purchase'), (offices/'browns-line.png','Join the moving line'),
