@@ -159,8 +159,52 @@ func _check_fixture(parent: Node3D, venue: String, menu: Dictionary) -> void:
 			or closed.get_child_count() != 1 or bare == null or bare.mesh.get_surface_count() != 1 \
 			or bare.mesh.get_faces().is_empty() or bare.visibility_range_begin != 0 or bare.visibility_range_end != 0:
 		_fail("Closed counter needs only its empty fixture: " + venue)
-	closed.free()
 	var reopened := Displays.make(parent, venue, anchor)
 	if reopened.get_meta("stock") != stock:
 		_fail("Reopening did not restore the original servings: " + venue)
+	if venue in ["Subway", "Pizza Hut"] and bare != null:
+		_check_pan_lids(venue, closed, bare.mesh, reopened.get_node("Frame").mesh)
+	closed.free()
 	reopened.free()
+
+# Check the footprint against the actual baked room. Every top corner of every
+# colored ingredient block must have metal just above it exclusively when closed.
+func _check_pan_lids(venue: String, fixture: Node3D, closed_mesh: Mesh, open_mesh: Mesh) -> void:
+	var subway := venue == "Subway"
+	var palette := [0xc8402a, 0xe8d8a0, 0x4a8a3a, 0xf0e8c8, 0x8a5a3a] if subway else [0xc8402a, 0xe8d8a0, 0x4a8a3a, 0xd8a040]
+	var colors: Array[Color] = []
+	for rgb in palette:
+		var color := Color.hex((int(rgb) << 8) | 255).srgb_to_linear()
+		colors.append(color)
+	var chunk: PackedScene = load("res://world/chunks/%s.scn" % Catalog.Locations.ALL[venue][2])
+	var room := chunk.instantiate()
+	fixture.get_parent().add_child(room)
+	var corners := {}
+	var top_y := 0.985 if subway else 0.95
+	for node in room.find_children("KitMesh", "MeshInstance3D", true, false):
+		var arrays: Array = node.mesh.surface_get_arrays(0)
+		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var vertex_colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+		for i in vertices.size():
+			var world: Vector3 = node.to_global(vertices[i])
+			if absf(world.y - top_y) >= 0.002: continue
+			for color in colors:
+				var diff := color - vertex_colors[i]
+				if maxf(absf(diff.r), maxf(absf(diff.g), absf(diff.b))) <= 1.0 / 255:
+					corners[fixture.to_local(world)] = true
+					break
+	room.free()
+	if corners.size() != (20 if subway else 32):
+		_fail("%s: could not locate all baked ingredient corners (%d)" % [venue, corners.size()])
+	for mesh in [closed_mesh, open_mesh]:
+		var faces: PackedVector3Array = mesh.get_faces()
+		for corner: Vector3 in corners:
+			var covered := false
+			for i in range(0, faces.size(), 3):
+				if Geometry3D.segment_intersects_triangle(corner + Vector3.UP * 0.06, corner,
+						faces[i], faces[i + 1], faces[i + 2]) != null:
+					covered = true
+					break
+			if covered != (mesh == closed_mesh):
+				_fail("%s: wrong lid coverage at %s" % [venue, corner])
+				return

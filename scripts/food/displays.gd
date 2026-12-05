@@ -49,7 +49,7 @@ static func make(parent: Node3D, venue: String, anchor: Array, period := "") -> 
 
 	# Anchors and menus are static. Reuse the baked fixture when the venue streams back in.
 	if not _fixtures.has(venue) or _fixtures[venue].period != period:
-		_fixtures[venue] = _bake(rows, style, anchor[3])
+		_fixtures[venue] = _bake(rows, style, anchor[3], venue if period == "closed" else "")
 		_fixtures[venue].period = period
 	var fixture: Dictionary = _fixtures[venue]
 	root.set_meta("stock", fixture.stock)
@@ -95,12 +95,20 @@ static func _instance(root: Node3D, node_name: String, mesh: Mesh) -> MeshInstan
 static func _sign_height(style: Style) -> float:
 	return 0.57 if style != Style.COUNTER else 0.22
 
-static func _bake(rows: Array, style: Style, streetfront: bool) -> Dictionary:
+static func _bake(rows: Array, style: Style, streetfront: bool, closed_venue: String) -> Dictionary:
 	var b := Fixture.new()
 	b.surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	if streetfront:
 		b.block(Vector3(0, -0.92, 0), Vector3(1.65, 0.92, 0.55), 0x675449)
 	b.block(Vector3.ZERO, Vector3(1.65, 0.026, 0.55), STEEL)
+	# These wells are permanent geometry in tools/interiors/restaurants.gd. Coordinates
+	# are in the counter anchor's frame, including the Subway guard above the wells.
+	if closed_venue == "Subway":
+		for i in 5:
+			b.pan_lid(Vector3(-0.421 + i * 0.45, -0.396, -0.181), Vector2(0.39, 0.42), 0.021)
+	elif closed_venue == "Pizza Hut":
+		for i in 8:
+			b.pan_lid(Vector3(-3.348 + i * 0.675, -0.151, -1.746), Vector2(0.28, 0.33), 0.061)
 	if not rows.is_empty():
 		var sign_y := _sign_height(style)
 		b.block(Vector3(0, sign_y - 0.11, -0.237), Vector3(1.59, 0.22, 0.035), BOARD)
@@ -152,6 +160,22 @@ class Fixture extends Props.Builder:
 	# All origins are at the base of the part, in countertop coordinates.
 	func block(base: Vector3, size: Vector3, color: int) -> void:
 		strip(base, Vector2(size.x, size.z) * 0.5, size.y, 0, color)
+
+	# A skirt encloses all four sides. The rolled edge turns up to a flat stainless
+	# top, with a raised bridge handle clear of the lid for a gloved hand.
+	func pan_lid(base: Vector3, size: Vector2, height: float) -> void:
+		var half := size * 0.5
+		var x := half.x
+		var z := half.y
+		var r := 0.012
+		var outline := PackedVector2Array([
+			Vector2(-x, -z+r), Vector2(-x+r, -z), Vector2(x-r, -z), Vector2(x, -z+r),
+			Vector2(x, z-r), Vector2(x-r, z), Vector2(-x+r, z), Vector2(-x, z-r)])
+		shell(base, outline, [[1, 0, STEEL], [1, height - 0.004, 0x949e9f],
+				[0.97, height, 0xc6ccca]], STEEL)
+		for foot_x in [-0.047, 0.047]:
+			block(base + Vector3(foot_x, height, 0), Vector3(0.012, 0.022, 0.018), 0x8d9798)
+		block(base + Vector3(0, height + 0.022, 0), Vector3(0.106, 0.008, 0.018), 0x9ba6a7)
 
 	func hot_bar(rows: Array, props: Array) -> void:
 		block(Vector3(0, 0.026, 0), Vector3(1.55, 0.07, 0.49), CHARCOAL)
