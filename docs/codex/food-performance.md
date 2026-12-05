@@ -2,7 +2,7 @@
 
 The runner measures the exported Godot game in windowed Google Chrome, with a fresh browser context at each counter. It takes camera positions and facing directions from the runtime food anchors. Two additional cameras show the Marketplace lunch crowd and the dining room at Yours Truly. All views start on Wednesday, December 2 at 12:15 p.m. Cleveland time, with the game's fixed fair weather and normal HUD.
 
-After the game signals playable and reports draw calls, the runner allows 12 seconds for crowds and streaming to settle. Indoor cases also require a successful fetch of their named interior chunk. The runner counts intervals between Chrome animation-frame callbacks for at least 10 seconds. FPS is intervals divided by elapsed seconds. The p95 and worst values describe those same intervals. The separate engine FPS and draw counts are Godot snapshots taken at the end. Each JPEG is captured immediately after sampling.
+After the game signals playable and reports draw calls, the runner allows 12 seconds for crowds and streaming to settle. Indoor cases also require a successful fetch of their named interior chunk. The runner counts intervals between Chrome animation-frame callbacks for at least 10 seconds. FPS is intervals divided by elapsed seconds. The p95 and worst values describe those same intervals. The final run also samples Godot’s reported FPS once per second during the same interval. The JSON retains these samples, their mean, and the final engine FPS and draw counts. Each JPEG is captured immediately after sampling.
 
 ## Repeat a run
 

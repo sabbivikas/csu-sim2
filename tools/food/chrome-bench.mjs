@@ -1,7 +1,7 @@
 // Run from the food worktree. See docs/codex/food-performance.md for setup.
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { mkdir, rename, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { cpus, release, platform } from 'node:os';
 import { join } from 'node:path';
@@ -16,8 +16,6 @@ if (base.protocol !== 'http:' || base.hostname !== '127.0.0.1' || !base.pathname
 const label = process.argv[3] ?? 'food';
 if (!/^[a-z0-9][a-z0-9_-]*$/.test(label)) throw new Error('Invalid run directory name');
 const output = join(root, 'shots/codex', label);
-const readJson = async path => JSON.parse(await readFile(join(root, path), 'utf8'));
-const { views } = await readJson('world/manifest_parts/restaurants.json');
 
 // Read the real game catalog through Godot so changes in counts, names and coordinates carry through.
 const lines = execFileSync('godot', ['--headless', '--path', root, '--script', 'res://tools/food/bench_views.gd'],
@@ -25,17 +23,18 @@ const lines = execFileSync('godot', ['--headless', '--path', root, '--script', '
 const anchors = JSON.parse(lines.find(line => line.startsWith('BENCH_VIEWS ')).slice('BENCH_VIEWS '.length));
 const titles = { starbucks: 'Starbucks', chick_fil_a: 'Chick-fil-A', viking_express: 'Viking Express' };
 const cases = anchors.map(anchor => {
-  const { venue, camera, chunk, floor, streetfront } = anchor;
+  const { venue, camera, chunk, floor, streetfront, spawn } = anchor;
   const station = /^market_(\d+)$/.exec(venue);
   const name = station ? 'Viking Marketplace station ' + (Number(station[1]) + 1) : titles[venue] ?? venue;
   const id = venue.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/_$/, '');
-  return { id, name, camera, chunk, floor, streetfront };
+  return { id, name, camera, chunk, floor, streetfront, spawn };
 });
 // Two wider views also capture the diners, seating and serving area at lunch.
 cases.unshift(
-  { id: 'viking_marketplace', name: 'Viking Marketplace (dining room)', camera: [-42.72,6.6,30.48,-31.92,5.6,36.17],
+  { id: 'viking_marketplace', name: 'Viking Marketplace (dining room)', camera: [-42.72, 6.6, 30.48, -31.92, 5.6, 36.17],
     chunk: 'in_SC_hall', floor: 4.7, streetfront: false },
-  { id: 'yourstruly', name: 'Yours Truly (dining room)', camera: views.yourstruly,
+  // Across the front booth, looking toward the seated guest and their plate.
+  { id: 'yourstruly', name: 'Yours Truly (occupied booth)', camera: [-717.251, 1.62, 223.622, -715.258, 0.95, 221.09],
     chunk: 'in_R_yourstruly', floor: 0.1, streetfront: false },
 );
 if (new Set(cases.map(c => c.id)).size !== cases.length) throw new Error('Duplicate screenshot names');
@@ -67,11 +66,12 @@ async function measure(browser, venue) {
       if (/SCRIPT ERROR|Parse Error|Failed loading resource/.test(message.text())) errors.push(message.text());
     });
     const { camera, floor, chunk } = venue;
+    const [x, z] = venue.spawn ?? [camera[0], camera[2]];
     const url = new URL(base);
     url.search = new URLSearchParams({
       server: 'off', time, notitle: '', cam: camera.join(','), fov: '70',
-      ...(venue.streetfront ? { at: [camera[0], camera[2]].join(',') }
-        : { 'inside-at': [camera[0], floor, camera[2], 0].join(',') }),
+      ...(venue.streetfront ? { at: [x, z].join(',') }
+        : { 'inside-at': [x, floor, z, 0].join(',') }),
     });
     const chunkPath = 'chunks/' + chunk + '.pck';
     const chunkUrl = new URL(chunkPath, base).href;
@@ -86,10 +86,18 @@ async function measure(browser, venue) {
     const sample = await page.evaluate(ms => new Promise((resolve, reject) => {
       const timeout = setTimeout(() => reject(new Error('Chrome frame sample timed out')), ms + 20000);
       const intervals = [];
-      let start, last;
+      const engineSamples = [];
+      let start, last, nextEngineSample;
       function frame(t) {
         if (last !== undefined) intervals.push(t - last);
-        else start = t;
+        else {
+          start = t;
+          nextEngineSample = t + 1000;
+        }
+        if (t >= nextEngineSample) {
+          engineSamples.push(window.csuStats.fps);
+          nextEngineSample += 1000;
+        }
         last = t;
         if (t - start < ms) return requestAnimationFrame(frame);
         clearTimeout(timeout);
@@ -100,6 +108,7 @@ async function measure(browser, venue) {
           fps: +(intervals.length * 1000 / (t - start)).toFixed(2),
           p95Ms: +intervals[Math.ceil(intervals.length * 0.95) - 1].toFixed(2),
           worstMs: +intervals.at(-1).toFixed(2),
+          engineSamples, engineMeanFps: +(engineSamples.reduce((sum, fps) => sum + fps, 0) / engineSamples.length).toFixed(1),
           engineFps: stats.fps, draws: stats.draw_calls, primitives: stats.primitives,
           renderer: stats.renderer, online: stats.net?.online, visibility: document.visibilityState,
         });
