@@ -30,7 +30,10 @@ func walk_to(player: CharacterBody3D, target: Vector3, reach := .35) -> bool:
 			return true
 		player.drive = delta.normalized()*3
 		await physics_frame
-	printerr("Failed to reach service point ", target, " from ", player.global_position)
+	printerr("Failed to reach service point ", target, " from ", player.global_position, " frozen=",player.frozen)
+	for i in player.get_slide_collision_count():
+		var hit := player.get_slide_collision(i)
+		printerr("Contact ",hit.get_collider().get_path()," normal ",hit.get_normal())
 	quit(1)
 	return false
 
@@ -59,7 +62,12 @@ func run() -> void:
 		quit(1)
 		return
 	kiosk.pressed.emit()
-	if id != "rockhall":
+	if id == "rockhall":
+		if not await until(func(): return museum.stats().inside, "public lobby"): return
+		if not await walk_to(main.player, museum._rooms.global_position + museum.Lobby.DESK, 1.3): return
+		if not await until(func(): return "Talk to Mara" in museum.stats().prompt, "inside seller"): return
+		kiosk.pressed.emit()
+	else:
 		if not await until(func(): return arenas.action=="seller","seller calls next"): return
 		kiosk.pressed.emit()
 	if not await until(func(): return shop.panel.visible, "menu"): return
@@ -71,7 +79,12 @@ func run() -> void:
 				break
 	# Wait through any initial shard handoff and complete an idle menu browse.
 	await create_timer(11).timeout
-	if not await until(func(): return enabled_offer(shop) != null and wallet.online(), "enabled price"): return
+	if not await until(func(): return enabled_offer(shop) != null and wallet.online(), "enabled price"):
+		printerr("Seller state: ", shop.stats(), " relay catalog ",wallet.me().get("life_catalog")," game catalog ",shop.Shelf.version())
+		for choice in shop.choices.get_children():
+			if choice is Label or choice is Button:
+				printerr(choice.text)
+		return
 	var buy: Button = enabled_offer(shop)
 	if not buy or shop.selected_event != event:
 		printerr("No purchasable section for ", event, " ", shop.stats(), " server ", wallet.me().get("life_catalog"), " client ", shop.Shelf.version(), " rows ", shop.Shelf.rows(id,shop.selected_event,true,int(Clock.unix())))
@@ -88,15 +101,19 @@ func run() -> void:
 		return
 	shop.panel.hide()
 	var enter: Button = museum._button if id == "rockhall" else arenas.use
-	if id != "rockhall":
+	if id == "rockhall":
+		var origin: Vector3 = museum._rooms.global_position
+		if not await walk_to(main.player, origin+Vector3(0,4.8,20.4)): return
+		if not await walk_to(main.player, origin+museum.Lobby.SCANNER): return
+		if not await until(func(): return enter.visible and enter.text=="Scan gallery ticket", "museum scanner"): return
+	else:
 		if not await walk_to(main.player,arenas.offices[id].to_global(arenas.Office.SCAN)): return
 		if not await until(func(): return arenas.action=="gate", "paid gate"): return
-	elif not await until(func(): return enter.visible and not enter.disabled and "enter" in enter.text.to_lower(), "paid gate"): return
 	enter.pressed.emit()
 	if id != "rockhall":
 		if not await until(func(): return shop.panel.visible and shop.screen=="gate","show ticket"): return
 		shop.choices.get_child(-1).pressed.emit()
-	if not await until(func(): return museum._rooms != null if id == "rockhall" else arenas.admitted == id, "walk-in"): return
+	if not await until(func(): return museum.stats().scanned if id == "rockhall" else arenas.admitted == id, "walk-in"): return
 	print("PASS Godot street kiosk → D1 → paid gate ", id, " ", event, " section ", shop.ticket_section(id,event), " cents ",debit)
 	if id != "rockhall":
 		var target: Vector3 = arenas.arena.to_global(arenas.arena.anchors.concessions)

@@ -16,7 +16,7 @@ func _initialize() -> void:
 		["2027-07-10T23:59:59",true,4500],["2027-07-11T00:00:00",false,4500],
 		["2027-07-22T21:00:00",false,4500],["2027-01-18T14:00:00",true,0]]:
 		var t := Time.get_unix_time_from_datetime_string(row[0])
-		if h.is_open(t)!=row[1] or h.adult_cents(t)!=row[2]:
+		if h.is_open(t)!=row[1] or h.adult_cents(t)!=row[2] or h.student_cents(t)!=(0 if row[2]==0 else 4000):
 			failed+=1
 			printerr("Hours or admission mismatch: ",row)
 	if h.event_id(Time.get_unix_time_from_datetime_string("2026-12-06T03:30:00"))!="rockhall-2026-12-05":

@@ -75,11 +75,12 @@ try {
     await datedPresale();
     await nativePhone();
   } else {
-    await datedPresale();
-    for (const team of ['rockhall',...teams]) {
+    const museumOnly = process.argv.includes('--museum-only');
+    if (!museumOnly) await datedPresale();
+    for (const team of (museumOnly ? ['rockhall'] : ['rockhall',...teams])) {
       await checkout(team);
     }
-    for (const team of teams) await promotions(team);
+    if (!museumOnly) for (const team of teams) await promotions(team);
   }
 } finally {
   for(const c of clients)c.close();
@@ -98,17 +99,29 @@ async function checkout(team) {
   }
   const instant = sport ? (sport[1].opens+60)*1000 : Date.parse('2026-12-05T12:00:00-05:00');
   await clockAt(instant);
-  const [c,acct] = await connect();
+  let [c,acct] = await connect();
   const venue = sport ? sport[1].venue : 'rockhall';
   const rows = sport && catalog.data.teams[sport[1].team];
-  const section = sport ? rows.sections.find(r=>Number.isInteger(r.price_cents)) : {id:'adult',price_cents:4500};
+  const section = sport ? rows.sections.find(r=>Number.isInteger(r.price_cents)) : {id:'student',price_cents:4000};
   const order = {catalog:catalog.version,order_id:'ticket_1',event_id:sport ? sport[0] : 'rockhall-2026-12-05',venue,item:section.id};
   const seller = sport && Object.entries(catalog.data.venues[venue].box_offices)[0];
   const gate = sport ? seller[1].point : catalog.data.venues[venue].kiosk;
   if (sport) Object.assign(order,{office_id:seller[0],channel:seller[1].channel});
   assert.equal((await act(c,'life.ticket',{...order,position:gate,cents:1})).ok,false);
+  if (!sport) {
+    const entrance = catalog.data.venues.rockhall.entrance;
+    sample(c,[entrance[0],0,entrance[1]]);
+    assert.equal((await act(c,'life.ticket',order)).ok,false);
+    c.close();
+    [c] = await connect({id:acct.id,key:acct.key},'z-interiors');
+  }
   sample(c,gate);
   assert.equal((await act(c,'life.ticket',{...order,catalog:'old'})).ok,false);
+  if (!sport) {
+    for (const unsupported of [{item:'adult'}, {channel:'phone'}]) {
+      assert.equal((await act(c,'life.ticket',{...order,...unsupported})).ok,false);
+    }
+  }
   assert.equal((await act(c,'life.ticket',{...order,cents:1})).err,'Unsupported order field.');
   const bought = await act(c,'life.ticket',order);
   assert.ok(bought.ok,bought.err);
@@ -118,7 +131,7 @@ async function checkout(team) {
   const cred = {id:acct.id,key:acct.key};
   c.close();
   await delay(200);
-  const [resumed,back] = await connect(cred);
+  const [resumed,back] = await connect(cred,sport ? 'z-playhouse' : 'z-interiors');
   assert.deepEqual(back.st.life_tickets,bought.st.life_tickets);
   const replay = await act(resumed,'life.ticket',order);
   assert.deepEqual(replay.receipt,bought.receipt);
@@ -161,10 +174,25 @@ async function checkout(team) {
     const date = local.year+'-'+local.month+'-'+local.day+'T'+local.hour+':'+local.minute;
     execFileSync('godot',['--headless','--path',root,'--log-file',join(profile,'game.log'),
       '--script','res://tools/life/test_economy_game.gd','--','--server='+url,'--notitle','--weather=off',
-      '--time='+date,'--at='+[gate[0],gate[2]].join(',')],{cwd:root,stdio:'inherit',timeout:210000,
+      '--time='+date,'--at='+(sport ? [gate[0],gate[2]] : catalog.data.venues[venue].entrance).join(',')],{cwd:root,stdio:'inherit',timeout:210000,
       env:{...env,HOME:profile,CFFIXED_USER_HOME:profile,XDG_DATA_HOME:join(profile,'data'),
         CSU_LIFE_TEST_PROFILE:profile,CSU_LIFE_TEST_URL:url,CSU_LIFE_TEST_VENUE:venue,CSU_LIFE_TEST_EVENT:order.event_id,CSU_LIFE_SECTION_CENTS:String(section.price_cents),
         CSU_LIFE_SNACK_CENTS:String(sport ? rows.concessions.find(r=>Number.isInteger(r.price_cents) && !r.eligible_game_ids).price_cents : 0)}});
+  }
+  if (!sport) {
+    await clockAt(Date.parse('2027-01-18T08:59:00-05:00'));
+    const [visitor,account] = await connect({},'z-interiors');
+    const free = {...order,event_id:'rockhall-2027-01-18',order_id:'free-day'};
+    sample(visitor,gate);
+    assert.equal((await act(visitor,'life.ticket',free)).ok,false);
+    await clockAt(Date.parse('2027-01-18T09:00:00-05:00'));
+    sample(visitor,gate);
+    const admitted = await act(visitor,'life.ticket',free);
+    assert.ok(admitted.ok,admitted.err);
+    assert.equal(admitted.receipt.cents,0);
+    assert.equal(admitted.st.money,account.st.money);
+    assert.equal(admitted.st.life_tickets[free.event_id].section,'student');
+    console.log('PASS Rock Hall free day, 9 am opening, zero debit and dated ticket');
   }
   console.log('PASS loopback D1 '+team+' ticket, position, version, one debit, persisted gate, duplicate and reconnect'+(sport?', concessions, account isolation, food.eat and replay':''));
   for(const c of clients.splice(0)) c.close();

@@ -86,14 +86,14 @@ test('authority, service point, age, window, ticket, empty hand, insufficient ba
 
 test('museum local date, weekly hours, special early closure, free day and summer',async()=>{
   for (const [stamp,expected] of [
-    ['2026-12-05T09:59:00-05:00',null],['2026-12-05T10:00:00-05:00',4500],
-    ['2026-12-17T15:59:00-05:00',4500],['2026-12-17T16:00:00-05:00',null],
+    ['2026-12-05T09:59:00-05:00',null],['2026-12-05T10:00:00-05:00',4000],
+    ['2026-12-17T15:59:00-05:00',4000],['2026-12-17T16:00:00-05:00',null],
     ['2026-12-25T12:00:00-05:00',null],['2027-01-18T09:00:00-05:00',0],
-    ['2027-07-02T19:59:00-04:00',4500],['2027-07-02T20:00:00-04:00',null],
+    ['2027-07-02T19:59:00-04:00',4000],['2027-07-02T20:00:00-04:00',null],
     ['2027-11-25T12:00:00-05:00',null],
   ]) {
     const f=fixture(5000);
-    const r=await f.act({...base,venue:'rockhall',event_id:'rockhall-'+stamp.slice(0,10),item:'adult'},Date.parse(stamp),[1,0,1]);
+    const r=await f.act({...base,venue:'rockhall',event_id:'rockhall-'+stamp.slice(0,10),item:'student'},Date.parse(stamp),[1,0,1]);
     assert.equal(r.ok,expected!==null,stamp);
     assert.equal(r.receipt?.cents??null,expected);
   }

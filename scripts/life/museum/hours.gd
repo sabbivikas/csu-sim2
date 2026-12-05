@@ -18,6 +18,9 @@ func event_id(unix: int) -> String:
 func adult_cents(unix: int) -> int:
 	return 0 if _date(_local(unix)) in catalog.admission.free_dates else 100 * int(catalog.admission.adult_usd)
 
+func student_cents(unix: int) -> int:
+	return 0 if _date(_local(unix)) in catalog.admission.free_dates else 100 * int(catalog.admission.student_usd)
+
 func _window(d: Dictionary) -> Array:
 	var hours: Dictionary = catalog.hours
 	var date := _date(d)

@@ -1,6 +1,7 @@
 extends Node
 ## Integrated native tour. The launcher selects an isolated save. Only the
 ## entrance action places the player inside; all seven floors are walked.
+const Lobby := preload("res://scripts/life/museum/admissions.gd")
 const Rooms := preload("res://scripts/life/museum/rooms.gd")
 var main: Node
 var out_dir: String
@@ -90,29 +91,56 @@ func _run() -> void:
 		return
 	if not _check(not museum.stats().inside and not museum.stats().has_ticket,"unpaid player outside"):
 		return
-	if not await _action("Museum tickets"):
+	if not await _action("Enter Rock Hall lobby"):
 		return
-	if not _check(not museum.stats().inside and purchases.panel.visible,"unpaid action opens checkout"):
+	await _wait(16)
+	if not _check(museum.stats().inside and not museum.stats().has_ticket,"public lobby entry without ticket"):
+		return
+	await _player_view("entry-player")
+	if not await _walk(Vector2(0,Lobby.SCANNER.z)):
+		return
+	await _wait(16)
+	if not _check(museum._button.disabled and "Ticket required" in museum.stats().prompt,"unpaid scanner refusal"):
+		return
+	main.player.drive = Vector3.FORWARD*4
+	await _wait(54)
+	main.player.drive = Vector3.ZERO
+	if not _check(main.player.global_position.z-origin.z > 10.5,"closed barrier blocks gallery"):
+		return
+	for q in [Vector2(0,Lobby.DESK.z),Vector2(Lobby.DESK.x,Lobby.DESK.z)]:
+		if not await _walk(q):
+			return
+	await _view("admissions-desk",Vector3(-2.7,Rooms.STEP+1.63,22.6),Vector3(-3.5,Rooms.STEP+1.05,18.5))
+	if not await _action("Talk to Mara · Admissions"):
+		return
+	if not _check(purchases.panel.visible and purchases.heading.text==Lobby.SELLER,"named seller conversation"):
 		return
 	var before: int=main.features.economy.money()
 	var buy: Button=null
 	for child in purchases.choices.get_children():
 		if child is Button and not child.disabled:
 			buy=child
-	if not _check(buy!=null and buy.text.contains("45.00"),"unrestricted adult offer"):
+	if not _check(buy!=null and buy.text.contains("40.00"),"automatic CSU student offer"):
 		return
 	buy.pressed.emit()
 	await _wait(30)
-	if not _check(before-main.features.economy.money()==4500 and museum.stats().has_ticket,"wallet charged and dated ticket acquired"):
+	if not _check(before-main.features.economy.money()==4000 and museum.stats().has_ticket and museum.stats().last_action=="ticket handed over","wallet charged and dated ticket handed over"):
 		return
+	if not _check(museum._lobby.pass_card.visible,"physical ticket on seller side of counter"):
+		return
+	await _player_view("admissions-receipt")
 	purchases.panel.hide()
-	await _wait(5)
-	if not await _action("Enter Rock Hall"):
+	await _wait(28)
+	await _view("admissions-handoff",Vector3(-1.55,Rooms.STEP+1.56,20.7),Vector3(-3.48,Rooms.STEP+1.22,18.60))
+	for q in [Vector2(0,Lobby.DESK.z),Vector2(0,Lobby.SCANNER.z)]:
+		if not await _walk(q):
+			return
+	if not _check(not museum.stats().scanned,"purchase alone keeps gate closed"):
 		return
-	await _wait(20)
-	if not _check(museum.stats().inside and museum.stats().room=="Atrium","arrived in atrium via ticket gate"):
+	if not await _action("Scan gallery ticket"):
 		return
-	await _player_view("entry-player")
+	if not _check(museum.stats().scanned,"scan opens gallery"):
+		return
 	await _view("atrium",Vector3(-10.7,Rooms.STEP+1.85,25.4),Vector3(.1,Rooms.STEP+5.4,15.4))
 	for q in [Vector2(0,9),Vector2(5.9,8.7),Vector2(5.9,-8.8),Vector2(9.75,-8.8),Vector2(9.75,8.8)]:
 		if not await _walk(q):
@@ -145,7 +173,9 @@ func _run() -> void:
 		return
 	if not _check(not museum.stats().inside and museum.stats().visitors==0 and main.player.global_position.distance_to(feet)<9,"plaza return and interior unload"):
 		return
-	if not await _action("Enter Rock Hall"):
+	if not await _action("Enter Rock Hall lobby"):
+		return
+	if not _check(not museum.stats().scanned and museum.stats().has_ticket,"same-day re-entry requires fresh scan"):
 		return
 	Clock.set_local("2026-12-05T17:00")
 	await _wait(25)

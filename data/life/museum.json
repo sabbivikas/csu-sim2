@@ -10,7 +10,7 @@
     "level_zero_map": "https://rockhall25.wpenginepowered.com/wp-content/uploads/2025/10/MEH-Floor-Plan-scaled-1.png"
   },
   "admission": {
-    "adult_usd": 45, "local_or_student_with_id_usd": 40,
+    "adult_usd": 45, "student_usd": 40, "local_or_student_with_id_usd": 40,
     "military_or_first_responder_with_id_usd": 40, "ages_6_to_12_usd": 30,
     "ages_0_to_5_usd": 0, "members_usd": 0, "cle_vip_resident_with_id_usd": 0,
     "free_dates": ["2027-01-18"]

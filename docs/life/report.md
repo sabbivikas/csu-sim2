@@ -11,7 +11,7 @@ At a stadium entrance, choose **Tickets**, select an upcoming home fixture and b
 | Huntington Bank Field | Southeast plaza | Browns football, pregame tailgating at the Municipal Lot, inbound and outbound foot traffic |
 | Progressive Field | Home-plate entrance at Ontario and Carnegie | Guardians baseball, concessions and section seating |
 | Rocket Arena | Huron Road atrium | Cavaliers basketball or Monsters hockey, according to the booked fixture |
-| Rock & Roll Hall of Fame | Plaza in front of the glass pyramid | Dated admission, atrium, connected exhibit floors, instrument and costume displays and silent listening stations |
+| Rock & Roll Hall of Fame | Public lobby inside the glass pyramid | Dated admission, atrium, connected exhibit floors, instrument and costume displays and silent listening stations |
 
 The sports schedules include away dates, neutral sites and unconfirmed starts. Only a timed home event at the actual downtown venue activates its gate. December users can visit a quiet ballpark. The baseball playtest replays an October home game using the game’s clock option. Each scoreboard labels its fictional action and score as simulated.
 
@@ -52,7 +52,7 @@ There are 581 official fixture records. Of these, 176 have a published start and
 | Cavaliers | $26.00 | $12.00 | Historical team group order form; current section inventory could not be verified |
 | Monsters | $21.25 | $12.00 | Per-seat price of the published family package, including loaded value |
 
-The [sports ledger](../../research/life-2026-12-05-sports.md) identifies the source and calculation for each section and concession. Ordinary concession estimates use comparable venue catering portions. Dollar Dog and Monsters Friday promotions require a specific eligible fixture. The menu can show an item without selling it when a price could not be substantiated, such as Spicy Thai Fries. For the Rock Hall, the general admission test pays $45. The [museum ledger](../../research/life-2026-12-05-museum.md) covers eligibility, holiday hours, special dates and the floor guide.
+The [sports ledger](../../research/life-2026-12-05-sports.md) identifies the source and calculation for each section and concession. Ordinary concession estimates use comparable venue catering portions. Dollar Dog and Monsters Friday promotions require a specific eligible fixture. The menu can show an item without selling it when a price could not be substantiated, such as Spicy Thai Fries. At Rock Hall, the CSU student pays $40 at the staffed desk inside the public lobby and scans the dated ticket to enter the gallery. [Native ticket handoff](screens/rockhall/admissions-handoff.jpg) · [Chrome receipt](screens/rockhall/rockhall-receipt.jpg) · [Gallery scanner](screens/rockhall/rockhall-scanner.jpg). The [museum ledger](../../research/life-2026-12-05-museum.md) covers eligibility, holiday hours, special dates and the floor guide.
 
 Offline purchases persist with the player's wallet. For connected play the client waits for the relay to confirm the debit, ticket or food. The [server proposal](server-proposal.md) includes the candidate handler, D1 storage and loopback tests against two independent accounts. Publishing that change to the live relay remains a separate step.
 
@@ -110,4 +110,4 @@ The final offline economy run passed 108 checks. Four SQLite transaction tests p
 
 ## Boundaries
 
-The street cycle derives from the Cleveland clock and shared schedules. Crowd counts, routes, attendance and scores are simulated. Sport prices are estimates, and schedule or operating-hour changes after December 5 require a data refresh. The museum sells general admission and shows eligibility-based rates for reference. The production relay still needs the reviewed server change to accept connected purchases.
+The street cycle derives from the Cleveland clock and shared schedules. Crowd counts, routes, attendance and scores are simulated. Sport prices are estimates, and schedule or operating-hour changes after December 5 require a data refresh. The museum desk automatically applies the CSU student ID rate and displays other eligibility-based rates for reference. The production relay still needs the reviewed server change to accept connected purchases.

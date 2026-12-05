@@ -1,6 +1,7 @@
 extends RefCounted
 const Calendar = preload("res://scripts/life/calendar.gd")
 const Museum = preload("res://scripts/life/museum/hours.gd")
+const Lobby := preload("res://scripts/life/museum/admissions.gd")
 const OfficeHours := preload("res://scripts/life/sports/box_office_hours.gd")
 static var museum: RefCounted
 const CONCESSIONS := {
@@ -37,6 +38,9 @@ static func load_catalog() -> void:
 	for id in venues:
 		var entry: Array = venues[id].entrance
 		venues[id].kiosk = [entry[0], 0, entry[1]]
+		if id == "rockhall":
+			var point := Vector3(entry[0], 0, entry[1]) + Lobby.OFFSET + Lobby.DESK
+			venues[id].kiosk = [point.x, point.y, point.z]
 		venues[id].concession = CONCESSIONS.get(id, [])
 	catalog = {"events": events, "presales": presales, "venues": venues, "teams": read_file("sports_catalog").get("teams", {}),
 		"museum": read_file("museum")}
@@ -55,7 +59,8 @@ static func near(venue: String, ticket: bool, player: Vector3) -> bool:
 	var a: Array = catalog.venues.get(venue, {}).get("kiosk" if ticket else "concession", [])
 	if a.size() != 3 or absf(player.y - a[1]) > 2.0:
 		return false
-	return Vector2(player.x-a[0], player.z-a[2]).length() <= (6.0 if ticket else 3.0)
+	var reach := 2.2 if venue == "rockhall" else (6.0 if ticket else 3.0)
+	return Vector2(player.x-a[0], player.z-a[2]).length() <= reach
 
 static func date_at(now: int) -> String:
 	return Time.get_date_string_from_unix_time(now + Clock.utc_offset_h(now) * 3600)
@@ -93,7 +98,7 @@ static func museum_rows(now: int) -> Array:
 		museum = Museum.new()
 	if not museum.is_open(now):
 		return []
-	return [{"id": "adult", "label": "General admission · Adult", "price_cents": museum.adult_cents(now), "approximate": false}]
+	return [{"id": "student", "label": "CSU student admission · Viking Card", "price_cents": museum.student_cents(now), "approximate": false}]
 
 static func near_office(venue_id: String, office_id: String, player: Vector3) -> bool:
 	load_catalog()

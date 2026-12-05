@@ -1,12 +1,12 @@
 extends Node3D
-## The plaza kiosk and paid door share the venue catalog's real downtown anchor.
+## Enter the public atrium at the landmark, buy at its desk, then scan at the gallery.
 ## Inside, the walkable room is stacked above that tile to leave the baked landmark intact.
 const Hours := preload("res://scripts/life/museum/hours.gd")
 const Rooms := preload("res://scripts/life/museum/rooms.gd")
-const Geometry := preload("res://scripts/life/museum/fabrication.gd")
+const Lobby := preload("res://scripts/life/museum/admissions.gd")
 const Visitors := preload("res://scripts/life/museum/visitors.gd")
 const ID := "rockhall"
-const INTERIOR_OFFSET := Vector3(-1,120,-24)
+const INTERIOR_OFFSET := Lobby.OFFSET
 const REACH := 5.0
 
 var hours := Hours.new()
@@ -17,7 +17,9 @@ var _return: Vector3
 var _rooms: Rooms
 var _visitors: Visitors
 var _button: Button
-var _kiosk: Node3D
+var _lobby: Lobby
+var _scanned_event := ""
+var _greeted := false
 var _elapsed := 0.0
 var _level := -1
 var _open := false
@@ -33,17 +35,8 @@ func setup(game: Node, service: Node) -> void:
 	var anchor: Array = venue.entrance
 	entrance = Vector3(anchor[0],0,anchor[1])
 	_return = entrance
-	_kiosk = Node3D.new()
-	add_child(_kiosk)
-	_kiosk.position = entrance + Vector3(-1.55,0,1.1)
-	_kiosk.rotation.y = PI/2
-	var g := Geometry.new(_kiosk)
-	g.block(Vector3(0,.13,0),Vector3(1.06,.26,.74),Rooms.SLATE,true)
-	g.block(Vector3(0,.95,0),Vector3(.78,1.65,.49),Rooms.SLATE,true)
-	g.block(Vector3(0,1.38,.26),Vector3(.65,.57,.06),Color("#41808a"))
-	g.label("Museum\nTickets",Vector3(0,1.40,.30),.112,Rooms.LINEN)
-	g.block(Vector3(0,1.84,-.04),Vector3(1.05,.10,.71),Rooms.STEEL)
-	g.finish()
+	life.purchases.seller_handoff.connect(_handoff)
+	life.purchases.panel.visibility_changed.connect(_on_panel_visibility_changed)
 	_button = Button.new()
 	main._hud_layer.add_child(_button)
 	_button.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
@@ -70,7 +63,6 @@ func _tick() -> void:
 	var local := p - (entrance + INTERIOR_OFFSET)
 	var near := _near_entry(p)
 	var in_shell := absf(local.x) < 18 and local.z > -14 and local.z < 31 and local.y > -4 and local.y < 37
-	_kiosk.visible = p.distance_squared_to(entrance) < 10000
 	_action = ""
 	_button.hide()
 	if not _rooms and not near and not in_shell:
@@ -83,28 +75,44 @@ func _tick() -> void:
 		if not in_shell:
 			_unload()
 			return
-		if not _open or not _ticket:
-			_leave("closed" if not _open else "ticket expired")
+		if not _open:
+			if life.purchases.stats().get("venue") == ID:
+				life.purchases.panel.hide()
+			_leave("closed")
 			return
 		_level = clampi(floori((local.y+0.35)/Rooms.STEP),0,6)
 		for i in _rooms.get_child_count():
 			_rooms.get_child(i).visible = absi(i-_level)<=1
+		# A restored position or an expired ticket cannot put the player behind the scanner.
+		if _scanned_event != "" and (_scanned_event != _event or not _ticket):
+			_leave("ticket expired")
+			return
+		if _scanned_event == "" and (local.z < 10.50 or absf(local.y-Rooms.STEP)>2.2):
+			_place(entrance+INTERIOR_OFFSET+Rooms.ENTRY,0)
+			return
 		if local.distance_to(Rooms.ENTRY+Vector3(0,0,2.7)) < 2.6:
 			_action = "exit"
+		elif local.distance_to(Lobby.DESK) < 2.2:
+			_action = "desk"
+			if not _greeted:
+				_greeted = true
+				_lobby.greet()
+		elif _scanned_event == "" and local.distance_to(Lobby.SCANNER) < 2.3:
+			_action = "scan" if _ticket else "need_ticket"
 	elif in_shell:
-		# Saved interior positions must pass today's gate too. A player without
-		# an admission returns to the plaza, including on a new Cleveland day.
-		if _open and _ticket:
+		if _open:
 			_load()
+			_place(entrance+INTERIOR_OFFSET+Rooms.ENTRY,0)
 		else:
-			_leave("gate refused")
+			_leave("closed")
 		return
 	elif near:
-		_action = ("enter" if _ticket else "tickets") if _open else "closed"
+		_action = "enter" if _open else "closed"
 	if main.player.frozen or _action.is_empty():
 		return
-	_button.text = {"tickets":"Museum tickets","enter":"Enter Rock Hall","exit":"Exit to plaza","closed":"Museum closed"}[_action]
-	_button.disabled = _action=="closed"
+	_button.text = {"enter":"Enter Rock Hall lobby","exit":"Exit to plaza","closed":"Museum closed",
+		"desk":"Talk to Mara · Admissions","scan":"Scan gallery ticket","need_ticket":"Ticket required · Visit admissions"}[_action]
+	_button.disabled = _action in ["closed","need_ticket"]
 	_button.show()
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -118,27 +126,50 @@ func _activate() -> void:
 	if not _button.visible or _button.disabled:
 		return
 	match _action:
-		"tickets":
-			_last = "ticket window"
-			life.open_kiosk(ID)
+		"desk":
+			_last = "conversation"
+			_lobby.converse()
+			life.purchases.open_seller(ID,{"seller":Lobby.SELLER,"location":"Rock Hall admissions desk",
+				"greeting":"Welcome! I can use your CSU Viking Card for today’s student ticket. Shall I ring you up?"})
 			_button.hide()
+		"scan":
+			_scanned_event = _event
+			_lobby.open_gate()
+			_last = "scanned"
 		"enter":
 			_return = main.player.global_position
 			if main.player.riding:
 				main.player.use_bike()
 			_load()
-			_place(entrance+INTERIOR_OFFSET+Rooms.ENTRY,-.34)
-			main.player.pitch = .21
-			_last = "admitted"
+			_place(entrance+INTERIOR_OFFSET+Rooms.ENTRY,.28)
+			main.player.pitch = -.07
+			_last = "entered lobby"
 		"exit":
 			_leave("exited")
 	_tick()
+
+func _handoff(venue_id: String, event_id: String, _item: String, _order: String) -> void:
+	if venue_id == ID and event_id == _event and _lobby and life.has_ticket(ID,event_id):
+		_lobby.hand_over()
+		_last = "ticket handed over"
+
+func _on_panel_visibility_changed() -> void:
+	if life.purchases.panel.visible:
+		return
+	if _lobby and _lobby.pass_card.visible:
+		_lobby.release_ticket()
+	elif _lobby and _lobby.staff.anim == "talk":
+		_lobby.staff.play("idle")
 
 func _load() -> void:
 	_rooms = Rooms.new()
 	add_child(_rooms)
 	_rooms.position = entrance + INTERIOR_OFFSET
 	_rooms.build(hours.catalog.levels)
+	_lobby = Lobby.new()
+	_rooms.get_child(1).add_child(_lobby)
+	_lobby.position.y = -Rooms.STEP
+	_lobby.build(hours.window_at(int(Clock.unix())))
 	_visitors = Visitors.new()
 	add_child(_visitors)
 	_visitors.setup(_rooms.global_position)
@@ -151,6 +182,9 @@ func _unload() -> void:
 		_visitors.queue_free()
 		_rooms = null
 		_visitors = null
+	_lobby = null
+	_scanned_event = ""
+	_greeted = false
 	_level = -1
 
 func _place(p: Vector3, yaw: float) -> void:
@@ -176,7 +210,7 @@ func stats() -> Dictionary:
 	var checkout: Dictionary = life.purchases.stats() if life.purchases else {}
 	return {"venue":ID if not room.is_empty() else "", "room":room,"level":_level,"inside":_rooms!=null,
 		"open":hours.is_open(now),"event_id":event,"has_ticket":life.has_ticket(ID,event),
-		"prompt":_button.text if _button.visible else "", "last_action":_last,
+		"prompt":_button.text if _button.visible else "", "last_action":_last, "scanned":_scanned_event == event, "seller":Lobby.SELLER if _lobby else "",
 		"ticket_window":checkout.get("venue","")==ID and checkout.get("open",false),
 		"cases":_rooms.display_count if _rooms else 0,"listening_stations":7 if _rooms else 0,
 		"visitors":_visitors.visitors.size() if _visitors else 0,"reading":_visitors.reading if _visitors else 0,
