@@ -80,10 +80,14 @@ func _process(dt: float) -> void:
 		if not Catalog.Signatures.ready_for(venue, main): continue
 		if not exists and not Catalog.items(venue).is_empty():
 			displays[venue] = Display.make(parent,venue,a)
-			if chunk.begins_with("in_R_"):
+			if a[3] or venue == "Pizza Hut":
+				guests[venue] = preload("res://scripts/food/pickup_guest.gd").make(displays[venue], venue, Catalog.items(venue))
+			elif chunk.begins_with("in_R_"):
 				guests[venue] = preload("res://scripts/food/table_guest.gd").at_counter(parent,venue,Catalog.items(venue))
 		if is_instance_valid(guests.get(venue)):
-			guests[venue].visible = _open(venue)
+			var active := distance <= 14.0 and parent.is_visible_in_tree() and _open(venue)
+			guests[venue].visible = active
+			guests[venue].process_mode = Node.PROCESS_MODE_INHERIT if active else Node.PROCESS_MODE_DISABLED
 		if absf(delta.y + 1.0) > 1.6 or distance >= best or not parent.is_visible_in_tree():
 			continue
 		if delta.dot(Vector3(a[1])) < -0.45 or Catalog.items(venue).is_empty(): continue
