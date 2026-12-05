@@ -4,6 +4,38 @@ const Hints := preload("res://scripts/polish/room_hint.gd")
 class Loaded extends Node:
 	var loaded := {}
 
+class HousingGame extends Node3D:
+	var player := Node3D.new()
+
+func _home_marker() -> int:
+	var game := HousingGame.new()
+	root.add_child(game)
+	game.add_child(game.player)
+	var housing := preload("res://scripts/features/housing.gd").new()
+	housing.main = game
+	housing.data = housing._json("res://data/housing.json")
+	housing.rd = {"housing":housing.data,"college":housing._json("res://data/college.json")}
+	housing._load_places()
+	var errors := 0
+	var marked := 0
+	for door in housing.unit_doors:
+		housing._st = {"lease":door.unit}
+		game.player.global_position = door.out
+		housing._update_plate()
+		if housing._plate == null or not housing._plate.visible or housing._plate.text != "Your home · " + str(door.unit).get_slice(":",2):
+			errors += 1
+		elif housing.map_home.distance_to(housing.home().at) > 0.01 or housing._plate.global_position.distance_to(door.out) > 3.0:
+			errors += 1
+		marked += 1
+	housing._st.clear()
+	housing._update_plate()
+	if marked == 0 or housing.map_home.is_finite() or (housing._plate and housing._plate.visible):
+		errors += 1
+	print("POLISH LEASE MARKER: ",marked, " floor-specific lease doors, ",errors," failures")
+	housing.free()
+	game.free()
+	return errors
+
 func _initialize() -> void:
 	call_deferred("_check_rooms")
 
@@ -12,7 +44,7 @@ func _check_rooms() -> void:
 	root.add_child(streamer)
 	var chunks := 0
 	var rooms := 0
-	var failures := 0
+	var failures := _home_marker()
 	for file in DirAccess.get_files_at("res://world/chunks"):
 		if not file.begins_with("in_HOUSING_") or not file.ends_with(".scn"): continue
 		var chunk: Node3D = load("res://world/chunks/" + file).instantiate()

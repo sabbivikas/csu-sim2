@@ -36,6 +36,7 @@ const MAX_FETCH_START := 10   # before play starts: what the player waits for co
 var outdoor_visible := true   # interiors.gd hides the outdoor world in rooms with no view out
 ## Inside an open zone (atrium, garage deck) the outdoors is drawn only this close (m, chunk edge to the player);
 ## 0 = no limit. The whole city plus sun shadows behind glass cost 600-1,050 draw calls (docs/perf/interiors-fps-2026-12-04.md).
+var mobile_landmark_backdrop := false # polish: simple campus silhouettes through open indoor spaces.
 var outdoor_limit := 0.0
 var _limit_at := Vector3.ZERO
 var starting := true
@@ -92,7 +93,7 @@ func _process(_delta: float) -> void:
 	var sw_lm := load_radius + landmark_bonus - 50.0
 	if outdoor_limit > 0.0:
 		sw = minf(sw, outdoor_limit - 60.0)
-		sw_lm = minf(sw_lm, outdoor_limit - 60.0)
+		sw_lm = -10000.0 if mobile_landmark_backdrop else minf(sw_lm, outdoor_limit - 60.0) # polish: the far mesh supplies landmark silhouettes through windows.
 	RenderingServer.global_shader_parameter_set("look_far_switch", sw)
 	RenderingServer.global_shader_parameter_set("look_far_switch_lm", sw_lm)
 	var t := Time.get_ticks_usec()
@@ -441,6 +442,8 @@ func _outdoor_vis(c: Dictionary) -> bool:
 		return true
 	if c.kind == "far":
 		return true
+	if mobile_landmark_backdrop and c.kind == "landmark": # polish: use the far mesh while inside a windowed room.
+		return false
 	return Vector2(float(c.cx) - _limit_at.x, float(c.cz) - _limit_at.z).length() - float(c.r) < outdoor_limit
 
 

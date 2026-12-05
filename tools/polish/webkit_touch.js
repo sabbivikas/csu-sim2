@@ -21,12 +21,12 @@ async function checkTwoThumbs() {
   }
   const w=innerWidth, h=innerHeight;
   const before=window.csuPolish;
-  let left=finger(31,w*.17,h*.66), right=finger(43,w*.56,h*.51);
+  let left=finger(1,w*.17,h*.66), right=finger(2,w*.56,h*.51);
   dispatch('touchstart',[left],[left]);
   dispatch('touchstart',[left,right],[right]);
   for (let i=1; i<=8; i++) {
-    left=finger(31,w*.17,h*(.66-.14*i/8));
-    right=finger(43,w*.56+5*i,h*.51);
+    left=finger(1,w*.17,h*(.66-.14*i/8));
+    right=finger(2,w*.56+5*i,h*.51);
     dispatch('touchmove',[left,right],[left,right]);
     await wait(80);
   }

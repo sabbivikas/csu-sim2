@@ -132,7 +132,8 @@ func _near(n: Node, p: Vector3) -> bool:
 					b = b.expand(v)
 		n.set_meta("_box", b if not first else Rect2(-1e9, -1e9, 2e9, 2e9))
 	var r: Rect2 = n.get_meta("_box")
-	return r.grow(NEAR_BOX).has_point(Vector2(p.x, p.z))
+	var margin := 5.0 if inside and streamer.phone else NEAR_BOX # polish: rooms next door sit behind opaque walls.
+	return r.grow(margin).has_point(Vector2(p.x, p.z))
 
 
 ## Draw only the parts (floors) the player can see from height y.
@@ -220,7 +221,7 @@ func _tick() -> void:
 	# Where we are: the zone decides whether the outdoor world is drawn.
 	var zone := _zone(p) if inside else {}
 	if inside and not zone.is_empty():
-		_set_outdoor(bool(zone.get("open", false)), true, p)
+		_set_outdoor(bool(zone.get("open", false)), true, p, not str(zone.get("hours", "")).begins_with("food:")) # polish: keep the street view inside dining rooms.
 	elif not inside:
 		_set_outdoor(true)
 	if not show_all:
@@ -309,9 +310,12 @@ func set_inside(into: bool) -> void:
 ## Hide or show the outdoor world: streamed outdoor chunks, the ground plane, sun shadows.
 ## Open zones (near = true): the outdoors is seen through glass, so only the near city is drawn and the sun casts no
 ## shadows; that keeps the Student Center atrium and the garage decks at 60 fps in Chrome.
-func _set_outdoor(on: bool, near := false, at := Vector3.ZERO) -> void:
+func _set_outdoor(on: bool, near := false, at := Vector3.ZERO, allow_backdrop := true) -> void:
 	near = near and on
-	if on == outdoor_on and near == outdoor_near and (not near or at.distance_to(_near_at) < 20.0):
+	var backdrop: bool = near and streamer.phone and allow_backdrop
+	var backdrop_changed: bool = streamer.mobile_landmark_backdrop != backdrop
+	streamer.mobile_landmark_backdrop = backdrop
+	if not backdrop_changed and on == outdoor_on and near == outdoor_near and (not near or at.distance_to(_near_at) < 20.0):
 		return
 	var shadows_were := outdoor_on and not outdoor_near
 	if streamer.phone and near != outdoor_near: # polish: restore street detail on exiting the windowed interior.

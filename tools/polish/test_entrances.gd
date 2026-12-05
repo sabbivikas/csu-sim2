@@ -25,6 +25,21 @@ func _check() -> void:
 	var fronts := 0
 	var expected_fronts := 0
 	var errors := 0
+	# Public dining rooms retain their street-facing landmarks. Other open rooms
+	# may use the lower-detail skyline, and walking outdoors restores the scene.
+	var world := preload("res://scripts/world/streamer.gd").new()
+	var interiors := preload("res://scripts/world/interiors.gd").new()
+	interiors.streamer = world
+	world.phone = true
+	var landmark := {"kind":"landmark","cx":0.0,"cz":0.0,"r":1.0}
+	interiors._set_outdoor(true, true, Vector3.ZERO, true)
+	if world._outdoor_vis(landmark) or not world._outdoor_vis({"kind":"far"}): errors += 1
+	interiors._set_outdoor(true, true, Vector3.ZERO, false)
+	if not world._outdoor_vis(landmark): errors += 1
+	interiors._set_outdoor(true)
+	if not world._outdoor_vis(landmark) or world.outdoor_limit != 0: errors += 1
+	interiors.free()
+	world.free()
 	# A newly streamed street tile must also restore the detail it showed before entry.
 	var tile: Node3D = load("res://world/chunks/t_-2_0.scn").instantiate()
 	game.streamer.add_child(tile)
