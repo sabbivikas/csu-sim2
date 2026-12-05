@@ -284,6 +284,11 @@ async function releaseGame() {
   try {
     const target = canvas ?? frame.contentDocument?.querySelector('canvas');
     const gl = target?.getContext('webgl2') ?? target?.getContext('webgl');
+    // The Godot Web export alerts on context loss. An intentional release after
+    // the screenshot must not leave Safari's old document blocked in that dialog.
+    target?.addEventListener('webglcontextlost', event => {
+      event.stopImmediatePropagation();
+    }, {capture:true, once:true});
     gl?.getExtension('WEBGL_lose_context')?.loseContext();
   } finally {
     canvas = game = state = null;
