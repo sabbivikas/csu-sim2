@@ -55,17 +55,27 @@ func _bake() -> void:
 	# Landmark models (tools/downtown/landmarks/<name>.gd, listed in index.json): each is one streamed chunk, and the
 	# OSM buildings it replaces stay only in the far city, switching by the landmark chunk's circle.
 	mats["glass"] = load("%s/materials/skybridges_glass.tres" % OUT)
+	# index.json lists footprints to clear ahead of a model ({"name": {"replaces": [ids]}}); a module names its own
+	# in `const REPLACES`. A listed footprint with no module yet is an empty lot near and its OSM shape from afar.
 	var lm_index: Dictionary = _json_or_empty(LandmarkList)
-	var n_lm := 0
 	for name in lm_index:
-		var script_path := "res://tools/downtown/landmarks/%s.gd" % name
-		if String(name).begins_with("_") or not FileAccess.file_exists(script_path):
-			continue
-		var t1 := Time.get_ticks_msec()
-		var lm = LM.new(self, name)
-		load(script_path).new().build(lm)
-		var cir := _save_dt_landmark(lm)
 		for id in lm_index[name].get("replaces", []):
+			skip_ids[int(id)] = null
+	var n_lm := 0
+	var lm_files := Array(DirAccess.get_files_at("res://tools/downtown/landmarks"))
+	lm_files.sort()
+	for file in lm_files:
+		if not file.ends_with(".gd") or file.begins_with("_") or file in ["lm.gd", "try.gd"]:
+			continue
+		var name: String = file.get_basename()
+		var t1 := Time.get_ticks_msec()
+		var script: GDScript = load("res://tools/downtown/landmarks/" + file)
+		var lm = LM.new(self, name)
+		script.new().build(lm)
+		var cir := _save_dt_landmark(lm)
+		var ids: Array = Array(script.get_script_constant_map().get("REPLACES", []))
+		ids.append_array(lm_index.get(name, {}).get("replaces", []))
+		for id in ids:
 			skip_ids[int(id)] = cir
 		n_lm += 1
 		print("landmark %s: %d ms" % [name, Time.get_ticks_msec() - t1])
@@ -145,7 +155,7 @@ func _bake() -> void:
 	var f := FileAccess.open(part_path, FileAccess.WRITE)
 	f.store_string(JSON.stringify({"chunks": chunks_out, "names": names}, "\t"))
 	f.close()
-	print("downtown: %d buildings into %d tiles, %d names, in %d ms" % [n_b, n_tiles, names.size(), Time.get_ticks_msec() - t0])
+	print("downtown: %d buildings into %d tiles, %d landmarks, %d names, in %d ms" % [n_b, n_tiles, n_lm, names.size(), Time.get_ticks_msec() - t0])
 	quit()
 
 
@@ -195,8 +205,8 @@ func _add_dt_building(b: Dictionary, far_only := false) -> void:
 		st.roof = Color.from_string(String(t["roof:colour"]), st.roof)
 	_sw = Vector4(c.x, c.y, 0.0, 0.0)
 	if far_only:
-		var cir: Vector3 = skip_ids.get(int(b.id), skip_ids.get(int(b.get("of", -1)), Vector3(c.x, c.y, 0.0)))
-		_sw = Vector4(cir.x, cir.y, cir.z, 1.0)
+		var cir = skip_ids.get(int(b.id), skip_ids.get(int(b.get("of", -1))))
+		_sw = Vector4(cir.x, cir.y, cir.z, 1.0) if cir != null else Vector4(c.x, c.y, 0.0, 1.0)
 	var dst: Dictionary = _new_arrays(true) if far_only else tile.walls
 	var solid: PackedVector3Array = PackedVector3Array()
 	var start: int = dst.v.size()

@@ -3,8 +3,10 @@ extends "res://tools/outdoor/flora.gd"
 ## detail) with downtown's own spots:
 ##   - every tree OSM maps downtown (natural=tree nodes)
 ##   - scatter in parks and lawns, one tree per 320 m² of lawn or 70 m² of wood, at most 60 per area (the campus rule)
-##   - street trees every 11-16 m on both kerbs of streets 8 m+ wide, 2.2 m beyond the kerb (the campus rule, without
-##     its 520 m limit), never inside a building (downtown's or the campus map's) or within 1.4 m of a road
+##   - street trees every 16-24 m on both kerbs of streets 8 m+ wide, 2.2 m beyond the kerb (the campus rule, wider
+##     apart and without its 520 m limit), never inside a building (downtown's or the campus map's) or within 1.4 m
+##     of a road
+##   - then thinned: no rule-placed tree within 7 m of another, at most 80 trees within any 150 m (the speed budget)
 ## Rule-placed trees are "placed by rule": not a survey of the real trees. No grass tufts downtown yet (the lawn mask
 ## the campus grass uses covers the campus map only): lawns are flat green.
 
@@ -96,9 +98,53 @@ func _spots(world: Dictionary) -> Array:
 					var z: float = az + dz * s + dx * off * side
 					if not _building_at(x, z) and not on_road.call(x, z, 1.4):
 						spots.append([x, z])
-				s += 11.0 + st.next() * 5.0
-	print("dt_flora: %d trees (%d mapped, %d scattered, %d street)" % [spots.size(), mapped, scattered, spots.size() - mapped - scattered])
-	return spots
+				s += 16.0 + st.next() * 8.0
+	# Thin the rule-placed trees: none within 7 m of another tree, and never more than NEAR_CAP trees within the
+	# 150 m the full-detail tree mesh is drawn in (about 2,000 triangles a tree, again in each shadow pass: 390 of
+	# them round Public Square cost 2.3 million triangles a frame). Mapped trees all stay; the rest are taken in a
+	# seeded shuffle so parks and streets thin evenly.
+	const NEAR_CAP := 80
+	const CELL := 50.0
+	var grid := {}
+	var kept := []
+	var add := func(x: float, z: float) -> void:
+		var k := Vector2i(floori(x / CELL), floori(z / CELL))
+		if not grid.has(k):
+			grid[k] = PackedVector2Array()
+		grid[k].append(Vector2(x, z))
+		kept.append([x, z])
+	for i in mapped:
+		add.call(spots[i][0], spots[i][1])
+	var order := range(mapped, spots.size())
+	var sh := PropKit.Rng.new(9119)
+	for i in range(order.size() - 1, 0, -1):
+		var j := int(floorf(sh.next() * (i + 1)))
+		var t: int = order[i]; order[i] = order[j]; order[j] = t
+	var dropped := 0
+	for i in order:
+		var x: float = spots[i][0]
+		var z: float = spots[i][1]
+		var cx := floori(x / CELL)
+		var cz := floori(z / CELL)
+		var near := 0
+		var crowded := false
+		for ix in range(cx - 3, cx + 4):
+			for iz in range(cz - 3, cz + 4):
+				var L = grid.get(Vector2i(ix, iz))
+				if L == null:
+					continue
+				for q in L:
+					var d2: float = (q.x - x) ** 2 + (q.y - z) ** 2
+					if d2 < 49.0:
+						crowded = true
+					if d2 < 150.0 * 150.0:
+						near += 1
+		if crowded or near >= NEAR_CAP:
+			dropped += 1
+			continue
+		add.call(x, z)
+	print("dt_flora: %d trees (%d mapped, %d by rule in parks, %d by rule on streets, before thinning; %d thinned out)" % [kept.size(), mapped, scattered, spots.size() - mapped - scattered, dropped])
+	return kept
 
 
 func _build_grass(_o) -> void:

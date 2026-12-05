@@ -64,6 +64,7 @@ async function run(v) {
     let playable = null;
     for (let i = 0; i < 240 && playable == null; i++) { await sleep(250); playable = await js('window.csuPlayableAt ?? null'); }
     out.playable_s = playable == null ? null : +(playable / 1000).toFixed(2);
+    if (playable == null) throw new Error('not playable after 60 s (is tools/serve_web.py running on the build?)');
     await sleep(8000);
     Object.assign(out, await js(SAMPLE(8000)));
     const st = await js('window.csuStats ?? null');
