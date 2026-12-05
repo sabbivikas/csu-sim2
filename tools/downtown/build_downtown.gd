@@ -58,7 +58,10 @@ func _bake() -> void:
 	# index.json lists footprints to clear ahead of a model ({"name": {"replaces": [ids]}}); a module names its own
 	# in `const REPLACES`. A listed footprint with no module yet is an empty lot near and its OSM shape from afar.
 	var lm_index: Dictionary = _json_or_empty(LandmarkList)
-	for name in lm_index:
+	for name in lm_index.keys():
+		if not (lm_index[name] is Dictionary):       # "_note"
+			lm_index.erase(name)
+			continue
 		for id in lm_index[name].get("replaces", []):
 			skip_ids[int(id)] = null
 	var n_lm := 0
@@ -110,6 +113,13 @@ func _bake() -> void:
 	for r in world.rails:
 		_add_rail(r)
 
+	# The campus modules this bake reuses save their shared materials and meshes again as they run. Those files
+	# belong to the campus bake: keep their bytes exactly as they were (only dt_* files are this bake's to write).
+	var shared_before := {}
+	for dir in [OUT + "/materials", OUT + "/meshes"]:
+		for file in DirAccess.get_files_at(dir):
+			if not file.begins_with("dt_"):
+				shared_before[dir + "/" + file] = FileAccess.get_file_as_bytes(dir + "/" + file)
 	outdoor = Outdoor.new(world)
 	outdoor.streets = _json_or_empty(DT + "/streets.json")
 	outdoor.places = {}
@@ -136,6 +146,11 @@ func _bake() -> void:
 		_save_tile(key, tiles[key])
 		n_tiles += 1
 	_save_dt_far()
+	for path in shared_before:
+		if FileAccess.get_file_as_bytes(path) != shared_before[path]:
+			var fw := FileAccess.open(path, FileAccess.WRITE)
+			fw.store_buffer(shared_before[path])
+			fw.close()
 	var names := []
 	for n in world.names:
 		var ring := Geo.ring2d(n.r)

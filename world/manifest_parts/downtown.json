@@ -34,7 +34,7 @@
 			"kind": "tile",
 			"path": "res://world/chunks/dt_-9_-3.scn",
 			"r": 141.44,
-			"top": 27.0
+			"top": 20.0
 		},
 		{
 			"cx": -2300.0,
@@ -79,7 +79,7 @@
 			"kind": "tile",
 			"path": "res://world/chunks/dt_-7_1.scn",
 			"r": 141.44,
-			"top": 191.0
+			"top": 105.900001525879
 		},
 		{
 			"cx": -1300.0,
@@ -133,7 +133,7 @@
 			"kind": "tile",
 			"path": "res://world/chunks/dt_-8_0.scn",
 			"r": 141.44,
-			"top": 289.516632080078
+			"top": 91.5
 		},
 		{
 			"cx": -1700.0,
@@ -178,7 +178,7 @@
 			"kind": "tile",
 			"path": "res://world/chunks/dt_-8_1.scn",
 			"r": 141.44,
-			"top": 38.0
+			"top": 33.5
 		},
 		{
 			"cx": -1100.0,
@@ -277,7 +277,7 @@
 			"kind": "tile",
 			"path": "res://world/chunks/dt_-8_2.scn",
 			"r": 141.44,
-			"top": 235.0
+			"top": 78.9400024414062
 		},
 		{
 			"cx": -1900.0,
@@ -358,7 +358,7 @@
 			"kind": "tile",
 			"path": "res://world/chunks/dt_-9_-4.scn",
 			"r": 141.44,
-			"top": 49.0
+			"top": 10.5
 		},
 		{
 			"cx": -2300.0,
@@ -718,7 +718,7 @@
 			"kind": "tile",
 			"path": "res://world/chunks/dt_-11_-2.scn",
 			"r": 141.44,
-			"top": 52.0999984741211
+			"top": 8.53999996185303
 		},
 		{
 			"cx": -300.0,

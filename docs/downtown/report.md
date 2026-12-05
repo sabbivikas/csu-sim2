@@ -18,6 +18,7 @@ Everything else lives in `tools/downtown/`, `scripts/downtown/`, `data/downtown/
 | `tools/outdoor/streets.gd` | `const REACH` became `var REACH` | the downtown bake lifts the campus module's 760 m limit; the campus value is unchanged |
 | `scripts/world/manifest.gd` | one line: a manifest part's `names` are appended to the manifest's | named buildings outside the campus map (the place label in the HUD) |
 | `scripts/features/downtown.gd` | new file, 20 lines | the feature loader's hook: loads `scripts/downtown/downtown.gd` only if the downtown manifest part exists |
+| `world/materials/*`, `world/meshes/*` (not `dt_*`) | none: the campus street module re-saves its shared materials when the downtown bake reuses it, so the downtown bake puts back the exact bytes of every shared file it did not create | a rebake of downtown must not change campus files |
 | `export_presets.cfg` | `data/downtown/*, docs/downtown/*` added to both presets' `exclude_filter` | keeps the bake-time map data and these documents out of the first download |
 
 Not changed, though the full pipeline needs it: `tools/export_web.sh` runs the campus bake, which empties

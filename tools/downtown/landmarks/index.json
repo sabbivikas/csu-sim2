@@ -1,1 +1,13 @@
-{}
+{
+	"_note": "Footprints cleared ahead of their landmark model (the OSM shape still shows from afar). A module also names its own in `const REPLACES`. Outline ids cover their parts.",
+	"terminal_tower": {"replaces": [333475727]},
+	"key_tower": {"replaces": [122844679]},
+	"public_square_200": {"replaces": [112985831]},
+	"soldiers_sailors": {"replaces": [430783849, 1078054875, 1078274608]},
+	"old_stone_church": {"replaces": [333522113]},
+	"arcade": {"replaces": [126820675]},
+	"public_library": {"replaces": [387414100, 333522117]},
+	"rock_hall": {"replaces": [10703171]},
+	"science_center": {"replaces": [101458841, 615052745]},
+	"stadium": {"replaces": [2305349]}
+}

@@ -5,7 +5,7 @@
 set -e
 cd "$(dirname "$0")/../.."
 python3 tools/downtown/build_data.py >/dev/null
-godot --headless --path . --script res://tools/downtown/build_downtown.gd | grep -E "^downtown" || true
+tools/downtown/bake.sh
 mkdir -p build/web && rm -rf build/web/chunks
 godot --headless --path . --export-release "Web" build/web/index.html >/dev/null 2>&1
 mkdir -p build/web/data && cp data/courses.json build/web/data/courses.json
