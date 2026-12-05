@@ -199,6 +199,12 @@ func play_emote(e: String) -> void:
 		return
 	if not Anim.EMOTES.has(e) and not (e in MOMENT_CLIP):
 		e = "wave"
+	# An explicit gesture replaces the previous idle pose, which can tilt the hips
+	# and pull an otherwise raised hand down even after the wave has blended in.
+	_variant = ""
+	_variant_w = 0.0
+	_still = 0.0
+	_set_prop()
 	_emote = e
 	_emote_last = e
 	_emote_t = 0.0

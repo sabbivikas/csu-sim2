@@ -232,6 +232,7 @@ func set_emote(id: int, e: String, t := 0.0, dur := 0.0) -> void:
 	if not _people.has(id):
 		return
 	var p: Dictionary = _people[id]
+	_changed = true
 	if e == "":
 		p.em = -1
 		p.row = p.brow
@@ -285,6 +286,8 @@ func set_speed(id: int, speed: float) -> void:
 		return
 	_advance_pose(p)
 	p.speed = speed
+	if p.em >= 0 and was <= 0.6 and speed > 0.6:
+		_changed = true
 	if (was > 0.2) != (speed > 0.2) or (was > 4.0) != (speed > 4.0):
 		_cache_row(p)
 
@@ -425,7 +428,7 @@ func _process(dt: float) -> void:
 	var camera_id := cam.get_instance_id() if cam else 0
 	var xf := cam.global_transform if cam else Transform3D.IDENTITY
 	# Reclassify both tiers together so a person can never occupy both draws.
-	var refresh := _changed or _background_elapsed >= BACKGROUND_INTERVAL or camera_id != _camera_id
+	var refresh := _changed or _background_elapsed + 0.000001 >= BACKGROUND_INTERVAL or camera_id != _camera_id
 	if not refresh:
 		refresh = xf.origin.distance_squared_to(_last_camera.origin) > 4.0 or xf.basis.z.dot(_last_camera.basis.z) < 0.996
 	var planes: Array[Plane] = []
