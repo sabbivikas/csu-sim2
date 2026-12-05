@@ -19,6 +19,8 @@ const HEMS := {
 	"shirt": .89,
 	"blazer": .86
 }
+# wardrobe2: the adapted CC0 cuts use the saved catalogue IDs and the same animation channels.
+const KIT_CUTS := ["long", "bob", "butterfly", "wolf", "flow", "curtain", "space", "buzz", "coily", "curly", "afro", "taper", "tips", "crop"]
 static var meshes := {}
 static var sections := {}
 static var needed := {}
@@ -132,7 +134,7 @@ static func install(file: String, data: PackedByteArray) -> bool:
 		)
 	if p != bytes.size():
 		return false
-	meshes[file.get_basename()] = levels
+	meshes[file.get_basename().replace("kit-", "hair-")] = levels
 	return true
 
 
@@ -142,6 +144,8 @@ static func fetch(key: String) -> bool:
 	if not Catalog.INDEX.has(key):
 		return false
 	var file := key + ".wmesh"
+	if key.begins_with("hair-") and key.trim_prefix("hair-") in KIT_CUTS:
+		file = "kit-" + key.trim_prefix("hair-") + ".wmesh"
 	if OS.has_feature("web"):
 		needed[file] = true
 		return false
@@ -239,7 +243,7 @@ static func section(r: Dictionary, hem: float, undercoat: bool) -> Dictionary:
 		var a: int = r.idx[k]
 		var b: int = r.idx[k + 1]
 		var c: int = r.idx[k + 2]
-		if undercoat and (r.reg[a] != 11 or r.slot[a] != 2):
+		if undercoat and r.reg[a] != 11: # wardrobe2: retain contrasting front panels below a coat.
 			continue
 		if minf(r.pos[a].y, minf(r.pos[b].y, r.pos[c].y)) >= hem + .008:
 			continue
@@ -252,7 +256,7 @@ static func section(r: Dictionary, hem: float, undercoat: bool) -> Dictionary:
 				p.x *= 1.0 - .30 * tuck
 				p.z *= 1.0 - .33 * tuck
 				cropped.pos.append(p)
-				cropped.slot.append(24 if undercoat else r.slot[i])
+				cropped.slot.append(24 if undercoat and r.slot[i] == 2 else r.slot[i])
 				for attr in ["reg", "fabric", "spring", "nrm"]:
 					cropped[attr].append(r[attr][i])
 				if p.y < r.pos[i].y - .001:

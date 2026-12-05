@@ -26,17 +26,22 @@ try {
           static now() { return Math.floor(unix * 1000); }
         };
       }, scene.unix);
-      const pos = scene.p;
-      const eye = pos.map((n, i) => n + offset[i]);
+      // wardrobe2: reproduce the historical noon dining-room view across both builds.
+      const pos = key === 'lunch' ? [-31.92, 4.7, 36.17] : scene.p;
+      const eye = key === 'lunch' ? [-42.72, 6.6, 30.48] : pos.map((n, i) => n + offset[i]);
       const aim = [pos[0], pos[1] + .95, pos[2]];
       const params = new URLSearchParams({notitle:'',nohud:'',server:'off','econ-offline':'',weather:'off',cam:[...eye,...aim].join(','),fov:'63',at:[eye[0],eye[2]].join(',')});
+      if (key === 'lunch') {
+        params.set('time','2026-12-02T12:00');
+        params.set('fov','70');
+      }
       if (key !== 'lawn') {
         params.set('inside','');
         params.set('inside-at',[eye[0],pos[1]+.12,eye[2],0].join(','));
       }
       await page.goto(origin + '/?' + params);
       await page.waitForFunction(() => window.csuPlayableAt && window.csuStats, {}, {timeout:90000});
-      await page.waitForTimeout(3600);
+      await page.waitForTimeout(key === 'lunch' ? 12000 : 6500);
       if (errors.length) throw Error(errors.join('\n'));
       await page.screenshot({path:join(folder,version+'-'+key+'.jpg'),type:'jpeg',quality:90});
       await page.close();

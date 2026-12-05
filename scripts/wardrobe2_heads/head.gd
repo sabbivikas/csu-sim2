@@ -1,5 +1,7 @@
 extends RefCounted
 ## wardrobe2: append Blender head meshes in the same rest frame and palette as the wardrobe.
+const Kit := preload("res://scripts/wardrobe2_heads/kit.gd")
+const Library := preload("res://scripts/wardrobe2/library.gd")
 const Models := preload("res://scripts/wardrobe2_heads/models.gd")
 const Anim := preload("res://scripts/people/anim.gd")
 const NAMES := ["oval", "round", "angular", "narrow", "square", "heart"]
@@ -17,11 +19,11 @@ const DARK := 7
 static var _parts := {}
 
 
-static func _parts_for(face: int, lod: int) -> Array:
-	var key := face * 3 + lod
+static func _parts_for(face: int) -> Array:
+	var key := face
 	if _parts.has(key):
 		return _parts[key]
-	var source: Array = Models.DATA[face][lod]
+	var source: Array = Models.DATA[face]
 	var parts := []
 	for slot in [0, 1, 7, 8, 10, 12]:
 		var ids := {}
@@ -61,7 +63,17 @@ static func draw(b, look: Dictionary) -> void:
 	# The neck stays in the torso blend band. The modelled skull follows the head.
 	b.oval(Anim.TORSO, 0, 0.0, 1.511, 0.006, .053, .071, .052)
 	b.face_length = LENGTH[face]
-	for part in _parts_for(face, lod):
+	var file := "face-%s.wface" % look.face
+	if lod < 2:
+		if not Kit.levels.has(file):
+			if OS.has_feature("web"):
+				Library.needed[file] = true
+			else:
+				Kit.install(file, FileAccess.get_file_as_bytes("res://assets/wardrobe2/" + file))
+		if Kit.levels.has(file):
+			_draw_kit(b, look, Kit.levels[file][lod])
+			return
+	for part in _parts_for(face):
 		var base: int = b.pos.size()
 		var slot: int = part[0]
 		var pos: PackedVector3Array = part[1]
@@ -88,6 +100,26 @@ static func draw(b, look: Dictionary) -> void:
 		for side in [-1.0, 1.0]:
 			b.oval(Anim.HEAD, 0, .103 * side, 1.628, -.008, .0135, .027, .014, 8, 5)
 			b.oval(Anim.HEAD, 10, .114 * side, 1.629, -.002, .0025, .011, .005, 5, 3)
+
+
+static func _draw_kit(b, look: Dictionary, level: Array) -> void:
+	var base: int = b.pos.size()
+	var feature := int(look.get("features", 0))
+	b.face_shade.resize(base)
+	b.face_shade.append_array(level[4])
+	for i in level[0].size():
+		var p: Vector3 = level[0][i]
+		var slot: int = level[2][i]
+		b.detail_kind = _kind(slot)
+		if slot == 10 and look.get("makeup", "none") != "none":
+			slot = 37 if look.makeup == "rose" else 38
+		if p.z < -.05:
+			p.z -= .005 * ((feature % 4) - 1.5) * exp(-pow(p.x / .022, 2) - pow((p.y - 1.623) / .023, 2))
+		p.y = 1.54 + (p.y - 1.54) * b.face_length
+		b._vert(p, level[1][i], {Anim.HEAD: 1.0}, slot)
+	for i in level[3]:
+		b.idx.append(i + base)
+	b.detail_kind = 0
 
 
 static func proportions(b, look: Dictionary) -> void:
@@ -168,6 +200,15 @@ static func _deform(shape: String, p: Vector3, kind: int, length: float) -> Vect
 		var tip := clampf((.895 - p.y) / .045, 0, 1)
 		return Vector3(-signf(p.x) * .008 * tip, .014 * tip, -.025 * tip)
 	var y := (p.y - 1.54) / length + 1.54
+	if kind == HEAD_SKIN and p.z < -.055:
+		# Close the skin rim around the eyes along with the globe, and raise the cheek on smiles.
+		var eye_distance := absf(absf(p.x) - .041)
+		var lid := exp(-pow(eye_distance / .026, 4) - pow((y - 1.656) / .010, 2))
+		if shape == "blink" or shape == "tired":
+			return Vector3(0, (1.651 - y) * lid * length * (.96 if shape == "blink" else .48), -.001 * lid)
+		if shape == "smile" or shape == "laugh":
+			var cheek := exp(-pow((absf(p.x) - .040) / .026, 2) - pow((y - 1.597) / .029, 2))
+			return Vector3(signf(p.x) * cheek * .002, cheek * .004, -.001 * cheek)
 	var eye := kind in [EYE, IRIS] or (kind == DARK and y > 1.63)
 	var iris := kind == IRIS or (kind == DARK and y > 1.63)
 	if eye:

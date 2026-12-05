@@ -215,6 +215,17 @@ static func wardrobe_look(seed_value: int, place := "") -> Dictionary:
 	return Look.Styles.campus(l, i, place) # styles
 
 
+## wardrobe2: persistent residents have individual faces and hair on every client.
+## Background visitors retain their shared mesh batches.
+static func resident_look(seed_value: int, place := "") -> Dictionary:
+	var look := wardrobe_look(seed_value, place)
+	var person := Look.random_look(seed_value ^ 0x1f93)
+	for key in ["face", "features", "body", "hair", "facialHair", "height", "build"]:
+		if person.has(key):
+			look[key] = person[key]
+	return look
+
+
 const WARDROBE_TOPS := ["hoodie", "tee", "sweater", "jacket", "shirt", "hoodie", "sweater"]
 ## Look fields kept beside the csu.look ones (Look.clean drops them): crowd-only clothing details.
 const EXTRA := ["innerTop","innerColor","tights","pattern", "wcoat", "wcoatColor", "indoorCoat"]

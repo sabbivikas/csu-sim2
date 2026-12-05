@@ -30,7 +30,8 @@ void fragment() {
 	vec3 cloth = styles_cloth(COLOR.rgb, styles_rest, UV.x);
 	cloth = wardrobe2_surface(cloth,styles_rest,UV.y); // wardrobe2
 	vec3 n = look_world_normal(NORMAL, INV_VIEW_MATRIX);
-	cloth *= mix(1.0, people_skin_fill(n, normalize(CAMERA_POSITION_WORLD - look_wp)), float(UV.y < -0.5));
+	cloth *= mix(1.0, people_skin_fill(n, normalize(CAMERA_POSITION_WORLD - look_wp)), float(UV.y < -0.5 && UV.y > -1.5));
+	if (UV.y < -1.5) cloth = people_hair(cloth,n,styles_rest,normalize(CAMERA_POSITION_WORLD - look_wp)); // wardrobe2
 	if (indoor) {
 		float light = 0.74 + 0.14 * n.y + 0.14 * dot(n, normalize(vec3(-0.48, 0.55, 0.45) + normalize(CAMERA_POSITION_WORLD - look_wp)));
 		ALBEDO = vec3(0.0); SPECULAR = 0.0; ROUGHNESS = 1.0;

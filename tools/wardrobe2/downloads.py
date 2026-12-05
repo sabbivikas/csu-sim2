@@ -47,13 +47,13 @@ if __name__ == "__main__":
     entries = list(directory(candidate / "index.pck"))
     assert not any(
         "assets/wardrobe2/" in f
-        and f.endswith((".wmesh", ".png", ".png.import"))
+        and f.endswith((".wmesh", ".wface", ".png", ".png.import"))
         or "assets/anim/clips.res" in f
         for f in entries
     )
     streams = {
         suffix: sum(p.stat().st_size for p in (candidate / "wardrobe").glob("*." + suffix))
-        for suffix in ("wmesh", "png", "res", "json")
+        for suffix in ("wmesh", "wface", "png", "res", "json")
     }
     result = {"baseline": boot(baseline), "wardrobe2": boot(candidate), "streamed": streams}
     assert sum(streams.values()) <= 15000000

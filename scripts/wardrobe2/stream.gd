@@ -61,7 +61,9 @@ func _done(
 	req.queue_free()
 	var installed := false
 	if result == HTTPRequest.RESULT_SUCCESS and code == 200:
-		if file == "motion.res":
+		if file.ends_with(".wface"): # wardrobe2
+			installed = preload("res://scripts/wardrobe2_heads/kit.gd").install(file, data)
+		elif file == "motion.res":
 			var path := "user://wardrobe2-motion.res"
 			var saved := FileAccess.open(path, FileAccess.WRITE)
 			if saved and saved.store_buffer(data):

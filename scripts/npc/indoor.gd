@@ -58,6 +58,10 @@ func _new_goal(w: Dictionary, fl: Dictionary) -> void:
 
 
 func _fill(room: Dictionary, target: int, site: Dictionary) -> void:
+	# wardrobe2: meal demand already uses the open counters, floor budget and actual chairs.
+	if room.kind == "dining":
+		super._fill(room, mini(target, room.order.size()), site)
+		return
 	var cap := 32 if room.kind in CLASS_KINDS else 12
 	super._fill(room, mini(target, cap), site)
 

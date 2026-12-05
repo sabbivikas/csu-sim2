@@ -123,7 +123,10 @@ static func _skinned(r: Dictionary, pal: PackedColorArray, animate := false) -> 
 	fabric.resize(n)
 	for i in n:
 		col[i] = pal[r.slot[i]]
-		fabric[i] = Vector2(clampi(r.slot[i] - 24, 0, 4), -1.0 if r.slot[i] == SLOT_SKIN else r.fabric[i])
+		if i < r.face_shade.size() and r.face_shade[i] > 0: # wardrobe2: linear-light CC0 skin detail
+			var shade: float = r.face_shade[i] / 160.0
+			col[i] = Color(col[i].r * shade, col[i].g * shade, col[i].b * shade, 1.0)
+		fabric[i] = Vector2(clampi(r.slot[i] - 24, 0, 4), -1.0 if r.slot[i] == SLOT_SKIN else (-2.0 if r.slot[i] == SLOT_HAIR else r.fabric[i]))
 	var swing := PackedVector2Array() # wardrobe2
 	swing.resize(n)
 	for i in n:
@@ -176,7 +179,7 @@ static func crowd_mesh(look: Dictionary, lod := 0) -> ArrayMesh:
 			if k >= keep:
 				w[k] = 0.0
 			sum += w[k]
-		uv2[i] = Vector2(0.0, r.slot[i] + 64 * r.prop[i] + 512 * r.fabric[i])
+		uv2[i] = Vector2(r.face_shade[i] / 160.0 if i < r.face_shade.size() and r.face_shade[i] else 1.0, r.slot[i] + 64 * r.prop[i] + 512 * r.fabric[i])
 		for k in range(1, 4):
 			custom[o + k - 1] = w[k] / sum
 		custom[o + 3] = r.detail[i]
@@ -615,6 +618,7 @@ class Builder:
 	## what it is ("thigh", "shin", "hips", "shorts", "skirt", "top", "coat_leg"; "" for details).
 	var instanced := false # wardrobe2
 	var detail_kind := 0
+	var face_shade := PackedByteArray() # wardrobe2
 	var face_length := 1.0
 	var detail := PackedInt32Array()
 	var tag := ""
@@ -775,4 +779,4 @@ class Builder:
 		fabric.resize(pos.size()) # wardrobe2
 		spring.resize(pos.size())
 		return {"fabric":fabric,"spring":spring,"pos": pos, "nrm": nrm, "bi": bi, "bw": bw, "region": region, "slot": slot, "prop": props, "idx": idx,
-			"part": part, "ring": ring, "tags": tags, "detail":detail, "face_length":face_length}
+			"part": part, "ring": ring, "tags": tags, "detail":detail, "face_length":face_length,"face_shade":face_shade}

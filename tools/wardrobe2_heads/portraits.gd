@@ -51,7 +51,7 @@ func capture() -> void:
 	for page in 5:
 		for i in people.size():
 			var profile: Dictionary = roster[((page * 6 + i % 6) * 19 + 3) % roster.size()]
-			var look := Crowd.wardrobe_look(profile.look_seed)
+			var look := Crowd.resident_look(profile.look_seed)
 			var p: Node3D = people[i]
 			p.set_look(look)
 			p.play("idle", 0.0)
@@ -59,9 +59,9 @@ func capture() -> void:
 			var scale_y: float = p._visual.scale.y
 			p.position.y = .020 - 1.658 * scale_y
 			labels[i % 6].text = profile.name
-		for side in ["front", "three-quarter"]:
+		for side in ["front", "three-quarter", "side"]:
 			for p in people:
-				p.rotation.y = PI + (.57 if side == "three-quarter" else 0.0)
+				p.rotation.y = PI + (.57 if side == "three-quarter" else PI/2.0 if side == "side" else 0.0)
 			await process_frame
 			await process_frame
 			RenderingServer.force_draw()
@@ -69,5 +69,5 @@ func capture() -> void:
 			if not image or image.save_png(out.path_join("portraits-%d-%s.png" % [page + 1, side])) != OK:
 				quit(1)
 				return
-	print("30 NPC portraits, front and three-quarter")
+	print("30 NPC portraits, front, three-quarter and side")
 	quit()

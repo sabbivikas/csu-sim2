@@ -11,7 +11,7 @@ static func pose(person: Dictionary, sample: Dictionary, now: float) -> String:
 				return "laugh"
 			return "talk" if phase < 9.0 else "weight_shift"
 		"work":
-			return "weight_shift"
+			return "stretch" if phase < 3 and "gym regular" in person.habits else "weight_shift"
 		"lift queue", "crossing":
 			if phase > 12.0 and person.traits.openness > 50:
 				return "phone"

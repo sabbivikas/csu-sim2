@@ -19,6 +19,7 @@ shader_type spatial;
 #include "res://scripts/wardrobe2_heads/skin.gdshaderinc"
 varying float styles_tile;
 varying flat float skin_weight;
+varying flat float hair_weight; // wardrobe2
 uniform sampler2D bones : filter_nearest, repeat_disable;     // width 22 * 3 texels (rows of 3x4), height anims*32 + emote rows
 uniform bool indoor = false;
 uniform vec3 skin_pal[12];
@@ -60,6 +61,7 @@ void vertex() {
 	slot_prop %= 512;
 	int prop = slot_prop / 64;
 	int slot = slot_prop - prop * 64;
+	hair_weight = float(slot == 1);
 	skin_weight = slot == 0 ? 1.0 : 0.0;
 	// Blinks are in local pose space, staggered by the stable placement and eye palette.
 	if (detail >= 2 && abs(VERTEX.y - 1.653) < 0.027 && VERTEX.z < -0.04) {
@@ -134,7 +136,7 @@ void vertex() {
 		else if (slot == 6) c = w2_hatColor;
 		else if (slot == 24) c = w2_inner;
 	}
-	v_col = c;
+	v_col = c * UV2.x; // wardrobe2
 	LOOK_VERTEX
 }
 
@@ -155,6 +157,7 @@ void fragment() {
 	col = wardrobe2_surface(col,v_rest,wardrobe2_textile); // wardrobe2
 	vec3 n = look_world_normal(NORMAL, INV_VIEW_MATRIX);
 	col *= mix(1.0, people_skin_fill(n, normalize(CAMERA_POSITION_WORLD - look_wp)), skin_weight);
+	if (hair_weight > .5) col = people_hair(col,n,v_rest,normalize(CAMERA_POSITION_WORLD - look_wp)); // wardrobe2
 	if (indoor) {
 		float light = 0.74 + 0.14 * n.y + 0.14 * dot(n, normalize(vec3(-0.48, 0.55, 0.45) + normalize(CAMERA_POSITION_WORLD - look_wp)));
 		ALBEDO = vec3(0.0); SPECULAR = 0.0; ROUGHNESS = 1.0;

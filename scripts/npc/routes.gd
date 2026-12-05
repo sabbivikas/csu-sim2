@@ -25,6 +25,19 @@ static func points(a: Array) -> PackedVector3Array:
 func _init() -> void:
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/npc/campus.json"))
 	places = data.places
+	# wardrobe2: give scheduled friends adjacent pairs across the room. Other physical
+	# chairs remain available to background diners, including when the hall is busy.
+	var seating := {"dining": 18, "retail": 8}
+	for venue in seating:
+		var chairs: Array = places[venue].slots
+		var capacity: int = seating[venue]
+		var shared := []
+		for pair in mini(capacity / 2, chairs.size() / 2):
+			var i := 2 * floori(pair * (chairs.size() / 2.0) / (capacity / 2))
+			shared.append(chairs[i])
+			shared.append(chairs[i + 1])
+		if not shared.is_empty():
+			places[venue].slots = shared
 	clearances = data.clearances
 	restricted = data.restricted
 	signals = data.signals

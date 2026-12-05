@@ -52,7 +52,10 @@ def floats(data):
 
 
 for index, (group, id) in enumerate((g, i) for g, items in INVENTORY.items() for i in items):
-    data = zlib.decompress((out / (group + "-" + id + ".wmesh")).read_bytes()[4:])
+    asset = out / (group + "-" + id + ".wmesh")
+    if group == "hair" and (out / ("kit-" + id + ".wmesh")).exists():
+        asset = out / ("kit-" + id + ".wmesh")
+    data = zlib.decompress(asset.read_bytes()[4:])
     n, count = struct.unpack_from("<II", data)
     p = floats(data[8 : 8 + 12 * n])
     codes = data[8 + 24 * n : 8 + 28 * n]

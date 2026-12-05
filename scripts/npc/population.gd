@@ -16,6 +16,7 @@ var indoor: Node3D
 var routes: Routes
 var day: Day
 var records := {}
+var _looks := {} # wardrobe2: identity and activity, independent of the viewer
 var memory := {}
 var state := {"busy": 0.0, "cc": 0.0, "walkers": 0, "still": 0, "waiting": 0}
 var force_hour := -1.0
@@ -87,6 +88,22 @@ func person_context(id: String) -> Dictionary:
 		if p.id == id and not p.name.is_empty():
 			return {"person": p.duplicate(true), "encounters": int(memory.get(id, 0))}
 	return {}
+
+
+func _look(i: int, place: String) -> Dictionary:
+	var key := "%d/%s" % [i, place]
+	if not _looks.has(key):
+		var seed_value: int = day.cast[i].look_seed
+		_looks[key] = CrowdMM.resident_look(seed_value, place) if i < day.identities.size() else CrowdMM.wardrobe_look(seed_value, place)
+	return _looks[key]
+
+
+func _setting(sample: Dictionary) -> String:
+	if sample.activity == "exercise":
+		return "rec"
+	if sample.activity == "work":
+		return "shift"
+	return ""
 
 
 func road_people() -> PackedVector2Array:
@@ -207,7 +224,7 @@ func tick(dt: float, outside: bool) -> void:
 				actor.indoor = _snapshot[i].zone != "outside"
 				actor.winter = crowd.winter
 				add_child(actor)
-				actor.set_look(CrowdMM.wardrobe_look(day.cast[i].look_seed))
+				actor.set_look(_look(i, _setting(_snapshot[i])))
 				_close_actors[i] = actor
 	for i in _active:
 		var s: Dictionary = _snapshot[i]
@@ -223,10 +240,16 @@ func tick(dt: float, outside: bool) -> void:
 				_close_actors[i] = detail
 		if not records.has(i):
 			var id: int = c.add(
-				CrowdMM.wardrobe_look(day.cast[i].look_seed), Transform3D(Basis.IDENTITY, pos), s.anim, s.pace
+				_look(i, _setting(s)), Transform3D(Basis.IDENTITY, pos), s.anim, s.pace
 			)
-			records[i] = {"crowd": c, "id": id}
+			records[i] = {"crowd": c, "id": id, "wardrobe_place": _setting(s)}
 		var rec: Dictionary = records[i]
+		if rec.wardrobe_place != _setting(s):
+			rec.wardrobe_place = _setting(s)
+			var dressed := _look(i, rec.wardrobe_place)
+			c.set_look(rec.id, dressed)
+			if _close_actors.has(i):
+				_close_actors[i].set_look(dressed)
 		var yaw: float = s.yaw
 		if s.activity in ["meet friends", "walk to class together"] and String(s.target).begins_with("lawn"):
 			var center: Vector3 = routes.places[s.target].slots[0].leg[0]
