@@ -12,7 +12,7 @@ extends Node
 ##   - class change comes from the real timetable (rules.gd class_change); it also adds a quarter more walkers;
 ##   - sitting out is halved from November to March and nobody sits on the lawns then (the old rule only stopped
 ##     it in rain or snow): placed by rule.
-## Drawn by one shared crowd (scripts/people/crowd_mm.gd): MultiMeshes, no physics bodies, far people at half rate.
+## Drawn by one shared crowd (scripts/people/crowd_mm.gd): MultiMeshes, pooled collision bodies, staggered distant walkers.
 
 const Rules := preload("res://scripts/crowds/rules.gd")
 const CrowdMM := preload("res://scripts/people/crowd_mm.gd")
@@ -22,7 +22,9 @@ const SHOW := 150.0          # metres: drawn within (crowd_mm view_distance)
 const KEEP := 175.0          # a walker further than this from the camera is moved near it, out of sight
 const SPAWN := 140.0
 const CELL := 40.0
-const FAR_STEP := 70.0       # walkers further than this update every other frame
+const FAR_STEP := 70.0       # metres; stagger distant walkers across four steps
+const MID_STEP := 35.0       # outside the 16 m avoidance pool, even on its diagonals
+const WINDOW_INTERVAL := 0.10 # codex/food: a visible street across a window runs at 10 Hz
 
 var main: Node
 var crowd: Node3D
@@ -48,11 +50,14 @@ var _clock_t := 0.0
 var _t := 0.0
 var _road := PackedVector2Array()
 var _cam_pos := Vector3.ZERO
+var _player_pos := Vector3.ZERO
 var _cam: Camera3D
 var _cold := 1.0
 var _winter_months := false
 var _traffic: Node
 var _hidden := false
+var _window_elapsed := 0.0
+var _windowed := false
 const DODGE_MAX := 1.2       # how far a walker steps off its line to get round someone (avoidance), metres
 
 
@@ -92,7 +97,7 @@ func setup(m: Node, c: Node3D, is_phone: bool) -> void:
 	for i in n_walkers:
 		var w := {"i": i, "rank": float(i) / maxf(1.0, n_walkers), "path": 0, "dir": 1, "at": 0.0,
 			"speed": 1.1 + _rng.randf() * 0.5, "side": 0.5 + _rng.randf() * 0.5, "pause": 0.0, "heading": 0.0,
-			"x": 1e6, "z": 1e6, "on": false, "waiting": false, "jay": -1, "id": 0, "acc": 0.0, "placed": false,
+			"x": 1e6, "z": 1e6, "on": false, "waiting": false, "jay": -1, "id": 0, "acc": 0.0, "placed": false, "in_road": false,
 			"wf": 0.15 + _rng.randf() * 0.35, "wp": _rng.randf() * TAU, "lead": -1, "gap": 0.0}
 		# Groups (placed by rule): about 1 in 4 walk with the one before them, a step behind or beside.
 		if i > 0 and walkers[i - 1].lead < 0 and _rng.randf() < 0.25:
@@ -170,13 +175,34 @@ func road_people() -> PackedVector2Array:
 	return _road
 
 
-func tick(dt: float, outdoors: bool) -> void:
+func tick(dt: float, outdoors: bool, windowed := false) -> void:
+	# codex/food: preserve the pool while the exterior is hidden. On exit, refresh
+	# clock and street positions immediately without integrating the time spent inside.
+	if not outdoors:
+		if not _hidden:
+			_hidden = true
+			crowd.hide()
+			_road.clear()
+		_window_elapsed = 0.0
+		return
+	var refresh := _hidden or windowed != _windowed
+	if _hidden:
+		_hidden = false
+		crowd.show()
+		_clock_t = 0.0
+	_windowed = windowed
+	_window_elapsed += dt
+	if windowed and not refresh and _window_elapsed < WINDOW_INTERVAL:
+		return
+	dt = _window_elapsed
+	_window_elapsed = 0.0
 	if paths.is_empty():
 		return
 	_cam = main.get_viewport().get_camera_3d()
 	if _cam == null:
 		return
 	_cam_pos = _cam.global_position
+	_player_pos = main.player.global_position
 	if not _matched_once:
 		_match_traffic()
 		if _matched_once:
@@ -187,16 +213,6 @@ func tick(dt: float, outdoors: bool) -> void:
 	if _clock_t <= 0.0:
 		_clock_t = 1.0
 		_clock()
-	if not outdoors:
-		# Indoors with no view out: the outdoor world is hidden, and so is the crowd; nobody moves.
-		if not _hidden:
-			_hidden = true
-			crowd.visible = false
-		_road.clear()
-		return
-	if _hidden:
-		_hidden = false
-		crowd.visible = true
 	_walk(dt)
 	_still_t -= dt
 	if _still_t <= 0.0:
@@ -225,7 +241,6 @@ func _walk(dt: float) -> void:
 	state.waiting = 0
 	state.walkers = 0
 	_road.clear()
-	var parity := _frame & 1
 	for w in walkers:
 		if w.rank > frac:
 			if w.on:
@@ -244,13 +259,20 @@ func _walk(dt: float) -> void:
 		if d2 > KEEP * KEEP:
 			_relocate(w, false)
 			continue
-		var step_dt := dt
-		if d2 > FAR_STEP * FAR_STEP:
-			w.acc += dt
-			if (w.i & 1) != parity:
-				continue
-			step_dt = w.acc
+		# Window views already run at a lower rate. Near the player, always step.
+		var period := 1
+		if not _windowed and d2 > MID_STEP * MID_STEP and not _near_player(w):
+			period = 4 if d2 > FAR_STEP * FAR_STEP else 2
+		w.acc += dt
+		if (_frame + int(w.i)) % period != 0:
+			if w.waiting:
+				state.waiting += 1
+			if w.in_road:
+				_road.append(Vector2(w.x, w.z))
+			continue
+		var step_dt: float = w.acc
 		w.acc = 0.0
+		w.in_road = false
 		var step := 0.0
 		w.waiting = false
 		var L: Dictionary = walkers[w.lead] if w.lead >= 0 else {}
@@ -286,7 +308,7 @@ func _walk(dt: float) -> void:
 				if was and not will:
 					w.jay = -1
 				if was or will:
-					_road.append(Vector2(w.x, w.z))
+					w.in_road = true
 			if w.waiting:
 				step = 0.0
 				state.waiting += 1
@@ -302,22 +324,32 @@ func _walk(dt: float) -> void:
 		w.z += dg.y
 		var b := Basis(Vector3.UP, w.heading + PI)
 		crowd.set_xform(w.id, Transform3D(b, Vector3(w.x, 0.0, w.z)))
+		if w.in_road:
+			_road.append(Vector2(w.x, w.z))
 		crowd.set_speed(w.id, step / maxf(step_dt, 1e-4))
+
+
+func _near_player(w: Dictionary) -> bool:
+	return absf(w.x - _player_pos.x) <= 24.0 and absf(w.z - _player_pos.z) <= 24.0
 
 
 ## Avoidance (scripts/crowds/bodies.gd steer: the navigation server's RVO agents): the share of this frame's step
 ## the walker may take along its path, and a sideways dodge (meta "dodge", added to its place on the path) that
 ## eases back to the line once the way is clear.
 func _steer(w: Dictionary, speed: float, dt: float) -> float:
+	var dg: Vector2 = w.get("dodge", Vector2.ZERO)
+	if not _near_player(w):
+		if dg != Vector2.ZERO:
+			w.dodge = dg.move_toward(Vector2.ZERO, 0.4 * dt)
+		return 1.0
 	var cr = main.features.get("crowds")
 	var bo = cr.bodies if cr and "bodies" in cr else null
-	var dg: Vector2 = w.get("dodge", Vector2.ZERO)
 	if bo == null or dt <= 0.0:
 		return 1.0
 	var u := Vector2(sin(w.heading), cos(w.heading))
 	# Never into the player (owner, 3 Dec 2026: nobody overlaps): no step that ends within 0.65 m of the player and
 	# closer than before; the walker waits (and the avoidance below sidesteps).
-	var pp: Vector3 = main.player.global_position
+	var pp := _player_pos
 	if pp.y < 2.5:
 		var here := Vector2(w.x, w.z) + dg
 		var dn := (here + u * speed * dt).distance_to(Vector2(pp.x, pp.z))
@@ -395,6 +427,8 @@ func _arrive(w: Dictionary) -> void:
 
 ## Put a walker on a path near the camera, out of sight (anywhere near at start).
 func _relocate(w: Dictionary, anywhere: bool) -> void:
+	w.in_road = false
+	w.waiting = false
 	var c := Vector2(_cam_pos.x, _cam_pos.z)
 	var r := int(ceil(SPAWN / CELL))
 	var cx := floori(c.x / CELL)
