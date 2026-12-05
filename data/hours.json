@@ -1348,6 +1348,50 @@
 				}
 			],
 			"notes": "Monday 7 pm, biweekly, rooms change. End time not published: one hour is a game choice (the old game's meeting length). No Spring 2027 dates yet."
+		},
+		"dt_butcher_brewer": {
+			"name": "Butcher and the Brewer",
+			"kind": "restaurant",
+			"where": "2043 East 4th Street (downtown)",
+			"status": "approximate",
+			"src": [
+				"research/downtown-2026-12-05-interiors.md"
+			],
+			"quote": "hours not verified: OpenStreetMap gives Tue to Thu 4pm to 10pm, Fri and Sat 4pm to midnight; the restaurant's own page shows another line beside template text",
+			"week": {
+				"daily": "11:00-23:00"
+			},
+			"notes": "downtown: added by the downtown extension (stage 4). Ordinary restaurant hours as an approximate rule until a source is found."
+		},
+		"dt_cordelia": {
+			"name": "Cordelia",
+			"kind": "restaurant",
+			"where": "2058 East 4th Street (downtown)",
+			"status": "verified",
+			"src": [
+				"research/downtown-2026-12-05-interiors.md"
+			],
+			"quote": "Tue to Sat 4pm to 10pm, Sun brunch 11am to 3pm, closed Monday (own site, read 2026-12-05)",
+			"week": {
+				"mon": "closed",
+				"tue-sat": "16:00-22:00",
+				"sun": "11:00-15:00"
+			},
+			"notes": "downtown: added by the downtown extension (stage 4)."
+		},
+		"dt_arcade": {
+			"name": "The Arcade",
+			"kind": "building",
+			"where": "401 Euclid Avenue (downtown)",
+			"status": "verified",
+			"src": [
+				"research/downtown-2026-12-05-interiors.md"
+			],
+			"quote": "Open to the public daily 7am to 7pm; may close early for a private event (owner's hours page, read 2026-12-05)",
+			"week": {
+				"daily": "07:00-19:00"
+			},
+			"notes": "downtown: added by the downtown extension (stage 4). Both street doors of the walk-in atrium."
 		}
 	},
 	"student_card": {

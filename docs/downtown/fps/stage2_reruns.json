@@ -1,0 +1,67 @@
+{
+ "note": "second and third runs of the three views measured first in stage2.json, while report images were being converted on the same machine",
+ "run2": [
+  {
+   "name": "campus_spawn",
+   "at": [
+    -3.2,
+    66.5
+   ],
+   "playable_s": 5.88,
+   "fps": 57.4,
+   "worst_ms": 35.3,
+   "draw_calls": 730,
+   "primitives": 955242,
+   "chunks": 104,
+   "fps_4x": 32.4,
+   "worst_ms_4x": 83.3
+  },
+  {
+   "name": "playhouse_square",
+   "at": [
+    -470,
+    168
+   ],
+   "playable_s": 6.64,
+   "fps": 59.9,
+   "worst_ms": 33.4,
+   "draw_calls": 965,
+   "primitives": 948617,
+   "chunks": 104,
+   "fps_4x": 33.1,
+   "worst_ms_4x": 66.9
+  },
+  {
+   "name": "euclid_e9",
+   "at": [
+    -1201,
+    299
+   ],
+   "playable_s": 5.77,
+   "fps": 60.1,
+   "worst_ms": 17.7,
+   "draw_calls": 493,
+   "primitives": 320557,
+   "chunks": 93,
+   "fps_4x": 51.1,
+   "worst_ms_4x": 49.5
+  }
+ ],
+ "run3": [
+  {
+   "name": "campus_spawn",
+   "at": [
+    -3.2,
+    66.5
+   ],
+   "playable_s": 6.09,
+   "fps": 55.6,
+   "worst_ms": 100,
+   "draw_calls": 730,
+   "primitives": 956202,
+   "chunks": 104,
+   "fps_4x": 40.2,
+   "worst_ms_4x": 50.8
+  }
+ ]
+}

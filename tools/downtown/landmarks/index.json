@@ -1,0 +1,81 @@
+{
+	"_note": "Footprints cleared ahead of their landmark model (the OSM shape still shows from afar). A module also names its own in `const REPLACES`. Outline ids cover their parts. clear_trees / clear_lamps: circles [x, z, r] the landmark keeps free of trees and lamps placed by rule (clear_lamps also drops a mapped lamp the landmark draws itself).",
+	"terminal_tower": {
+		"replaces": [
+			333475727
+		]
+	},
+	"key_tower": {
+		"replaces": [
+			122844679
+		]
+	},
+	"public_square_200": {
+		"replaces": [
+			112985831
+		]
+	},
+	"soldiers_sailors": {
+		"replaces": [
+			430783849,
+			1078054875,
+			1078274608
+		],
+		"clear_trees": [
+			[
+				-1478,
+				330,
+				24
+			]
+		],
+		"clear_lamps": [
+			[
+				-1478,
+				330,
+				27
+			]
+		]
+	},
+	"old_stone_church": {
+		"replaces": [
+			333522113
+		]
+	},
+	"arcade": {
+		"replaces": [
+			126820675
+		]
+	},
+	"public_library": {
+		"replaces": [
+			387414100,
+			333522117
+		]
+	},
+	"rock_hall": {
+		"replaces": [
+			10703171
+		]
+	},
+	"science_center": {
+		"replaces": [
+			101458841,
+			615052745
+		]
+	},
+	"stadium": {
+		"replaces": [
+			2305349
+		]
+	},
+	"public_square": {
+		"replaces": [],
+		"clear_trees": [
+			[
+				-1542,
+				315,
+				112
+			]
+		]
+	}
+}

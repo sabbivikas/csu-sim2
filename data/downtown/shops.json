@@ -1,0 +1,3591 @@
+{
+ "meta": {
+  "title": "Downtown Cleveland street-level businesses: Euclid Avenue (Public Square to East 12th), East 4th Street, Prospect Avenue (Ontario to East 9th), Public Square",
+  "as_of": "2026-12-05",
+  "research": "research/downtown-2026-12-05-shops.md",
+  "coords": "world metres: x=(lon+81.6752)*83370.53224677072, z=-(lat-41.5025)*110574; +x east, +z south",
+  "position": "x, z is the front door placed on the building wall. pos_source says where the starting point came from (an OSM node or way, or the address along the block); pos_method says how it was put on the wall. All positions are approximate to a few metres unless pos_label says otherwise.",
+  "status_values": {
+   "open": "trading in late 2026 on the evidence given",
+   "closed": "the business is gone or shut; signs may remain",
+   "vacant": "empty unit, usually offered for lease",
+   "not_open_yet": "being built or fitted out; show as a closed or fenced site",
+   "unknown": "no dated source of 2025-2026; do not rely on the name"
+  },
+  "labels": {
+   "verified": "a named, dated source or a dated photo that was opened",
+   "approximate": "judgement from the sources: older than 2025, read only as a search summary, or inferred",
+   "no reference": "no source found; any description is only a suggestion for the builder"
+  },
+  "rules": "Plain-text names only, no logos. No real people. Photos are reference only and stay under private/downtown/photos/ (git-ignored).",
+  "counts": {
+   "total": 79,
+   "by_street_and_status": {
+    "euclid": {
+     "open": 30,
+     "unknown": 2,
+     "vacant": 4,
+     "closed": 2
+    },
+    "east_4th": {
+     "open": 12,
+     "not_open_yet": 1,
+     "closed": 1
+    },
+    "prospect": {
+     "open": 12,
+     "vacant": 1,
+     "unknown": 1
+    },
+    "public_square": {
+     "open": 11,
+     "unknown": 1,
+     "vacant": 1
+    }
+   }
+  },
+  "sections": [
+   "shops",
+   "pois_corrections",
+   "empty_fronts"
+  ]
+ },
+ "shops": [
+  {
+   "id": "euclid_tri_c_hospitality_management_center",
+   "name": "Tri-C Hospitality Management Center",
+   "kind": "school",
+   "address": "180 Euclid Avenue (May Company building)",
+   "street": "euclid",
+   "side": "south",
+   "faces": "Euclid Avenue",
+   "x": -1411.2,
+   "z": 353.7,
+   "pos_source": "OSM node n3703230702",
+   "pos_label": "approximate",
+   "pos_method": "seed point pushed out from the street centre line to the first OSM building wall",
+   "status": "open",
+   "status_label": "approximate",
+   "evidence": [
+    {
+     "url": "https://i0.wp.com/www.clevescene.com/wp-content/uploads/2025/08/m1a4920.webp-scaled.webp",
+     "says": "Photo of the 184 Euclid entrance shows the college lettering on the windows to the right of the door",
+     "source_date": "2025-08",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": null,
+   "hours_label": "no reference",
+   "front": {
+    "desc": "Black storefront frames under the May Company canopy; teal lettering on the glass: \"Culinary Arts\", \"Hotel ... & Event Management\". No shop sign band.",
+    "photo": "private/downtown/photos/shops/nafnaf_site_2025-08_scene.jpg",
+    "label": "verified"
+   },
+   "window": {
+    "desc": "Teaching kitchen and dining room of a college: steel worktops, a few set tables. Suggested, not seen.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "osm": "n3703230702",
+   "osm_building": "w122815151"
+  },
+  {
+   "id": "euclid_naf_naf_middle_eastern_grill",
+   "name": "Naf Naf Middle Eastern Grill",
+   "kind": "restaurant",
+   "address": "184 Euclid Avenue (May Company building; the owner also gives 200 Euclid)",
+   "street": "euclid",
+   "side": "south",
+   "faces": "Euclid Avenue",
+   "x": -1401.0,
+   "z": 348.6,
+   "pos_source": "OSM node n14296847592",
+   "pos_label": "approximate",
+   "pos_method": "seed point pushed out from the street centre line to the first OSM building wall",
+   "status": "open",
+   "status_label": "verified",
+   "evidence": [
+    {
+     "url": "https://www.clevescene.com/food-drink/naf-naf-middle-eastern-grill-now-open-in-downtown-cleveland/",
+     "says": "Opened \"this week\" in the former Taco Bell Cantina unit of the May Company building",
+     "source_date": "2026-07-27",
+     "viewed": "2026-12-05"
+    },
+    {
+     "url": "https://clevelandmagazine.com/articles/naf-naf-middle-eastern-grill-to-open-in-public-square",
+     "says": "Announced for the May Company building",
+     "source_date": "2025-08-29",
+     "viewed": "2026-12-05"
+    },
+    {
+     "url": "https://bedrockdetroit.com/property/the-may",
+     "says": "Owner lists Naf Naf as a key tenant of The May",
+     "source_date": "undated page",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": null,
+   "hours_label": "no reference",
+   "front": {
+    "desc": "Black storefront; a lit \"may company\" sign sits on a black canopy over the 184 Euclid entrance; a courtyard shows through the glass at the left with a teal, red and black checker band. The restaurant's own sign was not seen (photo is from before it opened).",
+    "photo": "private/downtown/photos/shops/nafnaf_site_2025-08_scene.jpg",
+    "label": "approximate"
+   },
+   "window": {
+    "desc": "Fast-casual counter line with menu boards above and a few tables. Suggested from the format, not seen.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "osm": "n14296847592",
+   "osm_building": "w122815151",
+   "notes": "The 2026 opening photo shows food only. Sign text for the game: \"NAF NAF GRILL\" in plain letters."
+  },
+  {
+   "id": "euclid_museum_of_illusions",
+   "name": "Museum of Illusions",
+   "kind": "venue",
+   "address": "186 Euclid Avenue, Suite 130 (May Company building)",
+   "street": "euclid",
+   "side": "south",
+   "faces": "Euclid Avenue",
+   "x": -1390.3,
+   "z": 343.6,
+   "pos_source": "OSM node n4915119957",
+   "pos_label": "approximate",
+   "pos_method": "seed point pushed out from the street centre line to the first OSM building wall",
+   "status": "open",
+   "status_label": "verified",
+   "evidence": [
+    {
+     "url": "https://moicleveland.com/",
+     "says": "Own site: address, newest visitor review dated 27 Nov 2026, footer 2022-2026, Christmas gift card offer",
+     "source_date": "2026-11-27",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": null,
+   "hours_label": "no reference",
+   "front": {
+    "desc": "No photo of the front was opened.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "window": {
+    "desc": "Ticket desk and a lobby with optical-illusion wall panels. Suggested, not seen.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "osm": "n4915119957",
+   "osm_building": "w122815151",
+   "notes": "Opening hours are not on the front page."
+  },
+  {
+   "id": "euclid_chipotle_mexican_grill",
+   "name": "Chipotle Mexican Grill",
+   "kind": "restaurant",
+   "address": "224 Euclid Avenue",
+   "street": "euclid",
+   "side": "south",
+   "faces": "Euclid Avenue",
+   "x": -1373.7,
+   "z": 338.5,
+   "pos_source": "OSM node n2838190200",
+   "pos_label": "approximate",
+   "pos_method": "seed point pushed out from the street centre line to the first OSM building wall",
+   "status": "open",
+   "status_label": "verified",
+   "evidence": [
+    {
+     "url": "https://locations.chipotle.com/oh/cleveland/224-euclid-ave",
+     "says": "Chain locator page for this address with opening hours",
+     "source_date": "undated page, live on 2026-12-05",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": "Daily 10:45-22:00",
+   "hours_label": "verified",
+   "front": {
+    "desc": "No photo of the front was opened.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "window": {
+    "desc": "Serving line with a glass guard, menu boards above, steel-and-wood tables. Chain standard; this unit was not seen.",
+    "photo": null,
+    "label": "approximate"
+   },
+   "osm": "n2838190200",
+   "osm_building": "w207984530"
+  },
+  {
+   "id": "euclid_beyond_juicery_eatery",
+   "name": "Beyond Juicery + Eatery",
+   "kind": "cafe",
+   "address": "226 Euclid Avenue",
+   "street": "euclid",
+   "side": "south",
+   "faces": "Euclid Avenue",
+   "x": -1364.3,
+   "z": 336.9,
+   "pos_source": "OSM node n2838195201",
+   "pos_label": "approximate",
+   "pos_method": "seed point pushed out from the street centre line to the first OSM building wall",
+   "status": "unknown",
+   "status_label": "approximate",
+   "evidence": [
+    {
+     "url": null,
+     "says": "Listings conflict: one says permanently closed, another shows it open; no dated notice found",
+     "source_date": "undated listings",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": "Mon-Fri 08:00-18:00, Sat-Sun 10:00-17:00 (OSM; not confirmed)",
+   "hours_label": "approximate",
+   "front": {
+    "desc": "No photo of the front was opened.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "window": {
+    "desc": "No interior photo was opened.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "osm": "n2838195201",
+   "osm_building": "w366345530",
+   "notes": "Show with lights low or as \"unknown\" until checked."
+  },
+  {
+   "id": "euclid_vacant_restaurant_unit_former_d_p_dough",
+   "name": "Vacant restaurant unit (former D.P. Dough)",
+   "kind": "vacant_unit",
+   "address": "230 Euclid Avenue",
+   "street": "euclid",
+   "side": "south",
+   "faces": "Euclid Avenue",
+   "x": -1356.5,
+   "z": 335.5,
+   "pos_source": "OSM node n3115230659",
+   "pos_label": "approximate",
+   "pos_method": "seed point pushed out from the street centre line to the first OSM building wall",
+   "status": "vacant",
+   "status_label": "approximate",
+   "evidence": [
+    {
+     "url": "https://www.commercialcafe.com/commercial-property/us/oh/cleveland/230-euclid-avenue/",
+     "says": "1,400 sq ft first-floor \"former restaurant\" available immediately; the former tenant is not named",
+     "source_date": "2026-10-22",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": null,
+   "hours_label": "no reference",
+   "front": {
+    "desc": "Empty unit; a leasing notice in the window. Suggested.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "window": {
+    "desc": "Bare room with a left-over counter and hood. Suggested from the listing (cooler, sink and hood remain).",
+    "photo": null,
+    "label": "approximate"
+   },
+   "osm": "n3115230659",
+   "osm_building": "w366345530",
+   "notes": "That the listed unit is the former D.P. Dough is my judgement from the address."
+  },
+  {
+   "id": "euclid_otani_noodle",
+   "name": "Otani Noodle",
+   "kind": "restaurant",
+   "address": "234 Euclid Avenue",
+   "street": "euclid",
+   "side": "south",
+   "faces": "Euclid Avenue",
+   "x": -1349.7,
+   "z": 334.2,
+   "pos_source": "OSM node n2854096811",
+   "pos_label": "approximate",
+   "pos_method": "seed point pushed out from the street centre line to the first OSM building wall",
+   "status": "unknown",
+   "status_label": "approximate",
+   "evidence": [
+    {
+     "url": null,
+     "says": "Undated directory and delivery listings show it trading; no 2025-2026 dated source",
+     "source_date": "undated listings",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": "Mon-Fri 11:00-21:00, Sat-Sun 12:00-21:00 (OSM and listings)",
+   "hours_label": "approximate",
+   "front": {
+    "desc": "No photo of the front was opened.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "window": {
+    "desc": "No interior photo was opened.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "osm": "n2854096811",
+   "osm_building": "w366345530",
+   "notes": "Probably open."
+  },
+  {
+   "id": "euclid_house_of_blues_cleveland_music_hall_entrance",
+   "name": "House of Blues Cleveland (music hall entrance)",
+   "kind": "venue",
+   "address": "308 Euclid Avenue",
+   "street": "euclid",
+   "side": "south",
+   "faces": "Euclid Avenue",
+   "x": -1297.3,
+   "z": 324.8,
+   "pos_source": "address along the block: just west of the Visitors Center (OSM n3703604508)",
+   "pos_label": "approximate",
+   "pos_method": "seed point pushed out from the street centre line to the first OSM building wall",
+   "status": "open",
+   "status_label": "verified",
+   "evidence": [
+    {
+     "url": "https://www.east4thstreet.com/directory",
+     "says": "Listed in the East 4th district directory (15 tenants)",
+     "source_date": "undated page, live on 2026-12-05",
+     "viewed": "2026-12-05"
+    },
+    {
+     "url": "https://www.east4thstreet.com/",
+     "says": "District home page lists December 2026 events here (holiday bar in the Foundation Room, Thu-Sat from 18:00)",
+     "source_date": "2026-12",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": null,
+   "hours_label": "no reference",
+   "front": {
+    "desc": "Tall vertical blade sign, blue with white letters \"HOUSE OF BLUES\" and a red heart at the top; beside it a black banner \"THE GRANT / CLEVELAND\" with gold letters. 2021 photo; may have changed.",
+    "photo": "private/downtown/photos/shops/c_euclid_2021-06-06_51240085428.jpg",
+    "label": "verified"
+   },
+   "window": {
+    "desc": "Box-office lobby: ticket windows, posters, dark walls. Suggested.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "osm_building": "w122815150",
+   "notes": "The sign is seen from far down the street; lettering is readable. The official hours page returned an error."
+  },
+  {
+   "id": "euclid_cleveland_visitors_center",
+   "name": "Cleveland Visitors Center",
+   "kind": "shop",
+   "address": "334 Euclid Avenue",
+   "street": "euclid",
+   "side": "south",
+   "faces": "Euclid Avenue",
+   "x": -1282.7,
+   "z": 322.2,
+   "pos_source": "OSM node n3703604508",
+   "pos_label": "approximate",
+   "pos_method": "seed point pushed out from the street centre line to the first OSM building wall",
+   "status": "open",
+   "status_label": "verified",
+   "evidence": [
+    {
+     "url": "https://www.thisiscleveland.com/locations/cleveland-visitors-center",
+     "says": "Official page: address and hours",
+     "source_date": "undated page, live on 2026-12-05",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": "Tue-Sat 10:00-17:00; closed Sun-Mon",
+   "hours_label": "verified",
+   "front": {
+    "desc": "No photo of the front was opened.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "window": {
+    "desc": "Information desk, brochure racks, souvenir shelves. Suggested.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "osm": "n3703604508",
+   "osm_building": "w122815150"
+  },
+  {
+   "id": "euclid_cle_clothing_co",
+   "name": "CLE Clothing Co.",
+   "kind": "shop",
+   "address": "342 Euclid Avenue, west corner of East 4th Street",
+   "street": "euclid",
+   "side": "south",
+   "faces": "Euclid Avenue at East 4th Street",
+   "x": -1270.2,
+   "z": 320.0,
+   "pos_source": "OSM node n2419397800",
+   "pos_label": "approximate",
+   "pos_method": "seed point pushed out from the street centre line to the first OSM building wall",
+   "status": "open",
+   "status_label": "verified",
+   "evidence": [
+    {
+     "url": "https://www.east4thstreet.com/directory",
+     "says": "Listed in the East 4th district directory (15 tenants)",
+     "source_date": "undated page, live on 2026-12-05",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": null,
+   "hours_label": "no reference",
+   "front": {
+    "desc": "Ground floor of the red-brick corner building; shop windows on Euclid and round the corner. 2019 and 2024 photos.",
+    "photo": "private/downtown/photos/shops/c_euclid_e4th_2024-04-18.jpg",
+    "label": "verified"
+   },
+   "window": {
+    "desc": "T-shirts on tables and wall racks, a counter. Suggested.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "osm": "n2419397800",
+   "osm_building": "w366383683",
+   "notes": "In the East 4th district directory. Own hours page returned 404."
+  },
+  {
+   "id": "euclid_the_corner_alley",
+   "name": "The Corner Alley",
+   "kind": "venue",
+   "address": "402 Euclid Avenue, east corner of East 4th Street",
+   "street": "euclid",
+   "side": "south",
+   "faces": "Euclid Avenue at East 4th Street",
+   "x": -1244.5,
+   "z": 315.5,
+   "pos_source": "address: the east corner building of East 4th at Euclid",
+   "pos_label": "approximate",
+   "pos_method": "seed point pushed out from the street centre line to the first OSM building wall",
+   "status": "open",
+   "status_label": "verified",
+   "evidence": [
+    {
+     "url": "https://www.east4thstreet.com/directory",
+     "says": "Listed in the East 4th district directory (15 tenants)",
+     "source_date": "undated page, live on 2026-12-05",
+     "viewed": "2026-12-05"
+    },
+    {
+     "url": "https://www.east4thstreet.com/",
+     "says": "District home page lists an event here on 13 Dec 2026 and names it in the 4 Dec 2026 crawl",
+     "source_date": "2026-12",
+     "viewed": "2026-12-05"
+    },
+    {
+     "url": "https://www.thecorneralley.com/",
+     "says": "Own site: hours, 16 lanes, large open-air bar, patios, games",
+     "source_date": "undated page, live on 2026-12-05",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": "Sun-Thu 11:30-24:00, Fri-Sat 11:30-01:00",
+   "hours_label": "verified",
+   "front": {
+    "desc": "Red projecting blade sign on the corner (2019 photo in the East 4th set); big windows that open to the street.",
+    "photo": "private/downtown/photos/east_4th/c10.jpg",
+    "label": "verified"
+   },
+   "window": {
+    "desc": "Long bar near the windows, bowling lanes behind, screens. From the site text; no photo opened.",
+    "photo": null,
+    "label": "approximate"
+   },
+   "osm_building": "w129436677",
+   "notes": "In the East 4th district directory."
+  },
+  {
+   "id": "euclid_5th_street_arcades_euclid_entrance",
+   "name": "5th Street Arcades (Euclid entrance)",
+   "kind": "venue",
+   "address": "530 Euclid Avenue",
+   "street": "euclid",
+   "side": "south",
+   "faces": "Euclid Avenue",
+   "x": -1170.7,
+   "z": 302.2,
+   "pos_source": "between the OSM points of Rocket Fizz and the coffee shop on the Euclid front",
+   "pos_label": "approximate",
+   "pos_method": "seed point pushed out from the street centre line to the first OSM building wall",
+   "status": "open",
+   "status_label": "verified",
+   "evidence": [
+    {
+     "url": "https://www.5thstreetarcades.com/directory/",
+     "says": "Own directory lists 25 tenants; mall hours published",
+     "source_date": "undated page, live on 2026-12-05",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": "Mon-Fri 06:30-19:30, Sat 07:00-19:30, Sun 07:00-17:30",
+   "hours_label": "verified",
+   "front": {
+    "desc": "No photo of the front was opened.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "window": {
+    "desc": "A long glass-roofed arcade seen end-on: two levels of small shopfronts, balcony rails, hanging lamps. Suggested from the building type.",
+    "photo": null,
+    "label": "approximate"
+   },
+   "osm": "w126820682",
+   "osm_building": "w126820682",
+   "notes": "Tenants inside (not separate records): Addys Diner, Barrio Gateway, Bobby C's Barber Shop, Brass Tack Shoe Repair, Coco's Selfie Space, Colonial Coin Stamp & Jewelry, Colossal Cupcakes, DeWitt's Diamond & Gold Exchange, Gems Boutique, GoatHill Nation, Indulgence Lash Salon, Intro Boutique, Johnnyville Woods, Kabob House, Kernels by Chrissie, Mike the Hatter, Revy Fair Trade, Sakura, SO TOI, Style House Beauty Bar."
+  },
+  {
+   "id": "euclid_best_steak_and_gyros",
+   "name": "Best Steak and Gyros",
+   "kind": "restaurant",
+   "address": "512 Euclid Avenue (5th Street Arcades, Suite 38)",
+   "street": "euclid",
+   "side": "south",
+   "faces": "Euclid Avenue",
+   "x": -1185.7,
+   "z": 304.8,
+   "pos_source": "OSM node n3705181045 (still named Yum Yum's in OSM)",
+   "pos_label": "approximate",
+   "pos_method": "seed point pushed out from the street centre line to the first OSM building wall",
+   "status": "open",
+   "status_label": "verified",
+   "evidence": [
+    {
+     "url": "https://www.5thstreetarcades.com/stores/1019746-best-steak-and-gyros/",
+     "says": "Arcade store page with hours",
+     "source_date": "undated page, live on 2026-12-05",
+     "viewed": "2026-12-05"
+    },
+    {
+     "url": "https://clevelandmagazine.com/articles/best-steak-and-gyro-opens-in-downtown-cleveland/",
+     "says": "Opened in the former Yum Yum's space at 512 Euclid",
+     "source_date": "2024-03-26",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": "Mon-Sat 08:00-22:00; closed Sun",
+   "hours_label": "verified",
+   "front": {
+    "desc": "No photo of the front was opened.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "window": {
+    "desc": "Carry-out counter with menu boards and a grill behind. From the article text (mainly carry-out); not seen.",
+    "photo": null,
+    "label": "approximate"
+   },
+   "osm": "n3705181045",
+   "osm_building": "w126820682"
+  },
+  {
+   "id": "euclid_rocket_fizz",
+   "name": "Rocket Fizz",
+   "kind": "shop",
+   "address": "530 Euclid Avenue (5th Street Arcades, Suite 22B)",
+   "street": "euclid",
+   "side": "south",
+   "faces": "Euclid Avenue",
+   "x": -1176.5,
+   "z": 303.2,
+   "pos_source": "OSM node n3705181046",
+   "pos_label": "approximate",
+   "pos_method": "seed point pushed out from the street centre line to the first OSM building wall",
+   "status": "open",
+   "status_label": "verified",
+   "evidence": [
+    {
+     "url": "https://www.5thstreetarcades.com/stores/1019741-rocket-fizz-soda-and-candy-shop/",
+     "says": "Arcade store page with hours",
+     "source_date": "undated page, live on 2026-12-05",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": "Mon-Thu 09:00-22:00, Sun 11:00-18:00 (Fri-Sat not captured)",
+   "hours_label": "approximate",
+   "front": {
+    "desc": "No photo of the front was opened.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "window": {
+    "desc": "Shelves of bottled soda and bins of sweets, bright tin signs. Suggested from the shop type.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "osm": "n3705181046",
+   "osm_building": "w126820682",
+   "notes": "Whether its door is on Euclid or inside the arcade is not confirmed."
+  },
+  {
+   "id": "euclid_lionheart_coffee",
+   "name": "Lionheart Coffee",
+   "kind": "cafe",
+   "address": "530 Euclid Avenue (5th Street Arcades, Suite 21)",
+   "street": "euclid",
+   "side": "south",
+   "faces": "Euclid Avenue",
+   "x": -1166.0,
+   "z": 301.4,
+   "pos_source": "OSM node n9683665917 (still named Stone Fruit Coffee in OSM)",
+   "pos_label": "approximate",
+   "pos_method": "seed point pushed out from the street centre line to the first OSM building wall",
+   "status": "open",
+   "status_label": "verified",
+   "evidence": [
+    {
+     "url": "https://www.5thstreetarcades.com/stores/1019743-lionheart-coffee/",
+     "says": "Arcade store page; keeps the mall hours",
+     "source_date": "undated page, live on 2026-12-05",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": "Mon-Fri 06:30-19:30, Sat 07:00-19:30, Sun 07:00-17:30 (mall hours)",
+   "hours_label": "approximate",
+   "front": {
+    "desc": "No photo of the front was opened.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "window": {
+    "desc": "Espresso counter, pastry case, a few small tables. Suggested.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "osm": "n9683665917",
+   "osm_building": "w126820682"
+  },
+  {
+   "id": "euclid_downtown_cleveland_inc_office",
+   "name": "Downtown Cleveland, Inc. office",
+   "kind": "office",
+   "address": "668 Euclid Avenue, Suite 101 (The Residences at 668)",
+   "street": "euclid",
+   "side": "south",
+   "faces": "Euclid Avenue",
+   "x": -1109.7,
+   "z": 290.6,
+   "pos_source": "address: west part of the 668 Euclid front (order of the three units is not known)",
+   "pos_label": "approximate",
+   "pos_method": "seed point pushed out from the street centre line to the first OSM building wall",
+   "status": "open",
+   "status_label": "verified",
+   "evidence": [
+    {
+     "url": "https://www.downtowncleveland.com/blog/we-have-moved-downtown-cleveland-incs-new-downtown-digs",
+     "says": "The district organisation moved to the street level of 668 Euclid",
+     "source_date": "undated blog post",
+     "viewed": "2026-12-05"
+    },
+    {
+     "url": "https://www.downtowncleveland.com/eat",
+     "says": "Site footer gives 668 Euclid, Suite 101; directory posts dated to Nov 2026",
+     "source_date": "2026-11",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": null,
+   "hours_label": "no reference",
+   "front": {
+    "desc": "A covered walkway (arcade) along the front with hanging signs: \"Downtown Cleveland\", \"six six eight\", and a radio company's name. Large clear windows. Undated photo, about 2023-24.",
+    "photo": "private/downtown/photos/shops/dci_668_euclid_front.webp",
+    "label": "verified"
+   },
+   "window": {
+    "desc": "Open office with a reception desk; glass skylight further in. From the blog text.",
+    "photo": null,
+    "label": "approximate"
+   },
+   "osm_building": "w178491453",
+   "notes": "A radio company also has a street-level studio at 668 Euclid (status not confirmed for 2026)."
+  },
+  {
+   "id": "euclid_vacant_bar_and_restaurant_unit_former_house_of_creole",
+   "name": "Vacant bar and restaurant unit (former House of Creole)",
+   "kind": "vacant_unit",
+   "address": "668 Euclid Avenue",
+   "street": "euclid",
+   "side": "south",
+   "faces": "Euclid Avenue",
+   "x": -1087.9,
+   "z": 286.7,
+   "pos_source": "address: east part of the 668 Euclid front (order of the units is not known)",
+   "pos_label": "approximate",
+   "pos_method": "seed point pushed out from the street centre line to the first OSM building wall",
+   "status": "vacant",
+   "status_label": "verified",
+   "evidence": [
+    {
+     "url": "https://www.commercialcafe.com/commercial-property/us/oh/cleveland/668-euclid-avenue/",
+     "says": "3,995 sq ft former bar and restaurant at ground level with a large patio, available immediately",
+     "source_date": "2026-11-27",
+     "viewed": "2026-12-05"
+    },
+    {
+     "url": "https://www.clevescene.com/tag/house-of-creole",
+     "says": "House of Creole to leave Euclid on 28 Feb 2026 for the former Buffalo Wild Wings on Prospect",
+     "source_date": "2026-02-10",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": null,
+   "hours_label": "no reference",
+   "front": {
+    "desc": "Dark, empty unit with a fenced patio in front; old signs may remain. Suggested.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "window": {
+    "desc": "Empty bar room: a long bar with no stools, stacked chairs. Suggested.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "osm_building": "w178491453",
+   "notes": "That the listed unit is the one House of Creole left is very likely but not stated by the listing."
+  },
+  {
+   "id": "euclid_cvs_pharmacy",
+   "name": "CVS Pharmacy",
+   "kind": "pharmacy",
+   "address": "840 Euclid Avenue",
+   "street": "euclid",
+   "side": "south",
+   "faces": "Euclid Avenue",
+   "x": -986.6,
+   "z": 269.0,
+   "pos_source": "OSM node n2680733295",
+   "pos_label": "approximate",
+   "pos_method": "seed point pushed out from the street centre line to the first OSM building wall",
+   "status": "open",
+   "status_label": "approximate",
+   "evidence": [
+    {
+     "url": "https://www.cvs.com/store-locator/cleveland-oh-pharmacies/840-euclid-ave-cleveland-oh-44114/storeid=4305",
+     "says": "Chain store page for store 4305 (read through a search summary)",
+     "source_date": "undated page",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": "Daily 07:00-22:00 (OSM and search summary)",
+   "hours_label": "approximate",
+   "front": {
+    "desc": "No photo of the front was opened.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "window": {
+    "desc": "Aisles of shelves, tills near the door. Chain standard; not seen.",
+    "photo": null,
+    "label": "approximate"
+   },
+   "osm": "n2680733295",
+   "osm_building": "w190600112"
+  },
+  {
+   "id": "euclid_citizens_bank_branch",
+   "name": "Citizens (bank branch)",
+   "kind": "bank",
+   "address": "2000 East 9th Street (Schofield Building), Euclid side",
+   "street": "euclid",
+   "side": "south",
+   "faces": "Euclid Avenue",
+   "x": -971.7,
+   "z": 266.2,
+   "pos_source": "OSM node n8510673378",
+   "pos_label": "approximate",
+   "pos_method": "seed point pushed out from the street centre line to the first OSM building wall",
+   "status": "open",
+   "status_label": "approximate",
+   "evidence": [
+    {
+     "url": "https://locations.citizensbank.com/oh/cleveland/2000-east-9th-street.html",
+     "says": "Bank locator page for the \"East 9th Street\" branch",
+     "source_date": "undated page",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": "Mon-Fri 09:00-16:00",
+   "hours_label": "approximate",
+   "front": {
+    "desc": "No photo of the front was opened.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "window": {
+    "desc": "Bank hall: teller counter, desks, a cash machine by the door. Suggested.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "osm": "n8510673378",
+   "osm_building": "w150720146",
+   "notes": "Which wall of the building its door is on is not confirmed."
+  },
+  {
+   "id": "euclid_betts",
+   "name": "Betts",
+   "kind": "restaurant",
+   "address": "2000 East 9th Street (Kimpton Schofield Hotel), south-west corner of Euclid and East 9th",
+   "street": "euclid",
+   "side": "south",
+   "faces": "Euclid Avenue at East 9th Street",
+   "x": -966.8,
+   "z": 270.1,
+   "pos_source": "OSM node n4350073827",
+   "pos_label": "approximate",
+   "pos_method": "seed point pushed out from the street centre line to the first OSM building wall",
+   "status": "open",
+   "status_label": "approximate",
+   "evidence": [
+    {
+     "url": "https://www.theschofieldhotel.com/cleveland-restaurants/",
+     "says": "Hotel page lists the restaurant with hours",
+     "source_date": "undated page",
+     "viewed": "2026-12-05"
+    },
+    {
+     "url": null,
+     "says": "Booking-site review dated September 2026",
+     "source_date": "2026-09",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": "Mon-Thu 07:00-22:00, Fri 07:00-23:00, Sat 08:00-23:00, Sun 08:00-21:00",
+   "hours_label": "approximate",
+   "front": {
+    "desc": "White script lettering \"Betts\" on the window glass; stone and brick hotel base. 2020 photo.",
+    "photo": "private/downtown/photos/shops/betts_exterior_2020-08.jpg",
+    "label": "verified"
+   },
+   "window": {
+    "desc": "Bar with a bust above it, a wall of penny tiles, lamps shaped like bowler hats, metallic floral wallpaper. From a 2020 article; not checked since.",
+    "photo": null,
+    "label": "approximate"
+   },
+   "osm": "n4350073827",
+   "osm_building": "w150720146",
+   "notes": "Interior description: https://clevelandmagazine.com/articles/betts-restaurant-brings-a-little-flair-downtown/ (Aug 2020)."
+  },
+  {
+   "id": "euclid_kimpton_schofield_hotel",
+   "name": "Kimpton Schofield Hotel",
+   "kind": "hotel",
+   "address": "2000 East 9th Street",
+   "street": "euclid",
+   "side": "south",
+   "faces": "East 9th Street",
+   "x": -957.2,
+   "z": 284.5,
+   "pos_source": "OSM node n4053863521",
+   "pos_label": "approximate",
+   "pos_method": "seed point pushed out from the street centre line to the first OSM building wall",
+   "status": "open",
+   "status_label": "approximate",
+   "evidence": [
+    {
+     "url": null,
+     "says": "Hotel listings with offers bookable to March 2027",
+     "source_date": "2026",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": "24 hours",
+   "hours_label": "approximate",
+   "front": {
+    "desc": "No photo of the front was opened.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "window": {
+    "desc": "Small hotel lobby: reception desk, armchairs, a lift lobby. Suggested.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "osm": "n4053863521",
+   "osm_building": "w150720146"
+  },
+  {
+   "id": "euclid_rotunda_of_the_old_bank_former_heinen_s_grocery",
+   "name": "Rotunda of the old bank (former Heinen's grocery)",
+   "kind": "vacant_unit",
+   "address": "900 Euclid Avenue, south-east corner of East 9th Street",
+   "street": "euclid",
+   "side": "south",
+   "faces": "Euclid Avenue at East 9th Street",
+   "x": -914.4,
+   "z": 255.2,
+   "pos_source": "OSM building w218110515 (Cleveland Trust Rotunda)",
+   "pos_label": "approximate",
+   "pos_method": "seed point pushed out from the street centre line to the first OSM building wall",
+   "status": "vacant",
+   "status_label": "verified",
+   "evidence": [
+    {
+     "url": "https://www.cleveland19.com/2026/07/31/heinens-closing-downtown-cleveland-location-friday/",
+     "says": "The grocery closed for good on Friday 31 July 2026",
+     "source_date": "2026-07-31",
+     "viewed": "2026-12-05"
+    },
+    {
+     "url": "https://clevelandmagazine.com/articles/downtown-heinens-grocery-store-is-closing-july-31/",
+     "says": "Closure announced",
+     "source_date": "2026-06-26",
+     "viewed": "2026-12-05"
+    },
+    {
+     "url": "https://www.crainscleveland.com/retail/ccl-former-heinens-location-for-lease-20261028/",
+     "says": "Former grocery space offered for lease; no tenant named (read through a search summary; page blocked)",
+     "source_date": "2026-10-28",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": null,
+   "hours_label": "no reference",
+   "front": {
+    "desc": "Granite bank temple with tall arched windows and columns. In the 2023 photo the grocery's name is lettered in the central window with banners in the arches: remove them or show them faded; add a \"for lease\" notice.",
+    "photo": "private/downtown/photos/shops/c_cleveland_trust_2023-04-30.jpg",
+    "label": "verified"
+   },
+   "window": {
+    "desc": "Dark, empty round hall under a glass dome; bare floor where the shelves stood. The emptiness is my judgement; the hall is known from earlier photos.",
+    "photo": null,
+    "label": "approximate"
+   },
+   "osm": "w218110515",
+   "osm_building": "w218110515",
+   "notes": "The most visible vacancy on the street."
+  },
+  {
+   "id": "euclid_metropolitan_at_the_9_hotel_the_centro_ledger_bar_vau",
+   "name": "Metropolitan at The 9 (hotel; The Centro, Ledger Bar, Vault)",
+   "kind": "hotel",
+   "address": "2017 East 9th Street",
+   "street": "euclid",
+   "side": "south",
+   "faces": "East 9th Street",
+   "x": -904.1,
+   "z": 306.0,
+   "pos_source": "OSM node n3117729136",
+   "pos_label": "approximate",
+   "pos_method": "seed point pushed out from the street centre line to the first OSM building wall",
+   "status": "open",
+   "status_label": "approximate",
+   "evidence": [
+    {
+     "url": "https://www.metropolitancleveland.com/eat-drink/ledger-bar",
+     "says": "Hotel pages for the bars (read through search summaries)",
+     "source_date": "undated pages",
+     "viewed": "2026-12-05"
+    },
+    {
+     "url": null,
+     "says": "Hotel dining page: steakhouse The Centro, Ledger Bar, Vault; rooftop lounge is seasonal",
+     "source_date": "2026",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": "Hotel 24 hours. The Centro Mon-Thu 06:30-22:00, Fri 06:30-23:00, Sat 07:00-23:00, Sun 07:00-22:00. Ledger Bar Sun-Thu 17:00-24:00, Fri-Sat 17:00-02:00. Vault Fri-Sat 17:00-02:00.",
+   "hours_label": "approximate",
+   "front": {
+    "desc": "No photo of the front was opened.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "window": {
+    "desc": "Hotel lobby with a reception desk; steakhouse tables behind. Suggested.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "osm": "n3117729136",
+   "osm_building": "w218110514",
+   "notes": "The rooftop lounge is closed in December (season April-September). Which venue has its own street door is not confirmed."
+  },
+  {
+   "id": "euclid_men_s_designer_outlet",
+   "name": "Men's Designer Outlet",
+   "kind": "shop",
+   "address": "1104 Euclid Avenue",
+   "street": "euclid",
+   "side": "south",
+   "faces": "Euclid Avenue",
+   "x": -839.3,
+   "z": 242.2,
+   "pos_source": "OSM node n10162661833",
+   "pos_label": "approximate",
+   "pos_method": "seed point pushed out from the street centre line to the first OSM building wall",
+   "status": "open",
+   "status_label": "approximate",
+   "evidence": [
+    {
+     "url": null,
+     "says": "Listing \"updated November 2026\"; also on the district's Euclid Avenue retail page",
+     "source_date": "2026-11",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": "Mon-Fri 13:00-18:00 (listing)",
+   "hours_label": "approximate",
+   "front": {
+    "desc": "No photo of the front was opened.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "window": {
+    "desc": "Suits on rails and dressed mannequins in the window. Suggested.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "osm": "n10162661833",
+   "osm_building": "w366882350"
+  },
+  {
+   "id": "euclid_ebreeq_coffee_house",
+   "name": "Ebreeq Coffee House",
+   "kind": "cafe",
+   "address": "200 Public Square, Euclid Avenue side",
+   "street": "euclid",
+   "side": "north",
+   "faces": "Euclid Avenue",
+   "x": -1391.8,
+   "z": 311.0,
+   "pos_source": "OSM node n2772560165",
+   "pos_label": "approximate",
+   "pos_method": "seed point pushed out from the street centre line to the first OSM building wall",
+   "status": "open",
+   "status_label": "approximate",
+   "evidence": [
+    {
+     "url": "https://neo-trans.blog/?p=54008",
+     "says": "Yemeni coffee house opened in May 2025 on the Euclid side of 200 Public Square",
+     "source_date": "2025-07-31",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": null,
+   "hours_label": "no reference",
+   "front": {
+    "desc": "Cream banner with dark-brown letters \"EBREEQ COFFEE HOUSE\" and a coffee-pot mark; dark plum aluminium window frames on a granite base; a neon OPEN sign.",
+    "photo": "private/downtown/photos/shops/ebreeq_2025.jpg",
+    "label": "verified"
+   },
+   "window": {
+    "desc": "Warm room with lantern lights and patterned screens, a counter at the back.",
+    "photo": "private/downtown/photos/shops/ebreeq_2025.jpg",
+    "label": "verified"
+   },
+   "osm": "n2772560165",
+   "osm_building": "w333522139",
+   "notes": "No 2026 source; hours not found."
+  },
+  {
+   "id": "euclid_huntington_bank_branch",
+   "name": "Huntington Bank (branch)",
+   "kind": "bank",
+   "address": "200 Public Square, Euclid Avenue side",
+   "street": "euclid",
+   "side": "north",
+   "faces": "Euclid Avenue",
+   "x": -1370.6,
+   "z": 307.1,
+   "pos_source": "OSM node n3489672682",
+   "pos_label": "approximate",
+   "pos_method": "seed point pushed out from the street centre line to the first OSM building wall",
+   "status": "open",
+   "status_label": "approximate",
+   "evidence": [
+    {
+     "url": null,
+     "says": "Third-party branch listings give 200 Public Square, weekdays from 09:00; the bank's own page was not opened",
+     "source_date": "undated listings",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": "Mon-Fri from 09:00 (listing)",
+   "hours_label": "approximate",
+   "front": {
+    "desc": "No photo of the front was opened.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "window": {
+    "desc": "Bank hall: teller counter, desks, green accents. Suggested.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "osm": "n3489672682",
+   "osm_building": "w333522139"
+  },
+  {
+   "id": "euclid_flight_social",
+   "name": "Flight Social",
+   "kind": "restaurant",
+   "address": "347 Euclid Avenue (south end of The Arcade)",
+   "street": "euclid",
+   "side": "north",
+   "faces": "Euclid Avenue",
+   "x": -1285.4,
+   "z": 291.5,
+   "pos_source": "address: west part of the Arcade's Euclid front",
+   "pos_label": "approximate",
+   "pos_method": "seed point pushed out from the street centre line to the first OSM building wall",
+   "status": "open",
+   "status_label": "verified",
+   "evidence": [
+    {
+     "url": "https://www.flightsocialcle.com/",
+     "says": "Own site lists events for 9, 10 and 11 December 2026 and hours",
+     "source_date": "2026-12",
+     "viewed": "2026-12-05"
+    },
+    {
+     "url": "https://www.clevescene.com/food-drink/first-look-flight-social-opening-today-downtown/",
+     "says": "Opened in the former Chocolate Bar space; seats 100",
+     "source_date": "2024-10-09",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": "Tue-Thu 11:00-22:00, Fri-Sat 11:00-24:00, Sun 10:00-17:00, Mon closed (the page also says Sun 12:00-19:00)",
+   "hours_label": "verified",
+   "front": {
+    "desc": "Red-brown polished stone and brick base of the Arcade, black awnings, a patio with black railings. Photo is from April 2024, before it opened: its own sign was not seen.",
+    "photo": "private/downtown/photos/shops/c_euclid_e4th_2024-04-18.jpg",
+    "label": "approximate"
+   },
+   "window": {
+    "desc": "Navy-blue walls and round columns, wood floor, honey-coloured wooden chairs with black seats, a raised platform with navy banquettes, gold textured wall panels, a long bar with a wood-slat front and wooden stools, gold woven globe lamps, a painting of a yellow aeroplane over clouds behind the bar, black exposed ducts.",
+    "photo": "private/downtown/photos/shops/flight_social_2024-10_1.jpg",
+    "label": "verified"
+   },
+   "osm_building": "w135935699",
+   "notes": "Six interior photos saved (flight_social_2024-10_1.jpg to _6.jpg). A glass door leads into the Arcade. Good candidate for a walk-in interior."
+  },
+  {
+   "id": "euclid_the_arcade_euclid_entrance_hotel_and_shops_inside",
+   "name": "The Arcade (Euclid entrance; hotel and shops inside)",
+   "kind": "venue",
+   "address": "401 Euclid Avenue",
+   "street": "euclid",
+   "side": "north",
+   "faces": "Euclid Avenue",
+   "x": -1270.7,
+   "z": 289.5,
+   "pos_source": "address: centre of the Arcade's Euclid front (OSM building w126820675)",
+   "pos_label": "approximate",
+   "pos_method": "seed point pushed out from the street centre line to the first OSM building wall",
+   "status": "open",
+   "status_label": "verified",
+   "evidence": [
+    {
+     "url": "https://www.theclevelandarcade.com/retail.htm",
+     "says": "Own retail list: a spa, an insurance agent, the county soldiers and sailors office, a post office, The Library Shop, a chiropractor, a lash and brow school; the hotel restaurant is \"1890 Restaurant & Lounge\"",
+     "source_date": "undated page, live on 2026-12-05",
+     "viewed": "2026-12-05"
+    },
+    {
+     "url": "https://www.downtowncleveland.com/blog/a-dozen-new-cant-miss-businesses-in-downtown-cleveland",
+     "says": "An ice cream shop (Pammy's) opened at 401 Euclid",
+     "source_date": "2025-03-07",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": null,
+   "hours_label": "no reference",
+   "front": {
+    "desc": "No photo of the front was opened.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "window": {
+    "desc": "Entrance passage leading to the five-level glass-roofed arcade. See research/downtown-2026-12-04-arcade.md.",
+    "photo": null,
+    "label": "approximate"
+   },
+   "osm": "w126820675",
+   "osm_building": "w126820675",
+   "notes": "The OSM points \"Mamilla\" and \"Pizza 216\" here were not confirmed: do not show their names."
+  },
+  {
+   "id": "euclid_dollar_bank_financial_solutions_center",
+   "name": "Dollar Bank Financial Solutions Center",
+   "kind": "bank",
+   "address": "515 Euclid Avenue (The Beacon), westernmost unit, next to The Arcade",
+   "street": "euclid",
+   "side": "north",
+   "faces": "Euclid Avenue",
+   "x": -1223.6,
+   "z": 280.4,
+   "pos_source": "address: west end of the 515 Euclid front, west of the OSM point of Balance Grille",
+   "pos_label": "approximate",
+   "pos_method": "seed point pushed out from the street centre line to the first OSM building wall",
+   "status": "open",
+   "status_label": "approximate",
+   "evidence": [
+    {
+     "url": "https://neo-trans.blog/?p=56477",
+     "says": "New branch to open to customers on 5 Jan 2026 in the westernmost ground-floor unit of The Beacon; teller counters, offices, coffee bar, lounge, outdoor cash machine",
+     "source_date": "2025-10-03",
+     "viewed": "2026-12-05"
+    },
+    {
+     "url": "https://neo-trans.blog/?p=54008",
+     "says": "Plans filed for the branch",
+     "source_date": "2025-07-31",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": null,
+   "hours_label": "no reference",
+   "front": {
+    "desc": "No photo of the front was opened.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "window": {
+    "desc": "Teller counters, a customer lounge with a coffee bar, glass-walled offices. From the article text.",
+    "photo": null,
+    "label": "approximate"
+   },
+   "osm_building": "w113495328",
+   "notes": "The opening was announced; no source seen that confirms it after the fact."
+  },
+  {
+   "id": "euclid_balance_pan_asian_grille",
+   "name": "Balance Pan-Asian Grille",
+   "kind": "restaurant",
+   "address": "515 Euclid Avenue (The Beacon)",
+   "street": "euclid",
+   "side": "north",
+   "faces": "Euclid Avenue",
+   "x": -1205.9,
+   "z": 277.1,
+   "pos_source": "OSM node n6708874984",
+   "pos_label": "approximate",
+   "pos_method": "seed point pushed out from the street centre line to the first OSM building wall",
+   "status": "open",
+   "status_label": "approximate",
+   "evidence": [
+    {
+     "url": "https://neo-trans.blog/?p=56477",
+     "says": "Named as the existing neighbour of the new bank unit",
+     "source_date": "2025-10-03",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": "Mon-Fri 11:00-20:00 (OSM)",
+   "hours_label": "approximate",
+   "front": {
+    "desc": "No photo of the front was opened.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "window": {
+    "desc": "Order counter with menu screens, bench seating. Suggested.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "osm": "n6708874984",
+   "osm_building": "w113495328"
+  },
+  {
+   "id": "euclid_potbelly",
+   "name": "Potbelly",
+   "kind": "restaurant",
+   "address": "515 Euclid Avenue (The Beacon), near East 6th Street",
+   "street": "euclid",
+   "side": "north",
+   "faces": "Euclid Avenue",
+   "x": -1190.4,
+   "z": 274.1,
+   "pos_source": "OSM node n2419397801",
+   "pos_label": "approximate",
+   "pos_method": "seed point pushed out from the street centre line to the first OSM building wall",
+   "status": "open",
+   "status_label": "approximate",
+   "evidence": [
+    {
+     "url": "https://neo-trans.blog/?p=56477",
+     "says": "Named as a ground-floor tenant of The Beacon",
+     "source_date": "2025-10-03",
+     "viewed": "2026-12-05"
+    },
+    {
+     "url": null,
+     "says": "Delivery listing \"6th and Euclid\" live in 2026",
+     "source_date": "2026",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": null,
+   "hours_label": "no reference",
+   "front": {
+    "desc": "No photo of the front was opened.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "window": {
+    "desc": "Sandwich line with menu boards, wooden tables. Chain standard; not seen.",
+    "photo": null,
+    "label": "approximate"
+   },
+   "osm": "n2419397801",
+   "osm_building": "w113495328"
+  },
+  {
+   "id": "euclid_shake_shack",
+   "name": "Shake Shack",
+   "kind": "restaurant",
+   "address": "1965 East 6th Street (The Garfield, corner of Euclid)",
+   "street": "euclid",
+   "side": "north",
+   "faces": "Euclid Avenue at East 6th Street",
+   "x": -1163.7,
+   "z": 270.3,
+   "pos_source": "OSM node n6586707402",
+   "pos_label": "approximate",
+   "pos_method": "seed point pushed out from the street centre line to the first OSM building wall",
+   "status": "open",
+   "status_label": "approximate",
+   "evidence": [
+    {
+     "url": "https://shakeshack.com/location/downtown-cleveland",
+     "says": "Chain location page (read through a search summary; page blocked)",
+     "source_date": "undated page",
+     "viewed": "2026-12-05"
+    },
+    {
+     "url": null,
+     "says": "Listing \"updated September 2026\"",
+     "source_date": "2026-09",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": "Daily 10:00-23:00 (OSM says 10:30-22:30)",
+   "hours_label": "approximate",
+   "front": {
+    "desc": "No photo of the front was opened.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "window": {
+    "desc": "Order counter with screens, pale wood tables, green accents. Chain standard; not seen.",
+    "photo": null,
+    "label": "approximate"
+   },
+   "osm": "n6586707402",
+   "osm_building": "w366731731"
+  },
+  {
+   "id": "euclid_marble_room_steaks_raw_bar",
+   "name": "Marble Room Steaks & Raw Bar",
+   "kind": "restaurant",
+   "address": "623 Euclid Avenue",
+   "street": "euclid",
+   "side": "north",
+   "faces": "Euclid Avenue",
+   "x": -1143.6,
+   "z": 267.1,
+   "pos_source": "OSM node n5094919485",
+   "pos_label": "approximate",
+   "pos_method": "seed point pushed out from the street centre line to the first OSM building wall",
+   "status": "open",
+   "status_label": "verified",
+   "evidence": [
+    {
+     "url": "https://www.marbleroomcle.com/",
+     "says": "Own site: footer 2026, New Year's Eve 2026 page, hours",
+     "source_date": "2026",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": "Mon-Thu 16:30-22:30, Fri-Sat 16:00-23:30, Sun closed",
+   "hours_label": "verified",
+   "front": {
+    "desc": "Stone bank front; a vertical black blade sign with gold letters.",
+    "photo": "private/downtown/photos/shops/dci_668_euclid_front.webp",
+    "label": "approximate"
+   },
+   "window": {
+    "desc": "A huge columned bank hall: marble columns, coffered ceiling, chandeliers and globe lamps, a long bar, white tablecloths.",
+    "photo": "private/downtown/photos/shops/marble_room_hero_2026-02.jpg",
+    "label": "verified"
+   },
+   "osm": "n5094919485",
+   "osm_building": "w207984537",
+   "notes": "Its own Euclid door is just west of the hotel door. Good candidate for a walk-in interior (one wide photo only)."
+  },
+  {
+   "id": "euclid_former_holiday_inn_express_being_rebuilt_as_an_ac_hot",
+   "name": "Former Holiday Inn Express (being rebuilt as an AC Hotel)",
+   "kind": "hotel",
+   "address": "629 Euclid Avenue (old National City Bank building)",
+   "street": "euclid",
+   "side": "north",
+   "faces": "Euclid Avenue",
+   "x": -1126.6,
+   "z": 264.2,
+   "pos_source": "OSM node n3707174633",
+   "pos_label": "approximate",
+   "pos_method": "seed point pushed out from the street centre line to the first OSM building wall",
+   "status": "closed",
+   "status_label": "verified",
+   "evidence": [
+    {
+     "url": "https://clevelandmagazine.com/articles/holiday-inn-express-to-become-downtown-cleveland-s-first-ac-hotel/",
+     "says": "The hotel will close in January 2026 for conversion",
+     "source_date": "2025-11-17",
+     "viewed": "2026-12-05"
+    },
+    {
+     "url": "https://neo-trans.blog/2026/04/10/ac-marriott-downtown-hotel-new-csa-group-hq-get-funding-okd/",
+     "says": "Closed; interior demolition under way; work expected to take 18 months",
+     "source_date": "2026-04-10",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": null,
+   "hours_label": "no reference",
+   "front": {
+    "desc": "Bank front with tall Corinthian columns. Euclid entrance shut during the works: boarded or papered doors, no hotel sign.",
+    "photo": null,
+    "label": "approximate"
+   },
+   "window": {
+    "desc": "Papered glass; nothing visible.",
+    "photo": null,
+    "label": "approximate"
+   },
+   "osm": "n3707174633",
+   "osm_building": "w207984537",
+   "notes": "No opening date published. The OSM point \"City News & Gift\" in the same building was not confirmed: do not show it."
+  },
+  {
+   "id": "euclid_robeks_closed_juice_bar",
+   "name": "Robeks (closed juice bar)",
+   "kind": "cafe",
+   "address": "629 Euclid Avenue",
+   "street": "euclid",
+   "side": "north",
+   "faces": "Euclid Avenue",
+   "x": -1118.0,
+   "z": 262.7,
+   "pos_source": "OSM node n6044676063",
+   "pos_label": "approximate",
+   "pos_method": "seed point pushed out from the street centre line to the first OSM building wall",
+   "status": "closed",
+   "status_label": "approximate",
+   "evidence": [
+    {
+     "url": null,
+     "says": "Listings marked closed, \"updated January 2026\"; no closure date found",
+     "source_date": "2026-01",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": null,
+   "hours_label": "no reference",
+   "front": {
+    "desc": "Dark unit in the base of the closed hotel building.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "window": {
+    "desc": "Papered or dark glass.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "osm": "n6044676063",
+   "osm_building": "w207984537"
+  },
+  {
+   "id": "euclid_925_euclid_the_centennial_empty_bank_and_office_build",
+   "name": "925 Euclid, \"The Centennial\" (empty bank and office building)",
+   "kind": "vacant_unit",
+   "address": "925 Euclid Avenue, north-east corner of East 9th Street",
+   "street": "euclid",
+   "side": "north",
+   "faces": "Euclid Avenue",
+   "x": -901.7,
+   "z": 222.7,
+   "pos_source": "address: north-east corner of Euclid and East 9th",
+   "pos_label": "approximate",
+   "pos_method": "seed point pushed out from the street centre line to the first OSM building wall",
+   "status": "vacant",
+   "status_label": "verified",
+   "evidence": [
+    {
+     "url": "https://www.clevescene.com/news/millennia-loses-bid-to-keep-centennial-building-from-auction-sale/",
+     "says": "Building is vacant, without dependable heat, one working lift",
+     "source_date": "2026-09-02",
+     "viewed": "2026-12-05"
+    },
+    {
+     "url": null,
+     "says": "NEOtrans 7 Nov 2026: foreclosure auction on hold until at least 17 Dec 2026",
+     "source_date": "2026-11-07",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": null,
+   "hours_label": "no reference",
+   "front": {
+    "desc": "Long stone bank front with large arched windows; doors locked, no tenant signs. See research/downtown-2026-12-04-huntington_building.md.",
+    "photo": null,
+    "label": "approximate"
+   },
+   "window": {
+    "desc": "Dark; the great banking hall is unlit.",
+    "photo": null,
+    "label": "approximate"
+   },
+   "osm_building": "w333475713",
+   "notes": "The last bank branch left on 1 Dec 2023."
+  },
+  {
+   "id": "euclid_five_iron_golf",
+   "name": "Five Iron Golf",
+   "kind": "venue",
+   "address": "1101 Euclid Avenue (Euclid Grand)",
+   "street": "euclid",
+   "side": "north",
+   "faces": "Euclid Avenue",
+   "x": -845.0,
+   "z": 212.2,
+   "pos_source": "address: Euclid front of the Euclid Grand (OSM building w333533682)",
+   "pos_label": "approximate",
+   "pos_method": "seed point pushed out from the street centre line to the first OSM building wall",
+   "status": "open",
+   "status_label": "approximate",
+   "evidence": [
+    {
+     "url": "https://www.clevescene.com/news/five-iron-golf-new-sports-simulation-bar-opens-downtown-next-week-42376957/",
+     "says": "Opened 26 July 2023; fills four of the five storefronts; 15 simulator bays, bar and kitchen",
+     "source_date": "2023-07",
+     "viewed": "2026-12-05"
+    },
+    {
+     "url": null,
+     "says": "A student event was held there on 27 Feb 2026",
+     "source_date": "2026-02-27",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": "Mon-Thu 06:00-23:00, Fri 06:00-01:00, Sat 08:00-01:00, Sun 08:00-23:00",
+   "hours_label": "approximate",
+   "front": {
+    "desc": "Cream stone base under ornate terracotta; a flat black canopy with white channel letters \"FIVE IRON GOLF\"; dark storefront glass. 2023 photo.",
+    "photo": "private/downtown/photos/shops/five_iron_2023-07_scene.jpg",
+    "label": "verified"
+   },
+   "window": {
+    "desc": "Golf simulator bays with big screens and green mats, a bar with stools, lounge seats. From the article text.",
+    "photo": null,
+    "label": "approximate"
+   },
+   "osm_building": "w333533682"
+  },
+  {
+   "id": "euclid_the_brass_moon",
+   "name": "The Brass Moon",
+   "kind": "cafe",
+   "address": "1127 Euclid Avenue (The Statler), at East 12th Street",
+   "street": "euclid",
+   "side": "north",
+   "faces": "Euclid Avenue",
+   "x": -802.5,
+   "z": 205.7,
+   "pos_source": "OSM node n13312513867",
+   "pos_label": "approximate",
+   "pos_method": "seed point pushed out from the street centre line to the first OSM building wall",
+   "status": "open",
+   "status_label": "verified",
+   "evidence": [
+    {
+     "url": "https://www.clevescene.com/news/copper-moon-settles-trademark-suit-is-now-the-brass-moon/",
+     "says": "The espresso bar formerly called Copper Moon is now The Brass Moon",
+     "source_date": "2025-12-01",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": "Mon-Fri 07:30-16:00, Sat-Sun 09:00-15:00 (OSM)",
+   "hours_label": "approximate",
+   "front": {
+    "desc": "Navy-blue painted wooden window with many small panes; white lettering \"THE BRASS MOON\" and a cup on the glass.",
+    "photo": "private/downtown/photos/shops/brass_moon_front_2025-11.jpg",
+    "label": "verified"
+   },
+   "window": {
+    "desc": "A closet-sized espresso bar lit by bare filament bulbs; a short counter and machine.",
+    "photo": "private/downtown/photos/shops/brass_moon_front_2025-11.jpg",
+    "label": "verified"
+   },
+   "osm": "n13312513867",
+   "osm_building": "w218123277",
+   "notes": "OSM also still has the old name \"The Copper Moon\" (n10162652581): drop it."
+  },
+  {
+   "id": "east_4th_house_of_blues_restaurant_bar",
+   "name": "House of Blues Restaurant & Bar",
+   "kind": "restaurant",
+   "address": "308 Euclid Avenue, East 4th Street front",
+   "street": "east_4th",
+   "side": "west",
+   "faces": "East 4th Street",
+   "x": -1255.9,
+   "z": 368.3,
+   "pos_source": "OSM node (House of Blues restaurant) set on the building line",
+   "pos_label": "approximate",
+   "pos_method": "distance along the East 4th centre line, placed on the 6.4 m building line",
+   "status": "open",
+   "status_label": "verified",
+   "evidence": [
+    {
+     "url": "https://www.east4thstreet.com/directory",
+     "says": "Listed in the East 4th district directory (15 tenants)",
+     "source_date": "undated page, live on 2026-12-05",
+     "viewed": "2026-12-05"
+    },
+    {
+     "url": "https://www.east4thstreet.com/",
+     "says": "December 2026 events listed",
+     "source_date": "2026-12",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": null,
+   "hours_label": "no reference",
+   "front": {
+    "desc": "Blue vertical blade sign with white letters on the west side (2019 photos).",
+    "photo": "private/downtown/photos/east_4th/c01.jpg",
+    "label": "verified"
+   },
+   "window": {
+    "desc": "Dark restaurant with folk-art covered walls, a bar and a small stage. Suggested from the chain's style.",
+    "photo": null,
+    "label": "no reference"
+   }
+  },
+  {
+   "id": "east_4th_jolene_s_honky_tonk",
+   "name": "Jolene's Honky Tonk",
+   "kind": "bar",
+   "address": "2038 East 4th Street",
+   "street": "east_4th",
+   "side": "west",
+   "faces": "East 4th Street",
+   "x": -1254.2,
+   "z": 376.8,
+   "pos_source": "OSM node n1102271321 set on the building line",
+   "pos_label": "approximate",
+   "pos_method": "distance along the East 4th centre line, placed on the 6.4 m building line",
+   "status": "open",
+   "status_label": "verified",
+   "evidence": [
+    {
+     "url": "https://www.east4thstreet.com/directory",
+     "says": "Listed in the East 4th district directory (15 tenants)",
+     "source_date": "undated page, live on 2026-12-05",
+     "viewed": "2026-12-05"
+    },
+    {
+     "url": "https://www.jolenescleveland.com/",
+     "says": "Own site: hours; rooms named Last Rodeo Room, Main Bar, Gateway Rooftop; a rooftop Christmas bar this season",
+     "source_date": "2026-12",
+     "viewed": "2026-12-05"
+    },
+    {
+     "url": "https://www.clevescene.com/food-drink/first-look-jolenes-honky-tonk-opening-on-east-4th/",
+     "says": "First look before opening, with photos",
+     "source_date": "2025-05-23",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": "Mon-Thu 16:00-24:00, Fri 16:00-02:00, Sat 12:00-02:00, Sun 12:00-24:00",
+   "hours_label": "verified",
+   "front": {
+    "desc": "Recessed entry lined with light wood planks, plank ceiling; big display windows either side with neon signs and a pink trim band; an antler chandelier in the entry; coloured bulbs along the top.",
+    "photo": "private/downtown/photos/shops/jolenes_2025-05_0455.jpg",
+    "label": "verified"
+   },
+   "window": {
+    "desc": "Behind the display windows a front lounge: sofas and barrel chairs, cowhide rugs, a coin-ride horse, charred-wood walls, screens, rows of coloured bulbs across the ceiling. Beyond it one tall room: string lights over the whole ceiling, an orange mezzanine wall with white barn doors and bunting, red neon, a long bar on the left with stools, a black stair to the mezzanine with arcade games under it.",
+    "photo": "private/downtown/photos/shops/jolenes_2025-05_0450.jpg",
+    "label": "verified"
+   },
+   "osm": "n1102271321",
+   "notes": "Six photos saved: _0455 front, _0450 front lounge, _0439 main room, _0449 mezzanine wall, _0442 bar top, _0420 roof (turf, an orange tractor, a truck bed, oil drums); plus east_4th/interior_jolenes_1.jpg. _0439 shows a wall painting of a real person and _0449 a neon line naming her: copy neither. Candidate for a walk-in interior."
+  },
+  {
+   "id": "east_4th_wonder_bar",
+   "name": "Wonder Bar",
+   "kind": "bar",
+   "address": "2044 East 4th Street",
+   "street": "east_4th",
+   "side": "west",
+   "faces": "East 4th Street",
+   "x": -1252.5,
+   "z": 384.7,
+   "pos_source": "OSM node n2823695350 set on the building line",
+   "pos_label": "approximate",
+   "pos_method": "distance along the East 4th centre line, placed on the 6.4 m building line",
+   "status": "open",
+   "status_label": "verified",
+   "evidence": [
+    {
+     "url": "https://www.east4thstreet.com/directory",
+     "says": "Listed in the East 4th district directory (15 tenants)",
+     "source_date": "undated page, live on 2026-12-05",
+     "viewed": "2026-12-05"
+    },
+    {
+     "url": "https://www.wonderbarcleveland.com/",
+     "says": "Own site: doors open 17:30 Tuesday to Saturday",
+     "source_date": "undated page, live on 2026-12-05",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": "Tue-Sat from 17:30",
+   "hours_label": "verified",
+   "front": {
+    "desc": "Round projecting sign (2019 photo).",
+    "photo": "private/downtown/photos/east_4th/c01.jpg",
+    "label": "verified"
+   },
+   "window": {
+    "desc": "Narrow dark bar room: a long bar with stools down one side. Suggested.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "osm": "n2823695350"
+  },
+  {
+   "id": "east_4th_mabel_s_bbq",
+   "name": "Mabel's BBQ",
+   "kind": "restaurant",
+   "address": "2050 East 4th Street",
+   "street": "east_4th",
+   "side": "west",
+   "faces": "East 4th Street",
+   "x": -1250.6,
+   "z": 394.0,
+   "pos_source": "OSM node n4135982489 set on the building line",
+   "pos_label": "approximate",
+   "pos_method": "distance along the East 4th centre line, placed on the 6.4 m building line",
+   "status": "open",
+   "status_label": "verified",
+   "evidence": [
+    {
+     "url": "https://www.east4thstreet.com/directory",
+     "says": "Listed in the East 4th district directory (15 tenants)",
+     "source_date": "undated page, live on 2026-12-05",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": "Tue-Thu 11:30-21:00, Fri-Sat 11:30-22:00, Mon closed (OSM and listings; Sunday not confirmed)",
+   "hours_label": "approximate",
+   "front": {
+    "desc": "No photo of the front was opened.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "window": {
+    "desc": "Long communal tables and benches, a bar, brick walls. Suggested.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "osm": "n4135982489"
+  },
+  {
+   "id": "east_4th_cordelia",
+   "name": "Cordelia",
+   "kind": "restaurant",
+   "address": "2058 East 4th Street",
+   "street": "east_4th",
+   "side": "west",
+   "faces": "East 4th Street",
+   "x": -1247.5,
+   "z": 408.9,
+   "pos_source": "OSM node n2419385866 set on the building line",
+   "pos_label": "approximate",
+   "pos_method": "distance along the East 4th centre line, placed on the 6.4 m building line",
+   "status": "open",
+   "status_label": "verified",
+   "evidence": [
+    {
+     "url": "https://www.east4thstreet.com/directory",
+     "says": "Listed in the East 4th district directory (15 tenants)",
+     "source_date": "undated page, live on 2026-12-05",
+     "viewed": "2026-12-05"
+    },
+    {
+     "url": "https://cordeliacle.com/",
+     "says": "Own site with hours",
+     "source_date": "undated page, live on 2026-12-05",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": "Tue-Sat 16:00-22:00, Sun 11:00-15:00, Mon closed",
+   "hours_label": "verified",
+   "front": {
+    "desc": "Dark front with \"2058\" on the door and a green projecting sign (2022 photos).",
+    "photo": "private/downtown/photos/east_4th/news_cordelia_front_2022.jpg",
+    "label": "verified"
+   },
+   "window": {
+    "desc": "Long black bar with blue tufted stools under a peeling plaster ceiling and bare brick; black-and-white mosaic floor with a Greek-key border.",
+    "photo": "private/downtown/photos/east_4th/interior_cordelia_4.jpg",
+    "label": "verified"
+   },
+   "osm": "n2419385866",
+   "notes": "Already chosen as a walk-in interior (data/downtown/interiors.json)."
+  },
+  {
+   "id": "east_4th_the_dugout_outdoor_bar_ice_cream_stand_and_pocket_p",
+   "name": "The Dugout (outdoor bar, ice cream stand and pocket park)",
+   "kind": "bar",
+   "address": "East 4th Street, west side, on the old valet area just north of Prospect",
+   "street": "east_4th",
+   "side": "west",
+   "faces": "East 4th Street",
+   "x": -1243.7,
+   "z": 427.2,
+   "pos_source": "described position: between Cordelia and Flannery's; distance along the street is my estimate",
+   "pos_label": "approximate",
+   "pos_method": "distance along the East 4th centre line, placed on the 6.4 m building line",
+   "status": "not_open_yet",
+   "status_label": "approximate",
+   "evidence": [
+    {
+     "url": null,
+     "says": "NEOtrans 10 Aug 2026: under construction",
+     "source_date": "2026-08-10",
+     "viewed": "2026-12-05"
+    },
+    {
+     "url": null,
+     "says": "Fox 8, 13 Oct 2026: about six weeks of work left; the outdoor drinking area realistically spring 2027",
+     "source_date": "2026-10-13",
+     "viewed": "2026-12-05"
+    },
+    {
+     "url": "https://www.east4thstreet.com/",
+     "says": "Named as a stop on the 4 Dec 2026 crawl, but the page still says \"no pedestrian access through DORA Park construction area\"",
+     "source_date": "2026-12",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": null,
+   "hours_label": "no reference",
+   "front": {
+    "desc": "Construction site in August 2026: gravel, a small kiosk wrapped in green sheathing under a black steel truss frame; a low brick building with louvres on the left, a tan painted brick wall on the right. Show it fenced.",
+    "photo": "private/downtown/photos/shops/dugout_site_2026-08_neotrans.jpg",
+    "label": "verified"
+   },
+   "window": {
+    "desc": "Not applicable (open-air).",
+    "photo": null,
+    "label": "no reference"
+   },
+   "notes": "Seasonal even when finished: closed in December either way."
+  },
+  {
+   "id": "east_4th_flannery_s_pub",
+   "name": "Flannery's Pub",
+   "kind": "bar",
+   "address": "323 Prospect Avenue East, west corner of East 4th Street",
+   "street": "east_4th",
+   "side": "west",
+   "faces": "Prospect Avenue at East 4th Street",
+   "x": -1240.3,
+   "z": 443.7,
+   "pos_source": "OSM node n1737673317 set on the building line",
+   "pos_label": "approximate",
+   "pos_method": "distance along the East 4th centre line, placed on the 6.4 m building line",
+   "status": "open",
+   "status_label": "verified",
+   "evidence": [
+    {
+     "url": "https://www.east4thstreet.com/directory",
+     "says": "Listed in the East 4th district directory (15 tenants)",
+     "source_date": "undated page, live on 2026-12-05",
+     "viewed": "2026-12-05"
+    },
+    {
+     "url": "https://www.east4thstreet.com/",
+     "says": "Named on the district home page (the Prospect barricade is \"by Goma and Flannery's\")",
+     "source_date": "2026-12",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": null,
+   "hours_label": "no reference",
+   "front": {
+    "desc": "Corner pub front (night photo of about 2018).",
+    "photo": "private/downtown/photos/east_4th/c06.jpg",
+    "label": "verified"
+   },
+   "window": {
+    "desc": "Irish pub: dark wood bar with stools, booths, screens. Suggested.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "osm": "n1737673317",
+   "notes": "Own site failed to load (certificate error): hours not confirmed."
+  },
+  {
+   "id": "east_4th_pickwick_frolic_with_hilarities_4th_street_theatre",
+   "name": "Pickwick & Frolic (with Hilarities 4th Street Theatre)",
+   "kind": "venue",
+   "address": "2035 East 4th Street",
+   "street": "east_4th",
+   "side": "east",
+   "faces": "East 4th Street",
+   "x": -1245.4,
+   "z": 355.8,
+   "pos_source": "OSM node n2823695349 set on the building line",
+   "pos_label": "approximate",
+   "pos_method": "distance along the East 4th centre line, placed on the 6.4 m building line",
+   "status": "open",
+   "status_label": "verified",
+   "evidence": [
+    {
+     "url": "https://www.east4thstreet.com/directory",
+     "says": "Listed in the East 4th district directory (15 tenants)",
+     "source_date": "undated page, live on 2026-12-05",
+     "viewed": "2026-12-05"
+    },
+    {
+     "url": "https://pickwickandfrolic.com/",
+     "says": "Own site, footer 2026, New Year's Eve 2026 packages; 185-seat dining room, 60-seat main bar, a martini bar on the lower level (Fri-Sat from 18:00), a 360-seat comedy theatre",
+     "source_date": "2026",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": null,
+   "hours_label": "no reference",
+   "front": {
+    "desc": "Vertical blade sign with a flame lamp, a theatre marquee and rose-coloured awnings (photos of about 2010-2019).",
+    "photo": "private/downtown/photos/east_4th/c08.jpg",
+    "label": "verified"
+   },
+   "window": {
+    "desc": "Large dining room with a long bar. From the site text.",
+    "photo": null,
+    "label": "approximate"
+   },
+   "osm": "n2823695349"
+  },
+  {
+   "id": "east_4th_butcher_and_the_brewer",
+   "name": "Butcher and the Brewer",
+   "kind": "restaurant",
+   "address": "2043 East 4th Street",
+   "street": "east_4th",
+   "side": "east",
+   "faces": "East 4th Street",
+   "x": -1242.7,
+   "z": 369.1,
+   "pos_source": "OSM building w366390728 set on the building line",
+   "pos_label": "approximate",
+   "pos_method": "distance along the East 4th centre line, placed on the 6.4 m building line",
+   "status": "open",
+   "status_label": "verified",
+   "evidence": [
+    {
+     "url": "https://www.east4thstreet.com/directory",
+     "says": "Listed in the East 4th district directory (15 tenants)",
+     "source_date": "undated page, live on 2026-12-05",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": "Tue-Thu 16:00-22:00, Fri-Sat 16:00-24:00 (OSM; own site shows a broken template)",
+   "hours_label": "approximate",
+   "front": {
+    "desc": "Wide storefront on the east side (2019 photo).",
+    "photo": "private/downtown/photos/east_4th/c01.jpg",
+    "label": "verified"
+   },
+   "window": {
+    "desc": "Beer hall: long shared tables, a long bar, brewing tanks at the back. See data/downtown/interiors.json.",
+    "photo": null,
+    "label": "approximate"
+   },
+   "osm": "w366390728",
+   "notes": "Already chosen as a walk-in interior."
+  },
+  {
+   "id": "east_4th_good_pizza",
+   "name": "Good Pizza",
+   "kind": "restaurant",
+   "address": "2057 East 4th Street",
+   "street": "east_4th",
+   "side": "east",
+   "faces": "East 4th Street",
+   "x": -1239.1,
+   "z": 386.4,
+   "pos_source": "OSM node n2419385868 set on the building line",
+   "pos_label": "approximate",
+   "pos_method": "distance along the East 4th centre line, placed on the 6.4 m building line",
+   "status": "open",
+   "status_label": "verified",
+   "evidence": [
+    {
+     "url": "https://www.east4thstreet.com/directory",
+     "says": "Listed in the East 4th district directory (15 tenants)",
+     "source_date": "undated page, live on 2026-12-05",
+     "viewed": "2026-12-05"
+    },
+    {
+     "url": "https://www.downtowncleveland.com/blog/a-dozen-new-cant-miss-businesses-in-downtown-cleveland",
+     "says": "Listed among new downtown businesses",
+     "source_date": "2025-03-07",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": null,
+   "hours_label": "no reference",
+   "front": {
+    "desc": "No photo of the front was opened.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "window": {
+    "desc": "Small white counter room with a pizza case.",
+    "photo": "private/downtown/photos/east_4th/news_goodpizza.jpg",
+    "label": "verified"
+   },
+   "osm": "n2419385868",
+   "notes": "Opened 22 Jan 2025. Ordering site blocked: hours not confirmed."
+  },
+  {
+   "id": "east_4th_saigon_restaurant_bar",
+   "name": "Saigon Restaurant & Bar",
+   "kind": "restaurant",
+   "address": "2061 East 4th Street",
+   "street": "east_4th",
+   "side": "east",
+   "faces": "East 4th Street",
+   "x": -1236.4,
+   "z": 399.4,
+   "pos_source": "OSM node n3703677489 set on the building line",
+   "pos_label": "approximate",
+   "pos_method": "distance along the East 4th centre line, placed on the 6.4 m building line",
+   "status": "open",
+   "status_label": "verified",
+   "evidence": [
+    {
+     "url": "https://www.east4thstreet.com/directory",
+     "says": "Listed in the East 4th district directory (15 tenants)",
+     "source_date": "undated page, live on 2026-12-05",
+     "viewed": "2026-12-05"
+    },
+    {
+     "url": "https://www.saigonrestaurantcle.com/",
+     "says": "Own site with hours",
+     "source_date": "undated page, live on 2026-12-05",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": "Mon-Fri 11:00-21:00, Sat 17:00-22:00",
+   "hours_label": "verified",
+   "front": {
+    "desc": "No photo of the front was opened.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "window": {
+    "desc": "Booths and wooden tables, a bar. From the site text.",
+    "photo": null,
+    "label": "approximate"
+   },
+   "osm": "n3703677489"
+  },
+  {
+   "id": "east_4th_society_lounge",
+   "name": "Society Lounge",
+   "kind": "bar",
+   "address": "2063 East 4th Street (down the stairs)",
+   "street": "east_4th",
+   "side": "east",
+   "faces": "East 4th Street",
+   "x": -1234.4,
+   "z": 409.3,
+   "pos_source": "OSM node n2582802360 set on the building line",
+   "pos_label": "approximate",
+   "pos_method": "distance along the East 4th centre line, placed on the 6.4 m building line",
+   "status": "open",
+   "status_label": "verified",
+   "evidence": [
+    {
+     "url": "https://www.east4thstreet.com/directory",
+     "says": "Listed in the East 4th district directory (15 tenants)",
+     "source_date": "undated page, live on 2026-12-05",
+     "viewed": "2026-12-05"
+    },
+    {
+     "url": "https://www.societycleveland.com/",
+     "says": "Own site: hours; a Christmas pop-up runs 12 Nov to 30 Dec",
+     "source_date": "2026-11",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": "Tue-Thu 17:00-24:00, Fri-Sat 17:00-01:00",
+   "hours_label": "verified",
+   "front": {
+    "desc": "A plain door at street level; the bar is in the basement.",
+    "photo": null,
+    "label": "approximate"
+   },
+   "window": {
+    "desc": "Not seen from the street. Inside (site text): gold neon above the bar, marble and brass, chandeliers, red velvet curtains; entry through a \"broom closet\" door.",
+    "photo": null,
+    "label": "approximate"
+   },
+   "osm": "n2582802360"
+  },
+  {
+   "id": "east_4th_blue_agave",
+   "name": "Blue Agave",
+   "kind": "restaurant",
+   "address": "2071 East 4th Street",
+   "street": "east_4th",
+   "side": "east",
+   "faces": "East 4th Street",
+   "x": -1232.1,
+   "z": 420.4,
+   "pos_source": "OSM node n2419397805 set on the building line",
+   "pos_label": "approximate",
+   "pos_method": "distance along the East 4th centre line, placed on the 6.4 m building line",
+   "status": "open",
+   "status_label": "verified",
+   "evidence": [
+    {
+     "url": "https://www.east4thstreet.com/directory",
+     "says": "Listed in the East 4th district directory (15 tenants)",
+     "source_date": "undated page, live on 2026-12-05",
+     "viewed": "2026-12-05"
+    },
+    {
+     "url": "https://www.blueagavecleveland.com/",
+     "says": "Own site, footer 2026; no hours shown",
+     "source_date": "2026",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": null,
+   "hours_label": "no reference",
+   "front": {
+    "desc": "No photo of the front was opened.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "window": {
+    "desc": "Mexican restaurant: bright tiles, a bar with tequila shelves. Suggested.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "osm": "n2419397805"
+  },
+  {
+   "id": "east_4th_former_goma_casa_nostra_to_open_here",
+   "name": "Former Goma (Casa Nostra to open here)",
+   "kind": "restaurant",
+   "address": "2079 East 4th Street, east corner of Prospect",
+   "street": "east_4th",
+   "side": "east",
+   "faces": "East 4th Street at Prospect Avenue",
+   "x": -1228.8,
+   "z": 436.1,
+   "pos_source": "address: about 2 m per street number south of Blue Agave (2071)",
+   "pos_label": "approximate",
+   "pos_method": "distance along the East 4th centre line, placed on the 6.4 m building line",
+   "status": "closed",
+   "status_label": "verified",
+   "evidence": [
+    {
+     "url": null,
+     "says": "Cleveland Magazine, 19 Aug 2026: the Japanese restaurant has closed (URL in the research file)",
+     "source_date": "2026-08-19",
+     "viewed": "2026-12-05"
+    },
+    {
+     "url": "https://www.east4thstreet.com/",
+     "says": "The replacement Italian restaurant \"expects to open ... mid-January\"",
+     "source_date": "2026-12",
+     "viewed": "2026-12-05"
+    },
+    {
+     "url": "https://www.clevescene.com/tag/downtown-cleveland-restaurants/",
+     "says": "Headline of 1 Oct 2026: Casa Nostra to open in the former Goma \"this winter\"",
+     "source_date": "2026-10-01",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": null,
+   "hours_label": "no reference",
+   "front": {
+    "desc": "Corner restaurant, closed: papered windows, a \"coming soon\" notice. Suggested.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "window": {
+    "desc": "Papered glass.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "notes": "From mid-January 2027 show it as \"Casa Nostra\", open."
+  },
+  {
+   "id": "prospect_southern_tier_brewing_co_taproom",
+   "name": "Southern Tier Brewing Co. (taproom)",
+   "kind": "bar",
+   "address": "811 Prospect Avenue East, at East 9th Street",
+   "street": "prospect",
+   "side": "north",
+   "faces": "Prospect Avenue",
+   "x": -982.9,
+   "z": 396.1,
+   "pos_source": "OSM node n4425608880",
+   "pos_label": "approximate",
+   "pos_method": "seed point pushed out from the street centre line to the first OSM building wall",
+   "status": "open",
+   "status_label": "verified",
+   "evidence": [
+    {
+     "url": "https://cleveland.stbcbeer.com/",
+     "says": "Own site links a \"Fall 2026\" guide; hours",
+     "source_date": "2026",
+     "viewed": "2026-12-05"
+    },
+    {
+     "url": null,
+     "says": "Cleveland Magazine, 18 Nov 2026: its Christmas bar on the lower level is running",
+     "source_date": "2026-11-18",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": "Mon-Thu 11:00-22:00, Fri-Sat 11:00-24:00, Sun 11:00-21:00",
+   "hours_label": "verified",
+   "front": {
+    "desc": "Grey concrete building; black-framed storefront windows with white lettering \"BREWERY TAPROOM\" and \"SOUTHERN TIER BREWING CO. CLEVELAND\"; a round black-and-white projecting sign; metal ramp railings. Undated photo from the official site.",
+    "photo": "private/downtown/photos/shops/southern_tier_exterior.webp",
+    "label": "verified"
+   },
+   "window": {
+    "desc": "Tasting room with a tap tower of 30 or more taps and steel fermenters; the basement lounge has barrels on racks and a concrete floor (dressed for Christmas in the Nov 2026 photo).",
+    "photo": "private/downtown/photos/shops/southern_tier_xmas_bar_2026-11.jpg",
+    "label": "verified"
+   },
+   "osm": "n4425608880",
+   "osm_building": "w366708265",
+   "notes": "Candidate for a walk-in interior."
+  },
+  {
+   "id": "prospect_vacant_restaurant_former_winking_lizard",
+   "name": "Vacant restaurant (former Winking Lizard)",
+   "kind": "vacant_unit",
+   "address": "811 Huron Road East / 800-820 Prospect Avenue East, the wedge at East 9th Street",
+   "street": "prospect",
+   "side": "south",
+   "faces": "Prospect Avenue",
+   "x": -935.7,
+   "z": 412.9,
+   "pos_source": "address: east tip of the wedge between Prospect and Huron (OSM building w128640097), Prospect face",
+   "pos_label": "approximate",
+   "pos_method": "seed point pushed out from the street centre line to the first OSM building wall",
+   "status": "vacant",
+   "status_label": "verified",
+   "evidence": [
+    {
+     "url": null,
+     "says": "Fox 8, 22 Jul 2026 and Crain's, 21 Jul 2026: the planned pint house was cancelled; empty since 2021",
+     "source_date": "2026-07-22",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": null,
+   "hours_label": "no reference",
+   "front": {
+    "desc": "Two-storey corner restaurant with a patio, empty; leasing notices. Suggested.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "window": {
+    "desc": "Dark, empty restaurant.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "osm_building": "w128640097"
+  },
+  {
+   "id": "prospect_city_tap_cleveland",
+   "name": "City Tap Cleveland",
+   "kind": "bar",
+   "address": "748 Prospect Avenue East",
+   "street": "prospect",
+   "side": "south",
+   "faces": "Prospect Avenue",
+   "x": -999.2,
+   "z": 426.4,
+   "pos_source": "OSM node n2465727633",
+   "pos_label": "approximate",
+   "pos_method": "seed point pushed out from the street centre line to the first OSM building wall",
+   "status": "open",
+   "status_label": "verified",
+   "evidence": [
+    {
+     "url": null,
+     "says": "Beer check-in site shows visits on 1, 2 and 4 Dec 2026",
+     "source_date": "2026-12-04",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": "Mon-Fri 16:00-02:30, Sat-Sun 11:00-02:30 (listing)",
+   "hours_label": "approximate",
+   "front": {
+    "desc": "No photo of the front was opened.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "window": {
+    "desc": "Sports bar: a long bar with about 40 taps, screens, high tables. From the listing text.",
+    "photo": null,
+    "label": "approximate"
+   },
+   "osm": "n2465727633",
+   "osm_building": "w122815146"
+  },
+  {
+   "id": "prospect_house_of_creole",
+   "name": "House of Creole",
+   "kind": "restaurant",
+   "address": "724 Prospect Avenue East (former Buffalo Wild Wings)",
+   "street": "prospect",
+   "side": "south",
+   "faces": "Prospect Avenue",
+   "x": -1025.0,
+   "z": 432.4,
+   "pos_source": "OSM building w122815154 (724 Prospect); the OSM point for the old tenant sits further south",
+   "pos_label": "approximate",
+   "pos_method": "seed point pushed out from the street centre line to the first OSM building wall",
+   "status": "open",
+   "status_label": "verified",
+   "evidence": [
+    {
+     "url": "https://www.clevescene.com/tag/house-of-creole",
+     "says": "Moves to the former Buffalo Wild Wings; Euclid site closes 28 Feb, reopening here 5 Mar",
+     "source_date": "2026-02-10",
+     "viewed": "2026-12-05"
+    },
+    {
+     "url": null,
+     "says": "Crain's, 5 Mar 2026: moved to the Prospect location; a booking-site review dated 14 May 2026",
+     "source_date": "2026-05-14",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": "Mon-Thu 15:00-22:00, Fri 15:00-23:00, Sat 11:00-23:00, Sun 11:00-22:00 (third-party)",
+   "hours_label": "approximate",
+   "front": {
+    "desc": "No photo of the front was opened.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "window": {
+    "desc": "A bright bar area with a New Orleans theme. From review and article text.",
+    "photo": null,
+    "label": "approximate"
+   },
+   "osm_building": "w122815154",
+   "notes": "Own site did not resolve. Sign and colours not seen."
+  },
+  {
+   "id": "prospect_zanzibar_soul_fusion",
+   "name": "Zanzibar Soul Fusion",
+   "kind": "restaurant",
+   "address": "627 Prospect Avenue East",
+   "street": "prospect",
+   "side": "north",
+   "faces": "Prospect Avenue",
+   "x": -1092.5,
+   "z": 421.4,
+   "pos_source": "OSM node n5325856858",
+   "pos_label": "approximate",
+   "pos_method": "seed point pushed out from the street centre line to the first OSM building wall",
+   "status": "unknown",
+   "status_label": "approximate",
+   "evidence": [
+    {
+     "url": null,
+     "says": "Only a listing \"updated July 2026\" with hours; no closure news; own site blocked",
+     "source_date": "2026-07",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": "Daily 11:00-22:00 (listing)",
+   "hours_label": "approximate",
+   "front": {
+    "desc": "No photo of the front was opened.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "window": {
+    "desc": "No interior photo was opened.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "osm": "n5325856858",
+   "osm_building": "w122815145",
+   "notes": "Probably open."
+  },
+  {
+   "id": "prospect_mr_albert_s_men_s_world",
+   "name": "Mr. Albert's Men's World",
+   "kind": "shop",
+   "address": "618 Prospect Avenue East",
+   "street": "prospect",
+   "side": "south",
+   "faces": "Prospect Avenue",
+   "x": -1108.2,
+   "z": 450.5,
+   "pos_source": "OSM node n3742987609",
+   "pos_label": "approximate",
+   "pos_method": "seed point pushed out from the street centre line to the first OSM building wall",
+   "status": "open",
+   "status_label": "approximate",
+   "evidence": [
+    {
+     "url": null,
+     "says": "Live entry in the district's Gateway directory; listing \"updated December 2026\"",
+     "source_date": "2026-12",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": null,
+   "hours_label": "no reference",
+   "front": {
+    "desc": "No photo of the front was opened.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "window": {
+    "desc": "Men's suits, hats and shoes on wall shelves; dressed mannequins in the window. Suggested.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "osm": "n3742987609",
+   "osm_building": "w122815157"
+  },
+  {
+   "id": "prospect_slice_shop_geraci_s_slice_shop",
+   "name": "Slice Shop (Geraci's Slice Shop)",
+   "kind": "restaurant",
+   "address": "603 Prospect Avenue East, at East 6th Street (5th Street Arcades)",
+   "street": "prospect",
+   "side": "north",
+   "faces": "Prospect Avenue",
+   "x": -1132.3,
+   "z": 428.4,
+   "pos_source": "OSM node n3659060810",
+   "pos_label": "approximate",
+   "pos_method": "seed point pushed out from the street centre line to the first OSM building wall",
+   "status": "open",
+   "status_label": "verified",
+   "evidence": [
+    {
+     "url": null,
+     "says": "Cleveland Magazine, 18 Nov 2026: the \"retro pizza shop\" is running a tiki-themed Christmas bar",
+     "source_date": "2026-11-18",
+     "viewed": "2026-12-05"
+    },
+    {
+     "url": "https://www.east4thstreet.com/",
+     "says": "Last stop of the 4 Dec 2026 crawl (\"The Slice Shop\")",
+     "source_date": "2026-12-04",
+     "viewed": "2026-12-05"
+    },
+    {
+     "url": "https://clevelandmagazine.com/articles/first-look-geraci-s-slice-shop-to-open-friday-in-cleveland",
+     "says": "First look with photos of the front and the room",
+     "source_date": "2023-05-18",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": null,
+   "hours_label": "no reference",
+   "front": {
+    "desc": "Red-brick building; dark-red storefront with red letters \"SLICE\" and \"SHOP\" in the transoms; a projecting red sign \"GERACI'S PIZZA\" with a green arrow reading \"SLICE SHOP\"; orange-and-white striped awnings; a patio with a black fence. Photo of May 2023, just before opening.",
+    "photo": "private/downtown/photos/shops/slice_shop_2023-05_1.jpg",
+    "label": "verified"
+   },
+   "window": {
+    "desc": "Wood-panelled walls, orange booths with laminate tables, hanging lamps in a stained-glass style, a painted flag panel reading \"Cleveland\", neon beer signs, a letter-board menu over an orange counter, black-and-white checker floor.",
+    "photo": "private/downtown/photos/shops/slice_shop_2023-05_3.jpg",
+    "label": "verified"
+   },
+   "osm": "n3659060810",
+   "osm_building": "w126820682",
+   "notes": "Four photos saved: _1 front, _3 booths and lamps, _4 neon signs and letter-board menu, _2 the counter with a real person (reference only). In December 2026 it is dressed as a tiki bar. Best candidate for a walk-in interior on Prospect."
+  },
+  {
+   "id": "prospect_residence_inn_cleveland_downtown_with_bar_527",
+   "name": "Residence Inn Cleveland Downtown (with Bar 527)",
+   "kind": "hotel",
+   "address": "527 Prospect Avenue East",
+   "street": "prospect",
+   "side": "north",
+   "faces": "Prospect Avenue",
+   "x": -1146.4,
+   "z": 431.5,
+   "pos_source": "OSM node n3695696884",
+   "pos_label": "approximate",
+   "pos_method": "seed point pushed out from the street centre line to the first OSM building wall",
+   "status": "open",
+   "status_label": "approximate",
+   "evidence": [
+    {
+     "url": null,
+     "says": "Hotel chain pages read through a search summary",
+     "source_date": "undated pages",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": "Hotel 24 hours; bar daily 17:00-23:00",
+   "hours_label": "approximate",
+   "front": {
+    "desc": "No photo of the front was opened.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "window": {
+    "desc": "Hotel lobby with a small bar. Suggested.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "osm": "n3695696884",
+   "osm_building": "w126820682"
+  },
+  {
+   "id": "prospect_barrio_gateway",
+   "name": "Barrio Gateway",
+   "kind": "restaurant",
+   "address": "503 Prospect Avenue East (5th Street Arcades, Suite 46)",
+   "street": "prospect",
+   "side": "north",
+   "faces": "Prospect Avenue",
+   "x": -1176.8,
+   "z": 438.2,
+   "pos_source": "OSM node n3495778064",
+   "pos_label": "approximate",
+   "pos_method": "seed point pushed out from the street centre line to the first OSM building wall",
+   "status": "open",
+   "status_label": "verified",
+   "evidence": [
+    {
+     "url": "https://www.5thstreetarcades.com/directory/",
+     "says": "In the arcade directory with hours",
+     "source_date": "undated page, live on 2026-12-05",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": "Mon-Tue 15:00-24:00, Wed-Thu 11:00-24:00, Fri-Sat 11:00-01:00, Sun 11:00-24:00",
+   "hours_label": "verified",
+   "front": {
+    "desc": "No photo of the front was opened.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "window": {
+    "desc": "Taco bar: a long bar with tequila shelves, painted skull murals, wooden booths. Suggested from the chain's style.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "osm": "n3495778064",
+   "osm_building": "w126820682"
+  },
+  {
+   "id": "prospect_red_the_steakhouse",
+   "name": "RED, the Steakhouse",
+   "kind": "restaurant",
+   "address": "417 Prospect Avenue East",
+   "street": "prospect",
+   "side": "north",
+   "faces": "Prospect Avenue",
+   "x": -1191.5,
+   "z": 442.7,
+   "pos_source": "OSM node n2608320795",
+   "pos_label": "approximate",
+   "pos_method": "seed point pushed out from the street centre line to the first OSM building wall",
+   "status": "open",
+   "status_label": "verified",
+   "evidence": [
+    {
+     "url": null,
+     "says": "News of February 2026: the suburban branch closed on 28 Feb 2026; the downtown one \"will remain open\"",
+     "source_date": "2026-02",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": "Mon-Thu 16:00-21:00, Fri-Sat 16:00-22:00 (booking site)",
+   "hours_label": "approximate",
+   "front": {
+    "desc": "No photo of the front was opened.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "window": {
+    "desc": "Dark dining room with red accents, white tablecloths, a bar. Suggested.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "osm": "n2608320795",
+   "osm_building": "w150720142"
+  },
+  {
+   "id": "prospect_harry_buffalo",
+   "name": "Harry Buffalo",
+   "kind": "restaurant",
+   "address": "2120 East 4th Street, south of Prospect",
+   "street": "prospect",
+   "side": "west",
+   "faces": "East 4th Street",
+   "x": -1223.4,
+   "z": 517.9,
+   "pos_source": "OSM node n2582802352",
+   "pos_label": "approximate",
+   "pos_method": "seed point pushed out from the street centre line to the first OSM building wall",
+   "status": "open",
+   "status_label": "approximate",
+   "evidence": [
+    {
+     "url": "https://www.harrybuffalo.com/downtown",
+     "says": "Own page live with no closing notice",
+     "source_date": "undated page, live on 2026-12-05",
+     "viewed": "2026-12-05"
+    },
+    {
+     "url": null,
+     "says": "Fox 8, 13 Jan 2026: the downtown branch stays after the suburban one closed",
+     "source_date": "2026-01-13",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": "Sun-Thu 11:00-24:00, Fri-Sat 11:00-02:00",
+   "hours_label": "approximate",
+   "front": {
+    "desc": "Two-storey brick building. From the site gallery; the saved image is too small to use.",
+    "photo": "private/downtown/photos/shops/harry_buffalo_site.png",
+    "label": "approximate"
+   },
+   "window": {
+    "desc": "Sports bar: a long bar, booths, many screens. Suggested.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "osm": "n2582802352",
+   "osm_building": "w100492500",
+   "notes": "A 2023 plan to replace it with a betting-and-dining venue was not confirmed."
+  },
+  {
+   "id": "prospect_klutch_cannabis",
+   "name": "Klutch Cannabis",
+   "kind": "shop",
+   "address": "300 Prospect Avenue East",
+   "street": "prospect",
+   "side": "south",
+   "faces": "Prospect Avenue",
+   "x": -1267.6,
+   "z": 484.7,
+   "pos_source": "OSM building w370597917 (300 Prospect)",
+   "pos_label": "approximate",
+   "pos_method": "seed point pushed out from the street centre line to the first OSM building wall",
+   "status": "open",
+   "status_label": "approximate",
+   "evidence": [
+    {
+     "url": "https://neo-trans.blog/?p=54008",
+     "says": "Dispensary opens 1 Aug 2025 in the 1908 former record shop building",
+     "source_date": "2025-07-31",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": "Sun-Wed 10:00-22:00, Thu-Sat 10:00-22:45",
+   "hours_label": "approximate",
+   "front": {
+    "desc": "Black tile lower front under red brick with large black-framed windows; gold lit channel letters \"KLUTCH CANNABIS 300\" with a row of small crowns; white-framed shop windows and a door numbered 300; a guitar in the window.",
+    "photo": "private/downtown/photos/shops/klutch_300_prospect_2025-07_a.jpg",
+    "label": "verified"
+   },
+   "window": {
+    "desc": "A lobby with a wall painting and an old television showing slides; the sales floor is out of sight. From the article text.",
+    "photo": null,
+    "label": "approximate"
+   },
+   "osm_building": "w370597917",
+   "notes": "Second photo: klutch_300_prospect_2025-07_b.jpg. No 2026 source."
+  },
+  {
+   "id": "prospect_the_whiskey_bar",
+   "name": "The Whiskey Bar",
+   "kind": "bar",
+   "address": "2123 East 2nd Street, just south of Prospect",
+   "street": "prospect",
+   "side": "east",
+   "faces": "East 2nd Street",
+   "x": -1288.1,
+   "z": 540.2,
+   "pos_source": "OSM node (still named Primo African Cuisine in OSM)",
+   "pos_label": "approximate",
+   "pos_method": "seed point pushed out from the street centre line to the first OSM building wall",
+   "status": "open",
+   "status_label": "approximate",
+   "evidence": [
+    {
+     "url": "https://i0.wp.com/www.clevescene.com/wp-content/uploads/2024/11/whiskey_bar_downtown_courtesy.webp",
+     "says": "Cleveland Scene, 19 Nov 2024: opening early December 2024 in the former African restaurant",
+     "source_date": "2024-11-19",
+     "viewed": "2026-12-05"
+    },
+    {
+     "url": "https://www.downtowncleveland.com/blog/a-dozen-new-cant-miss-businesses-in-downtown-cleveland",
+     "says": "Listed among new downtown businesses, 2123 East 2nd Street",
+     "source_date": "2025-03-07",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": null,
+   "hours_label": "no reference",
+   "front": {
+    "desc": "Dark navy painted brick, black awnings, a square black hanging sign with a yellow ring and the letters \"THE WHISKEY BAR\", black planters with evergreens. Faces the casino garage.",
+    "photo": "private/downtown/photos/shops/whiskey_bar_2024-11_scene.jpg",
+    "label": "verified"
+   },
+   "window": {
+    "desc": "Dark, moody room with a back bar holding some 400 bottles. From the listing text.",
+    "photo": null,
+    "label": "approximate"
+   },
+   "osm_building": "w370973775"
+  },
+  {
+   "id": "prospect_wahlburgers",
+   "name": "Wahlburgers",
+   "kind": "restaurant",
+   "address": "2105 Ontario Street, at Prospect",
+   "street": "prospect",
+   "side": "south",
+   "faces": "Prospect Avenue at Ontario Street",
+   "x": -1374.1,
+   "z": 507.9,
+   "pos_source": "OSM node n4890177096",
+   "pos_label": "approximate",
+   "pos_method": "seed point pushed out from the street centre line to the first OSM building wall",
+   "status": "open",
+   "status_label": "verified",
+   "evidence": [
+    {
+     "url": "https://www.jackentertainment.com/cleveland/dining/",
+     "says": "Listed on the casino's dining page with hours",
+     "source_date": "undated page, live on 2026-12-05",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": "Mon-Thu 11:00-21:00, Fri-Sat 11:00-22:00, Sun 11:00-20:00",
+   "hours_label": "verified",
+   "front": {
+    "desc": "No photo of the front was opened.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "window": {
+    "desc": "Burger bar: a counter, a bar with stools, green accents, booths. Chain standard; not seen.",
+    "photo": null,
+    "label": "approximate"
+   },
+   "osm": "n4890177096",
+   "osm_building": "w122815144"
+  },
+  {
+   "id": "public_square_tower_city_center_public_square_entrance_under",
+   "name": "Tower City Center (Public Square entrance under the Terminal Tower)",
+   "kind": "venue",
+   "address": "50 Public Square (mall address 230 West Huron Road)",
+   "street": "public_square",
+   "side": "south-west",
+   "faces": "Public Square",
+   "x": -1555.2,
+   "z": 439.6,
+   "pos_source": "OSM building w333475727 (Terminal Tower)",
+   "pos_label": "approximate",
+   "pos_method": "seed point pushed out from the street centre line to the first OSM building wall",
+   "status": "open",
+   "status_label": "verified",
+   "evidence": [
+    {
+     "url": "https://www.towercitycenter.com/hours-location",
+     "says": "Mall hours",
+     "source_date": "undated page, live on 2026-12-05",
+     "viewed": "2026-12-05"
+    },
+    {
+     "url": "https://www.towercitycenter.com/directory",
+     "says": "Current tenant list",
+     "source_date": "undated page, live on 2026-12-05",
+     "viewed": "2026-12-05"
+    },
+    {
+     "url": null,
+     "says": "Axios, 2 Feb 2026 and Cleveland Magazine, 29 Jan 2026: the indoor park and fountain were removed for an event space",
+     "source_date": "2026-02-02",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": "Mon-Sat 11:00-19:00, Sun 12:00-17:00",
+   "hours_label": "verified",
+   "front": {
+    "desc": "Limestone portico of round arches; gold letters \"TOWER CITY CENTER\" on the stone. 2022 photos.",
+    "photo": "private/downtown/photos/shops/c_towercity_2022-02-18_51913308757.jpg",
+    "label": "verified"
+   },
+   "window": {
+    "desc": "Vaulted marble entrance lobby leading down to the concourse. See data/downtown/interiors.json.",
+    "photo": null,
+    "label": "approximate"
+   },
+   "osm": "w333475727",
+   "osm_building": "w333475727",
+   "notes": "Inside (not on the square): a pizza counter, a soup and deli counter, a doughnut and coffee shop, a cheesesteak counter, a salad bar, a Cajun grill, a news stand, clothing, perfume, jewellery and sports shops, a barber, a post office. Restaurants on the Huron and Prospect sides: Morton's The Steakhouse, Turn Bar + Kitchen, Sushi by Bou (hotel). A bakery left in September 2025."
+  },
+  {
+   "id": "public_square_jack_cleveland_casino",
+   "name": "JACK Cleveland Casino",
+   "kind": "venue",
+   "address": "100 Public Square (former Higbee department store)",
+   "street": "public_square",
+   "side": "south",
+   "faces": "Public Square",
+   "x": -1512.1,
+   "z": 416.1,
+   "pos_source": "OSM building w154146266: middle of the wall that faces the square",
+   "pos_label": "approximate",
+   "pos_method": "seed point pushed out from the street centre line to the first OSM building wall",
+   "status": "open",
+   "status_label": "verified",
+   "evidence": [
+    {
+     "url": "https://www.jackentertainment.com/cleveland/",
+     "says": "Own site, footer 2026",
+     "source_date": "2026",
+     "viewed": "2026-12-05"
+    },
+    {
+     "url": "https://www.jackentertainment.com/cleveland/dining/",
+     "says": "Dining page: a holiday pop-up bar Thu-Sat, a buffet Thu-Sun from 11:00, a coffee shop, a burger bar, a sandwich counter",
+     "source_date": "undated page, live on 2026-12-05",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": "Casino hours not on the page (it has traded round the clock). Coffee shop Sun-Thu 07:00-21:00, Fri-Sat 07:00-23:00; burger bar Sun-Thu 11:00-03:00, Fri-Sat 11:00-04:00.",
+   "hours_label": "approximate",
+   "front": {
+    "desc": "Limestone department-store front with large display windows and canopies. 2022 photo of the row.",
+    "photo": "private/downtown/photos/shops/c_towercity_facade_2022-08-26.png",
+    "label": "verified"
+   },
+   "window": {
+    "desc": "Gaming floor behind screened display windows: rows of slot machines, patterned carpet, low coloured light. Suggested; not seen.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "osm": "w154146266",
+   "osm_building": "w154146266",
+   "notes": "OSM still shows the buffet as \"The Spread\": it is now \"Seven Chefs Buffet\"."
+  },
+  {
+   "id": "public_square_hotel_cleveland_autograph_collection",
+   "name": "Hotel Cleveland, Autograph Collection",
+   "kind": "hotel",
+   "address": "24 Public Square",
+   "street": "public_square",
+   "side": "west",
+   "faces": "Public Square",
+   "x": -1600.1,
+   "z": 395.4,
+   "pos_source": "OSM building w333475725: middle of the wall that faces the square (the real door may be nearer Superior)",
+   "pos_label": "approximate",
+   "pos_method": "seed point pushed out from the street centre line to the first OSM building wall",
+   "status": "open",
+   "status_label": "verified",
+   "evidence": [
+    {
+     "url": "https://www.marriott.com/en-us/hotels/cledk-hotel-cleveland-autograph-collection/dining/",
+     "says": "Hotel dining page live with hours",
+     "source_date": "undated page, live on 2026-12-05",
+     "viewed": "2026-12-05"
+    },
+    {
+     "url": null,
+     "says": "Leasing listing: Suite 102, a 1,195 sq ft former coffee shop, on the market since 11 Mar 2026",
+     "source_date": "2026-03-11",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": "24 hours",
+   "hours_label": "approximate",
+   "front": {
+    "desc": "Brick and limestone hotel beside the Terminal Tower; canopy over the door. 2022 photo of the row.",
+    "photo": "private/downtown/photos/shops/c_towercity_facade_2022-08-26.png",
+    "label": "approximate"
+   },
+   "window": {
+    "desc": "Grand lobby with a fountain and columns. Suggested from the building's history; not seen.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "osm": "w333475725",
+   "osm_building": "w333475723",
+   "notes": "One small street-level unit (the former coffee shop, Suite 102) is vacant; its place along the front is not known."
+  },
+  {
+   "id": "public_square_maker_hotel_restaurant_and_lounge",
+   "name": "Maker (hotel restaurant and lounge)",
+   "kind": "restaurant",
+   "address": "24 Public Square (Hotel Cleveland)",
+   "street": "public_square",
+   "side": "west",
+   "faces": "Public Square",
+   "x": -1589.2,
+   "z": 411.6,
+   "pos_source": "OSM node n12339408069",
+   "pos_label": "approximate",
+   "pos_method": "seed point pushed out from the street centre line to the first OSM building wall",
+   "status": "open",
+   "status_label": "verified",
+   "evidence": [
+    {
+     "url": "https://www.marriott.com/en-us/hotels/cledk-hotel-cleveland-autograph-collection/dining/",
+     "says": "Listed with hours",
+     "source_date": "undated page, live on 2026-12-05",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": "Daily 06:30-24:00",
+   "hours_label": "verified",
+   "front": {
+    "desc": "No photo of the front was opened.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "window": {
+    "desc": "Hotel lounge: a bar, low sofas, set tables. Suggested.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "osm": "n12339408069",
+   "osm_building": "w333475723"
+  },
+  {
+   "id": "public_square_sherwin_williams_headquarters_entrance_pavilio",
+   "name": "Sherwin-Williams headquarters (entrance pavilion)",
+   "kind": "office",
+   "address": "West 3rd Street and West Superior Avenue, west side of Public Square",
+   "street": "public_square",
+   "side": "west",
+   "faces": "Public Square",
+   "x": -1673.6,
+   "z": 327.1,
+   "pos_source": "OSM building w1191713345 (Sherwin-Williams Pavilion)",
+   "pos_label": "approximate",
+   "pos_method": "seed point pushed out from the street centre line to the first OSM building wall",
+   "status": "open",
+   "status_label": "verified",
+   "evidence": [
+    {
+     "url": "https://neo-trans.blog/?p=64079",
+     "says": "Staff are \"settling into\" the new tower; the pavilion fronts Public Square; a credit union will take part of the garage shop unit on West 3rd",
+     "source_date": "2026-03-27",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": null,
+   "hours_label": "no reference",
+   "front": {
+    "desc": "Two-storey glass pavilion with white horizontal canopy bands; the glass tower behind carries white letters \"SHERWIN-WILLIAMS\" at the top.",
+    "photo": "private/downtown/photos/shops/sherwin_hq_from_public_square_2026-03.jpg",
+    "label": "verified"
+   },
+   "window": {
+    "desc": "Company lobby: a reception desk and exhibits; no public shop. Suggested.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "osm": "w1191713345",
+   "osm_building": "w1191713345",
+   "notes": "No shop or café for the public on the square. Earlier photo: c_sherwin_hq_2025-08-17.jpg (CC BY-SA 4.0)."
+  },
+  {
+   "id": "public_square_fahrenheit",
+   "name": "Fahrenheit",
+   "kind": "restaurant",
+   "address": "55 Public Square, Suite 150",
+   "street": "public_square",
+   "side": "north-west",
+   "faces": "Public Square",
+   "x": -1703.0,
+   "z": 281.7,
+   "pos_source": "OSM building w122844680 (55 Public Square)",
+   "pos_label": "approximate",
+   "pos_method": "seed point pushed out from the street centre line to the first OSM building wall",
+   "status": "open",
+   "status_label": "verified",
+   "evidence": [
+    {
+     "url": "https://www.fahrenheitrestaurants.com/",
+     "says": "Own site (read through a search summary): gift-card offer 27 Nov to 25 Dec 2026; hours",
+     "source_date": "2026-11-27",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": "Dinner Sun 16:00-21:00, Mon-Thu 16:00-22:00, Fri-Sat 16:00-02:00; lunch Mon-Fri 11:30-14:30",
+   "hours_label": "approximate",
+   "front": {
+    "desc": "Glass podium at the foot of the 1958 tower; a bank's name is on the tower top and the podium. 2024 photo; the restaurant sign was not made out.",
+    "photo": "private/downtown/photos/shops/c_55ps_2024-06-22.jpg",
+    "label": "approximate"
+   },
+   "window": {
+    "desc": "Large modern dining room with a long bar. Suggested.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "osm": "w122844680",
+   "osm_building": "w122844680"
+  },
+  {
+   "id": "public_square_society_for_savings_building_no_street_level_b",
+   "name": "Society for Savings Building (no street-level business confirmed)",
+   "kind": "office",
+   "address": "127 Public Square (part of Key Center)",
+   "street": "public_square",
+   "side": "north",
+   "faces": "Public Square",
+   "x": -1565.9,
+   "z": 209.1,
+   "pos_source": "OSM building w150720144",
+   "pos_label": "approximate",
+   "pos_method": "seed point pushed out from the street centre line to the first OSM building wall",
+   "status": "unknown",
+   "status_label": "no reference",
+   "evidence": [
+    {
+     "url": null,
+     "says": "Nothing found on a street-level tenant in 2025-2026",
+     "source_date": "none",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": null,
+   "hours_label": "no reference",
+   "front": {
+    "desc": "Red sandstone bank of 1890 with a deep arcade of arches at the base. See research/downtown-2026-12-04-society_for_savings.md.",
+    "photo": null,
+    "label": "approximate"
+   },
+   "window": {
+    "desc": "Banking hall with a stained-glass ceiling, unlit unless an event is on. Judgement.",
+    "photo": null,
+    "label": "approximate"
+   },
+   "osm": "w150720144",
+   "osm_building": "w150720144"
+  },
+  {
+   "id": "public_square_keybank_branch_in_key_tower",
+   "name": "KeyBank (branch in Key Tower)",
+   "kind": "bank",
+   "address": "127 Public Square",
+   "street": "public_square",
+   "side": "north",
+   "faces": "Public Square",
+   "x": -1544.4,
+   "z": 192.3,
+   "pos_source": "OSM building w122844679 (Key Tower)",
+   "pos_label": "approximate",
+   "pos_method": "seed point pushed out from the street centre line to the first OSM building wall",
+   "status": "open",
+   "status_label": "approximate",
+   "evidence": [
+    {
+     "url": null,
+     "says": "Bank's branch page read through a search summary",
+     "source_date": "undated page",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": "Mon-Fri 09:00-16:30",
+   "hours_label": "approximate",
+   "front": {
+    "desc": "No photo of the front was opened.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "window": {
+    "desc": "Tower lobby in pale stone; the branch and a coffee counter open off it. Suggested.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "osm": "w122844679",
+   "osm_building": "w122844679",
+   "notes": "Also in the lobby: a coffee counter, Mon-Fri 07:00-16:00 (hotel dining page)."
+  },
+  {
+   "id": "public_square_cleveland_marriott_downtown_at_key_tower_il_ve",
+   "name": "Cleveland Marriott Downtown at Key Tower (Il Venetian restaurant)",
+   "kind": "hotel",
+   "address": "1360 West Mall Drive",
+   "street": "public_square",
+   "side": "north",
+   "faces": "West Mall Drive (does not face the square)",
+   "x": -1590.4,
+   "z": 121.7,
+   "pos_source": "OSM building w122844681 centre point",
+   "pos_label": "no reference",
+   "pos_method": "seed point used as given (no wall found on the ray)",
+   "status": "open",
+   "status_label": "verified",
+   "evidence": [
+    {
+     "url": "https://www.marriott.com/en-us/hotels/clesc-cleveland-marriott-downtown-at-key-tower/dining/",
+     "says": "Hotel dining page live: Italian restaurant, lobby lounge, pantry shop, sushi counter at lunch",
+     "source_date": "undated page, live on 2026-12-05",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": "Hotel 24 hours. Il Venetian Mon-Thu 11:30-14:30 and 17:00-22:00, Fri to 23:00, Sat 17:00-23:00, Sun closed. Pantry daily 07:00-23:00.",
+   "hours_label": "verified",
+   "front": {
+    "desc": "No photo of the front was opened.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "window": {
+    "desc": "Hotel lobby lounge. Suggested.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "osm": "w122844681",
+   "notes": "Position is the building centre, not a door."
+  },
+  {
+   "id": "public_square_vacant_restaurant_former_steakhouse_in_200_pub",
+   "name": "Vacant restaurant (former steakhouse in 200 Public Square)",
+   "kind": "vacant_unit",
+   "address": "200 Public Square, corner of the square and Superior Avenue",
+   "street": "public_square",
+   "side": "east",
+   "faces": "Public Square at Superior Avenue",
+   "x": -1435.1,
+   "z": 267.4,
+   "pos_source": "address: north-west corner of the 200 Public Square block",
+   "pos_label": "approximate",
+   "pos_method": "seed point pushed out from the street centre line to the first OSM building wall",
+   "status": "vacant",
+   "status_label": "approximate",
+   "evidence": [
+    {
+     "url": "https://goodmanrealestate.com/wp-content/uploads/2025/05/Cleveland-OH-Public-Square-Restaurant-1.pdf",
+     "says": "Leasing brochure: 12,272 sq ft restaurant on several levels, with floor plan and photos",
+     "source_date": "2025-05",
+     "viewed": "2026-12-05"
+    },
+    {
+     "url": "https://www.crexi.com/lease/properties/963886/ohio-iconic-public-square-restaurant-opportunity",
+     "says": "Listing still turns up in 2026 searches (page blocked)",
+     "source_date": "2026",
+     "viewed": "2026-12-05"
+    },
+    {
+     "url": "https://neo-trans.blog/?p=65451",
+     "says": "New owners of the tower want more shops on the Euclid side; no restaurant tenant named",
+     "source_date": "2026-04-15",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": null,
+   "hours_label": "no reference",
+   "front": {
+    "desc": "Granite and glass tower base; the restaurant door is on the Superior side. Signs removed. From the brochure.",
+    "photo": "private/downtown/photos/shops/ps200_restaurant_for_lease_2025-05_goodman.pdf",
+    "label": "approximate"
+   },
+   "window": {
+    "desc": "Empty: a long dark granite bar with red back-lit shelves and a skyline wall painting; dining rooms with red ceilings and chandeliers.",
+    "photo": "private/downtown/photos/shops/ps200_restaurant_for_lease_2025-05_goodman.pdf",
+    "label": "verified"
+   },
+   "osm_building": "w112985831",
+   "notes": "The brochure has a floor plan: a possible walk-in interior if a tenant arrives. Tower photos of April 2026: ps200_2026-04_a.jpg, _b.jpg."
+  },
+  {
+   "id": "public_square_rebol_caf_in_the_square",
+   "name": "REBoL (café in the square)",
+   "kind": "cafe",
+   "address": "101 West Superior Avenue (the pavilion in the south-west quarter of Public Square)",
+   "street": "public_square",
+   "side": "in the square",
+   "faces": "Public Square",
+   "x": -1541.6,
+   "z": 374.1,
+   "pos_source": "OSM building w427402007 centre point",
+   "pos_label": "verified",
+   "pos_method": "seed point used as given (no wall found on the ray)",
+   "status": "open",
+   "status_label": "approximate",
+   "evidence": [
+    {
+     "url": null,
+     "says": "whatnow.com, 27 Jun 2026: the company still runs its Public Square café; a tour on 28 Jun 2026 met \"at Rebol\"",
+     "source_date": "2026-06-27",
+     "viewed": "2026-12-05"
+    },
+    {
+     "url": null,
+     "says": "One undated listing says closed; own site showed only its title",
+     "source_date": "undated",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": null,
+   "hours_label": "no reference",
+   "front": {
+    "desc": "Faceted pavilion, silver metal on three sides and glass to the north. See research/downtown-2026-12-04-public_square.md.",
+    "photo": null,
+    "label": "approximate"
+   },
+   "window": {
+    "desc": "Counter with menu boards, a few tables, the square visible through the far glass. Suggested.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "osm": "w427402007",
+   "notes": "Hours not confirmed."
+  },
+  {
+   "id": "public_square_shah_s_halal_food",
+   "name": "Shah's Halal Food",
+   "kind": "restaurant",
+   "address": "2013 Ontario Street, unit J (Park Building block)",
+   "street": "public_square",
+   "side": "east",
+   "faces": "Ontario Street",
+   "x": -1461.3,
+   "z": 404.2,
+   "pos_source": "OSM node n14381736112",
+   "pos_label": "approximate",
+   "pos_method": "seed point pushed out from the street centre line to the first OSM building wall",
+   "status": "open",
+   "status_label": "approximate",
+   "evidence": [
+    {
+     "url": "https://www.clevescene.com/?p=305243",
+     "says": "Opened a few weeks before the article at 2013 Ontario Street",
+     "source_date": "2025-07-28",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": null,
+   "hours_label": "no reference",
+   "front": {
+    "desc": "Black sign band with red letters \"SHAH'S\" and yellow \"Halal Food\" and a flame mark; a neon OPEN sign; food posters in the windows; tan brick above.",
+    "photo": "private/downtown/photos/shops/shahs_halal_2025-07_scene.jpg",
+    "label": "verified"
+   },
+   "window": {
+    "desc": "Counter with a hot line and photo menu boards. Suggested from the format.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "osm": "n14381736112",
+   "osm_building": "w366383681",
+   "notes": "No 2026 source."
+  },
+  {
+   "id": "public_square_downtown_convenience",
+   "name": "Downtown Convenience",
+   "kind": "shop",
+   "address": "2013 Ontario Street",
+   "street": "public_square",
+   "side": "east",
+   "faces": "Ontario Street",
+   "x": -1456.7,
+   "z": 411.2,
+   "pos_source": "OSM node n3703604505",
+   "pos_label": "approximate",
+   "pos_method": "seed point pushed out from the street centre line to the first OSM building wall",
+   "status": "open",
+   "status_label": "approximate",
+   "evidence": [
+    {
+     "url": "https://www.clevescene.com/?p=305243",
+     "says": "Its sign is visible next door in the photo of July 2025",
+     "source_date": "2025-07-28",
+     "viewed": "2026-12-05"
+    }
+   ],
+   "hours": "24 hours (OSM; not confirmed)",
+   "hours_label": "approximate",
+   "front": {
+    "desc": "Black sign with white script lettering beginning \"Downtown\".",
+    "photo": "private/downtown/photos/shops/shahs_halal_2025-07_scene.jpg",
+    "label": "verified"
+   },
+   "window": {
+    "desc": "Shelves of snacks and drinks, a till behind glass. Suggested.",
+    "photo": null,
+    "label": "no reference"
+   },
+   "osm": "n3703604505",
+   "osm_building": "w366383681"
+  }
+ ],
+ "pois_corrections": [
+  {
+   "osm": "n3705181045",
+   "pois_name": "Yum Yum's",
+   "action": "rename",
+   "to": "Best Steak and Gyros",
+   "why": "replaced in 2024 (Cleveland Magazine, 26 Mar 2024; arcade directory today)"
+  },
+  {
+   "osm": "n9683665917",
+   "pois_name": "Stone Fruit Coffee",
+   "action": "rename",
+   "to": "Lionheart Coffee",
+   "why": "arcade directory today lists Lionheart Coffee in Suite 21"
+  },
+  {
+   "osm": "n10162652581",
+   "pois_name": "The Copper Moon",
+   "action": "remove",
+   "to": "The Brass Moon (n13312513867)",
+   "why": "renamed late 2025 (Cleveland Scene, 1 Dec 2025)"
+  },
+  {
+   "osm": "n3707174633",
+   "pois_name": "Holiday Inn Express",
+   "action": "closed",
+   "to": null,
+   "why": "closed January 2026 for conversion to another hotel; not open yet"
+  },
+  {
+   "osm": "n6044676063",
+   "pois_name": "Robek's",
+   "action": "closed",
+   "to": null,
+   "why": "listings marked closed, January 2026"
+  },
+  {
+   "osm": "n3707174634",
+   "pois_name": "City News & Gift",
+   "action": "hide",
+   "to": null,
+   "why": "nothing found; the building is closed for works"
+  },
+  {
+   "osm": "n3115230659",
+   "pois_name": "D.P. Dough",
+   "action": "vacant",
+   "to": null,
+   "why": "unit listed for lease, 22 Oct 2026"
+  },
+  {
+   "osm": "n4451146474",
+   "pois_name": "Buffalo Wild Wings",
+   "action": "rename",
+   "to": "House of Creole (at 724 Prospect)",
+   "why": "replaced March 2026"
+  },
+  {
+   "osm": "n3743038571",
+   "pois_name": "Read's Jewelry and Loan",
+   "action": "hide",
+   "to": null,
+   "why": "no longer on Prospect (listings give another address)"
+  },
+  {
+   "osm": null,
+   "pois_name": "Primo African Cuisine",
+   "action": "rename",
+   "to": "The Whiskey Bar",
+   "why": "replaced December 2024"
+  },
+  {
+   "osm": "n3103772359",
+   "pois_name": "The Spread",
+   "action": "rename",
+   "to": "Seven Chefs Buffet (inside the casino)",
+   "why": "casino dining page today"
+  },
+  {
+   "osm": "n12291205184",
+   "pois_name": "Mamilla",
+   "action": "hide",
+   "to": null,
+   "why": "not on the Arcade's own retail list"
+  },
+  {
+   "osm": "n4932738438",
+   "pois_name": "Pizza 216",
+   "action": "hide",
+   "to": null,
+   "why": "not confirmed for 2025-2026"
+  },
+  {
+   "osm": "n3703230689",
+   "pois_name": "U.S. Bank",
+   "action": "hide",
+   "to": null,
+   "why": "branch at 200 Public Square not confirmed"
+  },
+  {
+   "osm": "n5243086323",
+   "pois_name": "Cleveland Clinic Express Care",
+   "action": "hide",
+   "to": null,
+   "why": "not checked; no dated source"
+  },
+  {
+   "osm": "n1888369163",
+   "pois_name": "Jake's",
+   "action": "hide",
+   "to": null,
+   "why": "only OSM; no dated source"
+  },
+  {
+   "osm": "n3703604504",
+   "pois_name": "Mr. Hero",
+   "action": "hide",
+   "to": null,
+   "why": "only OSM and undated listings; the chain locator did not confirm it"
+  },
+  {
+   "osm": "n3023039239",
+   "pois_name": "Dollar Bank (Ontario Street)",
+   "action": "hide",
+   "to": null,
+   "why": "not confirmed; the bank's new downtown branch is at 515 Euclid"
+  },
+  {
+   "osm": "n3023039240",
+   "pois_name": "PNC Bank (by Hotel Cleveland)",
+   "action": "hide",
+   "to": null,
+   "why": "not confirmed"
+  },
+  {
+   "osm": "n6103814777",
+   "pois_name": "Boost Mobile",
+   "action": "hide",
+   "to": null,
+   "why": "not confirmed"
+  },
+  {
+   "osm": "n5286538657",
+   "pois_name": "PNC Bank (1900 East 9th)",
+   "action": "hide",
+   "to": null,
+   "why": "undated directories only"
+  },
+  {
+   "osm": "n7195714169",
+   "pois_name": "Captiv8",
+   "action": "hide",
+   "to": null,
+   "why": "status and door not confirmed"
+  },
+  {
+   "osm": "n4112155357",
+   "pois_name": "Hype",
+   "action": "hide",
+   "to": null,
+   "why": "one directory only; shop space at 1020 Euclid is listed for lease"
+  },
+  {
+   "osm": null,
+   "pois_name": "A Shop For Men",
+   "action": "hide",
+   "to": null,
+   "why": "nothing found"
+  }
+ ],
+ "empty_fronts": [
+  {
+   "where": "Skyline 776, 776 Euclid Avenue (south side)",
+   "what": "restaurant shell for lease (undated listing)",
+   "label": "approximate"
+  },
+  {
+   "where": "The Athlon, 1118 Euclid Avenue (south side)",
+   "what": "two shop units for lease, about 43 m of frontage (undated listing)",
+   "label": "approximate"
+  },
+  {
+   "where": "The Statler, 1127 Euclid Avenue (north side)",
+   "what": "a shop unit and a large restaurant space for lease (listings updated Jul and Sep 2026)",
+   "label": "approximate"
+  },
+  {
+   "where": "1020-1030 Euclid Avenue (south side)",
+   "what": "shop space listed as available",
+   "label": "approximate"
+  },
+  {
+   "where": "740 Prospect Avenue East (south side)",
+   "what": "former fitness studio for lease (undated flyer)",
+   "label": "approximate"
+  },
+  {
+   "where": "645 Prospect Avenue East (north side)",
+   "what": "empty shop units in the base of a parking garage",
+   "label": "approximate"
+  },
+  {
+   "where": "700 Prospect Avenue East, The Electric Building (south side)",
+   "what": "apartments; a sports bar is planned in the old chapel but is not open",
+   "label": "approximate"
+  },
+  {
+   "where": "Prospect, south side from East 4th to East 6th",
+   "what": "no shopfronts: a fenced surface car park (street-level photo of 10 May 2025); a venue is under construction at the Huron end",
+   "label": "verified"
+  },
+  {
+   "where": "Prospect, south side from Ontario to East 2nd",
+   "what": "casino garage and welcome centre; only Wahlburgers at the Ontario corner",
+   "label": "approximate"
+  },
+  {
+   "where": "Prospect, north side from Ontario to East 2nd",
+   "what": "rear of the May Company building; no tenant confirmed",
+   "label": "approximate"
+  },
+  {
+   "where": "Park Building, 140 Public Square",
+   "what": "shop space for lease (listing of April 2026)",
+   "label": "approximate"
+  },
+  {
+   "where": "75 Public Square",
+   "what": "space for lease (listing seen in search results; not opened)",
+   "label": "no reference"
+  }
+ ]
+}

@@ -1,0 +1,387 @@
+{
+ "_note": "Side-by-side pairs for the downtown landmarks: where the game camera stands to match a real photo. Read by tools/downtown/shots.sh, which takes each game shot from the real bake into shots/downtown/lm/<name>_pair<n>_game.png; tools/downtown/pairs.sh then joins it with private/downtown/photos/<name>/pair<n>.* (photos are reference only and are not in git). cam = x,y,z,tx,ty,tz in world metres. photo = what the photo is; its source is in research/downtown-2026-12-04-<name>.md.",
+ "pairs": [
+  {
+   "name": "terminal_tower",
+   "n": 1,
+   "cam": "-1547.7,1.7,316.2,-1559.3,88.0,462.7",
+   "time": "2026-12-04T13:00",
+   "view": "from the centre of Public Square at eye height",
+   "photo": "Wikimedia Commons, Cleveland Public Square (27867395276).jpg"
+  },
+  {
+   "name": "terminal_tower",
+   "n": 2,
+   "cam": "-1557.5,1.7,401.7,-1557.5,11.0,439.8",
+   "time": "2026-12-04T13:00",
+   "view": "the portico from the plaza in front, eye height",
+   "photo": "Wikimedia Commons, Terminal Tower (15852338004).jpg"
+  },
+  {
+   "name": "terminal_tower",
+   "n": 3,
+   "cam": "-1492.8,150.0,382.7,-1559.7,182.0,467.7",
+   "time": "2026-12-04T13:00",
+   "view": "the crown from the north-east (camera in the air: the photo is a ground telephoto)",
+   "photo": "Wikimedia Commons, Flanked terminal.jpg"
+  },
+  {
+   "name": "east_4th",
+   "n": 1,
+   "cam": "-1246.9,1.7,378.9,-1259.75,5,318.2",
+   "time": "2026-12-04T13:00",
+   "view": "mid-street looking north",
+   "photo": "Wikimedia Commons, East 4th Street (48249910196).jpg"
+  },
+  {
+   "name": "east_4th",
+   "n": 2,
+   "cam": "-1263.2,1.7,296.5,-1247.6,6,377",
+   "time": "2026-12-04T17:40",
+   "view": "from the north side of Euclid looking south at dusk",
+   "photo": "Wikimedia Commons, East 4th St Long Exposure (15912146967).jpg"
+  },
+  {
+   "name": "public_library",
+   "n": 1,
+   "cam": "-1359,1.7,205,-1369,15,171",
+   "time": "2026-12-04T13:00",
+   "view": "the Main Library's Superior Avenue front, eye height",
+   "photo": "Wikimedia Commons, July 2018 square-on front (see the research file)"
+  },
+  {
+   "name": "public_library",
+   "n": 2,
+   "cam": "-1507,1.7,109,-1406,14,144",
+   "time": "2026-12-04T13:00",
+   "view": "the Main Library from the Mall, eye height",
+   "photo": "Wikimedia Commons, 2018 Mall view (see the research file)"
+  },
+  {
+   "name": "huntington_building",
+   "n": 1,
+   "cam": "-975,1.7,272,-950,30,222",
+   "time": "2026-12-04T13:00",
+   "view": "the Euclid and East 9th corner, eye height (the photo is a taller frame)",
+   "photo": "Wikimedia Commons, June 2024 corner view (see the research file)"
+  },
+  {
+   "name": "huntington_building",
+   "n": 2,
+   "cam": "-952,1.7,258,-928,8.5,228",
+   "time": "2026-12-04T13:00",
+   "view": "the Euclid colonnade, eye height",
+   "photo": "Wikimedia Commons, 2018 Euclid colonnade (see the research file)"
+  },
+  {
+   "name": "progressive_field",
+   "n": 1,
+   "cam": "-816,1.7,928,-846,20,843",
+   "time": "2026-12-04T13:00",
+   "view": "the home-plate entrance from across Ontario and Carnegie, eye height",
+   "photo": "Wikimedia Commons, 2021 home-plate set (see the research file)"
+  },
+  {
+   "name": "progressive_field",
+   "n": 2,
+   "cam": "-1170,115,610,-850,15,735",
+   "time": "2026-12-04T13:00",
+   "view": "from the air to the north-west, as from the Terminal Tower deck (nearer and lower than the real deck)",
+   "photo": "Wikimedia Commons, view from the Terminal Tower observation deck (see the research file)"
+  },
+  {
+   "name": "rocket_arena",
+   "n": 1,
+   "cam": "-1300,130,500,-1080,10,660",
+   "time": "2026-12-04T13:00",
+   "view": "from the air to the north-west, as from the Terminal Tower deck",
+   "photo": "Wikimedia Commons, view from the Terminal Tower observation deck, 2021 (see the research file)"
+  },
+  {
+   "name": "rocket_arena",
+   "n": 2,
+   "cam": "-1012,1.7,778,-1040,17,695",
+   "time": "2026-12-04T13:00",
+   "view": "the south-east corner at street level",
+   "photo": "Wikimedia Commons, south-east corner, 2022 (see the research file)"
+  },
+  {
+   "name": "soldiers_sailors",
+   "n": 1,
+   "cam": "-1473.2,1.6,307,-1478,11,330",
+   "time": "2026-12-04T13:00",
+   "view": "from the north corner steps, eye height",
+   "photo": "Wikimedia Commons, Warren LeMay, May 2023 (see the research file)"
+  },
+  {
+   "name": "soldiers_sailors",
+   "n": 2,
+   "cam": "-1493.2,1.6,306.6,-1478,10.5,330",
+   "time": "2026-12-04T13:00",
+   "view": "the north side straight on, eye height",
+   "photo": "Wikimedia Commons, Daderot, 2012 (see the research file)"
+  },
+  {
+   "name": "public_square",
+   "n": 1,
+   "cam": "-1556,215,436,-1535,0,312",
+   "time": "2026-12-04T13:00",
+   "view": "from above the Terminal Tower's north face, as from its observation deck",
+   "photo": "Wikimedia Commons, Cards84664, November 2022 (see the research file)"
+  },
+  {
+   "name": "public_square",
+   "n": 2,
+   "cam": "-1538,55,392,-1522,0,341",
+   "time": "2026-12-04T13:00",
+   "view": "the fountain from above, as from the deck",
+   "photo": "Wikimedia Commons, Erik Drost, June 2021 (see the research file)"
+  },
+  {
+   "name": "stadium",
+   "n": 1,
+   "cam": "-1848,20,-116,-2032,24,-390",
+   "time": "2026-12-04T13:00",
+   "view": "the south side square-on (camera lifted to 20 m: the real viewpoint is on raised ground, the game is flat)",
+   "photo": "Wikimedia Commons / Erik Drost, 2021 (see the research file)"
+  },
+  {
+   "name": "stadium",
+   "n": 2,
+   "cam": "-1682,25,-228,-1990,22,-370",
+   "time": "2026-12-04T13:00",
+   "view": "from the south-east",
+   "photo": "Wikimedia Commons / Erik Drost, 2016 panorama (see the research file)"
+  },
+  {
+   "name": "harbor",
+   "n": 1,
+   "cam": "-1819.9,1.55,-819.4,-1813.6,1.25,-810.0",
+   "time": "2026-12-04T13:00",
+   "view": "the script sign at Voinovich Park, eye height",
+   "photo": "Erik Drost (Flickr, CC BY), 1 October 2026 (see the research file)"
+  },
+  {
+   "name": "harbor",
+   "n": 2,
+   "cam": "-1957.7,12,-902.7,-1932.1,6,-786.7",
+   "time": "2026-12-04T13:00",
+   "view": "the Steamship William G. Mather from astern",
+   "photo": "see the research file"
+  },
+  {
+   "name": "rock_hall",
+   "n": 1,
+   "cam": "-1596,1.7,-628,-1690,16,-650",
+   "fov": 75,
+   "time": "2026-12-04T13:00",
+   "view": "from the plaza, eye height",
+   "photo": "news photo, November 2026 (copyrighted, reference only; see the research file)"
+  },
+  {
+   "name": "rock_hall",
+   "n": 2,
+   "cam": "-1757,1.7,-603,-1708,23,-652",
+   "fov": 62,
+   "time": "2026-12-04T13:00",
+   "view": "the back, from the harbour walk to the south-west (camera over the water: the real walk is lower)",
+   "photo": "Wikimedia Commons, 2004 (see the research file)"
+  },
+  {
+   "name": "science_center",
+   "n": 1,
+   "cam": "-1748,15,-270,-1793,15,-540",
+   "fov": 21.5,
+   "time": "2026-12-04T13:00",
+   "view": "the south side with the turbine and dome (a telephoto from a raised spot)",
+   "photo": "Wikimedia Commons, 2015 (see the research file)"
+  },
+  {
+   "name": "science_center",
+   "n": 2,
+   "cam": "-1805,1.7,-650,-1803,10,-560",
+   "fov": 50,
+   "time": "2026-12-04T13:00",
+   "view": "the harbour side with the atrium tower (camera over the water, as from the far quay)",
+   "photo": "Wikimedia Commons, 2015 (see the research file)"
+  },
+  {
+   "name": "key_tower",
+   "n": 1,
+   "cam": "-1560,163,455,-1554,150,160",
+   "time": "2026-12-04T13:00",
+   "view": "from the Terminal Tower observation deck",
+   "photo": "Wikimedia Commons, Key Tower 2022.png (Cards84664)"
+  },
+  {
+   "name": "key_tower",
+   "n": 2,
+   "cam": "-1575,1.7,335,-1554,135,160",
+   "time": "2026-12-04T13:00",
+   "view": "from Public Square, eye height",
+   "photo": "Wikimedia Commons (see the research file)"
+  },
+  {
+   "name": "public_square_200",
+   "n": 1,
+   "cam": "-1560,163,455,-1375,90,270",
+   "time": "2026-12-04T13:00",
+   "view": "from the Terminal Tower observation deck",
+   "photo": "Wikimedia Commons, 200 Public Square 2022.png"
+  },
+  {
+   "name": "public_square_200",
+   "n": 2,
+   "cam": "-1640,1.7,300,-1380,110,275",
+   "time": "2026-12-04T13:00",
+   "view": "from the west side of Public Square, eye height",
+   "photo": "Wikimedia Commons, 200 Public Square.jpg (2011)"
+  },
+  {
+   "name": "society_for_savings",
+   "n": 1,
+   "cam": "-1552,1.7,292,-1578,30,212",
+   "time": "2026-12-04T13:00",
+   "view": "the Public Square front, eye height",
+   "photo": "Wikimedia Commons, Warren LeMay 2018 (CC0)"
+  },
+  {
+   "name": "society_for_savings",
+   "n": 2,
+   "cam": "-1650,1.7,285,-1585,28,198",
+   "time": "2026-12-04T13:00",
+   "view": "from the west across the square, eye height",
+   "photo": "Wikimedia Commons, Society for Savings Building - Cleveland.jpg (2019)"
+  },
+  {
+   "name": "old_stone_church",
+   "n": 1,
+   "cam": "-1592,1.7,296,-1621,24,243",
+   "time": "2026-12-04T13:00",
+   "view": "the front from inside Public Square, eye height",
+   "photo": "Wikimedia Commons, Upstateherd 2019 (CC BY-SA 4.0)"
+  },
+  {
+   "name": "old_stone_church",
+   "n": 2,
+   "cam": "-1578,1.7,256,-1621,22,238",
+   "time": "2026-12-04T13:00",
+   "view": "from the south-east across Ontario, eye height",
+   "photo": "Wikimedia Commons, Pousson 2010 (CC BY-SA 2.0)"
+  },
+  {
+   "name": "arcade",
+   "n": 1,
+   "cam": "-1260.2,1.7,313.9,-1257,21,287",
+   "time": "2026-12-04T13:00",
+   "view": "the Euclid front from across Euclid, eye height",
+   "photo": "Wikimedia Commons, Daderot 2012 (CC0)"
+  },
+  {
+   "name": "arcade",
+   "n": 2,
+   "cam": "-1375,1.7,190,-1316,20,186",
+   "time": "2026-12-04T13:00",
+   "view": "the Superior front from the west, eye height",
+   "photo": "Wikimedia Commons, Cards84664 2022 (CC BY-SA 4.0)"
+  },
+  {
+   "name": "arcade",
+   "n": 3,
+   "cam": "-1400,120,370,-1268,12,262",
+   "time": "2026-12-04T13:00",
+   "view": "the skylight from the air, as from the Terminal Tower",
+   "photo": "Wikimedia Commons, Erik Drost 2015 (CC BY 2.0)"
+  },
+  {
+   "name": "skyline",
+   "n": 1,
+   "cam": "-2600,15,-2300,-1785,103,63",
+   "time": "2026-09-03T15:30",
+   "fov": 11.42,
+   "view": "the skyline from Lake Erie, outside the breakwater about 2.3 km north-north-west of the stadium, looking south-south-east (telephoto, camera about 15 m above the water)",
+   "photo": "private/downtown/photos/skyline/pair1.jpg",
+   "source": "Wikimedia Commons, 2022 Cleveland Air Show (52340200837).jpg, Erik Drost, 3 Sep 2022 (CC BY 2.0); see research/downtown-2026-12-05-skyline-views.md"
+  },
+  {
+   "name": "skyline",
+   "n": 2,
+   "cam": "-1798,2.5,-822,-1176,88,1599",
+   "time": "2026-02-17T20:00",
+   "fov": 31.05,
+   "view": "night, from Voinovich Park at the edge of North Coast Harbor, looking south-south-east past the Rock Hall to Key Tower and the Terminal Tower",
+   "photo": "private/downtown/photos/skyline/pair2.jpg",
+   "source": "Wikimedia Commons, GRC-2021-C-00202.jpg, NASA Glenn Research Center (Quentin Schwinn), 17 Feb 2021 (public domain); see research/downtown-2026-12-05-skyline-views.md"
+  },
+  {
+   "name": "skyline",
+   "n": 3,
+   "cam": "-65,72,-70,-1544,11,181",
+   "time": "2026-07-28T14:00",
+   "fov": 28.9,
+   "view": "downtown from the CSU campus: from the west side of Rhodes Tower about 72 m up, looking west",
+   "photo": "private/downtown/photos/skyline/pair3.jpg",
+   "source": "Wikimedia Commons, Clevelandskylinefromcsu1.jpg, Cleveland84, 28 Jul 2009 (public domain); see research/downtown-2026-12-05-skyline-views.md"
+  },
+  {
+   "name": "skyline",
+   "n": 4,
+   "cam": "-5580,20,1500,-3209,89,708",
+   "time": "2026-05-24T13:00",
+   "fov": 9.75,
+   "view": "the skyline from the west: from Edgewater Park about 4 km away, looking east-north-east (telephoto; the camera is outside the baked map)",
+   "photo": "private/downtown/photos/skyline/pair4.jpg",
+   "source": "Wikimedia Commons, Cleveland skyline from Edgewater Park, May 2025.jpg, Erik Drost, 24 May 2025 (CC BY 2.0); see research/downtown-2026-12-05-skyline-views.md"
+  },
+  {
+   "name": "skyline",
+   "n": 5,
+   "cam": "-1518,0.5,344,-1575,63,262",
+   "time": "2026-06-07T10:15",
+   "fov": 95,
+   "view": "inside Public Square at the fountain, almost at ground level, looking north-west and up at the ring of towers (the photo is a fisheye; the game lens is not)",
+   "photo": "private/downtown/photos/skyline/pair5.jpg",
+   "source": "Wikimedia Commons, 2025 Pride in the CLE, Cleveland, Ohio-07.jpg, Erik Drost, 7 Jun 2025 (CC BY 2.0); see research/downtown-2026-12-05-skyline-views.md"
+  },
+  {
+   "name": "lake",
+   "n": "1",
+   "cam": "-3270,2.5,330,-3440,3,-790",
+   "fov": 8.5,
+   "time": "2026-12-04T13:00",
+   "view": "the harbour's main entrance from the south shore: West Pierhead light, the small red daymark, East Pierhead light",
+   "photo": "Wikimedia Commons, North Coast Harbor entrance with boats.jpg, Nyttend, 13 Jun 2015 (public domain)",
+   "source": "commons.wikimedia.org/wiki/File:North_Coast_Harbor_entrance_with_boats.jpg"
+  },
+  {
+   "name": "lake",
+   "n": "2",
+   "cam": "-3500,3,-250,-3550,7,-717",
+   "fov": 4.5,
+   "time": "2026-12-04T15:40",
+   "view": "the West Pierhead light and its fog-signal building from the south, long lens",
+   "photo": "Wikimedia Commons, Cleveland Harbor West Pierhead Lighthouse (30316531223).jpg, 17 Nov 2016 (CC BY 2.0)",
+   "source": "commons.wikimedia.org/wiki/File:Cleveland_Harbor_West_Pierhead_Lighthouse_(30316531223).jpg"
+  },
+  {
+   "name": "lake",
+   "n": "3",
+   "cam": "-1822,1.6,-742,-1756,4,-868",
+   "fov": 16,
+   "time": "2026-12-04T16:30",
+   "view": "the basin's timber-faced quay, bollards and chain, and the floating docks' yellow ends, from the mole at dusk",
+   "photo": "Wikimedia Commons, North Coast Harbor (51268018618).jpg, Erik Drost, 17 Jun 2021 (CC BY 2.0)",
+   "source": "commons.wikimedia.org/wiki/File:North_Coast_Harbor_(51268018618).jpg"
+  },
+  {
+   "name": "lake",
+   "n": "4",
+   "cam": "-3270,2.5,330,-3440,6,-790",
+   "fov": 7,
+   "time": "2027-02-10T13:00",
+   "view": "the same entrance in a hard winter: the lake frozen across (the game on 10 Feb of an average winter)",
+   "photo": "Wikimedia Commons, Frozen Lake Erie (8420506717).jpg, Erik Drost, 27 Jan 2013 (CC BY 2.0)",
+   "source": "commons.wikimedia.org/wiki/File:Frozen_Lake_Erie_(8420506717).jpg"
+  }
+ ]
+}

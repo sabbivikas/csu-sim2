@@ -77,6 +77,7 @@ void fragment() {
 			float win = mix(gf * 0.54, ax * ay, fade);
 			float rnd = fhash(id + tone * 17.0);
 			g_lit = win * step(0.6, fract(rnd * 7.31 + 0.13)) * (shop ? 1.4 : 1.0);
+			g_lit *= step(0.8, COLOR.a);            // downtown: alpha 0.75 marks a closed or vacant building: no rooms lit
 			float wy = (cell.y - ylo) / max(yhi - ylo, 0.01), wx = (cell.x - lo) / max(1.0 - 2.0 * lo, 0.01);
 			float recess = mix(1.0, 0.55, smoothstep(0.80, 0.97, wy)) * mix(1.0, 0.75, 1.0 - smoothstep(0.0, 0.08, wx));
 			float mull = 1.0 - (abs(st - 6.0) < 0.1 || shop ? fband(wx * 2.0 + 0.5, 0.06, fw.x * 4.0) : fband(wx + 0.5, 0.05, fw.x * 2.0));

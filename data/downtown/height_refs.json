@@ -1,0 +1,215 @@
+{
+ "_note": "Heights for downtown buildings whose OSM data has none, from a source viewed on the date given. Where only a storey count is sourced, metres per storey is a guess and the height is approximate. Read by tools/downtown/build_downtown.gd. Sources table: research/downtown-2026-12-04-heights.md Entries under _not_applied were sourced but are not used: each says why (checked against the OSM parts on 2026-12-04).",
+ "150720145": {
+  "h": 78.94,
+  "storeys": 22,
+  "kind": "height",
+  "src": "https://en.wikipedia.org/wiki/Landmark_Office_Towers_Complex : infobox roof 78.94 m, 22 floors; three joined 259 ft 22-story high-rises completed 1930",
+  "viewed": "2026-12-04",
+  "note": "Probably the whole building: the complex is three joined 22-storey blocks (Midland, Medical Arts, Builders Exchange) and the outline covers all three. No separate parts found in OSM."
+ },
+ "190952278": {
+  "h": 67.67,
+  "storeys": 22,
+  "kind": "height",
+  "src": "https://en.wikipedia.org/wiki/Westin_Hotel_Cleveland : infobox roof 67.67 m, 22 floors (222 ft, 22 story, opened 1975)",
+  "viewed": "2026-12-04",
+  "note": "Probably the whole building (hotel slab plus its low base in one outline, 2881 m2). No separate tower part found in OSM, so the base will be over-tall if the whole outline is extruded."
+ },
+ "227780774": {
+  "h": 85,
+  "storeys": 22,
+  "kind": "height",
+  "src": "https://www.skyscrapercenter.com/building/ernst-young-building/26430 : Ernst & Young Building, 950 Main Avenue, Cleveland, 85 m / 279 ft, 22 floors above ground, completed 2013",
+  "viewed": "2026-12-04",
+  "note": "Tower footprint (2620 m2), probably the whole tower. Renamed Oswald Tower in 2023. Sources conflict: the Wikipedia article 'Oswald Tower (building)' says 330 ft (100.6 m) and 23 stories; the CTBUH page and the Wikipedia tallest-buildings list say 85 m and 22. CTBUH figure used. Way 229823875 is the outline of the surrounding Flats East Bank block and overlaps this one."
+ },
+ "615052745": {
+  "h": 24.1,
+  "kind": "height",
+  "src": "https://en.wikipedia.org/wiki/Great_Lakes_Science_Center : 'The theater is 79 feet tall and seats 300 people' (Cleveland Clinic DOME Theater)",
+  "viewed": "2026-12-04",
+  "note": "79 ft x 0.3048 = 24.08 m. Dome-shaped, so a flat extrusion to this height overstates the volume."
+ },
+ "354191885": {
+  "h": 40.0,
+  "storeys": 10,
+  "per": 4.0,
+  "kind": "storeys",
+  "src": "https://en.wikipedia.org/wiki/Justice_Center_Complex : infobox floor count '10 (Corrections Center)'",
+  "viewed": "2026-12-04",
+  "note": "Building part of the Justice Center block (Jail I, 1215 West 3rd St). A jail, not an office; 4.0 m per storey used. For scale, the neighbouring Police HQ is tagged 39.5 m in OSM."
+ },
+ "1232813766": {
+  "h": 15.5,
+  "storeys": 5,
+  "per": 3.1,
+  "kind": "storeys",
+  "src": "https://en.wikipedia.org/wiki/Sherwin-Williams_Headquarters : complex is 'the primary 36-story tower, a two-story pavilion, and a 5-story parking garage'; garage is across Frankfort Avenue from the tower",
+  "viewed": "2026-12-04",
+  "note": "Unnamed in OSM; tagged multi-storey parking, operator Sherwin-Williams, capacity 920. Whole building."
+ },
+ "1191713345": {
+  "h": 8.0,
+  "storeys": 2,
+  "per": 4.0,
+  "kind": "storeys",
+  "src": "https://en.wikipedia.org/wiki/Sherwin-Williams_Headquarters : 'a two-story pavilion' across West 3rd Street from the tower",
+  "viewed": "2026-12-04",
+  "note": "Whole building. A tall glass pavilion, so 4.0 m per storey is likely an underestimate."
+ },
+ "229823875": {
+  "h": 25.6,
+  "storeys": 8,
+  "per": 3.2,
+  "kind": "storeys",
+  "src": "https://en.wikipedia.org/wiki/The_Flats : Flats East Bank first phase 'included a 23-story office tower, 8-story Aloft hotel, restaurants'",
+  "viewed": "2026-12-04",
+  "note": "Unnamed in OSM. Outline of the Flats East Bank phase-1 block (Aloft hotel at 1111 West 10th St, parking garage, restaurants); it overlaps the Ernst & Young / Oswald Tower way 227780774. 8 storeys is the Aloft hotel, the tallest non-tower part; the garage storey count was not found."
+ },
+ "255085691": {
+  "h": 57.6,
+  "storeys": 18,
+  "per": 3.2,
+  "kind": "storeys",
+  "src": "https://hotelplanner.com/Hotels/290925/Reservations-Doubletree-by-Hilton-Cleveland-Downtown-Lakeside-Cleveland-1111-Lakeside-Ave-East-44114 : 'Floors: 18', 1111 Lakeside Ave. East",
+  "viewed": "2026-12-04",
+  "note": "Probably the whole building (tower plus low base, 3139 m2). Other booking listings seen only in search results say 17 floors."
+ },
+ "190952280": {
+  "h": 60.0,
+  "storeys": 15,
+  "per": 4.0,
+  "kind": "storeys",
+  "src": "https://commercialsearch.com/commercial-property/us/oh/cleveland/img-center : IMG Center, 1360 East 9th Street, year built 1965, spaces listed on floors 3 to 15 with the penthouse on floor 15, 512 parking spaces",
+  "viewed": "2026-12-04",
+  "note": "Unnamed in OSM (building=office). Identified by position as IMG Center, 1360 East 9th St: it sits on the west side of East 9th between the AECOM Building (1300, way 190600104) and 1404 East 9th, next to the Lincoln Building, and contains a multi-storey parking way (154145717). It is NOT the AECOM Building. Whole building including its parking levels. The page does not state a total floor count; 15 is the highest floor listed."
+ },
+ "101458838": {
+  "h": 8.0,
+  "storeys": 2,
+  "per": 4.0,
+  "kind": "storeys",
+  "src": "https://www.aviationcle.com/post/an-airport-rises-out-of-lake-erie-ii : 'the modern two-story terminal and administration building in 1960'; 'The 57-foot high FAA-operated control tower'",
+  "viewed": "2026-12-04",
+  "note": "Whole terminal. The attached control tower is 57 ft (17.4 m) per the same page."
+ },
+ "111821510": {
+  "h": 12.4,
+  "storeys": 4,
+  "per": 3.1,
+  "kind": "storeys",
+  "src": "https://northpoint.hertzgroup.com/parking-3/ : North Point Garage, 1,004 total spaces; Parking Operations lists a '4-Story Garage' at 1111 East Ninth Street",
+  "viewed": "2026-12-04",
+  "note": "Whole building. The page does not tie '4-Story Garage' to the North Point Garage by name, but parking sites list the North Point Garage at 1111 E 9th St. A property listing seen only in search results says 5 storeys."
+ },
+ "585215524": {
+  "h": 9.6,
+  "storeys": 3,
+  "per": 3.2,
+  "kind": "storeys",
+  "src": "https://www.news5cleveland.com/news/e-team/north-coast-harbor-harbor-verandas-project-development : '16 two and three bedroom apartments ... on the upper two floors with business and retail on the first'",
+  "viewed": "2026-12-04",
+  "note": "Whole building, three floors."
+ },
+ "131429481": {
+  "h": 4.0,
+  "storeys": 1,
+  "per": 4.0,
+  "kind": "storeys",
+  "src": "https://subwaynut.com/amtrak/cleveland/index.php : 'This is a small single story building that resembles an AmStation'",
+  "viewed": "2026-12-04",
+  "note": "Whole building. Enthusiast site, not an official record."
+ },
+ "524120662": {
+  "h": 8.0,
+  "storeys": 2,
+  "per": 4.0,
+  "kind": "storeys",
+  "src": "https://www.flatironcafe.com/ : a fire destroyed the top two floors of the former four story hotel, 'leaving the building at its current two levels'",
+  "viewed": "2026-12-04",
+  "note": "Whole building. A pub; 4.0 m per storey used."
+ },
+ "207984529": {
+  "h": 135.94,
+  "storeys": 27,
+  "kind": "height",
+  "src": "https://en.wikipedia.org/wiki/Fifth_Third_Center_(Cleveland) : infobox roof 135.94 m, floor count 27",
+  "viewed": "2026-12-04",
+  "note": "Applied to way 207984529, the real Fifth Third Center tower (OSM levels=28, no height tag); the page gives the tower height."
+ },
+ "140019113": {
+  "h": 128.0,
+  "kind": "height",
+  "src": "https://en.wikipedia.org/wiki/Anthony_J._Celebrezze_Federal_Building : 419 ft (128 m); the map has no height tag and 116.7 m came from the storey count. In photos from Rhodes Tower (2009) and Edgewater Park (2025) its roof is level with One Cleveland Center's shoulder.",
+  "viewed": "2026-12-05",
+  "label": "approximate (figure quoted from memory of the page by the skyline check; not re-opened)"
+ },
+ "_not_applied": {
+  "189749443": {
+   "h": 128.1,
+   "storeys": 26,
+   "kind": "height",
+   "src": "https://en.wikipedia.org/wiki/Justice_Center_Complex : infobox roof 128.1 m (Courts Tower); text says Courts Tower is 26 stories (infobox floor count says 25)",
+   "viewed": "2026-12-04",
+   "note": "PODIUM/WHOLE-BLOCK OUTLINE, not the tower. This way is the outline of the whole Justice Center block (1300 Ontario St). The Courts Tower is a separate OSM part (way 333533679, already height=128, levels=26). The rest of the block is lower: Corrections Center 10 storeys, Police HQ 9, Jail II 11, with a 4-storey atrium in the middle. Do not extrude this outline to 128 m.",
+   "why_not_applied": "outline of the whole block; the tower is part 333533679, already 128 m in OSM"
+  },
+  "115175894": {
+   "h": 135.94,
+   "storeys": 27,
+   "kind": "height",
+   "src": "https://en.wikipedia.org/wiki/Fifth_Third_Center_(Cleveland) : infobox roof 135.94 m, floor count 27",
+   "viewed": "2026-12-04",
+   "note": "NOT THE TOWER. Despite the name, this way is tagged amenity=parking, parking=multi-storey: it is the garage attached to Fifth Third Center. The tower is a separate way (207984529, 600 Superior Ave, building:levels=28, no height tag) and that is the one that should get 135.94 m. No storey count was found for the garage itself.",
+   "why_not_applied": "this footprint is the attached garage (mis-named in OSM); the height is applied to the tower, way 207984529"
+  },
+  "111821511": {
+   "h": 86.86,
+   "storeys": 20,
+   "kind": "height",
+   "src": "https://en.wikipedia.org/wiki/North_Point_Office_Building_and_Tower : infobox roof 86.86 m, 20 floors (North Point Tower); North Point I has five levels above grade and a nine-story glass atrium",
+   "viewed": "2026-12-04",
+   "note": "WHOLE-COMPLEX OUTLINE. One way covers both North Point Tower (20 storeys, 86.86 m, east part) and the lower North Point I building (5 levels above grade). No separate tower part was found in OSM. 86.86 m is right only for the tower portion.",
+   "why_not_applied": "one outline for the 20-storey tower and the 5-level North Point I: applying 86.9 m to all of it would be wrong; left at the guess"
+  },
+  "333522139": {
+   "h": 201,
+   "storeys": 45,
+   "kind": "height",
+   "src": "https://en.wikipedia.org/wiki/200_Public_Square : infobox roof 201 m, 45 floors (658 ft)",
+   "viewed": "2026-12-04",
+   "note": "BUILDING PART of 200 Public Square with no height tag. Its extent matches the whole-building outline (way 112985831, already height=201). Sibling parts carry 191, 154, 38 and 33 m, so this one is probably the base/full-outline part rather than the tower shaft. 201 m is the overall building height, not necessarily this part's.",
+   "why_not_applied": "a base-level part of 200 Public Square; the shaft parts already carry their heights"
+  },
+  "333522138": {
+   "h": 201,
+   "storeys": 45,
+   "kind": "height",
+   "src": "https://en.wikipedia.org/wiki/200_Public_Square : infobox roof 201 m, 45 floors (658 ft)",
+   "viewed": "2026-12-04",
+   "note": "BUILDING PART of 200 Public Square with no height tag (building:colour=654321). Same caution as 333522139: probably a base or atrium-level part; 201 m is the overall building height.",
+   "why_not_applied": "a base-level part of 200 Public Square; the shaft parts already carry their heights"
+  },
+  "13081896": {
+   "h": 12.4,
+   "storeys": 4,
+   "per": 3.1,
+   "kind": "storeys",
+   "src": "https://cuyahogacounty.gov/county-news/county-news-detail/2019/03/12/huntington-park-garage-update : 'Repairs continue at the Huntington Park Garage (HPG) on levels 2, 3, and 4'; 'surface level 1 is closed'",
+   "viewed": "2026-12-04",
+   "note": "WEAK. Unnamed in OSM; this id is a RELATION (multipolygon, multi-storey parking, 41.5031-41.5046 N, 81.6964-81.6987 W), not the way with the same number. Identified by location as the county's Huntington Park Garage (1141 West 3rd St). The page names levels 1 to 4 but gives no total, and the garage is built into the lakefront slope, so its height above ground differs from side to side.",
+   "why_not_applied": "weak source (no total level count)"
+  },
+  "126820682": {
+   "h": 24.0,
+   "storeys": 6,
+   "per": 4.0,
+   "kind": "storeys",
+   "src": "https://www.clevelandgatewaydistrict.com/east4th : 'the five-story Kendall Building at 520-532 Euclid'; 'the 6-story building at 510 Euclid'; 'two-story, sky-lit Colonial Arcade'; Euclid Arcade 'is one story in height'",
+   "viewed": "2026-12-04",
+   "note": "WHOLE-COMPLEX OUTLINE (7270 m2, 530 Euclid Ave). 6 storeys is the tallest part with a sourced count, on the Euclid Avenue front. The arcades running back to Prospect are 1 and 2 storeys. The former Colonial Hotel on the Prospect side (now a Residence Inn) has no count on the page viewed; hotel directories seen only in search results say 7 floors.",
+   "why_not_applied": "outline of the whole arcade block; 6 storeys is only its tallest part"
+  }
+ }
+}

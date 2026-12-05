@@ -1,0 +1,8895 @@
+{
+	"chunks": [
+		{
+			"cx": -1287.71472167969,
+			"cz": 231.523345947266,
+			"id": "dt_lm_arcade",
+			"kind": "landmark",
+			"path": "res://world/chunks/dt_lm_arcade.scn",
+			"r": 79.3720474243164,
+			"top": 44.4000015258789
+		},
+		{
+			"cx": -1247.71691894531,
+			"cz": 384.899993896484,
+			"id": "dt_lm_east_4th",
+			"kind": "landmark",
+			"path": "res://world/chunks/dt_lm_east_4th.scn",
+			"r": 72.6210174560547,
+			"top": 10.9499998092651
+		},
+		{
+			"cx": -1657.88208007812,
+			"cz": -785.678833007812,
+			"id": "dt_lm_harbor",
+			"kind": "landmark",
+			"path": "res://world/chunks/dt_lm_harbor.scn",
+			"r": 369.2607421875,
+			"top": 27.504711151123
+		},
+		{
+			"cx": -1691.3837890625,
+			"cz": -850.57470703125,
+			"id": "dt_lm_harbor_office",
+			"kind": "landmark",
+			"path": "res://world/chunks/dt_lm_harbor_office.scn",
+			"r": 11.0510454177856,
+			"top": 3.785888671875
+		},
+		{
+			"cx": -940.639282226562,
+			"cz": 168.050033569336,
+			"id": "dt_lm_huntington_building",
+			"kind": "landmark",
+			"path": "res://world/chunks/dt_lm_huntington_building.scn",
+			"r": 93.2436294555664,
+			"top": 101.400001525879
+		},
+		{
+			"cx": -1551.90625,
+			"cz": 164.200744628906,
+			"id": "dt_lm_key_tower",
+			"kind": "landmark",
+			"path": "res://world/chunks/dt_lm_key_tower.scn",
+			"r": 48.7966651916504,
+			"top": 289.0
+		},
+		{
+			"cx": -1628.84399414062,
+			"cz": 232.095993041992,
+			"id": "dt_lm_old_stone_church",
+			"kind": "landmark",
+			"path": "res://world/chunks/dt_lm_old_stone_church.scn",
+			"r": 29.5663681030273,
+			"top": 55.5499992370605
+		},
+		{
+			"cx": -839.605834960938,
+			"cz": 725.307434082031,
+			"id": "dt_lm_progressive_field",
+			"kind": "landmark",
+			"path": "res://world/chunks/dt_lm_progressive_field.scn",
+			"r": 194.505218505859,
+			"top": 60.6562156677246
+		},
+		{
+			"cx": -1356.91870117188,
+			"cz": 128.925094604492,
+			"id": "dt_lm_public_library",
+			"kind": "landmark",
+			"path": "res://world/chunks/dt_lm_public_library.scn",
+			"r": 93.6952362060547,
+			"top": 58.7000007629395
+		},
+		{
+			"cx": -1535.87231445312,
+			"cz": 313.483947753906,
+			"id": "dt_lm_public_square",
+			"kind": "landmark",
+			"path": "res://world/chunks/dt_lm_public_square.scn",
+			"r": 123.931625366211,
+			"top": 9.19999980926514
+		},
+		{
+			"cx": -1388.5302734375,
+			"cz": 272.559234619141,
+			"id": "dt_lm_public_square_200",
+			"kind": "landmark",
+			"path": "res://world/chunks/dt_lm_public_square_200.scn",
+			"r": 68.6839065551758,
+			"top": 201.0
+		},
+		{
+			"cx": -1678.04809570312,
+			"cz": -631.778442382812,
+			"id": "dt_lm_rock_hall",
+			"kind": "landmark",
+			"path": "res://world/chunks/dt_lm_rock_hall.scn",
+			"r": 98.4717483520508,
+			"top": 49.0
+		},
+		{
+			"cx": -1109.99853515625,
+			"cz": 642.976867675781,
+			"id": "dt_lm_rocket_arena",
+			"kind": "landmark",
+			"path": "res://world/chunks/dt_lm_rocket_arena.scn",
+			"r": 149.987731933594,
+			"top": 34.4000015258789
+		},
+		{
+			"cx": -1813.85009765625,
+			"cz": -571.700012207031,
+			"id": "dt_lm_science_center",
+			"kind": "landmark",
+			"path": "res://world/chunks/dt_lm_science_center.scn",
+			"r": 145.292098999023,
+			"top": 43.8157424926758
+		},
+		{
+			"cx": -1740.15942382812,
+			"cz": -773.081115722656,
+			"id": "dt_lm_se_harbor_boats",
+			"kind": "landmark",
+			"path": "res://world/chunks/dt_lm_se_harbor_boats.scn",
+			"r": 60.5529479980469,
+			"top": 11.4660882949829
+		},
+		{
+			"cx": -1702.54113769531,
+			"cz": -882.469787597656,
+			"id": "dt_lm_se_harbor_goodtime",
+			"kind": "landmark",
+			"path": "res://world/chunks/dt_lm_se_harbor_goodtime.scn",
+			"r": 29.1196613311768,
+			"top": 13.1149559020996
+		},
+		{
+			"cx": -1787.94946289062,
+			"cz": -821.762573242188,
+			"id": "dt_lm_se_harbor_goodtime_winter",
+			"kind": "landmark",
+			"path": "res://world/chunks/dt_lm_se_harbor_goodtime_winter.scn",
+			"r": 29.4881916046143,
+			"top": 13.1166610717773
+		},
+		{
+			"cx": -1525.55541992188,
+			"cz": 340.67822265625,
+			"id": "dt_lm_se_square_fountain",
+			"kind": "landmark",
+			"path": "res://world/chunks/dt_lm_se_square_fountain.scn",
+			"r": 14.0395498275757,
+			"top": 1.7910749912262
+		},
+		{
+			"cx": -1539.087890625,
+			"cz": 320.226898193359,
+			"id": "dt_lm_se_square_lights",
+			"kind": "landmark",
+			"path": "res://world/chunks/dt_lm_se_square_lights.scn",
+			"r": 130.175811767578,
+			"top": 16.0391025543213
+		},
+		{
+			"cx": -1524.82763671875,
+			"cz": 341.104156494141,
+			"id": "dt_lm_se_square_rink",
+			"kind": "landmark",
+			"path": "res://world/chunks/dt_lm_se_square_rink.scn",
+			"r": 23.0038414001465,
+			"top": 3.45000004768372
+		},
+		{
+			"cx": -1551.5,
+			"cz": 297.195709228516,
+			"id": "dt_lm_se_square_tree",
+			"kind": "landmark",
+			"path": "res://world/chunks/dt_lm_se_square_tree.scn",
+			"r": 6.42267799377441,
+			"top": 16.4200000762939
+		},
+		{
+			"cx": -1696.67858886719,
+			"cz": -752.769653320312,
+			"id": "dt_lm_se_voinovich_tree",
+			"kind": "landmark",
+			"path": "res://world/chunks/dt_lm_se_voinovich_tree.scn",
+			"r": 155.732543945312,
+			"top": 6.09999990463257
+		},
+		{
+			"cx": -1581.39990234375,
+			"cz": 195.899566650391,
+			"id": "dt_lm_society_for_savings",
+			"kind": "landmark",
+			"path": "res://world/chunks/dt_lm_society_for_savings.scn",
+			"r": 37.8064231872559,
+			"top": 52.4000015258789
+		},
+		{
+			"cx": -1478.0,
+			"cz": 330.0,
+			"id": "dt_lm_soldiers_sailors",
+			"kind": "landmark",
+			"path": "res://world/chunks/dt_lm_soldiers_sailors.scn",
+			"r": 24.8500957489014,
+			"top": 38.0100021362305
+		},
+		{
+			"cx": -2034.35583496094,
+			"cz": -392.760375976562,
+			"id": "dt_lm_stadium",
+			"kind": "landmark",
+			"path": "res://world/chunks/dt_lm_stadium.scn",
+			"r": 193.466552734375,
+			"top": 51.5
+		},
+		{
+			"cx": -1551.33435058594,
+			"cz": 471.518310546875,
+			"id": "dt_lm_terminal_tower",
+			"kind": "landmark",
+			"path": "res://world/chunks/dt_lm_terminal_tower.scn",
+			"r": 68.4755783081055,
+			"top": 235.0
+		},
+		{
+			"cx": -1500.0,
+			"cz": -300.0,
+			"id": "dt_-8_-2",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-8_-2.scn",
+			"r": 141.44,
+			"top": 22.8249549865723
+		},
+		{
+			"cx": -1300.0,
+			"cz": 500.0,
+			"id": "dt_-7_2",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-7_2.scn",
+			"r": 141.44,
+			"top": 45.4000015258789
+		},
+		{
+			"cx": -1300.0,
+			"cz": -900.0,
+			"id": "dt_-7_-5",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-7_-5.scn",
+			"r": 141.44,
+			"top": 13.3000001907349
+		},
+		{
+			"cx": -1700.0,
+			"cz": -500.0,
+			"id": "dt_-9_-3",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-9_-3.scn",
+			"r": 141.44,
+			"top": 8.53999996185303
+		},
+		{
+			"cx": -2300.0,
+			"cz": 300.0,
+			"id": "dt_-12_1",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-12_1.scn",
+			"r": 141.44,
+			"top": 37.5
+		},
+		{
+			"cx": -2100.0,
+			"cz": 500.0,
+			"id": "dt_-11_2",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-11_2.scn",
+			"r": 141.44,
+			"top": 66.3000030517578
+		},
+		{
+			"cx": -1500.0,
+			"cz": -500.0,
+			"id": "dt_-8_-3",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-8_-3.scn",
+			"r": 141.44,
+			"top": 12.3999996185303
+		},
+		{
+			"cx": -1300.0,
+			"cz": -500.0,
+			"id": "dt_-7_-3",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-7_-3.scn",
+			"r": 141.44,
+			"top": 86.8600006103516
+		},
+		{
+			"cx": -1300.0,
+			"cz": 300.0,
+			"id": "dt_-7_1",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-7_1.scn",
+			"r": 141.44,
+			"top": 105.900001525879
+		},
+		{
+			"cx": -1300.0,
+			"cz": -100.0,
+			"id": "dt_-7_-1",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-7_-1.scn",
+			"r": 141.44,
+			"top": 77.0999984741211
+		},
+		{
+			"cx": -1100.0,
+			"cz": 100.0,
+			"id": "dt_-6_0",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-6_0.scn",
+			"r": 141.44,
+			"top": 135.940002441406
+		},
+		{
+			"cx": -1900.0,
+			"cz": 500.0,
+			"id": "dt_-10_2",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-10_2.scn",
+			"r": 141.44,
+			"top": 62.7000007629395
+		},
+		{
+			"cx": -1700.0,
+			"cz": 100.0,
+			"id": "dt_-9_0",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-9_0.scn",
+			"r": 141.44,
+			"top": 128.0
+		},
+		{
+			"cx": -2100.0,
+			"cz": 100.0,
+			"id": "dt_-11_0",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-11_0.scn",
+			"r": 141.44,
+			"top": 30.2999992370605
+		},
+		{
+			"cx": -1500.0,
+			"cz": 100.0,
+			"id": "dt_-8_0",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-8_0.scn",
+			"r": 141.44,
+			"top": 91.5
+		},
+		{
+			"cx": -1700.0,
+			"cz": 500.0,
+			"id": "dt_-9_2",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-9_2.scn",
+			"r": 141.44,
+			"top": 188.0
+		},
+		{
+			"cx": -2100.0,
+			"cz": 300.0,
+			"id": "dt_-11_1",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-11_1.scn",
+			"r": 141.44,
+			"top": 51.9000015258789
+		},
+		{
+			"cx": -1900.0,
+			"cz": 100.0,
+			"id": "dt_-10_0",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-10_0.scn",
+			"r": 141.44,
+			"top": 40.0
+		},
+		{
+			"cx": -1100.0,
+			"cz": 300.0,
+			"id": "dt_-6_1",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-6_1.scn",
+			"r": 141.44,
+			"top": 59.0999984741211
+		},
+		{
+			"cx": -1500.0,
+			"cz": 300.0,
+			"id": "dt_-8_1",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-8_1.scn",
+			"r": 141.44,
+			"top": 33.5
+		},
+		{
+			"cx": -1100.0,
+			"cz": 500.0,
+			"id": "dt_-6_2",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-6_2.scn",
+			"r": 141.44,
+			"top": 8.69999980926514
+		},
+		{
+			"cx": -1700.0,
+			"cz": 300.0,
+			"id": "dt_-9_1",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-9_1.scn",
+			"r": 141.44,
+			"top": 188.0
+		},
+		{
+			"cx": -1300.0,
+			"cz": 100.0,
+			"id": "dt_-7_0",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-7_0.scn",
+			"r": 141.44,
+			"top": 61.7999992370605
+		},
+		{
+			"cx": -1700.0,
+			"cz": -300.0,
+			"id": "dt_-9_-2",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-9_-2.scn",
+			"r": 141.44,
+			"top": 8.53999996185303
+		},
+		{
+			"cx": -1500.0,
+			"cz": -100.0,
+			"id": "dt_-8_-1",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-8_-1.scn",
+			"r": 141.44,
+			"top": 25.2999992370605
+		},
+		{
+			"cx": -1100.0,
+			"cz": -500.0,
+			"id": "dt_-6_-3",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-6_-3.scn",
+			"r": 141.44,
+			"top": 17.2999992370605
+		},
+		{
+			"cx": -1300.0,
+			"cz": -300.0,
+			"id": "dt_-7_-2",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-7_-2.scn",
+			"r": 141.44,
+			"top": 128.0
+		},
+		{
+			"cx": 900.0,
+			"cz": -1500.0,
+			"id": "dt_4_-8",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_4_-8.scn",
+			"r": 141.44,
+			"top": 15.8999996185303
+		},
+		{
+			"cx": 900.0,
+			"cz": -1300.0,
+			"id": "dt_4_-7",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_4_-7.scn",
+			"r": 141.44,
+			"top": 16.8999996185303
+		},
+		{
+			"cx": -1100.0,
+			"cz": -100.0,
+			"id": "dt_-6_-1",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-6_-1.scn",
+			"r": 141.44,
+			"top": 147.0
+		},
+		{
+			"cx": -1500.0,
+			"cz": 500.0,
+			"id": "dt_-8_2",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-8_2.scn",
+			"r": 141.44,
+			"top": 78.9400024414062
+		},
+		{
+			"cx": -1900.0,
+			"cz": -700.0,
+			"id": "dt_-10_-4",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-10_-4.scn",
+			"r": 141.44,
+			"top": 8.53999996185303
+		},
+		{
+			"cx": -1900.0,
+			"cz": 300.0,
+			"id": "dt_-10_1",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-10_1.scn",
+			"r": 141.44,
+			"top": 23.1000003814697
+		},
+		{
+			"cx": -1900.0,
+			"cz": -100.0,
+			"id": "dt_-10_-1",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-10_-1.scn",
+			"r": 141.44,
+			"top": 22.8999996185303
+		},
+		{
+			"cx": -2300.0,
+			"cz": 500.0,
+			"id": "dt_-12_2",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-12_2.scn",
+			"r": 141.44,
+			"top": 17.0
+		},
+		{
+			"cx": -1500.0,
+			"cz": 900.0,
+			"id": "dt_-8_4",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-8_4.scn",
+			"r": 141.44,
+			"top": 15.3999996185303
+		},
+		{
+			"cx": -1700.0,
+			"cz": 900.0,
+			"id": "dt_-9_4",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-9_4.scn",
+			"r": 141.44,
+			"top": 19.0
+		},
+		{
+			"cx": -2300.0,
+			"cz": 100.0,
+			"id": "dt_-12_0",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-12_0.scn",
+			"r": 141.44,
+			"top": 85.0
+		},
+		{
+			"cx": -1700.0,
+			"cz": 700.0,
+			"id": "dt_-9_3",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-9_3.scn",
+			"r": 141.44,
+			"top": 18.0
+		},
+		{
+			"cx": -1700.0,
+			"cz": -700.0,
+			"id": "dt_-9_-4",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-9_-4.scn",
+			"r": 141.44,
+			"top": 10.5
+		},
+		{
+			"cx": -2300.0,
+			"cz": 700.0,
+			"id": "dt_-12_3",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-12_3.scn",
+			"r": 141.44,
+			"top": 19.0
+		},
+		{
+			"cx": -1100.0,
+			"cz": -300.0,
+			"id": "dt_-6_-2",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-6_-2.scn",
+			"r": 141.44,
+			"top": 161.0
+		},
+		{
+			"cx": -900.0,
+			"cz": -1100.0,
+			"id": "dt_-5_-6",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-5_-6.scn",
+			"r": 141.44,
+			"top": 5.09999990463257
+		},
+		{
+			"cx": -700.0,
+			"cz": -1300.0,
+			"id": "dt_-4_-7",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-4_-7.scn",
+			"r": 141.44,
+			"top": 16.3999996185303
+		},
+		{
+			"cx": 900.0,
+			"cz": -1100.0,
+			"id": "dt_4_-6",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_4_-6.scn",
+			"r": 141.44,
+			"top": 23.1000003814697
+		},
+		{
+			"cx": -1700.0,
+			"cz": -100.0,
+			"id": "dt_-9_-1",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-9_-1.scn",
+			"r": 141.44,
+			"top": 109.5
+		},
+		{
+			"cx": -1100.0,
+			"cz": 900.0,
+			"id": "dt_-6_4",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-6_4.scn",
+			"r": 141.44,
+			"top": 15.6000003814697
+		},
+		{
+			"cx": -1100.0,
+			"cz": 1100.0,
+			"id": "dt_-6_5",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-6_5.scn",
+			"r": 141.44,
+			"top": 18.6000003814697
+		},
+		{
+			"cx": -2300.0,
+			"cz": 900.0,
+			"id": "dt_-12_4",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-12_4.scn",
+			"r": 141.44,
+			"top": 17.0
+		},
+		{
+			"cx": 300.0,
+			"cz": -1500.0,
+			"id": "dt_1_-8",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_1_-8.scn",
+			"r": 141.44,
+			"top": 17.7000007629395
+		},
+		{
+			"cx": 300.0,
+			"cz": -1100.0,
+			"id": "dt_1_-6",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_1_-6.scn",
+			"r": 141.44,
+			"top": 15.3999996185303
+		},
+		{
+			"cx": -2100.0,
+			"cz": 700.0,
+			"id": "dt_-11_3",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-11_3.scn",
+			"r": 141.44,
+			"top": 11.3000001907349
+		},
+		{
+			"cx": -2100.0,
+			"cz": 900.0,
+			"id": "dt_-11_4",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-11_4.scn",
+			"r": 141.44,
+			"top": 12.6000003814697
+		},
+		{
+			"cx": -1900.0,
+			"cz": 700.0,
+			"id": "dt_-10_3",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-10_3.scn",
+			"r": 141.44,
+			"top": 130.0
+		},
+		{
+			"cx": -2300.0,
+			"cz": 1100.0,
+			"id": "dt_-12_5",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-12_5.scn",
+			"r": 141.44,
+			"top": 18.7999992370605
+		},
+		{
+			"cx": -2100.0,
+			"cz": 1100.0,
+			"id": "dt_-11_5",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-11_5.scn",
+			"r": 141.44,
+			"top": 15.5
+		},
+		{
+			"cx": -1700.0,
+			"cz": -900.0,
+			"id": "dt_-9_-5",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-9_-5.scn",
+			"r": 141.44,
+			"top": 11.6000003814697
+		},
+		{
+			"cx": -2300.0,
+			"cz": -300.0,
+			"id": "dt_-12_-2",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-12_-2.scn",
+			"r": 141.44,
+			"top": 12.5
+		},
+		{
+			"cx": -1500.0,
+			"cz": -700.0,
+			"id": "dt_-8_-4",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-8_-4.scn",
+			"r": 141.44,
+			"top": 15.0
+		},
+		{
+			"cx": 500.0,
+			"cz": -1100.0,
+			"id": "dt_2_-6",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_2_-6.scn",
+			"r": 141.44,
+			"top": 15.3000001907349
+		},
+		{
+			"cx": 700.0,
+			"cz": -1300.0,
+			"id": "dt_3_-7",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_3_-7.scn",
+			"r": 141.44,
+			"top": 19.0
+		},
+		{
+			"cx": 500.0,
+			"cz": -1300.0,
+			"id": "dt_2_-7",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_2_-7.scn",
+			"r": 141.44,
+			"top": 18.3999996185303
+		},
+		{
+			"cx": -1900.0,
+			"cz": 1100.0,
+			"id": "dt_-10_5",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-10_5.scn",
+			"r": 141.44,
+			"top": 16.7999992370605
+		},
+		{
+			"cx": 500.0,
+			"cz": -1500.0,
+			"id": "dt_2_-8",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_2_-8.scn",
+			"r": 141.44,
+			"top": 14.3999996185303
+		},
+		{
+			"cx": 1100.0,
+			"cz": -1300.0,
+			"id": "dt_5_-7",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_5_-7.scn",
+			"r": 141.44,
+			"top": 19.0
+		},
+		{
+			"cx": 1100.0,
+			"cz": -1500.0,
+			"id": "dt_5_-8",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_5_-8.scn",
+			"r": 141.44,
+			"top": 13.8999996185303
+		},
+		{
+			"cx": 700.0,
+			"cz": -1500.0,
+			"id": "dt_3_-8",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_3_-8.scn",
+			"r": 141.44,
+			"top": 16.2000007629395
+		},
+		{
+			"cx": 100.0,
+			"cz": -1500.0,
+			"id": "dt_0_-8",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_0_-8.scn",
+			"r": 141.44,
+			"top": 14.8999996185303
+		},
+		{
+			"cx": 100.0,
+			"cz": -1300.0,
+			"id": "dt_0_-7",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_0_-7.scn",
+			"r": 141.44,
+			"top": 15.8999996185303
+		},
+		{
+			"cx": 1100.0,
+			"cz": -1100.0,
+			"id": "dt_5_-6",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_5_-6.scn",
+			"r": 141.44,
+			"top": 16.3999996185303
+		},
+		{
+			"cx": 300.0,
+			"cz": -1300.0,
+			"id": "dt_1_-7",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_1_-7.scn",
+			"r": 141.44,
+			"top": 19.0
+		},
+		{
+			"cx": -300.0,
+			"cz": -1300.0,
+			"id": "dt_-2_-7",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-2_-7.scn",
+			"r": 141.44,
+			"top": 16.8999996185303
+		},
+		{
+			"cx": 100.0,
+			"cz": -1100.0,
+			"id": "dt_0_-6",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_0_-6.scn",
+			"r": 141.44,
+			"top": 15.6999998092651
+		},
+		{
+			"cx": 700.0,
+			"cz": -1100.0,
+			"id": "dt_3_-6",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_3_-6.scn",
+			"r": 141.44,
+			"top": 10.8000001907349
+		},
+		{
+			"cx": -2300.0,
+			"cz": -500.0,
+			"id": "dt_-12_-3",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-12_-3.scn",
+			"r": 141.44,
+			"top": 10.6000003814697
+		},
+		{
+			"cx": -2100.0,
+			"cz": -100.0,
+			"id": "dt_-11_-1",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-11_-1.scn",
+			"r": 141.44,
+			"top": 11.1000003814697
+		},
+		{
+			"cx": -1900.0,
+			"cz": 900.0,
+			"id": "dt_-10_4",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-10_4.scn",
+			"r": 141.44,
+			"top": 8.69999980926514
+		},
+		{
+			"cx": -1700.0,
+			"cz": 1100.0,
+			"id": "dt_-9_5",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-9_5.scn",
+			"r": 141.44,
+			"top": 12.1999998092651
+		},
+		{
+			"cx": -1500.0,
+			"cz": 1100.0,
+			"id": "dt_-8_5",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-8_5.scn",
+			"r": 141.44,
+			"top": 18.7999992370605
+		},
+		{
+			"cx": -2100.0,
+			"cz": -300.0,
+			"id": "dt_-11_-2",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-11_-2.scn",
+			"r": 141.44,
+			"top": 8.53999996185303
+		},
+		{
+			"cx": -300.0,
+			"cz": 300.0,
+			"id": "dt_-2_1",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-2_1.scn",
+			"r": 141.44,
+			"top": 16.0
+		},
+		{
+			"cx": -100.0,
+			"cz": -1300.0,
+			"id": "dt_-1_-7",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-1_-7.scn",
+			"r": 141.44,
+			"top": 8.53999996185303
+		},
+		{
+			"cx": -100.0,
+			"cz": -1500.0,
+			"id": "dt_-1_-8",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-1_-8.scn",
+			"r": 141.44,
+			"top": 8.53999996185303
+		},
+		{
+			"cx": -1900.0,
+			"cz": -300.0,
+			"id": "dt_-10_-2",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-10_-2.scn",
+			"r": 141.44,
+			"top": 8.53999996185303
+		},
+		{
+			"cx": -2500.0,
+			"cz": 300.0,
+			"id": "dt_-13_1",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-13_1.scn",
+			"r": 141.44,
+			"top": 8.53999996185303
+		},
+		{
+			"cx": -2500.0,
+			"cz": 900.0,
+			"id": "dt_-13_4",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-13_4.scn",
+			"r": 141.44,
+			"top": 0.180000007152557
+		},
+		{
+			"cx": -500.0,
+			"cz": -1300.0,
+			"id": "dt_-3_-7",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-3_-7.scn",
+			"r": 141.44,
+			"top": 8.53999996185303
+		},
+		{
+			"cx": -1300.0,
+			"cz": 700.0,
+			"id": "dt_-7_3",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-7_3.scn",
+			"r": 141.44,
+			"top": 8.53999996185303
+		},
+		{
+			"cx": -1300.0,
+			"cz": 1100.0,
+			"id": "dt_-7_5",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-7_5.scn",
+			"r": 141.44,
+			"top": 8.53999996185303
+		},
+		{
+			"cx": -300.0,
+			"cz": -1500.0,
+			"id": "dt_-2_-8",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-2_-8.scn",
+			"r": 141.44,
+			"top": 8.53999996185303
+		},
+		{
+			"cx": -1300.0,
+			"cz": -700.0,
+			"id": "dt_-7_-4",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-7_-4.scn",
+			"r": 141.44,
+			"top": 6.59999990463257
+		},
+		{
+			"cx": -1500.0,
+			"cz": 700.0,
+			"id": "dt_-8_3",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-8_3.scn",
+			"r": 141.44,
+			"top": 8.53999996185303
+		},
+		{
+			"cx": -500.0,
+			"cz": -1500.0,
+			"id": "dt_-3_-8",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-3_-8.scn",
+			"r": 141.44,
+			"top": 0.00000999999974737
+		},
+		{
+			"cx": -1900.0,
+			"cz": -500.0,
+			"id": "dt_-10_-3",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-10_-3.scn",
+			"r": 141.44,
+			"top": 8.53999996185303
+		},
+		{
+			"cx": -1100.0,
+			"cz": -700.0,
+			"id": "dt_-6_-4",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-6_-4.scn",
+			"r": 141.44,
+			"top": 6.59999990463257
+		},
+		{
+			"cx": -2500.0,
+			"cz": 100.0,
+			"id": "dt_-13_0",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-13_0.scn",
+			"r": 141.44,
+			"top": 8.53999996185303
+		},
+		{
+			"cx": -700.0,
+			"cz": -1100.0,
+			"id": "dt_-4_-6",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-4_-6.scn",
+			"r": 141.44,
+			"top": 0.159999996423721
+		},
+		{
+			"cx": -1900.0,
+			"cz": -900.0,
+			"id": "dt_-10_-5",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-10_-5.scn",
+			"r": 141.44,
+			"top": 0.00000999999974737
+		},
+		{
+			"cx": -2100.0,
+			"cz": -700.0,
+			"id": "dt_-11_-4",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-11_-4.scn",
+			"r": 141.44,
+			"top": 8.53999996185303
+		},
+		{
+			"cx": -2100.0,
+			"cz": -500.0,
+			"id": "dt_-11_-3",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-11_-3.scn",
+			"r": 141.44,
+			"top": 8.53999996185303
+		},
+		{
+			"cx": -1300.0,
+			"cz": 900.0,
+			"id": "dt_-7_4",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-7_4.scn",
+			"r": 141.44,
+			"top": 0.00000999999974737
+		},
+		{
+			"cx": -1100.0,
+			"cz": 700.0,
+			"id": "dt_-6_3",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-6_3.scn",
+			"r": 141.44,
+			"top": 8.53999996185303
+		},
+		{
+			"cx": -1100.0,
+			"cz": -900.0,
+			"id": "dt_-6_-5",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-6_-5.scn",
+			"r": 141.44,
+			"top": 0.00000999999974737
+		},
+		{
+			"cx": -1100.0,
+			"cz": -1100.0,
+			"id": "dt_-6_-6",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-6_-6.scn",
+			"r": 141.44,
+			"top": 0.00000999999974737
+		},
+		{
+			"cx": -2500.0,
+			"cz": 700.0,
+			"id": "dt_-13_3",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-13_3.scn",
+			"r": 141.44,
+			"top": 8.53999996185303
+		},
+		{
+			"cx": -300.0,
+			"cz": -1100.0,
+			"id": "dt_-2_-6",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-2_-6.scn",
+			"r": 141.44,
+			"top": 0.159999996423721
+		},
+		{
+			"cx": -1500.0,
+			"cz": -900.0,
+			"id": "dt_-8_-5",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-8_-5.scn",
+			"r": 141.44,
+			"top": 0.00000999999974737
+		},
+		{
+			"cx": -2500.0,
+			"cz": -300.0,
+			"id": "dt_-13_-2",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-13_-2.scn",
+			"r": 141.44,
+			"top": 0.00000999999974737
+		},
+		{
+			"cx": -2500.0,
+			"cz": -500.0,
+			"id": "dt_-13_-3",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-13_-3.scn",
+			"r": 141.44,
+			"top": 0.00000999999974737
+		},
+		{
+			"cx": -500.0,
+			"cz": -1100.0,
+			"id": "dt_-3_-6",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-3_-6.scn",
+			"r": 141.44,
+			"top": 0.159999996423721
+		},
+		{
+			"cx": -100.0,
+			"cz": -1100.0,
+			"id": "dt_-1_-6",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-1_-6.scn",
+			"r": 141.44,
+			"top": 8.53999996185303
+		},
+		{
+			"cx": -2500.0,
+			"cz": 1100.0,
+			"id": "dt_-13_5",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-13_5.scn",
+			"r": 141.44,
+			"top": 0.00000999999974737
+		},
+		{
+			"cx": -2300.0,
+			"cz": -700.0,
+			"id": "dt_-12_-4",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-12_-4.scn",
+			"r": 141.44,
+			"top": 0.159999996423721
+		},
+		{
+			"cx": -700.0,
+			"cz": 100.0,
+			"id": "dt_-4_0",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-4_0.scn",
+			"r": 141.44,
+			"top": 0.00000999999974737
+		},
+		{
+			"cx": -900.0,
+			"cz": -1300.0,
+			"id": "dt_-5_-7",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-5_-7.scn",
+			"r": 141.44,
+			"top": 0.00000999999974737
+		},
+		{
+			"cx": -1100.0,
+			"cz": -1300.0,
+			"id": "dt_-6_-7",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-6_-7.scn",
+			"r": 141.44,
+			"top": 0.00000999999974737
+		},
+		{
+			"cx": -300.0,
+			"cz": -700.0,
+			"id": "dt_-2_-4",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-2_-4.scn",
+			"r": 141.44,
+			"top": 0.00000999999974737
+		},
+		{
+			"cx": -1300.0,
+			"cz": -1100.0,
+			"id": "dt_-7_-6",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-7_-6.scn",
+			"r": 141.44,
+			"top": 0.00000999999974737
+		},
+		{
+			"cx": -900.0,
+			"cz": 900.0,
+			"id": "dt_-5_4",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-5_4.scn",
+			"r": 141.44,
+			"top": 6.79999971389771
+		},
+		{
+			"cx": -900.0,
+			"cz": 1100.0,
+			"id": "dt_-5_5",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-5_5.scn",
+			"r": 141.44,
+			"top": 6.59999990463257
+		},
+		{
+			"cx": -2300.0,
+			"cz": -100.0,
+			"id": "dt_-12_-1",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-12_-1.scn",
+			"r": 141.44,
+			"top": 6.59999990463257
+		},
+		{
+			"cx": -900.0,
+			"cz": -900.0,
+			"id": "dt_-5_-5",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-5_-5.scn",
+			"r": 141.44,
+			"top": 0.159999996423721
+		},
+		{
+			"cx": -700.0,
+			"cz": -900.0,
+			"id": "dt_-4_-5",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-4_-5.scn",
+			"r": 141.44,
+			"top": 0.159999996423721
+		},
+		{
+			"cx": -700.0,
+			"cz": 1100.0,
+			"id": "dt_-4_5",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-4_5.scn",
+			"r": 141.44,
+			"top": 6.59999990463257
+		},
+		{
+			"cx": -2500.0,
+			"cz": -100.0,
+			"id": "dt_-13_-1",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-13_-1.scn",
+			"r": 141.44,
+			"top": 0.159999996423721
+		},
+		{
+			"cx": -900.0,
+			"cz": -700.0,
+			"id": "dt_-5_-4",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-5_-4.scn",
+			"r": 141.44,
+			"top": 0.159999996423721
+		},
+		{
+			"cx": -900.0,
+			"cz": -1500.0,
+			"id": "dt_-5_-8",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-5_-8.scn",
+			"r": 141.44,
+			"top": 0.0
+		},
+		{
+			"cx": -700.0,
+			"cz": -1500.0,
+			"id": "dt_-4_-8",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-4_-8.scn",
+			"r": 141.44,
+			"top": 0.0
+		},
+		{
+			"cx": -1300.0,
+			"cz": -1300.0,
+			"id": "dt_-7_-7",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-7_-7.scn",
+			"r": 141.44,
+			"top": 0.0
+		},
+		{
+			"cx": -1700.0,
+			"cz": 1300.0,
+			"id": "dt_-9_6",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-9_6.scn",
+			"r": 141.44,
+			"top": 0.0
+		},
+		{
+			"cx": -1100.0,
+			"cz": -1500.0,
+			"id": "dt_-6_-8",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-6_-8.scn",
+			"r": 141.44,
+			"top": 0.0
+		},
+		{
+			"cx": -500.0,
+			"cz": 1100.0,
+			"id": "dt_-3_5",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-3_5.scn",
+			"r": 141.44,
+			"top": 6.59999990463257
+		},
+		{
+			"cx": -500.0,
+			"cz": 1300.0,
+			"id": "dt_-3_6",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-3_6.scn",
+			"r": 141.44,
+			"top": 6.59999990463257
+		},
+		{
+			"cx": -2100.0,
+			"cz": 1300.0,
+			"id": "dt_-11_6",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-11_6.scn",
+			"r": 141.44,
+			"top": 6.59999990463257
+		},
+		{
+			"cx": -900.0,
+			"cz": 300.0,
+			"id": "dt_-5_1",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-5_1.scn",
+			"r": 141.44,
+			"top": 3.8199999332428
+		},
+		{
+			"cx": -900.0,
+			"cz": 500.0,
+			"id": "dt_-5_2",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-5_2.scn",
+			"r": 141.44,
+			"top": 3.8199999332428
+		},
+		{
+			"cx": -2500.0,
+			"cz": -1500.0,
+			"id": "dt_-13_-8",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-13_-8.scn",
+			"r": 141.44,
+			"top": 0.0
+		},
+		{
+			"cx": -2500.0,
+			"cz": -1300.0,
+			"id": "dt_-13_-7",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-13_-7.scn",
+			"r": 141.44,
+			"top": 0.0
+		},
+		{
+			"cx": -2500.0,
+			"cz": -1100.0,
+			"id": "dt_-13_-6",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-13_-6.scn",
+			"r": 141.44,
+			"top": 0.0
+		},
+		{
+			"cx": -2500.0,
+			"cz": -900.0,
+			"id": "dt_-13_-5",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-13_-5.scn",
+			"r": 141.44,
+			"top": 0.0
+		},
+		{
+			"cx": -2500.0,
+			"cz": -700.0,
+			"id": "dt_-13_-4",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-13_-4.scn",
+			"r": 141.44,
+			"top": 0.0
+		},
+		{
+			"cx": -2500.0,
+			"cz": 500.0,
+			"id": "dt_-13_2",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-13_2.scn",
+			"r": 141.44,
+			"top": 0.0
+		},
+		{
+			"cx": -2300.0,
+			"cz": -1500.0,
+			"id": "dt_-12_-8",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-12_-8.scn",
+			"r": 141.44,
+			"top": 0.0
+		},
+		{
+			"cx": -2300.0,
+			"cz": -1300.0,
+			"id": "dt_-12_-7",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-12_-7.scn",
+			"r": 141.44,
+			"top": 0.0
+		},
+		{
+			"cx": -2300.0,
+			"cz": -1100.0,
+			"id": "dt_-12_-6",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-12_-6.scn",
+			"r": 141.44,
+			"top": 0.0
+		},
+		{
+			"cx": -2300.0,
+			"cz": -900.0,
+			"id": "dt_-12_-5",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-12_-5.scn",
+			"r": 141.44,
+			"top": 0.0
+		},
+		{
+			"cx": -2100.0,
+			"cz": -1500.0,
+			"id": "dt_-11_-8",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-11_-8.scn",
+			"r": 141.44,
+			"top": 0.0
+		},
+		{
+			"cx": -2100.0,
+			"cz": -1300.0,
+			"id": "dt_-11_-7",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-11_-7.scn",
+			"r": 141.44,
+			"top": 0.0
+		},
+		{
+			"cx": -2100.0,
+			"cz": -1100.0,
+			"id": "dt_-11_-6",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-11_-6.scn",
+			"r": 141.44,
+			"top": 0.0
+		},
+		{
+			"cx": -2100.0,
+			"cz": -900.0,
+			"id": "dt_-11_-5",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-11_-5.scn",
+			"r": 141.44,
+			"top": 0.0
+		},
+		{
+			"cx": -1900.0,
+			"cz": -1500.0,
+			"id": "dt_-10_-8",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-10_-8.scn",
+			"r": 141.44,
+			"top": 0.0
+		},
+		{
+			"cx": -1900.0,
+			"cz": -1300.0,
+			"id": "dt_-10_-7",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-10_-7.scn",
+			"r": 141.44,
+			"top": 0.0
+		},
+		{
+			"cx": -1900.0,
+			"cz": -1100.0,
+			"id": "dt_-10_-6",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-10_-6.scn",
+			"r": 141.44,
+			"top": 0.0
+		},
+		{
+			"cx": -1700.0,
+			"cz": -1500.0,
+			"id": "dt_-9_-8",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-9_-8.scn",
+			"r": 141.44,
+			"top": 0.0
+		},
+		{
+			"cx": -1700.0,
+			"cz": -1300.0,
+			"id": "dt_-9_-7",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-9_-7.scn",
+			"r": 141.44,
+			"top": 0.0
+		},
+		{
+			"cx": -1700.0,
+			"cz": -1100.0,
+			"id": "dt_-9_-6",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-9_-6.scn",
+			"r": 141.44,
+			"top": 0.0
+		},
+		{
+			"cx": -1500.0,
+			"cz": -1500.0,
+			"id": "dt_-8_-8",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-8_-8.scn",
+			"r": 141.44,
+			"top": 0.0
+		},
+		{
+			"cx": -1500.0,
+			"cz": -1300.0,
+			"id": "dt_-8_-7",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-8_-7.scn",
+			"r": 141.44,
+			"top": 0.0
+		},
+		{
+			"cx": -1500.0,
+			"cz": -1100.0,
+			"id": "dt_-8_-6",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-8_-6.scn",
+			"r": 141.44,
+			"top": 0.0
+		},
+		{
+			"cx": -1300.0,
+			"cz": -1500.0,
+			"id": "dt_-7_-8",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-7_-8.scn",
+			"r": 141.44,
+			"top": 0.0
+		},
+		{
+			"cx": -300.0,
+			"cz": 1100.0,
+			"id": "dt_-2_5",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-2_5.scn",
+			"r": 141.44,
+			"top": 0.0
+		},
+		{
+			"cx": -100.0,
+			"cz": 1100.0,
+			"id": "dt_-1_5",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-1_5.scn",
+			"r": 141.44,
+			"top": 0.0
+		},
+		{
+			"cx": 100.0,
+			"cz": 1100.0,
+			"id": "dt_0_5",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_0_5.scn",
+			"r": 141.44,
+			"top": 0.0
+		},
+		{
+			"cx": 300.0,
+			"cz": 1100.0,
+			"id": "dt_1_5",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_1_5.scn",
+			"r": 141.44,
+			"top": 0.0
+		},
+		{
+			"cx": 500.0,
+			"cz": 1100.0,
+			"id": "dt_2_5",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_2_5.scn",
+			"r": 141.44,
+			"top": 0.0
+		},
+		{
+			"cx": 700.0,
+			"cz": 1100.0,
+			"id": "dt_3_5",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_3_5.scn",
+			"r": 141.44,
+			"top": 0.0
+		},
+		{
+			"cx": 900.0,
+			"cz": 1100.0,
+			"id": "dt_4_5",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_4_5.scn",
+			"r": 141.44,
+			"top": 0.0
+		},
+		{
+			"cx": 1100.0,
+			"cz": -900.0,
+			"id": "dt_5_-5",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_5_-5.scn",
+			"r": 141.44,
+			"top": 0.0
+		},
+		{
+			"cx": 1100.0,
+			"cz": -700.0,
+			"id": "dt_5_-4",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_5_-4.scn",
+			"r": 141.44,
+			"top": 0.0
+		},
+		{
+			"cx": 1100.0,
+			"cz": -500.0,
+			"id": "dt_5_-3",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_5_-3.scn",
+			"r": 141.44,
+			"top": 0.0
+		},
+		{
+			"cx": 1100.0,
+			"cz": -300.0,
+			"id": "dt_5_-2",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_5_-2.scn",
+			"r": 141.44,
+			"top": 0.0
+		},
+		{
+			"cx": 1100.0,
+			"cz": -100.0,
+			"id": "dt_5_-1",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_5_-1.scn",
+			"r": 141.44,
+			"top": 0.0
+		},
+		{
+			"cx": 1100.0,
+			"cz": 100.0,
+			"id": "dt_5_0",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_5_0.scn",
+			"r": 141.44,
+			"top": 0.0
+		},
+		{
+			"cx": 1100.0,
+			"cz": 300.0,
+			"id": "dt_5_1",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_5_1.scn",
+			"r": 141.44,
+			"top": 0.0
+		},
+		{
+			"cx": 1100.0,
+			"cz": 500.0,
+			"id": "dt_5_2",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_5_2.scn",
+			"r": 141.44,
+			"top": 0.0
+		},
+		{
+			"cx": 1100.0,
+			"cz": 700.0,
+			"id": "dt_5_3",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_5_3.scn",
+			"r": 141.44,
+			"top": 0.0
+		},
+		{
+			"cx": 1100.0,
+			"cz": 900.0,
+			"id": "dt_5_4",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_5_4.scn",
+			"r": 141.44,
+			"top": 0.0
+		},
+		{
+			"cx": 1100.0,
+			"cz": 1100.0,
+			"id": "dt_5_5",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_5_5.scn",
+			"r": 141.44,
+			"top": 0.0
+		},
+		{
+			"cx": 0.0,
+			"cz": 0.0,
+			"id": "dt_far_city",
+			"kind": "far",
+			"path": "res://world/chunks/dt_far_city.scn",
+			"r": 0.0,
+			"top": 232.0
+		},
+		{
+			"by": "tools/downtown/build_map.gd",
+			"cx": -1400.0,
+			"cz": -400.0,
+			"id": "dt_minimap",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_minimap.scn",
+			"r": 1440.0,
+			"top": 0.0
+		},
+		{
+			"by": "tools/downtown/build_lake.gd",
+			"cx": 0.0,
+			"cz": 0.0,
+			"id": "dt_lake",
+			"kind": "far",
+			"path": "res://world/chunks/dt_lake.scn",
+			"r": 0.0,
+			"top": 0.0
+		}
+	],
+	"names": [
+		{
+			"campus": 0.0,
+			"n": "Willard Park Garage",
+			"ring": [
+				[
+					-1662.7,
+					-324.3
+				],
+				[
+					-1525.9,
+					-416.1
+				],
+				[
+					-1522.5,
+					-412.7
+				],
+				[
+					-1516.0,
+					-416.7
+				],
+				[
+					-1492.8,
+					-380.5
+				],
+				[
+					-1558.1,
+					-337.2
+				],
+				[
+					-1626.5,
+					-294.2
+				],
+				[
+					-1621.3,
+					-286.0
+				],
+				[
+					-1638.3,
+					-275.2
+				],
+				[
+					-1666.6,
+					-316.6
+				],
+				[
+					-1660.4,
+					-320.7
+				]
+			],
+			"x": -1590.1,
+			"z": -343.7
+		},
+		{
+			"campus": 0.0,
+			"n": "Cleveland City Hall",
+			"ring": [
+				[
+					-1593.0,
+					-284.3
+				],
+				[
+					-1594.3,
+					-283.4
+				],
+				[
+					-1564.0,
+					-238.7
+				],
+				[
+					-1562.9,
+					-239.4
+				],
+				[
+					-1560.9,
+					-236.5
+				],
+				[
+					-1532.2,
+					-255.8
+				],
+				[
+					-1531.3,
+					-254.6
+				],
+				[
+					-1529.3,
+					-255.9
+				],
+				[
+					-1528.1,
+					-254.1
+				],
+				[
+					-1510.2,
+					-266.1
+				],
+				[
+					-1511.4,
+					-267.8
+				],
+				[
+					-1509.0,
+					-269.4
+				],
+				[
+					-1509.7,
+					-270.4
+				],
+				[
+					-1481.7,
+					-289.1
+				],
+				[
+					-1483.4,
+					-291.6
+				],
+				[
+					-1480.3,
+					-293.8
+				],
+				[
+					-1512.3,
+					-341.0
+				],
+				[
+					-1515.3,
+					-338.9
+				],
+				[
+					-1516.4,
+					-340.6
+				],
+				[
+					-1544.8,
+					-321.6
+				],
+				[
+					-1545.5,
+					-322.6
+				],
+				[
+					-1567.5,
+					-307.8
+				],
+				[
+					-1566.6,
+					-306.5
+				],
+				[
+					-1595.1,
+					-287.4
+				]
+			],
+			"x": -1535.2,
+			"z": -284.1
+		},
+		{
+			"campus": 0.0,
+			"n": "Burke Lakefront Airport Terminal",
+			"ring": [
+				[
+					-1186.2,
+					-1045.2
+				],
+				[
+					-1184.7,
+					-1042.9
+				],
+				[
+					-1145.7,
+					-1067.1
+				],
+				[
+					-1139.0,
+					-1056.5
+				],
+				[
+					-1177.7,
+					-1032.6
+				],
+				[
+					-1169.7,
+					-1019.9
+				],
+				[
+					-1211.3,
+					-994.1
+				],
+				[
+					-1215.9,
+					-1001.3
+				],
+				[
+					-1226.4,
+					-994.8
+				],
+				[
+					-1221.7,
+					-987.4
+				],
+				[
+					-1247.8,
+					-971.2
+				],
+				[
+					-1250.4,
+					-975.4
+				],
+				[
+					-1255.7,
+					-972.1
+				],
+				[
+					-1253.2,
+					-968.1
+				],
+				[
+					-1278.7,
+					-952.3
+				],
+				[
+					-1285.0,
+					-962.4
+				],
+				[
+					-1288.7,
+					-960.2
+				],
+				[
+					-1292.1,
+					-965.6
+				],
+				[
+					-1288.4,
+					-967.8
+				],
+				[
+					-1294.7,
+					-977.8
+				],
+				[
+					-1269.1,
+					-993.8
+				],
+				[
+					-1266.4,
+					-989.5
+				],
+				[
+					-1261.2,
+					-992.7
+				],
+				[
+					-1264.0,
+					-997.1
+				],
+				[
+					-1238.0,
+					-1013.1
+				],
+				[
+					-1233.9,
+					-1006.5
+				],
+				[
+					-1223.2,
+					-1013.1
+				],
+				[
+					-1227.3,
+					-1019.6
+				]
+			],
+			"x": -1235.6,
+			"z": -997.9
+		},
+		{
+			"campus": 0.0,
+			"n": "Great Lakes Science Center",
+			"ring": [
+				[
+					-1869.7,
+					-560.9
+				],
+				[
+					-1834.2,
+					-584.9
+				],
+				[
+					-1832.6,
+					-588.7
+				],
+				[
+					-1824.9,
+					-593.5
+				],
+				[
+					-1818.4,
+					-592.2
+				],
+				[
+					-1812.5,
+					-584.3
+				],
+				[
+					-1813.2,
+					-581.2
+				],
+				[
+					-1799.8,
+					-561.9
+				],
+				[
+					-1796.8,
+					-564.1
+				],
+				[
+					-1794.0,
+					-560.8
+				],
+				[
+					-1788.5,
+					-559.5
+				],
+				[
+					-1787.8,
+					-562.8
+				],
+				[
+					-1782.0,
+					-566.8
+				],
+				[
+					-1774.4,
+					-565.7
+				],
+				[
+					-1770.2,
+					-559.3
+				],
+				[
+					-1770.9,
+					-555.9
+				],
+				[
+					-1765.5,
+					-554.9
+				],
+				[
+					-1758.7,
+					-559.9
+				],
+				[
+					-1757.8,
+					-564.5
+				],
+				[
+					-1754.0,
+					-567.1
+				],
+				[
+					-1748.7,
+					-566.1
+				],
+				[
+					-1746.2,
+					-562.4
+				],
+				[
+					-1747.0,
+					-557.5
+				],
+				[
+					-1741.4,
+					-556.5
+				],
+				[
+					-1738.4,
+					-552.2
+				],
+				[
+					-1734.9,
+					-550.8
+				],
+				[
+					-1733.8,
+					-551.4
+				],
+				[
+					-1730.9,
+					-549.9
+				],
+				[
+					-1727.3,
+					-545.8
+				],
+				[
+					-1724.1,
+					-537.0
+				],
+				[
+					-1724.4,
+					-532.5
+				],
+				[
+					-1725.5,
+					-528.4
+				],
+				[
+					-1729.6,
+					-522.6
+				],
+				[
+					-1733.3,
+					-519.7
+				],
+				[
+					-1740.6,
+					-517.4
+				],
+				[
+					-1741.1,
+					-519.0
+				],
+				[
+					-1744.6,
+					-519.0
+				],
+				[
+					-1746.1,
+					-518.3
+				],
+				[
+					-1753.2,
+					-522.4
+				],
+				[
+					-1757.1,
+					-526.7
+				],
+				[
+					-1759.3,
+					-531.3
+				],
+				[
+					-1776.8,
+					-534.6
+				],
+				[
+					-1778.4,
+					-533.7
+				],
+				[
+					-1779.0,
+					-530.5
+				],
+				[
+					-1775.1,
+					-525.6
+				],
+				[
+					-1780.8,
+					-522.3
+				],
+				[
+					-1792.3,
+					-524.5
+				],
+				[
+					-1795.9,
+					-529.1
+				],
+				[
+					-1790.9,
+					-532.7
+				],
+				[
+					-1790.5,
+					-535.0
+				],
+				[
+					-1792.5,
+					-536.2
+				],
+				[
+					-1803.3,
+					-528.8
+				],
+				[
+					-1806.0,
+					-532.7
+				],
+				[
+					-1819.7,
+					-523.5
+				],
+				[
+					-1828.6,
+					-537.2
+				],
+				[
+					-1831.9,
+					-535.2
+				],
+				[
+					-1834.4,
+					-538.9
+				],
+				[
+					-1847.8,
+					-530.0
+				],
+				[
+					-1857.1,
+					-543.9
+				],
+				[
+					-1860.7,
+					-541.5
+				],
+				[
+					-1862.7,
+					-544.5
+				],
+				[
+					-1859.3,
+					-546.8
+				]
+			],
+			"x": -1782.2,
+			"z": -546.5
+		},
+		{
+			"campus": 0.0,
+			"n": "The Archer Apartments",
+			"ring": [
+				[
+					-2292.0,
+					286.7
+				],
+				[
+					-2275.3,
+					311.5
+				],
+				[
+					-2278.1,
+					313.5
+				],
+				[
+					-2275.1,
+					317.8
+				],
+				[
+					-2272.3,
+					316.0
+				],
+				[
+					-2270.5,
+					318.7
+				],
+				[
+					-2205.9,
+					275.0
+				],
+				[
+					-2217.4,
+					257.4
+				],
+				[
+					-2274.2,
+					295.0
+				],
+				[
+					-2307.7,
+					245.5
+				],
+				[
+					-2331.5,
+					261.3
+				],
+				[
+					-2332.4,
+					260.1
+				],
+				[
+					-2337.9,
+					263.6
+				],
+				[
+					-2337.1,
+					264.8
+				],
+				[
+					-2361.7,
+					281.2
+				],
+				[
+					-2337.6,
+					317.0
+				],
+				[
+					-2314.4,
+					301.6
+				],
+				[
+					-2311.6,
+					305.9
+				],
+				[
+					-2308.6,
+					303.9
+				],
+				[
+					-2311.3,
+					299.5
+				]
+			],
+			"x": -2297.6,
+			"z": 289.8
+		},
+		{
+			"campus": 0.0,
+			"n": "North Point Parking Garage",
+			"ring": [
+				[
+					-1428.1,
+					-580.7
+				],
+				[
+					-1471.0,
+					-551.8
+				],
+				[
+					-1449.1,
+					-521.0
+				],
+				[
+					-1330.4,
+					-602.3
+				],
+				[
+					-1361.9,
+					-648.2
+				],
+				[
+					-1437.7,
+					-595.6
+				]
+			],
+			"x": -1413.0,
+			"z": -583.3
+		},
+		{
+			"campus": 0.0,
+			"n": "North Point Office Complex",
+			"ring": [
+				[
+					-1382.7,
+					-398.8
+				],
+				[
+					-1424.5,
+					-461.9
+				],
+				[
+					-1316.5,
+					-532.7
+				],
+				[
+					-1306.9,
+					-517.9
+				],
+				[
+					-1304.2,
+					-519.4
+				],
+				[
+					-1251.9,
+					-439.9
+				],
+				[
+					-1259.5,
+					-434.6
+				],
+				[
+					-1315.0,
+					-445.6
+				],
+				[
+					-1325.0,
+					-460.3
+				],
+				[
+					-1332.6,
+					-455.2
+				],
+				[
+					-1337.1,
+					-462.1
+				],
+				[
+					-1351.7,
+					-453.3
+				],
+				[
+					-1346.0,
+					-445.1
+				],
+				[
+					-1354.3,
+					-440.5
+				],
+				[
+					-1343.1,
+					-424.8
+				]
+			],
+			"x": -1330.1,
+			"z": -459.5
+		},
+		{
+			"campus": 0.0,
+			"n": "200 Public Square",
+			"ring": [
+				[
+					-1422.7,
+					316.7
+				],
+				[
+					-1364.2,
+					305.9
+				],
+				[
+					-1364.9,
+					302.4
+				],
+				[
+					-1361.0,
+					301.6
+				],
+				[
+					-1360.2,
+					305.4
+				],
+				[
+					-1347.1,
+					302.8
+				],
+				[
+					-1347.8,
+					299.1
+				],
+				[
+					-1343.3,
+					298.3
+				],
+				[
+					-1344.0,
+					294.4
+				],
+				[
+					-1339.3,
+					293.6
+				],
+				[
+					-1340.0,
+					289.2
+				],
+				[
+					-1335.3,
+					288.6
+				],
+				[
+					-1342.7,
+					255.1
+				],
+				[
+					-1359.4,
+					230.7
+				],
+				[
+					-1363.1,
+					233.6
+				],
+				[
+					-1365.5,
+					230.2
+				],
+				[
+					-1368.9,
+					232.4
+				],
+				[
+					-1371.3,
+					229.1
+				],
+				[
+					-1375.4,
+					231.9
+				],
+				[
+					-1377.7,
+					228.6
+				],
+				[
+					-1388.7,
+					236.0
+				],
+				[
+					-1386.4,
+					239.4
+				],
+				[
+					-1389.6,
+					241.5
+				],
+				[
+					-1391.8,
+					238.1
+				],
+				[
+					-1441.2,
+					271.5
+				],
+				[
+					-1426.8,
+					292.1
+				]
+			],
+			"x": -1369.9,
+			"z": 268.8
+		},
+		{
+			"campus": 0.0,
+			"n": "The Beacon",
+			"ring": [
+				[
+					-1192.2,
+					235.6
+				],
+				[
+					-1211.9,
+					238.8
+				],
+				[
+					-1229.5,
+					212.5
+				],
+				[
+					-1257.7,
+					230.3
+				],
+				[
+					-1242.6,
+					252.1
+				],
+				[
+					-1236.9,
+					282.9
+				],
+				[
+					-1182.7,
+					272.7
+				],
+				[
+					-1188.1,
+					243.8
+				]
+			],
+			"x": -1217.7,
+			"z": 246.1
+		},
+		{
+			"campus": 0.0,
+			"n": "Fifth Third Center",
+			"ring": [
+				[
+					-1220.8,
+					166.2
+				],
+				[
+					-1196.5,
+					201.1
+				],
+				[
+					-1173.0,
+					186.4
+				],
+				[
+					-1135.9,
+					170.5
+				],
+				[
+					-1164.7,
+					128.4
+				]
+			],
+			"x": -1178.2,
+			"z": 170.5
+		},
+		{
+			"campus": 0.0,
+			"n": "Jack North Garage",
+			"ring": [
+				[
+					-1438.8,
+					437.4
+				],
+				[
+					-1406.4,
+					485.4
+				],
+				[
+					-1402.9,
+					487.5
+				],
+				[
+					-1368.6,
+					481.1
+				],
+				[
+					-1365.3,
+					479.9
+				],
+				[
+					-1366.7,
+					477.2
+				],
+				[
+					-1363.4,
+					475.3
+				],
+				[
+					-1401.6,
+					418.2
+				],
+				[
+					-1404.3,
+					420.1
+				],
+				[
+					-1404.9,
+					419.2
+				],
+				[
+					-1411.6,
+					423.8
+				],
+				[
+					-1413.8,
+					420.7
+				]
+			],
+			"x": -1395.7,
+			"z": 452.2
+		},
+		{
+			"campus": 0.0,
+			"n": "Rockefeller Building (vacant)",
+			"ring": [
+				[
+					-1903.1,
+					483.5
+				],
+				[
+					-1912.5,
+					489.8
+				],
+				[
+					-1894.9,
+					515.6
+				],
+				[
+					-1898.1,
+					517.7
+				],
+				[
+					-1891.7,
+					527.2
+				],
+				[
+					-1843.6,
+					495.0
+				],
+				[
+					-1865.5,
+					462.7
+				],
+				[
+					-1877.0,
+					470.3
+				],
+				[
+					-1864.6,
+					488.6
+				],
+				[
+					-1871.8,
+					493.4
+				],
+				[
+					-1880.4,
+					480.8
+				],
+				[
+					-1891.3,
+					488.1
+				],
+				[
+					-1879.5,
+					505.4
+				],
+				[
+					-1885.5,
+					509.4
+				]
+			],
+			"x": -1882.8,
+			"z": 494.8
+		},
+		{
+			"campus": 0.0,
+			"n": "Perry-Payne Building",
+			"ring": [
+				[
+					-1971.1,
+					543.7
+				],
+				[
+					-1953.7,
+					569.1
+				],
+				[
+					-1918.5,
+					545.1
+				],
+				[
+					-1935.9,
+					519.9
+				]
+			],
+			"x": -1944.8,
+			"z": 544.5
+		},
+		{
+			"campus": 0.0,
+			"n": "Cleveland Police Department Headquarters",
+			"ring": [
+				[
+					-1746.4,
+					76.9
+				],
+				[
+					-1705.0,
+					135.9
+				],
+				[
+					-1743.9,
+					162.8
+				],
+				[
+					-1785.1,
+					104.0
+				],
+				[
+					-1753.5,
+					82.6
+				]
+			],
+			"x": -1746.8,
+			"z": 112.4
+		},
+		{
+			"campus": 0.0,
+			"n": "The Bradley",
+			"ring": [
+				[
+					-2071.0,
+					158.1
+				],
+				[
+					-2048.1,
+					192.4
+				],
+				[
+					-2086.0,
+					217.6
+				],
+				[
+					-2109.1,
+					183.9
+				]
+			],
+			"x": -2078.6,
+			"z": 188.0
+		},
+		{
+			"campus": 0.0,
+			"n": "Standard Building",
+			"ring": [
+				[
+					-1668.0,
+					151.1
+				],
+				[
+					-1644.9,
+					184.8
+				],
+				[
+					-1686.9,
+					212.8
+				],
+				[
+					-1709.9,
+					178.6
+				]
+			],
+			"x": -1677.4,
+			"z": 181.8
+		},
+		{
+			"campus": 0.0,
+			"n": "Howard M. Metzenbaum United States Courthouse",
+			"ring": [
+				[
+					-1450.5,
+					156.5
+				],
+				[
+					-1416.6,
+					205.4
+				],
+				[
+					-1471.7,
+					243.1
+				],
+				[
+					-1505.6,
+					194.2
+				]
+			],
+			"x": -1461.1,
+			"z": 199.8
+		},
+		{
+			"campus": 0.0,
+			"n": "Burgess Grocers Building",
+			"ring": [
+				[
+					-1904.5,
+					404.5
+				],
+				[
+					-1896.0,
+					416.8
+				],
+				[
+					-1917.4,
+					431.5
+				],
+				[
+					-1925.9,
+					419.2
+				]
+			],
+			"x": -1910.9,
+			"z": 418.0
+		},
+		{
+			"campus": 0.0,
+			"n": "United States Post Office Building",
+			"ring": [
+				[
+					-1643.0,
+					538.8
+				],
+				[
+					-1650.9,
+					610.3
+				],
+				[
+					-1775.7,
+					597.9
+				],
+				[
+					-1768.5,
+					526.6
+				]
+			],
+			"x": -1709.5,
+			"z": 568.4
+		},
+		{
+			"campus": 0.0,
+			"n": "Marshall Place",
+			"ring": [
+				[
+					-2161.2,
+					217.7
+				],
+				[
+					-2150.1,
+					234.5
+				],
+				[
+					-2183.6,
+					256.3
+				],
+				[
+					-2194.7,
+					239.4
+				]
+			],
+			"x": -2172.4,
+			"z": 237.0
+		},
+		{
+			"campus": 0.0,
+			"n": "Lakeside Place",
+			"ring": [
+				[
+					-1987.7,
+					102.3
+				],
+				[
+					-1936.8,
+					68.0
+				],
+				[
+					-1914.9,
+					100.1
+				],
+				[
+					-1946.8,
+					121.6
+				],
+				[
+					-1948.7,
+					118.7
+				],
+				[
+					-1967.7,
+					131.5
+				]
+			],
+			"x": -1950.4,
+			"z": 107.0
+		},
+		{
+			"campus": 0.0,
+			"n": "Jack South Garage",
+			"ring": [
+				[
+					-1218.1,
+					543.8
+				],
+				[
+					-1298.2,
+					559.9
+				],
+				[
+					-1311.4,
+					496.6
+				],
+				[
+					-1346.8,
+					503.5
+				],
+				[
+					-1378.5,
+					508.6
+				],
+				[
+					-1381.6,
+					510.5
+				],
+				[
+					-1384.4,
+					514.6
+				],
+				[
+					-1384.7,
+					517.2
+				],
+				[
+					-1384.0,
+					519.1
+				],
+				[
+					-1376.7,
+					529.7
+				],
+				[
+					-1357.2,
+					518.1
+				],
+				[
+					-1356.1,
+					523.0
+				],
+				[
+					-1344.8,
+					519.8
+				],
+				[
+					-1342.5,
+					530.4
+				],
+				[
+					-1365.9,
+					546.9
+				],
+				[
+					-1361.0,
+					553.6
+				],
+				[
+					-1351.5,
+					558.5
+				],
+				[
+					-1343.2,
+					559.6
+				],
+				[
+					-1336.2,
+					558.9
+				],
+				[
+					-1333.8,
+					568.2
+				],
+				[
+					-1329.5,
+					567.3
+				],
+				[
+					-1328.5,
+					572.0
+				],
+				[
+					-1338.7,
+					574.8
+				],
+				[
+					-1334.0,
+					587.4
+				],
+				[
+					-1327.5,
+					592.1
+				],
+				[
+					-1320.9,
+					595.0
+				],
+				[
+					-1310.0,
+					595.3
+				],
+				[
+					-1308.6,
+					600.6
+				],
+				[
+					-1210.2,
+					579.1
+				],
+				[
+					-1205.4,
+					576.4
+				],
+				[
+					-1203.6,
+					573.8
+				],
+				[
+					-1202.9,
+					570.6
+				],
+				[
+					-1203.7,
+					566.5
+				],
+				[
+					-1205.2,
+					563.8
+				],
+				[
+					-1209.0,
+					561.7
+				],
+				[
+					-1214.3,
+					561.0
+				]
+			],
+			"x": -1311.3,
+			"z": 552.2
+		},
+		{
+			"campus": 0.0,
+			"n": "The Residences at 668",
+			"ring": [
+				[
+					-1124.5,
+					354.6
+				],
+				[
+					-1098.1,
+					349.9
+				],
+				[
+					-1085.2,
+					419.9
+				],
+				[
+					-1121.4,
+					427.2
+				],
+				[
+					-1136.1,
+					356.4
+				]
+			],
+			"x": -1113.1,
+			"z": 381.6
+		},
+		{
+			"campus": 0.0,
+			"n": "Park Building",
+			"ring": [
+				[
+					-1471.2,
+					389.4
+				],
+				[
+					-1439.3,
+					368.0
+				],
+				[
+					-1432.5,
+					378.5
+				],
+				[
+					-1464.2,
+					399.7
+				]
+			],
+			"x": -1451.8,
+			"z": 383.9
+		},
+		{
+			"campus": 0.0,
+			"n": "Sincere Building",
+			"ring": [
+				[
+					-1230.6,
+					428.3
+				],
+				[
+					-1212.7,
+					424.5
+				],
+				[
+					-1208.2,
+					446.1
+				],
+				[
+					-1226.1,
+					449.5
+				]
+			],
+			"x": -1219.4,
+			"z": 437.1
+		},
+		{
+			"campus": 0.0,
+			"n": "May Company Building",
+			"ring": [
+				[
+					-1436.7,
+					365.7
+				],
+				[
+					-1382.8,
+					340.1
+				],
+				[
+					-1345.8,
+					394.3
+				],
+				[
+					-1323.9,
+					385.6
+				],
+				[
+					-1294.2,
+					465.1
+				],
+				[
+					-1360.5,
+					479.6
+				],
+				[
+					-1401.6,
+					418.2
+				],
+				[
+					-1404.3,
+					420.1
+				],
+				[
+					-1411.0,
+					410.3
+				],
+				[
+					-1408.1,
+					408.6
+				]
+			],
+			"x": -1376.9,
+			"z": 408.8
+		},
+		{
+			"campus": 0.0,
+			"n": "Fredrick @ 4th",
+			"ring": [
+				[
+					-1237.5,
+					394.0
+				],
+				[
+					-1208.8,
+					388.2
+				],
+				[
+					-1205.0,
+					406.6
+				],
+				[
+					-1233.8,
+					412.7
+				]
+			],
+			"x": -1221.3,
+			"z": 400.4
+		},
+		{
+			"campus": 0.0,
+			"n": "Huntington Convention Center of Cleveland",
+			"ring": [
+				[
+					-1643.7,
+					-12.4
+				],
+				[
+					-1693.5,
+					21.5
+				],
+				[
+					-1681.8,
+					38.1
+				],
+				[
+					-1698.8,
+					49.4
+				],
+				[
+					-1671.8,
+					89.1
+				],
+				[
+					-1654.2,
+					77.6
+				],
+				[
+					-1642.5,
+					96.0
+				],
+				[
+					-1592.5,
+					62.6
+				]
+			],
+			"x": -1659.8,
+			"z": 52.7
+		},
+		{
+			"campus": 0.0,
+			"n": "Key Tower",
+			"ring": [
+				[
+					-1589.8,
+					145.1
+				],
+				[
+					-1556.3,
+					122.1
+				],
+				[
+					-1520.6,
+					176.1
+				],
+				[
+					-1553.7,
+					198.6
+				],
+				[
+					-1557.0,
+					194.0
+				],
+				[
+					-1558.0,
+					194.6
+				],
+				[
+					-1559.9,
+					194.2
+				],
+				[
+					-1561.0,
+					195.1
+				],
+				[
+					-1575.9,
+					173.0
+				],
+				[
+					-1572.6,
+					169.7
+				]
+			],
+			"x": -1560.5,
+			"z": 176.2
+		},
+		{
+			"campus": 0.0,
+			"n": "55 Public Square",
+			"ring": [
+				[
+					-1689.0,
+					237.8
+				],
+				[
+					-1672.9,
+					261.3
+				],
+				[
+					-1717.9,
+					291.8
+				],
+				[
+					-1713.6,
+					300.7
+				],
+				[
+					-1729.1,
+					309.0
+				],
+				[
+					-1735.2,
+					313.9
+				],
+				[
+					-1756.3,
+					282.5
+				]
+			],
+			"x": -1716.3,
+			"z": 285.3
+		},
+		{
+			"campus": 0.0,
+			"n": "Cleveland Marriott Downtown at Key Tower",
+			"ring": [
+				[
+					-1577.9,
+					91.0
+				],
+				[
+					-1556.3,
+					122.1
+				],
+				[
+					-1619.8,
+					165.5
+				],
+				[
+					-1641.3,
+					134.4
+				]
+			],
+			"x": -1598.8,
+			"z": 128.3
+		},
+		{
+			"campus": 0.0,
+			"n": "River Bend Condominiums",
+			"ring": [
+				[
+					-2050.2,
+					595.8
+				],
+				[
+					-2049.5,
+					597.4
+				],
+				[
+					-2049.9,
+					598.7
+				],
+				[
+					-2046.7,
+					600.4
+				],
+				[
+					-2046.2,
+					601.9
+				],
+				[
+					-2047.3,
+					604.3
+				],
+				[
+					-2049.1,
+					604.9
+				],
+				[
+					-2050.3,
+					606.9
+				],
+				[
+					-2053.7,
+					605.2
+				],
+				[
+					-2054.6,
+					607.0
+				],
+				[
+					-2056.8,
+					607.6
+				],
+				[
+					-2058.3,
+					607.0
+				],
+				[
+					-2059.4,
+					608.9
+				],
+				[
+					-2062.8,
+					607.2
+				],
+				[
+					-2064.6,
+					610.7
+				],
+				[
+					-2071.2,
+					607.3
+				],
+				[
+					-2073.8,
+					612.7
+				],
+				[
+					-2119.6,
+					588.9
+				],
+				[
+					-2116.9,
+					583.4
+				],
+				[
+					-2122.3,
+					580.6
+				],
+				[
+					-2112.9,
+					563.3
+				],
+				[
+					-2078.0,
+					581.3
+				],
+				[
+					-2080.5,
+					586.3
+				],
+				[
+					-2062.1,
+					596.1
+				],
+				[
+					-2061.5,
+					595.0
+				],
+				[
+					-2060.2,
+					595.7
+				],
+				[
+					-2058.2,
+					591.6
+				]
+			],
+			"x": -2067.3,
+			"z": 598.0
+		},
+		{
+			"campus": 0.0,
+			"n": "75 Public Square",
+			"ring": [
+				[
+					-1656.8,
+					220.5
+				],
+				[
+					-1634.8,
+					252.8
+				],
+				[
+					-1638.8,
+					255.5
+				],
+				[
+					-1637.8,
+					256.9
+				],
+				[
+					-1650.4,
+					265.4
+				],
+				[
+					-1677.6,
+					225.4
+				],
+				[
+					-1660.8,
+					214.2
+				]
+			],
+			"x": -1651.0,
+			"z": 241.5
+		},
+		{
+			"campus": 0.0,
+			"n": "Courthouse Square",
+			"ring": [
+				[
+					-1973.7,
+					14.0
+				],
+				[
+					-1953.8,
+					43.7
+				],
+				[
+					-1985.2,
+					64.5
+				],
+				[
+					-2005.1,
+					34.7
+				]
+			],
+			"x": -1979.5,
+			"z": 39.2
+		},
+		{
+			"campus": 0.0,
+			"n": "Cleveland Arcade",
+			"ring": [
+				[
+					-1338.3,
+					202.0
+				],
+				[
+					-1309.8,
+					244.2
+				],
+				[
+					-1302.0,
+					239.0
+				],
+				[
+					-1306.2,
+					232.4
+				],
+				[
+					-1302.9,
+					230.4
+				],
+				[
+					-1275.8,
+					270.3
+				],
+				[
+					-1280.4,
+					271.1
+				],
+				[
+					-1276.9,
+					290.7
+				],
+				[
+					-1236.9,
+					282.9
+				],
+				[
+					-1239.8,
+					267.0
+				],
+				[
+					-1244.8,
+					267.9
+				],
+				[
+					-1248.2,
+					249.1
+				],
+				[
+					-1263.8,
+					226.0
+				],
+				[
+					-1261.5,
+					224.4
+				],
+				[
+					-1264.3,
+					220.5
+				],
+				[
+					-1262.6,
+					219.4
+				],
+				[
+					-1284.6,
+					187.9
+				],
+				[
+					-1283.4,
+					187.2
+				],
+				[
+					-1293.9,
+					171.4
+				]
+			],
+			"x": -1277.7,
+			"z": 236.0
+		},
+		{
+			"campus": 0.0,
+			"n": "Federal Reserve Bank of Cleveland",
+			"ring": [
+				[
+					-1295.1,
+					49.5
+				],
+				[
+					-1255.2,
+					22.7
+				],
+				[
+					-1219.9,
+					74.3
+				],
+				[
+					-1259.7,
+					101.2
+				]
+			],
+			"x": -1257.5,
+			"z": 61.9
+		},
+		{
+			"campus": 0.0,
+			"n": "5th Street Arcades",
+			"ring": [
+				[
+					-1186.7,
+					440.4
+				],
+				[
+					-1198.3,
+					385.0
+				],
+				[
+					-1199.9,
+					385.4
+				],
+				[
+					-1203.3,
+					369.0
+				],
+				[
+					-1189.4,
+					366.6
+				],
+				[
+					-1200.3,
+					307.2
+				],
+				[
+					-1154.3,
+					299.5
+				],
+				[
+					-1151.4,
+					316.9
+				],
+				[
+					-1153.5,
+					317.2
+				],
+				[
+					-1146.5,
+					358.4
+				],
+				[
+					-1139.7,
+					357.2
+				],
+				[
+					-1127.3,
+					418.3
+				],
+				[
+					-1123.5,
+					417.5
+				],
+				[
+					-1121.6,
+					426.0
+				]
+			],
+			"x": -1164.0,
+			"z": 368.9
+		},
+		{
+			"campus": 0.0,
+			"n": "The Euclid Block",
+			"ring": [
+				[
+					-1229.5,
+					362.2
+				],
+				[
+					-1229.7,
+					361.3
+				],
+				[
+					-1224.4,
+					360.2
+				],
+				[
+					-1222.2,
+					372.8
+				],
+				[
+					-1199.0,
+					368.3
+				],
+				[
+					-1204.2,
+					338.9
+				],
+				[
+					-1233.9,
+					344.0
+				],
+				[
+					-1239.3,
+					314.6
+				],
+				[
+					-1253.3,
+					317.1
+				],
+				[
+					-1243.4,
+					365.3
+				]
+			],
+			"x": -1227.9,
+			"z": 350.5
+		},
+		{
+			"campus": 0.0,
+			"n": "Cleveland Lakefront Station",
+			"ring": [
+				[
+					-1755.2,
+					-369.9
+				],
+				[
+					-1746.0,
+					-355.3
+				],
+				[
+					-1754.6,
+					-350.0
+				],
+				[
+					-1753.2,
+					-347.7
+				],
+				[
+					-1775.0,
+					-333.7
+				],
+				[
+					-1771.9,
+					-328.2
+				],
+				[
+					-1775.3,
+					-326.2
+				],
+				[
+					-1785.0,
+					-341.8
+				],
+				[
+					-1791.2,
+					-337.9
+				],
+				[
+					-1797.5,
+					-348.0
+				],
+				[
+					-1769.5,
+					-365.1
+				],
+				[
+					-1767.7,
+					-362.2
+				]
+			],
+			"x": -1770.2,
+			"z": -347.2
+		},
+		{
+			"campus": 0.0,
+			"n": "Cleveland Public Auditorium",
+			"ring": [
+				[
+					-1500.7,
+					-206.5
+				],
+				[
+					-1404.1,
+					-63.2
+				],
+				[
+					-1456.1,
+					-28.6
+				],
+				[
+					-1552.8,
+					-171.9
+				]
+			],
+			"x": -1478.4,
+			"z": -117.6
+		},
+		{
+			"campus": 0.0,
+			"n": "Western Reserve II",
+			"ring": [
+				[
+					-2026.1,
+					542.0
+				],
+				[
+					-2010.6,
+					563.8
+				],
+				[
+					-2040.1,
+					583.5
+				],
+				[
+					-2053.7,
+					576.6
+				],
+				[
+					-2055.0,
+					566.1
+				],
+				[
+					-2047.2,
+					561.1
+				],
+				[
+					-2049.3,
+					557.9
+				]
+			],
+			"x": -2040.3,
+			"z": 564.4
+		},
+		{
+			"campus": 0.0,
+			"n": "Hilliard Block",
+			"ring": [
+				[
+					-2026.5,
+					488.1
+				],
+				[
+					-2000.6,
+					470.6
+				],
+				[
+					-1992.7,
+					482.2
+				],
+				[
+					-2018.6,
+					499.7
+				]
+			],
+			"x": -2009.6,
+			"z": 485.2
+		},
+		{
+			"campus": 0.0,
+			"n": "Galleria at Erieview",
+			"ring": [
+				[
+					-1156.4,
+					-336.0
+				],
+				[
+					-1162.8,
+					-331.8
+				],
+				[
+					-1165.2,
+					-335.1
+				],
+				[
+					-1220.1,
+					-298.5
+				],
+				[
+					-1215.8,
+					-292.3
+				],
+				[
+					-1230.2,
+					-281.8
+				],
+				[
+					-1232.6,
+					-278.8
+				],
+				[
+					-1235.6,
+					-271.3
+				],
+				[
+					-1236.1,
+					-267.3
+				],
+				[
+					-1234.4,
+					-260.0
+				],
+				[
+					-1228.1,
+					-249.8
+				],
+				[
+					-1258.2,
+					-229.4
+				],
+				[
+					-1249.5,
+					-216.0
+				],
+				[
+					-1251.3,
+					-214.8
+				],
+				[
+					-1249.8,
+					-212.6
+				],
+				[
+					-1251.9,
+					-210.3
+				],
+				[
+					-1245.8,
+					-201.4
+				],
+				[
+					-1243.0,
+					-202.7
+				],
+				[
+					-1241.8,
+					-200.8
+				],
+				[
+					-1239.7,
+					-202.2
+				],
+				[
+					-1230.6,
+					-189.1
+				],
+				[
+					-1217.4,
+					-198.2
+				],
+				[
+					-1214.9,
+					-194.7
+				],
+				[
+					-1115.0,
+					-262.8
+				],
+				[
+					-1116.8,
+					-265.3
+				],
+				[
+					-1110.5,
+					-269.6
+				]
+			],
+			"x": -1213.6,
+			"z": -248.9
+		},
+		{
+			"campus": 0.0,
+			"n": "Cleveland Water",
+			"ring": [
+				[
+					-1210.0,
+					-567.7
+				],
+				[
+					-1182.9,
+					-584.6
+				],
+				[
+					-1141.1,
+					-518.7
+				],
+				[
+					-1168.3,
+					-501.8
+				]
+			],
+			"x": -1175.6,
+			"z": -543.2
+		},
+		{
+			"campus": 0.0,
+			"n": "Anthony J. Celebrezze Federal Building",
+			"ring": [
+				[
+					-1388.9,
+					-297.9
+				],
+				[
+					-1372.2,
+					-273.3
+				],
+				[
+					-1363.5,
+					-279.1
+				],
+				[
+					-1357.5,
+					-270.5
+				],
+				[
+					-1352.3,
+					-262.4
+				],
+				[
+					-1361.8,
+					-256.1
+				],
+				[
+					-1345.5,
+					-232.0
+				],
+				[
+					-1380.8,
+					-208.5
+				],
+				[
+					-1424.5,
+					-273.2
+				]
+			],
+			"x": -1371.9,
+			"z": -261.4
+		},
+		{
+			"campus": 0.0,
+			"n": "1301 E. 6th Street Garage",
+			"ring": [
+				[
+					-1421.7,
+					-140.9
+				],
+				[
+					-1400.2,
+					-108.6
+				],
+				[
+					-1334.5,
+					-151.6
+				],
+				[
+					-1356.0,
+					-182.5
+				]
+			],
+			"x": -1378.1,
+			"z": -145.9
+		},
+		{
+			"campus": 0.0,
+			"n": "Mars Electric",
+			"ring": [
+				[
+					829.6,
+					-1449.2
+				],
+				[
+					846.5,
+					-1422.9
+				],
+				[
+					870.0,
+					-1437.8
+				],
+				[
+					853.1,
+					-1464.1
+				]
+			],
+			"x": 849.8,
+			"z": -1443.5
+		},
+		{
+			"campus": 0.0,
+			"n": "Society for Savings Building",
+			"ring": [
+				[
+					-1578.0,
+					170.6
+				],
+				[
+					-1606.0,
+					188.6
+				],
+				[
+					-1584.8,
+					221.2
+				],
+				[
+					-1556.8,
+					203.3
+				]
+			],
+			"x": -1581.4,
+			"z": 195.9
+		},
+		{
+			"campus": 0.0,
+			"n": "Landmark Office Towers (vacant)",
+			"ring": [
+				[
+					-1490.3,
+					554.1
+				],
+				[
+					-1496.6,
+					624.8
+				],
+				[
+					-1372.2,
+					636.7
+				],
+				[
+					-1410.2,
+					580.9
+				],
+				[
+					-1388.0,
+					566.5
+				],
+				[
+					-1396.9,
+					553.1
+				],
+				[
+					-1421.9,
+					569.5
+				],
+				[
+					-1429.4,
+					558.1
+				],
+				[
+					-1404.8,
+					542.0
+				],
+				[
+					-1413.1,
+					529.2
+				],
+				[
+					-1454.3,
+					557.2
+				]
+			],
+			"x": -1425.2,
+			"z": 570.2
+		},
+		{
+			"campus": 0.0,
+			"n": "JACK Cleveland Casino",
+			"ring": [
+				[
+					-1525.2,
+					424.7
+				],
+				[
+					-1495.4,
+					405.3
+				],
+				[
+					-1434.4,
+					496.4
+				],
+				[
+					-1436.2,
+					508.6
+				],
+				[
+					-1462.4,
+					524.5
+				],
+				[
+					-1518.1,
+					519.8
+				],
+				[
+					-1511.6,
+					462.3
+				],
+				[
+					-1514.1,
+					459.0
+				],
+				[
+					-1504.4,
+					452.5
+				]
+			],
+			"x": -1489.1,
+			"z": 472.6
+		},
+		{
+			"campus": 0.0,
+			"n": "One Cleveland Center",
+			"ring": [
+				[
+					-1148.6,
+					-141.7
+				],
+				[
+					-1148.0,
+					-150.4
+				],
+				[
+					-1159.1,
+					-165.9
+				],
+				[
+					-1174.7,
+					-156.5
+				],
+				[
+					-1177.7,
+					-153.0
+				],
+				[
+					-1193.6,
+					-150.6
+				],
+				[
+					-1198.1,
+					-129.3
+				],
+				[
+					-1187.7,
+					-113.2
+				],
+				[
+					-1174.3,
+					-94.6
+				],
+				[
+					-1158.5,
+					-103.0
+				],
+				[
+					-1154.2,
+					-113.5
+				],
+				[
+					-1149.8,
+					-113.1
+				],
+				[
+					-1134.3,
+					-114.3
+				],
+				[
+					-1131.0,
+					-130.9
+				]
+			],
+			"x": -1163.5,
+			"z": -130.7
+		},
+		{
+			"campus": 0.0,
+			"n": "USS Cod Submarine Memorial",
+			"ring": [
+				[
+					-1350.3,
+					-880.7
+				],
+				[
+					-1358.8,
+					-866.5
+				],
+				[
+					-1375.4,
+					-832.6
+				],
+				[
+					-1383.9,
+					-813.3
+				],
+				[
+					-1389.3,
+					-795.4
+				],
+				[
+					-1378.8,
+					-811.2
+				],
+				[
+					-1369.6,
+					-829.1
+				],
+				[
+					-1354.7,
+					-864.7
+				]
+			],
+			"x": -1370.1,
+			"z": -836.7
+		},
+		{
+			"campus": 0.0,
+			"n": "Rockwell Building",
+			"ring": [
+				[
+					-1332.5,
+					-8.5
+				],
+				[
+					-1303.0,
+					34.4
+				],
+				[
+					-1272.7,
+					13.7
+				],
+				[
+					-1302.3,
+					-29.1
+				]
+			],
+			"x": -1302.6,
+			"z": 2.6
+		},
+		{
+			"campus": 0.0,
+			"n": "SS William G. Mather",
+			"ring": [
+				[
+					-1856.4,
+					-675.9
+				],
+				[
+					-1855.6,
+					-680.8
+				],
+				[
+					-1856.0,
+					-685.9
+				],
+				[
+					-1859.7,
+					-695.4
+				],
+				[
+					-1863.0,
+					-701.5
+				],
+				[
+					-1932.4,
+					-803.6
+				],
+				[
+					-1952.7,
+					-829.1
+				],
+				[
+					-1956.2,
+					-831.7
+				],
+				[
+					-1961.2,
+					-832.1
+				],
+				[
+					-1963.0,
+					-830.6
+				],
+				[
+					-1963.8,
+					-828.6
+				],
+				[
+					-1962.9,
+					-822.8
+				],
+				[
+					-1947.5,
+					-793.5
+				],
+				[
+					-1878.4,
+					-692.2
+				],
+				[
+					-1867.2,
+					-679.4
+				]
+			],
+			"x": -1911.7,
+			"z": -758.9
+		},
+		{
+			"campus": 0.0,
+			"n": "The Bingham",
+			"ring": [
+				[
+					-2161.4,
+					342.5
+				],
+				[
+					-2249.5,
+					401.5
+				],
+				[
+					-2260.7,
+					385.0
+				],
+				[
+					-2281.7,
+					399.1
+				],
+				[
+					-2248.0,
+					448.8
+				],
+				[
+					-2206.2,
+					420.8
+				],
+				[
+					-2207.4,
+					419.1
+				],
+				[
+					-2176.2,
+					398.1
+				],
+				[
+					-2181.0,
+					391.0
+				],
+				[
+					-2144.8,
+					366.8
+				]
+			],
+			"x": -2211.7,
+			"z": 397.3
+		},
+		{
+			"campus": 0.0,
+			"n": "Drury Plaza Hotel Cleveland Downtown",
+			"ring": [
+				[
+					-1408.3,
+					-11.8
+				],
+				[
+					-1435.2,
+					5.8
+				],
+				[
+					-1387.7,
+					77.5
+				],
+				[
+					-1360.1,
+					59.5
+				],
+				[
+					-1368.9,
+					46.3
+				],
+				[
+					-1380.4,
+					53.8
+				],
+				[
+					-1390.0,
+					39.3
+				],
+				[
+					-1385.1,
+					36.1
+				],
+				[
+					-1396.2,
+					19.3
+				],
+				[
+					-1401.1,
+					22.6
+				],
+				[
+					-1411.1,
+					7.4
+				],
+				[
+					-1400.3,
+					0.4
+				]
+			],
+			"x": -1393.7,
+			"z": 29.7
+		},
+		{
+			"campus": 0.0,
+			"n": "Hoyt Block",
+			"ring": [
+				[
+					-2014.3,
+					302.1
+				],
+				[
+					-1993.8,
+					332.8
+				],
+				[
+					-1965.6,
+					314.1
+				],
+				[
+					-1990.4,
+					276.9
+				],
+				[
+					-2012.9,
+					291.8
+				],
+				[
+					-2008.5,
+					298.3
+				]
+			],
+			"x": -1997.6,
+			"z": 302.7
+		},
+		{
+			"campus": 0.0,
+			"n": "Justice Center",
+			"ring": [
+				[
+					-1902.3,
+					66.7
+				],
+				[
+					-1847.6,
+					146.3
+				],
+				[
+					-1753.5,
+					82.6
+				],
+				[
+					-1772.7,
+					54.7
+				],
+				[
+					-1758.3,
+					45.0
+				],
+				[
+					-1788.5,
+					1.1
+				],
+				[
+					-1830.3,
+					29.4
+				],
+				[
+					-1824.9,
+					37.2
+				],
+				[
+					-1850.2,
+					54.3
+				],
+				[
+					-1860.9,
+					38.7
+				]
+			],
+			"x": -1818.9,
+			"z": 55.6
+		},
+		{
+			"campus": 0.0,
+			"n": "45 Erieview Plazza",
+			"ring": [
+				[
+					-1289.1,
+					-261.0
+				],
+				[
+					-1118.9,
+					-375.7
+				],
+				[
+					-1136.4,
+					-400.7
+				],
+				[
+					-1277.7,
+					-306.3
+				],
+				[
+					-1298.5,
+					-337.6
+				],
+				[
+					-1321.0,
+					-321.2
+				],
+				[
+					-1324.8,
+					-322.5
+				],
+				[
+					-1329.3,
+					-320.3
+				],
+				[
+					-1318.6,
+					-306.1
+				]
+			],
+			"x": -1268.3,
+			"z": -327.9
+		},
+		{
+			"campus": 0.0,
+			"n": "AECOM Building",
+			"ring": [
+				[
+					-1298.8,
+					-220.6
+				],
+				[
+					-1271.1,
+					-179.2
+				],
+				[
+					-1313.4,
+					-151.3
+				],
+				[
+					-1324.1,
+					-167.3
+				],
+				[
+					-1338.3,
+					-157.4
+				],
+				[
+					-1356.0,
+					-182.5
+				]
+			],
+			"x": -1317.0,
+			"z": -176.4
+		},
+		{
+			"campus": 0.0,
+			"n": "Lausche State Office Building",
+			"ring": [
+				[
+					-1833.3,
+					536.3
+				],
+				[
+					-1907.8,
+					586.3
+				],
+				[
+					-1868.2,
+					589.4
+				],
+				[
+					-1842.3,
+					572.6
+				],
+				[
+					-1834.9,
+					584.0
+				],
+				[
+					-1797.3,
+					587.2
+				],
+				[
+					-1793.8,
+					558.4
+				],
+				[
+					-1820.4,
+					556.1
+				]
+			],
+			"x": -1837.2,
+			"z": 571.3
+		},
+		{
+			"campus": 0.0,
+			"n": "AmTrust Financial Building",
+			"ring": [
+				[
+					-1114.4,
+					54.9
+				],
+				[
+					-1162.3,
+					86.9
+				],
+				[
+					-1140.4,
+					119.3
+				],
+				[
+					-1092.5,
+					87.3
+				]
+			],
+			"x": -1127.4,
+			"z": 87.1
+		},
+		{
+			"campus": 0.0,
+			"n": "Lincoln Building",
+			"ring": [
+				[
+					-1318.7,
+					-53.0
+				],
+				[
+					-1304.0,
+					-58.5
+				],
+				[
+					-1279.8,
+					-75.7
+				],
+				[
+					-1296.7,
+					-100.1
+				],
+				[
+					-1333.6,
+					-75.7
+				]
+			],
+			"x": -1306.6,
+			"z": -72.6
+		},
+		{
+			"campus": 0.0,
+			"n": "Westin Cleveland",
+			"ring": [
+				[
+					-1400.2,
+					-108.6
+				],
+				[
+					-1380.1,
+					-78.3
+				],
+				[
+					-1313.7,
+					-121.3
+				],
+				[
+					-1334.5,
+					-151.6
+				]
+			],
+			"x": -1357.1,
+			"z": -115.0
+		},
+		{
+			"campus": 0.0,
+			"n": "Root-McBride Building",
+			"ring": [
+				[
+					-2086.0,
+					217.6
+				],
+				[
+					-2067.0,
+					245.9
+				],
+				[
+					-2029.1,
+					220.7
+				],
+				[
+					-2048.1,
+					192.4
+				]
+			],
+			"x": -2057.6,
+			"z": 219.1
+		},
+		{
+			"campus": 0.0,
+			"n": "Gilman Building",
+			"ring": [
+				[
+					-1827.7,
+					257.4
+				],
+				[
+					-1818.8,
+					251.4
+				],
+				[
+					-1815.3,
+					251.8
+				],
+				[
+					-1802.3,
+					270.8
+				],
+				[
+					-1813.5,
+					278.3
+				]
+			],
+			"x": -1815.5,
+			"z": 261.9
+		},
+		{
+			"campus": 0.0,
+			"n": "Erie Building Lofts",
+			"ring": [
+				[
+					-1973.4,
+					141.5
+				],
+				[
+					-1951.1,
+					174.9
+				],
+				[
+					-1964.8,
+					183.9
+				],
+				[
+					-1987.1,
+					150.5
+				]
+			],
+			"x": -1969.1,
+			"z": 162.7
+		},
+		{
+			"campus": 0.0,
+			"n": "The Hat Factory",
+			"ring": [
+				[
+					-1992.0,
+					161.5
+				],
+				[
+					-1983.7,
+					173.4
+				],
+				[
+					-2012.2,
+					192.7
+				],
+				[
+					-2024.1,
+					175.5
+				],
+				[
+					-1995.6,
+					156.3
+				]
+			],
+			"x": -2001.5,
+			"z": 171.9
+		},
+		{
+			"campus": 0.0,
+			"n": "Leader Building",
+			"ring": [
+				[
+					-1293.9,
+					171.4
+				],
+				[
+					-1283.4,
+					187.2
+				],
+				[
+					-1258.7,
+					170.1
+				],
+				[
+					-1254.8,
+					175.6
+				],
+				[
+					-1262.9,
+					181.1
+				],
+				[
+					-1255.0,
+					192.4
+				],
+				[
+					-1246.9,
+					186.8
+				],
+				[
+					-1243.2,
+					192.1
+				],
+				[
+					-1266.6,
+					208.2
+				],
+				[
+					-1262.1,
+					214.6
+				],
+				[
+					-1252.2,
+					207.8
+				],
+				[
+					-1247.4,
+					214.7
+				],
+				[
+					-1231.7,
+					204.0
+				],
+				[
+					-1229.6,
+					207.0
+				],
+				[
+					-1216.6,
+					197.9
+				],
+				[
+					-1254.8,
+					144.0
+				]
+			],
+			"x": -1253.7,
+			"z": 190.9
+		},
+		{
+			"campus": 0.0,
+			"n": "Cort Building",
+			"ring": [
+				[
+					-1977.7,
+					193.0
+				],
+				[
+					-2002.4,
+					209.2
+				],
+				[
+					-1995.3,
+					219.7
+				],
+				[
+					-1968.8,
+					202.2
+				],
+				[
+					-1974.6,
+					193.5
+				],
+				[
+					-1976.6,
+					194.8
+				]
+			],
+			"x": -1982.6,
+			"z": 202.1
+		},
+		{
+			"campus": 0.0,
+			"n": "Bridgeview Apartments",
+			"ring": [
+				[
+					-2203.9,
+					432.5
+				],
+				[
+					-2167.8,
+					408.5
+				],
+				[
+					-2165.0,
+					388.5
+				],
+				[
+					-2141.0,
+					371.9
+				],
+				[
+					-2127.1,
+					392.0
+				],
+				[
+					-2154.1,
+					410.4
+				],
+				[
+					-2137.6,
+					434.6
+				],
+				[
+					-2181.9,
+					464.7
+				]
+			],
+			"x": -2159.8,
+			"z": 412.9
+		},
+		{
+			"campus": 0.0,
+			"n": "Cuyahoga County Criminal Court",
+			"ring": [
+				[
+					-1882.9,
+					-91.8
+				],
+				[
+					-1881.3,
+					-89.6
+				],
+				[
+					-1882.0,
+					-89.1
+				],
+				[
+					-1849.3,
+					-42.3
+				],
+				[
+					-1847.2,
+					-43.8
+				],
+				[
+					-1846.7,
+					-43.1
+				],
+				[
+					-1813.8,
+					-65.3
+				],
+				[
+					-1813.1,
+					-64.3
+				],
+				[
+					-1809.5,
+					-66.7
+				],
+				[
+					-1808.2,
+					-64.8
+				],
+				[
+					-1790.8,
+					-76.5
+				],
+				[
+					-1792.2,
+					-78.5
+				],
+				[
+					-1788.8,
+					-80.8
+				],
+				[
+					-1789.6,
+					-81.9
+				],
+				[
+					-1756.5,
+					-104.2
+				],
+				[
+					-1757.0,
+					-104.9
+				],
+				[
+					-1754.7,
+					-106.4
+				],
+				[
+					-1756.2,
+					-108.5
+				],
+				[
+					-1754.8,
+					-109.5
+				],
+				[
+					-1785.5,
+					-154.4
+				],
+				[
+					-1786.8,
+					-153.5
+				],
+				[
+					-1788.3,
+					-155.7
+				],
+				[
+					-1790.5,
+					-154.2
+				],
+				[
+					-1790.9,
+					-154.7
+				],
+				[
+					-1823.8,
+					-132.6
+				],
+				[
+					-1825.3,
+					-134.6
+				],
+				[
+					-1849.8,
+					-118.1
+				],
+				[
+					-1848.3,
+					-116.0
+				],
+				[
+					-1881.3,
+					-93.8
+				],
+				[
+					-1880.9,
+					-93.2
+				]
+			],
+			"x": -1814.2,
+			"z": -99.1
+		},
+		{
+			"campus": 0.0,
+			"n": "Superior Building",
+			"ring": [
+				[
+					-1171.9,
+					41.8
+				],
+				[
+					-1150.1,
+					26.9
+				],
+				[
+					-1160.9,
+					11.8
+				],
+				[
+					-1170.5,
+					18.2
+				],
+				[
+					-1183.7,
+					-1.3
+				],
+				[
+					-1173.8,
+					-7.9
+				],
+				[
+					-1185.1,
+					-24.4
+				],
+				[
+					-1206.8,
+					-9.2
+				]
+			],
+			"x": -1175.3,
+			"z": 7.0
+		},
+		{
+			"campus": 0.0,
+			"n": "Pinnacle",
+			"ring": [
+				[
+					-2160.6,
+					217.2
+				],
+				[
+					-2118.7,
+					279.5
+				],
+				[
+					-2084.5,
+					257.1
+				],
+				[
+					-2103.4,
+					228.9
+				],
+				[
+					-2094.3,
+					223.0
+				],
+				[
+					-2117.3,
+					188.9
+				],
+				[
+					-2141.4,
+					204.6
+				],
+				[
+					-2142.9,
+					202.5
+				],
+				[
+					-2145.2,
+					202.8
+				],
+				[
+					-2147.7,
+					204.3
+				],
+				[
+					-2148.7,
+					206.1
+				],
+				[
+					-2147.1,
+					208.4
+				]
+			],
+			"x": -2129.3,
+			"z": 218.6
+		},
+		{
+			"campus": 0.0,
+			"n": "Baker Building",
+			"ring": [
+				[
+					-1226.0,
+					209.0
+				],
+				[
+					-1215.6,
+					201.6
+				],
+				[
+					-1191.5,
+					235.5
+				],
+				[
+					-1208.3,
+					238.2
+				],
+				[
+					-1209.3,
+					232.7
+				],
+				[
+					-1206.8,
+					232.4
+				],
+				[
+					-1220.5,
+					213.6
+				],
+				[
+					-1221.7,
+					214.6
+				]
+			],
+			"x": -1212.5,
+			"z": 222.2
+		},
+		{
+			"campus": 0.0,
+			"n": "Fifth Third Center",
+			"ring": [
+				[
+					-1238.8,
+					134.6
+				],
+				[
+					-1236.9,
+					137.5
+				],
+				[
+					-1240.1,
+					139.6
+				],
+				[
+					-1220.8,
+					166.2
+				],
+				[
+					-1164.7,
+					128.4
+				],
+				[
+					-1163.8,
+					129.7
+				],
+				[
+					-1152.5,
+					122.5
+				],
+				[
+					-1168.0,
+					99.4
+				],
+				[
+					-1179.7,
+					107.2
+				],
+				[
+					-1183.7,
+					101.4
+				],
+				[
+					-1186.1,
+					102.9
+				],
+				[
+					-1187.7,
+					100.5
+				]
+			],
+			"x": -1193.6,
+			"z": 122.5
+		},
+		{
+			"campus": 0.0,
+			"n": "Otis Terminal",
+			"ring": [
+				[
+					-2248.0,
+					448.8
+				],
+				[
+					-2220.4,
+					490.2
+				],
+				[
+					-2181.9,
+					464.7
+				],
+				[
+					-2209.9,
+					423.3
+				]
+			],
+			"x": -2215.0,
+			"z": 456.8
+		},
+		{
+			"campus": 0.0,
+			"n": "Marion Building",
+			"ring": [
+				[
+					-1939.3,
+					172.0
+				],
+				[
+					-1926.2,
+					191.5
+				],
+				[
+					-1875.9,
+					158.2
+				],
+				[
+					-1889.0,
+					138.6
+				]
+			],
+			"x": -1907.6,
+			"z": 165.1
+		},
+		{
+			"campus": 0.0,
+			"n": "Guardian Bank Building",
+			"ring": [
+				[
+					-1120.8,
+					243.7
+				],
+				[
+					-1149.5,
+					248.7
+				],
+				[
+					-1146.2,
+					267.6
+				],
+				[
+					-1106.9,
+					260.7
+				],
+				[
+					-1110.2,
+					241.5
+				],
+				[
+					-1111.2,
+					241.7
+				],
+				[
+					-1111.8,
+					238.5
+				],
+				[
+					-1121.4,
+					240.3
+				]
+			],
+			"x": -1122.2,
+			"z": 247.8
+		},
+		{
+			"campus": 0.0,
+			"n": "Liberty Textiles Building",
+			"ring": [
+				[
+					-1989.6,
+					225.8
+				],
+				[
+					-1981.4,
+					237.9
+				],
+				[
+					-1953.2,
+					219.2
+				],
+				[
+					-1961.4,
+					207.0
+				]
+			],
+			"x": -1971.4,
+			"z": 222.5
+		},
+		{
+			"campus": 0.0,
+			"n": "Oswald Tower",
+			"ring": [
+				[
+					-2367.9,
+					127.0
+				],
+				[
+					-2330.7,
+					182.4
+				],
+				[
+					-2362.1,
+					203.2
+				],
+				[
+					-2401.9,
+					150.5
+				]
+			],
+			"x": -2365.6,
+			"z": 165.8
+		},
+		{
+			"campus": 0.0,
+			"n": "Cloak Factory",
+			"ring": [
+				[
+					-2117.3,
+					188.9
+				],
+				[
+					-2109.1,
+					183.9
+				],
+				[
+					-2067.0,
+					245.9
+				],
+				[
+					-2071.8,
+					248.8
+				],
+				[
+					-2068.8,
+					253.6
+				],
+				[
+					-2072.6,
+					256.2
+				],
+				[
+					-2075.8,
+					251.3
+				],
+				[
+					-2084.5,
+					257.1
+				],
+				[
+					-2103.4,
+					228.9
+				],
+				[
+					-2094.3,
+					223.0
+				]
+			],
+			"x": -2086.5,
+			"z": 233.8
+		},
+		{
+			"campus": 0.0,
+			"n": "DoubleTree by Hilton Hotel Cleveland Downtown - Lakeside",
+			"ring": [
+				[
+					-1269.7,
+					-495.6
+				],
+				[
+					-1233.5,
+					-442.5
+				],
+				[
+					-1193.0,
+					-469.8
+				],
+				[
+					-1229.2,
+					-522.9
+				]
+			],
+			"x": -1231.3,
+			"z": -482.7
+		},
+		{
+			"campus": 0.0,
+			"n": "Carl B. Stokes United States Courthouse",
+			"ring": [
+				[
+					-1809.0,
+					640.5
+				],
+				[
+					-1879.4,
+					631.9
+				],
+				[
+					-1879.9,
+					655.6
+				],
+				[
+					-1874.9,
+					670.1
+				],
+				[
+					-1865.5,
+					686.5
+				],
+				[
+					-1853.2,
+					698.7
+				],
+				[
+					-1834.9,
+					708.7
+				],
+				[
+					-1817.2,
+					711.6
+				],
+				[
+					-1812.6,
+					711.4
+				]
+			],
+			"x": -1847.4,
+			"z": 679.4
+		},
+		{
+			"campus": 0.0,
+			"n": "Miller Building",
+			"ring": [
+				[
+					-2101.6,
+					310.4
+				],
+				[
+					-2098.0,
+					316.1
+				],
+				[
+					-2128.6,
+					336.7
+				],
+				[
+					-2132.5,
+					330.8
+				]
+			],
+			"x": -2115.2,
+			"z": 323.5
+		},
+		{
+			"campus": 0.0,
+			"n": "The Lucic Building",
+			"ring": [
+				[
+					-2094.7,
+					321.7
+				],
+				[
+					-2089.5,
+					329.5
+				],
+				[
+					-2119.6,
+					349.6
+				],
+				[
+					-2124.7,
+					342.0
+				]
+			],
+			"x": -2107.1,
+			"z": 335.7
+		},
+		{
+			"campus": 0.0,
+			"n": "Bloch Block",
+			"ring": [
+				[
+					-2113.6,
+					304.0
+				],
+				[
+					-2106.9,
+					313.9
+				],
+				[
+					-2132.5,
+					330.8
+				],
+				[
+					-2139.1,
+					321.1
+				]
+			],
+			"x": -2123.0,
+			"z": 317.5
+		},
+		{
+			"campus": 0.0,
+			"n": "New York Coach Building",
+			"ring": [
+				[
+					-2023.2,
+					229.2
+				],
+				[
+					-2008.6,
+					251.3
+				],
+				[
+					-2038.1,
+					270.6
+				],
+				[
+					-2052.5,
+					248.5
+				]
+			],
+			"x": -2030.6,
+			"z": 249.9
+		},
+		{
+			"campus": 0.0,
+			"n": "Tackaberry Trunk Building",
+			"ring": [
+				[
+					-2146.4,
+					310.5
+				],
+				[
+					-2115.2,
+					289.7
+				],
+				[
+					-2108.1,
+					300.3
+				],
+				[
+					-2139.1,
+					321.1
+				]
+			],
+			"x": -2127.2,
+			"z": 305.4
+		},
+		{
+			"campus": 0.0,
+			"n": "George Worthington Building",
+			"ring": [
+				[
+					-2079.6,
+					335.0
+				],
+				[
+					-2053.0,
+					372.8
+				],
+				[
+					-2037.6,
+					362.2
+				],
+				[
+					-2063.2,
+					323.9
+				]
+			],
+			"x": -2058.4,
+			"z": 348.5
+		},
+		{
+			"campus": 0.0,
+			"n": "Hotel Cleveland, Autograph Collection",
+			"ring": [
+				[
+					-1667.4,
+					423.6
+				],
+				[
+					-1632.2,
+					476.0
+				],
+				[
+					-1628.3,
+					473.2
+				],
+				[
+					-1627.5,
+					467.8
+				],
+				[
+					-1588.8,
+					442.3
+				],
+				[
+					-1598.2,
+					428.4
+				],
+				[
+					-1583.5,
+					420.0
+				],
+				[
+					-1607.5,
+					384.5
+				]
+			],
+			"x": -1616.7,
+			"z": 439.5
+		},
+		{
+			"campus": 0.0,
+			"n": "Terminal Tower",
+			"ring": [
+				[
+					-1589.1,
+					423.2
+				],
+				[
+					-1580.1,
+					437.6
+				],
+				[
+					-1533.3,
+					441.6
+				],
+				[
+					-1519.4,
+					431.9
+				],
+				[
+					-1504.4,
+					452.5
+				],
+				[
+					-1514.1,
+					459.0
+				],
+				[
+					-1511.6,
+					462.3
+				],
+				[
+					-1518.1,
+					519.8
+				],
+				[
+					-1609.2,
+					512.0
+				],
+				[
+					-1605.9,
+					477.2
+				],
+				[
+					-1592.2,
+					478.1
+				],
+				[
+					-1588.8,
+					442.3
+				],
+				[
+					-1598.2,
+					428.4
+				]
+			],
+			"x": -1558.8,
+			"z": 458.9
+		},
+		{
+			"campus": 0.0,
+			"n": "Old Stone Church",
+			"ring": [
+				[
+					-1629.3,
+					210.6
+				],
+				[
+					-1611.0,
+					237.4
+				],
+				[
+					-1615.7,
+					240.6
+				],
+				[
+					-1616.5,
+					239.5
+				],
+				[
+					-1627.5,
+					246.9
+				],
+				[
+					-1626.8,
+					248.0
+				],
+				[
+					-1631.1,
+					250.9
+				],
+				[
+					-1633.9,
+					246.8
+				],
+				[
+					-1632.8,
+					246.0
+				],
+				[
+					-1649.2,
+					223.4
+				]
+			],
+			"x": -1627.4,
+			"z": 239.0
+		},
+		{
+			"campus": 0.0,
+			"n": "Louis Stokes Wing",
+			"ring": [
+				[
+					-1350.8,
+					88.9
+				],
+				[
+					-1317.7,
+					137.9
+				],
+				[
+					-1285.6,
+					116.5
+				],
+				[
+					-1318.7,
+					67.5
+				]
+			],
+			"x": -1318.2,
+			"z": 102.7
+		},
+		{
+			"campus": 0.0,
+			"n": "Hampton Inn Cleveland Downtown",
+			"ring": [
+				[
+					-1172.9,
+					-6.0
+				],
+				[
+					-1158.9,
+					-15.6
+				],
+				[
+					-1136.1,
+					17.3
+				],
+				[
+					-1150.1,
+					26.9
+				]
+			],
+			"x": -1154.5,
+			"z": 5.6
+		},
+		{
+			"campus": 0.0,
+			"n": "The Sherwin-Williams Company - Breen Technical Center",
+			"ring": [
+				[
+					-1709.5,
+					710.6
+				],
+				[
+					-1653.9,
+					710.8
+				],
+				[
+					-1653.5,
+					730.9
+				],
+				[
+					-1709.3,
+					731.3
+				],
+				[
+					-1709.3,
+					721.3
+				],
+				[
+					-1720.0,
+					721.5
+				],
+				[
+					-1717.3,
+					729.9
+				],
+				[
+					-1718.4,
+					730.9
+				],
+				[
+					-1720.6,
+					731.1
+				],
+				[
+					-1723.3,
+					727.5
+				],
+				[
+					-1747.7,
+					732.9
+				],
+				[
+					-1749.7,
+					735.4
+				],
+				[
+					-1752.3,
+					736.3
+				],
+				[
+					-1755.4,
+					735.4
+				],
+				[
+					-1796.8,
+					744.8
+				],
+				[
+					-1799.5,
+					734.0
+				],
+				[
+					-1803.8,
+					734.9
+				],
+				[
+					-1804.6,
+					731.7
+				],
+				[
+					-1800.0,
+					730.8
+				],
+				[
+					-1801.9,
+					724.0
+				],
+				[
+					-1732.2,
+					707.7
+				],
+				[
+					-1724.3,
+					707.6
+				],
+				[
+					-1721.4,
+					716.4
+				],
+				[
+					-1718.7,
+					716.5
+				],
+				[
+					-1718.7,
+					718.0
+				],
+				[
+					-1709.3,
+					718.2
+				]
+			],
+			"x": -1737.4,
+			"z": 725.8
+		},
+		{
+			"campus": 0.0,
+			"n": "Brotherhood of Railroad Trainmen Building",
+			"ring": [
+				[
+					-1983.5,
+					552.1
+				],
+				[
+					-1971.1,
+					543.7
+				],
+				[
+					-1953.7,
+					569.1
+				],
+				[
+					-1966.0,
+					577.5
+				]
+			],
+			"x": -1968.6,
+			"z": 560.6
+		},
+		{
+			"campus": 0.0,
+			"n": "Shanman Building",
+			"ring": [
+				[
+					-1912.4,
+					393.4
+				],
+				[
+					-1904.9,
+					404.8
+				],
+				[
+					-1924.0,
+					417.9
+				],
+				[
+					-1931.9,
+					406.1
+				]
+			],
+			"x": -1918.3,
+			"z": 405.5
+		},
+		{
+			"campus": 0.0,
+			"n": "Johnson Block",
+			"ring": [
+				[
+					-1949.4,
+					339.0
+				],
+				[
+					-1923.0,
+					377.4
+				],
+				[
+					-1942.6,
+					390.3
+				],
+				[
+					-1963.3,
+					357.5
+				],
+				[
+					-1966.5,
+					359.6
+				],
+				[
+					-1970.9,
+					353.0
+				]
+			],
+			"x": -1952.6,
+			"z": 362.8
+		},
+		{
+			"campus": 0.0,
+			"n": "Grand Arcade",
+			"ring": [
+				[
+					-1907.4,
+					239.2
+				],
+				[
+					-1890.8,
+					263.9
+				],
+				[
+					-1916.3,
+					280.8
+				],
+				[
+					-1932.7,
+					256.2
+				],
+				[
+					-1923.2,
+					249.9
+				],
+				[
+					-1921.8,
+					252.0
+				],
+				[
+					-1915.8,
+					248.0
+				],
+				[
+					-1917.3,
+					245.8
+				]
+			],
+			"x": -1915.7,
+			"z": 254.5
+		},
+		{
+			"campus": 0.0,
+			"n": "Klein-Marks Building",
+			"ring": [
+				[
+					-1916.0,
+					226.5
+				],
+				[
+					-1907.4,
+					239.2
+				],
+				[
+					-1917.3,
+					245.8
+				],
+				[
+					-1915.8,
+					248.0
+				],
+				[
+					-1921.8,
+					252.0
+				],
+				[
+					-1923.2,
+					249.9
+				],
+				[
+					-1928.7,
+					253.5
+				],
+				[
+					-1937.4,
+					240.7
+				]
+			],
+			"x": -1921.0,
+			"z": 244.4
+		},
+		{
+			"campus": 0.0,
+			"n": "Waring Block",
+			"ring": [
+				[
+					-1952.8,
+					280.9
+				],
+				[
+					-1927.5,
+					264.1
+				],
+				[
+					-1916.3,
+					280.8
+				],
+				[
+					-1941.6,
+					297.4
+				]
+			],
+			"x": -1934.6,
+			"z": 280.8
+		},
+		{
+			"campus": 0.0,
+			"n": "Ace Shoe Co. Building",
+			"ring": [
+				[
+					-1958.0,
+					273.1
+				],
+				[
+					-1932.7,
+					256.2
+				],
+				[
+					-1927.5,
+					264.1
+				],
+				[
+					-1952.8,
+					280.9
+				]
+			],
+			"x": -1942.7,
+			"z": 268.6
+		},
+		{
+			"campus": 0.0,
+			"n": "Blair Block",
+			"ring": [
+				[
+					-1966.8,
+					260.0
+				],
+				[
+					-1939.6,
+					241.8
+				],
+				[
+					-1930.7,
+					254.8
+				],
+				[
+					-1958.0,
+					273.1
+				]
+			],
+			"x": -1948.8,
+			"z": 257.4
+		},
+		{
+			"campus": 0.0,
+			"n": "West Sixth Place",
+			"ring": [
+				[
+					-1975.1,
+					206.4
+				],
+				[
+					-1970.6,
+					213.1
+				],
+				[
+					-1989.6,
+					225.8
+				],
+				[
+					-1994.2,
+					219.0
+				]
+			],
+			"x": -1982.4,
+			"z": 216.1
+		},
+		{
+			"campus": 0.0,
+			"n": "Ball Building",
+			"ring": [
+				[
+					-2004.7,
+					138.1
+				],
+				[
+					-2000.8,
+					143.9
+				],
+				[
+					-2005.6,
+					147.1
+				],
+				[
+					-1998.1,
+					158.1
+				],
+				[
+					-2024.1,
+					175.5
+				],
+				[
+					-2035.5,
+					158.8
+				]
+			],
+			"x": -2011.5,
+			"z": 153.6
+		},
+		{
+			"campus": 0.0,
+			"n": "Stone Block",
+			"ring": [
+				[
+					-2047.6,
+					141.1
+				],
+				[
+					-1995.8,
+					106.6
+				],
+				[
+					-1981.5,
+					128.6
+				],
+				[
+					-2002.4,
+					141.4
+				],
+				[
+					-2004.7,
+					138.1
+				],
+				[
+					-2035.5,
+					158.8
+				]
+			],
+			"x": -2011.2,
+			"z": 135.8
+		},
+		{
+			"campus": 0.0,
+			"n": "Bolton-Pratt Building",
+			"ring": [
+				[
+					-1943.9,
+					185.2
+				],
+				[
+					-1939.3,
+					191.9
+				],
+				[
+					-1970.6,
+					213.1
+				],
+				[
+					-1975.1,
+					206.4
+				]
+			],
+			"x": -1957.2,
+			"z": 199.1
+		},
+		{
+			"campus": 0.0,
+			"n": "Worthington Yards",
+			"ring": [
+				[
+					-2052.5,
+					248.5
+				],
+				[
+					-2032.4,
+					279.2
+				],
+				[
+					-2057.9,
+					295.9
+				],
+				[
+					-2043.9,
+					316.9
+				],
+				[
+					-2060.8,
+					327.6
+				],
+				[
+					-2080.7,
+					296.8
+				],
+				[
+					-2098.1,
+					307.9
+				],
+				[
+					-2111.5,
+					287.6
+				],
+				[
+					-2070.0,
+					260.2
+				],
+				[
+					-2072.6,
+					256.2
+				],
+				[
+					-2068.8,
+					253.6
+				],
+				[
+					-2066.2,
+					257.6
+				]
+			],
+			"x": -2067.9,
+			"z": 282.3
+		},
+		{
+			"campus": 0.0,
+			"n": "Linn",
+			"ring": [
+				[
+					-2098.4,
+					316.4
+				],
+				[
+					-2094.7,
+					321.7
+				],
+				[
+					-2124.7,
+					342.0
+				],
+				[
+					-2128.6,
+					336.7
+				]
+			],
+			"x": -2111.6,
+			"z": 329.2
+		},
+		{
+			"campus": 0.0,
+			"n": "Seaport Building",
+			"ring": [
+				[
+					-2089.5,
+					329.5
+				],
+				[
+					-2084.4,
+					337.0
+				],
+				[
+					-2114.5,
+					357.2
+				],
+				[
+					-2119.6,
+					349.6
+				]
+			],
+			"x": -2102.0,
+			"z": 343.3
+		},
+		{
+			"campus": 0.0,
+			"n": "Gilcrest Building",
+			"ring": [
+				[
+					-2039.6,
+					327.5
+				],
+				[
+					-2022.2,
+					352.8
+				],
+				[
+					-2037.1,
+					362.9
+				],
+				[
+					-2054.5,
+					337.6
+				]
+			],
+			"x": -2038.3,
+			"z": 345.2
+		},
+		{
+			"campus": 0.0,
+			"n": "Joseph and Feiss Building",
+			"ring": [
+				[
+					-2012.5,
+					304.7
+				],
+				[
+					-1993.8,
+					332.8
+				],
+				[
+					-2020.6,
+					350.4
+				],
+				[
+					-2024.2,
+					345.0
+				],
+				[
+					-2026.5,
+					346.5
+				],
+				[
+					-2035.9,
+					332.9
+				],
+				[
+					-2033.4,
+					331.3
+				],
+				[
+					-2039.4,
+					322.4
+				]
+			],
+			"x": -2023.3,
+			"z": 333.3
+		},
+		{
+			"campus": 0.0,
+			"n": "The Powerhouse",
+			"ring": [
+				[
+					-2386.6,
+					610.1
+				],
+				[
+					-2415.4,
+					687.0
+				],
+				[
+					-2369.4,
+					701.5
+				],
+				[
+					-2343.8,
+					632.5
+				]
+			],
+			"x": -2378.8,
+			"z": 657.8
+		},
+		{
+			"campus": 0.0,
+			"n": "Gray's Block",
+			"ring": [
+				[
+					-2093.9,
+					441.0
+				],
+				[
+					-2087.0,
+					451.1
+				],
+				[
+					-2115.3,
+					470.3
+				],
+				[
+					-2122.3,
+					460.3
+				]
+			],
+			"x": -2104.6,
+			"z": 455.7
+		},
+		{
+			"campus": 0.0,
+			"n": "The Lorenzo Carter",
+			"ring": [
+				[
+					-2087.0,
+					451.1
+				],
+				[
+					-2081.6,
+					458.8
+				],
+				[
+					-2102.3,
+					472.8
+				],
+				[
+					-2107.6,
+					465.1
+				]
+			],
+			"x": -2094.6,
+			"z": 461.9
+		},
+		{
+			"campus": 0.0,
+			"n": "Crittenden Block",
+			"ring": [
+				[
+					-2081.6,
+					458.8
+				],
+				[
+					-2073.1,
+					471.4
+				],
+				[
+					-2103.7,
+					492.0
+				],
+				[
+					-2112.2,
+					479.4
+				]
+			],
+			"x": -2092.7,
+			"z": 475.4
+		},
+		{
+			"campus": 0.0,
+			"n": "Parrish-Worthington Building",
+			"ring": [
+				[
+					-2073.1,
+					471.4
+				],
+				[
+					-2066.2,
+					481.6
+				],
+				[
+					-2092.1,
+					498.9
+				],
+				[
+					-2095.5,
+					493.9
+				],
+				[
+					-2100.1,
+					496.9
+				],
+				[
+					-2103.7,
+					492.0
+				]
+			],
+			"x": -2088.4,
+			"z": 489.1
+		},
+		{
+			"campus": 0.0,
+			"n": "Western Reserve Building",
+			"ring": [
+				[
+					-2010.6,
+					563.8
+				],
+				[
+					-1991.5,
+					592.3
+				],
+				[
+					-1994.7,
+					594.4
+				],
+				[
+					-2010.4,
+					598.2
+				],
+				[
+					-2040.1,
+					583.5
+				]
+			],
+			"x": -2009.5,
+			"z": 586.4
+		},
+		{
+			"campus": 0.0,
+			"n": "Crittenden Court",
+			"ring": [
+				[
+					-2142.8,
+					473.6
+				],
+				[
+					-2140.0,
+					477.6
+				],
+				[
+					-2138.0,
+					476.3
+				],
+				[
+					-2135.8,
+					479.6
+				],
+				[
+					-2134.4,
+					478.6
+				],
+				[
+					-2127.3,
+					488.9
+				],
+				[
+					-2128.9,
+					490.0
+				],
+				[
+					-2126.4,
+					493.6
+				],
+				[
+					-2128.2,
+					494.9
+				],
+				[
+					-2125.7,
+					498.5
+				],
+				[
+					-2134.4,
+					501.8
+				],
+				[
+					-2139.1,
+					504.9
+				],
+				[
+					-2140.3,
+					503.0
+				],
+				[
+					-2151.7,
+					510.6
+				],
+				[
+					-2152.9,
+					508.7
+				],
+				[
+					-2166.5,
+					517.8
+				],
+				[
+					-2168.1,
+					515.4
+				],
+				[
+					-2169.4,
+					516.3
+				],
+				[
+					-2172.7,
+					514.9
+				],
+				[
+					-2175.3,
+					510.7
+				],
+				[
+					-2181.3,
+					507.5
+				],
+				[
+					-2162.3,
+					495.1
+				],
+				[
+					-2163.7,
+					492.9
+				],
+				[
+					-2152.5,
+					485.5
+				],
+				[
+					-2153.9,
+					483.4
+				],
+				[
+					-2149.0,
+					480.3
+				],
+				[
+					-2150.2,
+					478.5
+				]
+			],
+			"x": -2148.5,
+			"z": 495.5
+		},
+		{
+			"campus": 0.0,
+			"n": "Reliance Building",
+			"ring": [
+				[
+					-2178.6,
+					482.0
+				],
+				[
+					-2169.0,
+					496.2
+				],
+				[
+					-2173.5,
+					499.4
+				],
+				[
+					-2172.0,
+					501.4
+				],
+				[
+					-2183.7,
+					509.1
+				],
+				[
+					-2205.1,
+					498.4
+				],
+				[
+					-2183.4,
+					483.8
+				],
+				[
+					-2182.8,
+					484.7
+				]
+			],
+			"x": -2181.0,
+			"z": 494.4
+		},
+		{
+			"campus": 0.0,
+			"n": "W. T. Grant Lofts",
+			"ring": [
+				[
+					-1371.6,
+					338.1
+				],
+				[
+					-1334.7,
+					331.5
+				],
+				[
+					-1326.8,
+					375.9
+				],
+				[
+					-1333.3,
+					380.6
+				],
+				[
+					-1332.3,
+					383.2
+				],
+				[
+					-1338.8,
+					385.8
+				]
+			],
+			"x": -1339.6,
+			"z": 365.9
+		},
+		{
+			"campus": 0.0,
+			"n": "Commercial Building",
+			"ring": [
+				[
+					-1249.8,
+					398.1
+				],
+				[
+					-1246.1,
+					415.6
+				],
+				[
+					-1267.8,
+					420.3
+				],
+				[
+					-1271.6,
+					402.7
+				]
+			],
+			"x": -1258.8,
+			"z": 409.2
+		},
+		{
+			"campus": 0.0,
+			"n": "The Butcher and the Brewer",
+			"ring": [
+				[
+					-1243.4,
+					365.3
+				],
+				[
+					-1229.5,
+					362.2
+				],
+				[
+					-1229.7,
+					361.3
+				],
+				[
+					-1224.4,
+					360.2
+				],
+				[
+					-1222.2,
+					372.8
+				],
+				[
+					-1241.1,
+					376.6
+				]
+			],
+			"x": -1231.7,
+			"z": 366.4
+		},
+		{
+			"campus": 0.0,
+			"n": "McCrory Building",
+			"ring": [
+				[
+					-1224.8,
+					311.8
+				],
+				[
+					-1200.3,
+					307.2
+				],
+				[
+					-1189.4,
+					366.6
+				],
+				[
+					-1199.0,
+					368.3
+				],
+				[
+					-1204.2,
+					338.9
+				],
+				[
+					-1219.3,
+					341.5
+				]
+			],
+			"x": -1206.2,
+			"z": 339.0
+		},
+		{
+			"campus": 0.0,
+			"n": "The Garfield",
+			"ring": [
+				[
+					-1178.5,
+					206.3
+				],
+				[
+					-1176.6,
+					208.3
+				],
+				[
+					-1175.6,
+					207.4
+				],
+				[
+					-1162.8,
+					219.9
+				],
+				[
+					-1164.3,
+					221.3
+				],
+				[
+					-1157.6,
+					231.0
+				],
+				[
+					-1156.4,
+					237.5
+				],
+				[
+					-1153.5,
+					237.0
+				],
+				[
+					-1152.4,
+					243.3
+				],
+				[
+					-1155.3,
+					243.8
+				],
+				[
+					-1154.3,
+					249.5
+				],
+				[
+					-1149.5,
+					248.7
+				],
+				[
+					-1146.2,
+					267.6
+				],
+				[
+					-1167.2,
+					270.9
+				],
+				[
+					-1173.8,
+					234.6
+				],
+				[
+					-1188.6,
+					213.4
+				]
+			],
+			"x": -1163.3,
+			"z": 233.8
+		},
+		{
+			"campus": 0.0,
+			"n": "Erieview Tower (closed for conversion)",
+			"ring": [
+				[
+					-1125.2,
+					-345.3
+				],
+				[
+					-1091.1,
+					-295.6
+				],
+				[
+					-1116.7,
+					-278.3
+				],
+				[
+					-1150.8,
+					-328.0
+				]
+			],
+			"x": -1120.9,
+			"z": -311.8
+		},
+		{
+			"campus": 0.0,
+			"n": "Signature Flight Support",
+			"ring": [
+				[
+					-927.5,
+					-1203.5
+				],
+				[
+					-911.2,
+					-1213.8
+				],
+				[
+					-911.6,
+					-1214.4
+				],
+				[
+					-906.5,
+					-1217.6
+				],
+				[
+					-906.1,
+					-1217.0
+				],
+				[
+					-889.1,
+					-1227.7
+				],
+				[
+					-884.1,
+					-1219.9
+				],
+				[
+					-883.1,
+					-1220.6
+				],
+				[
+					-856.9,
+					-1179.6
+				],
+				[
+					-866.1,
+					-1173.9
+				],
+				[
+					-862.5,
+					-1168.1
+				],
+				[
+					-867.4,
+					-1165.1
+				],
+				[
+					-871.0,
+					-1170.8
+				],
+				[
+					-899.4,
+					-1152.9
+				],
+				[
+					-923.5,
+					-1190.6
+				],
+				[
+					-922.7,
+					-1191.0
+				],
+				[
+					-924.6,
+					-1193.9
+				],
+				[
+					-922.3,
+					-1195.3
+				]
+			],
+			"x": -896.4,
+			"z": -1195.3
+		},
+		{
+			"campus": 0.0,
+			"n": "Barge 225",
+			"ring": [
+				[
+					-1398.1,
+					-905.0
+				],
+				[
+					-1390.0,
+					-915.2
+				],
+				[
+					-1361.4,
+					-893.1
+				],
+				[
+					-1355.9,
+					-885.1
+				],
+				[
+					-1359.9,
+					-879.9
+				],
+				[
+					-1369.5,
+					-882.8
+				]
+			],
+			"x": -1372.5,
+			"z": -893.5
+		},
+		{
+			"campus": 0.0,
+			"n": "Tyler Building",
+			"ring": [
+				[
+					798.1,
+					-1155.7
+				],
+				[
+					799.3,
+					-1154.2
+				],
+				[
+					814.9,
+					-1164.0
+				],
+				[
+					819.1,
+					-1157.4
+				],
+				[
+					828.7,
+					-1163.5
+				],
+				[
+					821.4,
+					-1175.0
+				],
+				[
+					848.6,
+					-1192.2
+				],
+				[
+					839.0,
+					-1207.4
+				],
+				[
+					844.9,
+					-1211.0
+				],
+				[
+					812.2,
+					-1262.3
+				],
+				[
+					814.4,
+					-1263.8
+				],
+				[
+					808.9,
+					-1268.6
+				],
+				[
+					804.0,
+					-1276.2
+				],
+				[
+					807.7,
+					-1278.6
+				],
+				[
+					817.4,
+					-1268.1
+				],
+				[
+					904.6,
+					-1190.2
+				],
+				[
+					906.9,
+					-1193.2
+				],
+				[
+					908.7,
+					-1190.6
+				],
+				[
+					839.5,
+					-1146.7
+				],
+				[
+					831.0,
+					-1159.9
+				],
+				[
+					820.5,
+					-1153.3
+				],
+				[
+					823.2,
+					-1149.0
+				],
+				[
+					800.6,
+					-1134.9
+				],
+				[
+					799.6,
+					-1136.4
+				],
+				[
+					785.0,
+					-1127.1
+				],
+				[
+					775.8,
+					-1141.5
+				]
+			],
+			"x": 825.9,
+			"z": -1189.3
+		},
+		{
+			"campus": 0.0,
+			"n": "Hilton Cleveland Downtown",
+			"ring": [
+				[
+					-1756.8,
+					-33.2
+				],
+				[
+					-1745.2,
+					-40.9
+				],
+				[
+					-1743.8,
+					-38.9
+				],
+				[
+					-1701.3,
+					-67.4
+				],
+				[
+					-1702.7,
+					-69.5
+				],
+				[
+					-1691.8,
+					-76.8
+				],
+				[
+					-1671.3,
+					-46.8
+				],
+				[
+					-1674.6,
+					-44.6
+				],
+				[
+					-1656.0,
+					-17.2
+				],
+				[
+					-1717.7,
+					24.2
+				]
+			],
+			"x": -1706.1,
+			"z": -41.1
+		},
+		{
+			"campus": 0.0,
+			"n": "REBOL",
+			"ring": [
+				[
+					-1546.8,
+					361.9
+				],
+				[
+					-1538.8,
+					367.5
+				],
+				[
+					-1530.4,
+					371.0
+				],
+				[
+					-1539.7,
+					383.4
+				],
+				[
+					-1549.5,
+					379.5
+				]
+			],
+			"x": -1541.0,
+			"z": 372.7
+		},
+		{
+			"campus": 0.0,
+			"n": "Cleveland Thermal",
+			"ring": [
+				[
+					-1188.5,
+					791.3
+				],
+				[
+					-1159.4,
+					832.8
+				],
+				[
+					-1185.7,
+					851.0
+				],
+				[
+					-1205.1,
+					823.4
+				],
+				[
+					-1203.2,
+					822.0
+				],
+				[
+					-1205.2,
+					819.1
+				],
+				[
+					-1200.9,
+					816.1
+				],
+				[
+					-1199.6,
+					813.9
+				],
+				[
+					-1202.0,
+					811.0
+				],
+				[
+					-1204.6,
+					811.9
+				],
+				[
+					-1207.5,
+					807.7
+				],
+				[
+					-1204.2,
+					805.4
+				],
+				[
+					-1206.3,
+					802.4
+				],
+				[
+					-1200.5,
+					798.4
+				],
+				[
+					-1203.2,
+					794.4
+				],
+				[
+					-1194.1,
+					788.1
+				],
+				[
+					-1190.7,
+					792.9
+				]
+			],
+			"x": -1197.7,
+			"z": 810.7
+		},
+		{
+			"campus": 0.0,
+			"n": "Bardons and Oliver Building",
+			"ring": [
+				[
+					-2262.5,
+					137.3
+				],
+				[
+					-2247.5,
+					160.4
+				],
+				[
+					-2225.7,
+					145.4
+				],
+				[
+					-2225.6,
+					141.2
+				],
+				[
+					-2227.3,
+					138.2
+				],
+				[
+					-2217.0,
+					131.4
+				],
+				[
+					-2213.5,
+					136.0
+				],
+				[
+					-2187.7,
+					118.6
+				],
+				[
+					-2182.4,
+					125.3
+				],
+				[
+					-2175.9,
+					120.2
+				],
+				[
+					-2190.5,
+					98.7
+				],
+				[
+					-2224.6,
+					121.4
+				],
+				[
+					-2228.5,
+					115.3
+				]
+			],
+			"x": -2216.1,
+			"z": 130.0
+		},
+		{
+			"campus": 0.0,
+			"n": "Cleveland Fire Station 5",
+			"ring": [
+				[
+					222.2,
+					-1474.8
+				],
+				[
+					234.9,
+					-1458.2
+				],
+				[
+					262.6,
+					-1479.2
+				],
+				[
+					249.8,
+					-1495.7
+				]
+			],
+			"x": 242.4,
+			"z": -1477.0
+		},
+		{
+			"campus": 0.0,
+			"n": "Slyman's",
+			"ring": [
+				[
+					319.7,
+					-1151.6
+				],
+				[
+					328.2,
+					-1137.2
+				],
+				[
+					336.9,
+					-1142.3
+				],
+				[
+					328.4,
+					-1156.6
+				]
+			],
+			"x": 328.3,
+			"z": -1146.9
+		},
+		{
+			"campus": 0.0,
+			"n": "Flat Iron Cafe",
+			"ring": [
+				[
+					-2233.2,
+					909.2
+				],
+				[
+					-2201.9,
+					909.5
+				],
+				[
+					-2201.7,
+					901.2
+				],
+				[
+					-2230.3,
+					896.2
+				],
+				[
+					-2234.5,
+					906.8
+				]
+			],
+			"x": -2220.3,
+			"z": 904.6
+		},
+		{
+			"campus": 0.0,
+			"n": "Harbor Verandas",
+			"ring": [
+				[
+					-1701.1,
+					-766.3
+				],
+				[
+					-1671.1,
+					-721.3
+				],
+				[
+					-1645.0,
+					-737.0
+				],
+				[
+					-1676.1,
+					-782.3
+				]
+			],
+			"x": -1673.3,
+			"z": -751.7
+		},
+		{
+			"campus": 0.0,
+			"n": "Dome Theater",
+			"ring": [
+				[
+					-1729.7,
+					-538.9
+				],
+				[
+					-1728.7,
+					-534.7
+				],
+				[
+					-1729.2,
+					-530.4
+				],
+				[
+					-1731.0,
+					-526.5
+				],
+				[
+					-1733.9,
+					-523.3
+				],
+				[
+					-1737.6,
+					-521.3
+				],
+				[
+					-1741.9,
+					-520.5
+				],
+				[
+					-1746.2,
+					-521.0
+				],
+				[
+					-1750.0,
+					-522.9
+				],
+				[
+					-1753.1,
+					-525.9
+				],
+				[
+					-1755.2,
+					-530.1
+				],
+				[
+					-1755.7,
+					-534.7
+				],
+				[
+					-1754.6,
+					-539.2
+				],
+				[
+					-1752.1,
+					-543.1
+				],
+				[
+					-1748.3,
+					-545.9
+				],
+				[
+					-1743.8,
+					-547.2
+				],
+				[
+					-1739.2,
+					-547.0
+				],
+				[
+					-1735.2,
+					-545.3
+				],
+				[
+					-1731.9,
+					-542.5
+				]
+			],
+			"x": -1742.0,
+			"z": -533.7
+		},
+		{
+			"campus": 0.0,
+			"n": "Nuevo",
+			"ring": [
+				[
+					-1768.8,
+					-880.5
+				],
+				[
+					-1756.0,
+					-860.5
+				],
+				[
+					-1741.4,
+					-870.3
+				],
+				[
+					-1743.2,
+					-873.0
+				],
+				[
+					-1740.7,
+					-874.9
+				],
+				[
+					-1752.6,
+					-891.5
+				]
+			],
+			"x": -1750.5,
+			"z": -875.1
+		},
+		{
+			"campus": 0.0,
+			"n": "Hiring Hall",
+			"ring": [
+				[
+					-2335.6,
+					-255.4
+				],
+				[
+					-2343.3,
+					-249.7
+				],
+				[
+					-2335.6,
+					-239.3
+				],
+				[
+					-2327.9,
+					-245.0
+				]
+			],
+			"x": -2335.6,
+			"z": -247.3
+		},
+		{
+			"campus": 0.0,
+			"n": "Cleveland Fire Department",
+			"ring": [
+				[
+					-1476.1,
+					946.6
+				],
+				[
+					-1465.9,
+					941.7
+				],
+				[
+					-1460.0,
+					953.9
+				],
+				[
+					-1465.0,
+					956.3
+				],
+				[
+					-1462.0,
+					962.6
+				],
+				[
+					-1467.1,
+					965.1
+				]
+			],
+			"x": -1466.0,
+			"z": 954.4
+		},
+		{
+			"campus": 0.0,
+			"n": "U.S. Coast Guard - Marine Safety Unit Cleveland",
+			"ring": [
+				[
+					-1570.4,
+					-756.3
+				],
+				[
+					-1563.9,
+					-746.2
+				],
+				[
+					-1564.7,
+					-745.7
+				],
+				[
+					-1562.8,
+					-742.1
+				],
+				[
+					-1564.3,
+					-741.2
+				],
+				[
+					-1563.4,
+					-739.6
+				],
+				[
+					-1561.6,
+					-740.6
+				],
+				[
+					-1561.3,
+					-738.8
+				],
+				[
+					-1557.5,
+					-733.4
+				],
+				[
+					-1545.9,
+					-718.0
+				],
+				[
+					-1535.8,
+					-725.2
+				],
+				[
+					-1537.1,
+					-727.0
+				],
+				[
+					-1523.8,
+					-735.4
+				],
+				[
+					-1537.3,
+					-756.2
+				],
+				[
+					-1535.7,
+					-757.2
+				],
+				[
+					-1547.3,
+					-773.8
+				],
+				[
+					-1553.0,
+					-770.2
+				],
+				[
+					-1551.9,
+					-768.5
+				]
+			],
+			"x": -1552.1,
+			"z": -745.3
+		},
+		{
+			"campus": 0.0,
+			"n": "U.S. Coast Guard - Station Cleveland Harbor",
+			"ring": [
+				[
+					-1535.4,
+					-772.6
+				],
+				[
+					-1513.2,
+					-787.5
+				],
+				[
+					-1492.2,
+					-756.9
+				],
+				[
+					-1504.1,
+					-748.8
+				],
+				[
+					-1513.6,
+					-762.8
+				],
+				[
+					-1523.9,
+					-755.8
+				]
+			],
+			"x": -1513.7,
+			"z": -764.1
+		},
+		{
+			"campus": 0.0,
+			"n": "Coast Guard Exchange",
+			"ring": [
+				[
+					-1449.6,
+					-767.9
+				],
+				[
+					-1442.7,
+					-757.4
+				],
+				[
+					-1468.6,
+					-740.5
+				],
+				[
+					-1475.5,
+					-751.0
+				]
+			],
+			"x": -1459.1,
+			"z": -754.2
+		},
+		{
+			"campus": 0.0,
+			"n": "U.S. Army Corps of Engineers",
+			"ring": [
+				[
+					-1641.1,
+					-808.0
+				],
+				[
+					-1635.3,
+					-799.6
+				],
+				[
+					-1615.7,
+					-813.5
+				],
+				[
+					-1622.0,
+					-822.3
+				]
+			],
+			"x": -1628.5,
+			"z": -810.9
+		},
+		{
+			"campus": 0.0,
+			"n": "House of Blues",
+			"ring": [
+				[
+					-1292.2,
+					323.9
+				],
+				[
+					-1282.3,
+					367.9
+				],
+				[
+					-1257.2,
+					362.6
+				],
+				[
+					-1255.1,
+					372.8
+				],
+				[
+					-1284.5,
+					378.8
+				],
+				[
+					-1291.0,
+					369.8
+				],
+				[
+					-1300.9,
+					325.5
+				]
+			],
+			"x": -1280.5,
+			"z": 357.3
+		},
+		{
+			"campus": 0.0,
+			"n": "Cro-Bar",
+			"ring": [
+				[
+					456.5,
+					-1236.3
+				],
+				[
+					470.6,
+					-1212.8
+				],
+				[
+					466.2,
+					-1210.0
+				],
+				[
+					465.5,
+					-1211.2
+				],
+				[
+					464.5,
+					-1210.6
+				],
+				[
+					463.3,
+					-1212.4
+				],
+				[
+					457.7,
+					-1208.9
+				],
+				[
+					449.2,
+					-1222.5
+				],
+				[
+					448.3,
+					-1222.0
+				],
+				[
+					444.1,
+					-1228.6
+				]
+			],
+			"x": 458.6,
+			"z": -1217.5
+		},
+		{
+			"campus": 0.0,
+			"n": "BrewDog Cleveland Outpost",
+			"ring": [
+				[
+					-1926.2,
+					1066.5
+				],
+				[
+					-1872.9,
+					1097.1
+				],
+				[
+					-1881.5,
+					1111.9
+				],
+				[
+					-1934.8,
+					1081.2
+				]
+			],
+			"x": -1903.9,
+			"z": 1089.2
+		},
+		{
+			"campus": 0.0,
+			"n": "Public Square / Tower City",
+			"ring": [
+				[
+					-1530.4,
+					398.1
+				],
+				[
+					-1528.7,
+					400.6
+				],
+				[
+					-1519.1,
+					394.0
+				],
+				[
+					-1520.8,
+					391.5
+				]
+			],
+			"x": -1524.7,
+			"z": 396.0
+		},
+		{
+			"campus": 0.0,
+			"n": "Frank Morrison Building",
+			"ring": [
+				[
+					-2275.9,
+					500.0
+				],
+				[
+					-2290.3,
+					518.3
+				],
+				[
+					-2281.0,
+					524.9
+				],
+				[
+					-2264.3,
+					510.9
+				],
+				[
+					-2264.6,
+					509.0
+				]
+			],
+			"x": -2275.2,
+			"z": 512.6
+		},
+		{
+			"campus": 0.0,
+			"n": "Sherwin-Williams Tower",
+			"ring": [
+				[
+					-1756.0,
+					340.1
+				],
+				[
+					-1810.7,
+					376.7
+				],
+				[
+					-1779.3,
+					423.0
+				],
+				[
+					-1775.6,
+					420.5
+				],
+				[
+					-1763.5,
+					438.3
+				],
+				[
+					-1728.2,
+					414.7
+				],
+				[
+					-1731.8,
+					409.4
+				],
+				[
+					-1716.1,
+					398.9
+				]
+			],
+			"x": -1757.6,
+			"z": 402.7
+		},
+		{
+			"campus": 0.0,
+			"n": "Sherwin-Williams Pavilion",
+			"ring": [
+				[
+					-1671.9,
+					295.5
+				],
+				[
+					-1724.0,
+					331.4
+				],
+				[
+					-1689.7,
+					382.3
+				],
+				[
+					-1664.7,
+					365.2
+				],
+				[
+					-1673.8,
+					326.4
+				],
+				[
+					-1665.3,
+					321.0
+				]
+			],
+			"x": -1681.6,
+			"z": 337.0
+		},
+		{
+			"campus": 0.0,
+			"n": "USCBP Cruise Terminal",
+			"ring": [
+				[
+					-2222.8,
+					-405.6
+				],
+				[
+					-2214.4,
+					-407.1
+				],
+				[
+					-2212.3,
+					-396.0
+				],
+				[
+					-2220.8,
+					-394.5
+				]
+			],
+			"x": -2217.6,
+			"z": -400.8
+		},
+		{
+			"campus": 0.0,
+			"n": "Port of Cleveland Main Gate",
+			"ring": [
+				[
+					-2209.6,
+					-301.2
+				],
+				[
+					-2208.8,
+					-283.0
+				],
+				[
+					-2232.5,
+					-281.9
+				],
+				[
+					-2233.3,
+					-300.1
+				]
+			],
+			"x": -2221.1,
+			"z": -291.5
+		},
+		{
+			"campus": 0.0,
+			"n": "ILA Local 1317",
+			"ring": [
+				[
+					-2115.5,
+					-142.3
+				],
+				[
+					-2111.5,
+					-135.3
+				],
+				[
+					-2094.8,
+					-144.7
+				],
+				[
+					-2098.8,
+					-151.7
+				]
+			],
+			"x": -2105.1,
+			"z": -143.5
+		},
+		{
+			"campus": 0.0,
+			"n": "Flats Interlocking Tower",
+			"ring": [
+				[
+					-1892.8,
+					971.8
+				],
+				[
+					-1885.5,
+					984.5
+				],
+				[
+					-1894.9,
+					989.2
+				],
+				[
+					-1901.3,
+					976.8
+				]
+			],
+			"x": -1893.6,
+			"z": 980.6
+		},
+		{
+			"campus": 0.0,
+			"n": "Sunoco",
+			"ring": [
+				[
+					-2125.9,
+					944.3
+				],
+				[
+					-2119.0,
+					944.2
+				],
+				[
+					-2119.2,
+					935.5
+				],
+				[
+					-2126.1,
+					935.6
+				]
+			],
+			"x": -2122.5,
+			"z": 939.9
+		},
+		{
+			"campus": 0.0,
+			"n": "Sunoco",
+			"ring": [
+				[
+					-2137.0,
+					958.6
+				],
+				[
+					-2127.2,
+					958.3
+				],
+				[
+					-2127.3,
+					939.2
+				],
+				[
+					-2136.2,
+					939.3
+				],
+				[
+					-2137.3,
+					943.7
+				]
+			],
+			"x": -2133.0,
+			"z": 947.8
+		},
+		{
+			"campus": 0.0,
+			"n": "Rock and Roll Hall of Fame",
+			"ring": [
+				[
+					-1656.7,
+					-705.7
+				],
+				[
+					-1672.2,
+					-618.9
+				],
+				[
+					-1689.8,
+					-645.4
+				],
+				[
+					-1695.1,
+					-641.9
+				],
+				[
+					-1694.7,
+					-634.5
+				],
+				[
+					-1695.6,
+					-630.0
+				],
+				[
+					-1697.5,
+					-626.4
+				],
+				[
+					-1701.0,
+					-624.0
+				],
+				[
+					-1705.6,
+					-622.6
+				],
+				[
+					-1709.9,
+					-622.9
+				],
+				[
+					-1712.7,
+					-624.2
+				],
+				[
+					-1715.6,
+					-626.8
+				],
+				[
+					-1717.5,
+					-630.5
+				],
+				[
+					-1717.7,
+					-635.1
+				],
+				[
+					-1716.7,
+					-639.4
+				],
+				[
+					-1714.1,
+					-642.7
+				],
+				[
+					-1708.3,
+					-646.0
+				],
+				[
+					-1712.5,
+					-664.5
+				],
+				[
+					-1720.6,
+					-665.7
+				],
+				[
+					-1716.7,
+					-685.4
+				],
+				[
+					-1720.2,
+					-698.5
+				],
+				[
+					-1702.0,
+					-706.5
+				],
+				[
+					-1695.9,
+					-689.3
+				],
+				[
+					-1674.7,
+					-694.5
+				]
+			],
+			"x": -1702.6,
+			"z": -650.9
+		},
+		{
+			"campus": 0.0,
+			"n": "Huntington Bank Field",
+			"ring": [
+				[
+					-2104.9,
+					-481.5
+				],
+				[
+					-2066.5,
+					-505.0
+				],
+				[
+					-2025.0,
+					-522.0
+				],
+				[
+					-2010.1,
+					-524.4
+				],
+				[
+					-1994.8,
+					-523.7
+				],
+				[
+					-1980.2,
+					-520.0
+				],
+				[
+					-1961.1,
+					-511.2
+				],
+				[
+					-1964.0,
+					-506.1
+				],
+				[
+					-1955.9,
+					-501.0
+				],
+				[
+					-1937.2,
+					-479.8
+				],
+				[
+					-1920.4,
+					-455.4
+				],
+				[
+					-1905.6,
+					-427.4
+				],
+				[
+					-1918.0,
+					-421.3
+				],
+				[
+					-1914.8,
+					-409.2
+				],
+				[
+					-1915.4,
+					-387.6
+				],
+				[
+					-1896.9,
+					-382.0
+				],
+				[
+					-1905.5,
+					-360.3
+				],
+				[
+					-1919.2,
+					-342.7
+				],
+				[
+					-1935.6,
+					-326.7
+				],
+				[
+					-1937.4,
+					-328.5
+				],
+				[
+					-1978.8,
+					-297.3
+				],
+				[
+					-2009.8,
+					-280.0
+				],
+				[
+					-2008.9,
+					-277.7
+				],
+				[
+					-2044.1,
+					-263.3
+				],
+				[
+					-2059.9,
+					-261.2
+				],
+				[
+					-2074.9,
+					-262.1
+				],
+				[
+					-2074.4,
+					-276.8
+				],
+				[
+					-2086.8,
+					-279.9
+				],
+				[
+					-2106.6,
+					-293.1
+				],
+				[
+					-2115.4,
+					-285.8
+				],
+				[
+					-2135.9,
+					-309.6
+				],
+				[
+					-2152.4,
+					-334.0
+				],
+				[
+					-2166.8,
+					-360.2
+				],
+				[
+					-2170.1,
+					-374.0
+				],
+				[
+					-2172.8,
+					-373.4
+				],
+				[
+					-2173.0,
+					-388.6
+				],
+				[
+					-2171.2,
+					-403.5
+				],
+				[
+					-2166.6,
+					-417.7
+				],
+				[
+					-2159.1,
+					-430.5
+				],
+				[
+					-2128.2,
+					-463.3
+				]
+			],
+			"x": -2033.1,
+			"z": -388.7
+		},
+		{
+			"campus": 0.0,
+			"n": "IMG Center",
+			"ring": [
+				[
+					-1278.9,
+					-111.1
+				],
+				[
+					-1262.5,
+					-87.8
+				],
+				[
+					-1304.0,
+					-58.5
+				],
+				[
+					-1297.3,
+					-48.5
+				],
+				[
+					-1245.7,
+					-82.8
+				],
+				[
+					-1241.9,
+					-79.2
+				],
+				[
+					-1215.3,
+					-96.6
+				],
+				[
+					-1243.3,
+					-136.3
+				]
+			],
+			"x": -1261.1,
+			"z": -87.6
+		}
+	]
+}
