@@ -29,12 +29,14 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	visible = false
 	var bg := ColorRect.new()
-	bg.color = Color(0.09, 0.1, 0.12, 0.92)
+	bg.color = Color(0.09, 0.1, 0.12, 1.0)
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bg)
 	var portrait := get_viewport_rect().size.y > get_viewport_rect().size.x
-	var split: BoxContainer = VBoxContainer.new() if portrait else HBoxContainer.new()
+	var split := BoxContainer.new() # styles: reflow when a phone rotates
+	split.vertical = portrait
+	resized.connect(func(): split.vertical = size.y > size.x)
 	split.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	split.add_theme_constant_override("separation", 0)
 	add_child(split)
@@ -55,6 +57,8 @@ func _ready() -> void:
 	_viewport.add_child(_pivot)
 	_person = Person.new()
 	_person.indoor = true
+	_person.preview_outdoors = true # styles: independent of preview lighting
+	_person.always_near = true # styles: the editor owns a separate viewport
 	_person.lod_distance = 1000.0
 	_pivot.add_child(_person)
 	var floor_disc := MeshInstance3D.new()
@@ -102,38 +106,11 @@ func _ready() -> void:
 	rows.add_theme_constant_override("separation", int(6 * ui_scale))
 	scroll.add_child(rows)
 
-	_name = LineEdit.new()
-	_name.max_length = 16
-	_name.placeholder_text = "Shown above your head"
-	_name.custom_minimum_size = Vector2(240, 32) * ui_scale
-	_name.add_theme_font_size_override("font_size", int(15 * ui_scale))
-	_name.text_changed.connect(func(t): look.name = t; _commit(false))
-	_row(rows, "Name").add_child(_name)
-	_refresh.append(func(): if not _name.has_focus(): _name.text = look.name)
-	_choice(rows, "Build", "body")
-	_choice(rows, "Height", "height")
-	_choice(rows, "Face", "face")
-	_numbers(rows, "Face details", "features", Look.N_FEATURES)
-	_swatches(rows, "Eye colour", "eyes", Look.EYES, true)
-	_choice(rows, "Facial hair", "facialHair")
-	_swatches(rows, "Skin", "skin", Look.OPTIONS.skin)
-	_choice(rows, "Hair", "hair")
-	_swatches(rows, "Hair colour", "hairColor", Look.OPTIONS.hairColor)
-	_choice(rows, "Head covering", "hat")
-	_swatches(rows, "Head covering / scarf colour", "hatColor", Look.OPTIONS.hatColor)
-	_choice(rows, "Eyewear", "glasses")
-	_choice(rows, "Top", "top")
-	_swatches(rows, "Top colour", "topColor", Look.OPTIONS.topColor)
-	_choice(rows, "Bottoms", "bottom")
-	_swatches(rows, "Bottoms colour", "pants", Look.OPTIONS.pants)
-	_choice(rows, "Shoes", "shoes")
-	_swatches(rows, "Shoe colour", "shoeColor", Look.OPTIONS.shoeColor)
-	_choice(rows, "Bag", "bag")
-	_choice(rows, "Lanyard", "lanyard")
-	_choice(rows, "Scarf", "scarf")
+	preload("res://scripts/wardrobe/editor.gd").build(self,rows,outer,scroll) # styles
 	var prev := _row(rows, "Preview")
 	var wc := CheckBox.new()
 	wc.text = "Winter clothes"
+	wc.add_theme_font_size_override("font_size",int(15*ui_scale))
 	wc.toggled.connect(func(on): _preview_winter = on; _person.winter = on)
 	prev.add_child(wc)
 	for a in [["idle", "Stand"], ["walk", "Walk"], ["wave", "Wave"], ["sit", "Sit"], ["carry_tray", "Tray"]]:
@@ -159,6 +136,17 @@ func _ready() -> void:
 	for b in [rnd, reset, ok]:
 		actions.add_child(b)
 	_person.set_look(look)
+
+
+func _name_row(rows: Control) -> void: # styles
+	_name = LineEdit.new()
+	_name.max_length = 16
+	_name.placeholder_text = "Display name"
+	_name.custom_minimum_size = Vector2(160, 40) * ui_scale
+	_name.add_theme_font_size_override("font_size", int(15 * ui_scale))
+	_name.text_changed.connect(func(t): look.name = t; _commit(false))
+	_row(rows, "Name").add_child(_name)
+	_refresh.append(func(): if not _name.has_focus(): _name.text = look.name)
 
 
 func open(l: Dictionary) -> void:
@@ -224,13 +212,13 @@ func _button(text: String) -> Button:
 	b.text = text
 	b.focus_mode = Control.FOCUS_NONE
 	b.add_theme_font_size_override("font_size", int(15 * ui_scale))
-	b.custom_minimum_size = Vector2(0, 30 * ui_scale)
+	b.custom_minimum_size = Vector2(maxf(44,b.get_combined_minimum_size().x / ui_scale + 10), 50) * ui_scale # styles
 	return b
 
 
 func _choice(parent: Control, title: String, key: String) -> void:
 	var flow := _row(parent, title)
-	for o in Look.OPTIONS[key]:
+	for o in Look.Styles.choices(key, Look.OPTIONS): # styles
 		var b := _button(o[1])
 		b.toggle_mode = true
 		var id: String = o[0]
@@ -257,7 +245,7 @@ func _swatches(parent: Control, title: String, key: String, values: Array, by_in
 		b.focus_mode = Control.FOCUS_NONE
 		b.toggle_mode = true
 		b.tooltip_text = "%s #%06x" % [title, hex]
-		b.custom_minimum_size = Vector2(30, 30) * ui_scale
+		b.custom_minimum_size = Vector2(44, 44) * ui_scale
 		for st in ["normal", "hover", "pressed", "hover_pressed"]:
 			var box := StyleBoxFlat.new()
 			box.bg_color = Look.rgb(hex)

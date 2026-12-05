@@ -23,7 +23,8 @@ const BodyWeights := preload("res://scripts/people/body_weights.gd")
 
 enum { SLOT_SKIN, SLOT_HAIR, SLOT_TOP, SLOT_TRIM, SLOT_PANTS, SLOT_SHOES, SLOT_HAT, SLOT_DARK, SLOT_WHITE,
 	SLOT_BAG, SLOT_LIP, SLOT_BADGE, SLOT_IRIS, SLOT_SOLE, SLOT_TRAY, SLOT_FOOD }
-const N_SLOTS := 16
+const N_SLOTS := 37 # styles: eight individually dyed accessory slots
+const Fit := preload("res://scripts/wardrobe/fit.gd")
 ## Crowd props: drawn only on instances whose prop id matches (crowd_mm.gd).
 const PROPS := ["", "tray", "phone", "book", "cup", "pencil", "laptop", "fork"]     # at most 8 (3 bits)
 
@@ -41,6 +42,12 @@ static func raw(look: Dictionary, lod: int, with_props := false) -> Dictionary:
 	if with_props:
 		for i in range(1, PROPS.size()):
 			_prop(b, PROPS[i], i)
+	Fit.silhouette(b,look) # styles
+	var tile := ["plain","stripe","plaid","print"].find(look.get("textile","plain")) # styles
+	if tile > 0:
+		for i in b.slot.size():
+			if b.slot[i] == SLOT_TOP:
+				b.slot[i] = 24 + tile
 	var r := b.result()
 	if _cache.size() > 256:
 		_cache.clear()
@@ -70,6 +77,14 @@ static func palette(look: Dictionary) -> PackedColorArray:
 	p[SLOT_SOLE] = Color("#f0ede6")
 	p[SLOT_TRAY] = Color("#6c9c96")
 	p[SLOT_FOOD] = Color("#cb955a")
+	for i in 8: # styles
+		p[16+i] = Look.rgb(Look.OPTIONS.hatColor[i])
+	p[24] = Look.rgb(look.get("innerColor",look.topColor)) # styles
+	for i in range(25,28): # styles: dye under textile atlas
+		p[i] = top
+	p[28] = Color("#e1dbce")
+	for i in 8: # styles: dyed scarf weave
+		p[29+i] = Look.rgb(Look.OPTIONS.hatColor[i])
 	for i in N_SLOTS:
 		p[i] = p[i].srgb_to_linear()
 	return p
@@ -94,13 +109,17 @@ static func _skinned(r: Dictionary, pal: PackedColorArray) -> ArrayMesh:
 	var n: int = r.pos.size()
 	var col := PackedColorArray()
 	col.resize(n)
+	var fabric := PackedVector2Array()
+	fabric.resize(n)
 	for i in n:
 		col[i] = pal[r.slot[i]]
+		fabric[i] = Vector2(clampi(r.slot[i] - 24, 0, 4), 0)
 	var a := []
 	a.resize(Mesh.ARRAY_MAX)
 	a[Mesh.ARRAY_VERTEX] = r.pos
 	a[Mesh.ARRAY_NORMAL] = r.nrm
 	a[Mesh.ARRAY_COLOR] = col
+	a[Mesh.ARRAY_TEX_UV] = fabric
 	a[Mesh.ARRAY_BONES] = r.bi
 	a[Mesh.ARRAY_WEIGHTS] = r.bw
 	a[Mesh.ARRAY_INDEX] = r.idx
@@ -115,7 +134,7 @@ const CROWD_FAR_WEIGHTS := 2
 
 
 ## For the crowd shader: UV = (bone 0 + 32 * bone 1, bone 2 + 32 * bone 3), UV2 = (weights 1..3 in 1/255 steps packed
-## w1 + 256 * w2 + 65536 * w3 (weight 0 = 1 - their sum), slot + 32 * prop id). No skin. (Not COLOR: the
+## w1 + 256 * w2 + 65536 * w3 (weight 0 = 1 - their sum), slot + 64 * prop id). No skin. (Not COLOR: the
 ## compatibility renderer turns vertex colours from sRGB to linear, which shrank shared weights and pulled the
 ## crowd's legs and arms into spikes at the feet.)
 static func crowd_mesh(look: Dictionary, lod := 0) -> ArrayMesh:
@@ -138,7 +157,7 @@ static func crowd_mesh(look: Dictionary, lod := 0) -> ArrayMesh:
 				w[k] = 0.0
 			sum += w[k]
 		var q := [0, roundi(w[1] / sum * 255.0), roundi(w[2] / sum * 255.0), roundi(w[3] / sum * 255.0)]
-		uv2[i] = Vector2(q[1] + 256 * q[2] + 65536 * q[3], r.slot[i] + 32 * r.prop[i])
+		uv2[i] = Vector2(q[1] + 256 * q[2] + 65536 * q[3], r.slot[i] + 64 * r.prop[i])
 	var a := []
 	a.resize(Mesh.ARRAY_MAX)
 	a[Mesh.ARRAY_VERTEX] = r.pos
@@ -162,22 +181,36 @@ static func triangles(look: Dictionary, lod := 0) -> int:
 
 static func _body(b: Builder, l: Dictionary) -> void:
 	_top(b, l)
-	_bottom(b, l)
+	if Fit.covered_bottom(l): # styles: replace covered body surfaces
+		Fit.legs(b,l)
+	else:
+		_bottom(b, l)
 	_shoes(b, l)
 	_face(b, l)
+	var hair_start := b.pos.size() # styles
 	_hair(b, l)
-	if l.hat != "none":
+	Fit.finish_hair(b,hair_start,l)
+	if l.hat in ["cap","beanie","hijab","turban"]: # styles: other hats come from the kit
 		_hat(b, l)
-	if l.facialHair != "none":
+	if l.facialHair != "none" and l.hat != "niqab": # styles
 		_facial_hair(b, l)
 	if l.glasses != "none":
+		var first := b.pos.size() # styles
 		_glasses(b, l)
+		Fit.dye(b,first,l,"glasses",Look.OPTIONS.hatColor,[SLOT_DARK])
 	if l.bag == "backpack":
+		var first := b.pos.size() # styles
 		_backpack(b, l)
-	if l.lanyard == "yes":
-		_lanyard(b)
+		Fit.dye(b,first,l,"bag",Look.OPTIONS.hatColor,[SLOT_BAG])
 	if l.get("scarf", "no") == "yes":
+		var first := b.pos.size() # styles
 		_scarf(b)
+		Fit.dye(b,first,l,"scarf",Look.OPTIONS.hatColor,[SLOT_HAT])
+	preload("res://scripts/wardrobe/pieces.gd").draw(b,l,Look.OPTIONS.hatColor) # styles
+	if l.lanyard == "yes":
+		var first := b.pos.size() # styles
+		_lanyard(b)
+		Fit.dye(b,first,l,"lanyard",Look.OPTIONS.hatColor,[SLOT_TRIM])
 
 
 static func _robe(b: Builder, bone: int, slot: int, spec: Array, n := 12, all_rows := false) -> void:
@@ -196,6 +229,7 @@ static func _sides() -> Array:
 ## long coat (to the knee: the lower part hangs round each thigh, so it follows the legs when walking or sitting).
 static func _top(b: Builder, l: Dictionary) -> void:
 	var style: String = l.top
+	var short_sleeves := style in ["tee","sari","dashiki","polo"] # styles
 	var coat: bool = style in Look.COATS
 	var j := 1.1 if coat else 1.0
 	if style == "puffer":
@@ -218,10 +252,10 @@ static func _top(b: Builder, l: Dictionary) -> void:
 		var armx: float = 0.209 * s[4]
 		var sb: int = s[0]
 		var eb: int = s[1]
-		b.rings(sb, SLOT_TOP, [[armx, 1.15 if style != "tee" else 1.29, 0.0, 0.056 * j, 0.057 * j], [armx, 1.36, 0.0, 0.064 * j, 0.07 * j],
+		b.rings(sb, SLOT_TOP, [[armx, 1.29 if short_sleeves else 1.15, 0.0, 0.056 * j, 0.057 * j], [armx, 1.36, 0.0, 0.064 * j, 0.07 * j],
 			[armx * 0.96, 1.44, 0.0, 0.065, 0.07], [armx * 0.9, 1.475, 0.0, 0.038, 0.043]], 8)
-		b.rings(eb, SLOT_SKIN if style == "tee" else SLOT_TOP, [[armx, 0.91, 0.004, 0.038, 0.038], [armx, 1.08, 0.0, 0.052, 0.053],
-			[armx, 1.165, 0.0, 0.055, 0.055], [armx, 1.22 if style != "tee" else 1.325, 0.0, 0.052, 0.053, {sb: 1.0}]], 7)
+		b.rings(eb, SLOT_SKIN if short_sleeves else SLOT_TOP, [[armx, 0.91, 0.004, 0.038, 0.038], [armx, 1.08, 0.0, 0.052, 0.053],
+			[armx, 1.165, 0.0, 0.055, 0.055], [armx, 1.325 if short_sleeves else 1.22, 0.0, 0.052, 0.053, {sb: 1.0}]], 7)
 		b.oval(eb, SLOT_TRIM if coat else SLOT_SKIN, armx, 0.877, 0.009, 0.041, 0.065, 0.035, 6)
 		if style in ["sweater", "puffer"]:          # ribbed cuff
 			b.rings(eb, SLOT_TRIM, [[armx, 0.905, 0.003, 0.043 * j, 0.044 * j], [armx, 0.945, 0.002, 0.045 * j, 0.046 * j]], 7)
@@ -310,8 +344,11 @@ static func _shoes(b: Builder, l: Dictionary) -> void:
 		var x: float = 0.094 * s[4]
 		var kb: int = s[3]
 		b.oval(kb, SLOT_SHOES, x, 0.078, 0.048, 0.059, 0.061, 0.122)
-		b.oval(kb, SLOT_SOLE if style != "boots" else SLOT_DARK, x, 0.03, 0.047, 0.061, 0.022, 0.125, 6)
-		if style != "sneakers":
+		if style == "loafers": # styles
+			b.oval(kb, SLOT_TRIM, x, 0.113, 0.062, 0.053, 0.018, 0.04, 6)
+		b.oval(kb, SLOT_SOLE if style not in ["boots","loafers"] else SLOT_DARK, x, 0.03, 0.047, 0.061, 0.022, 0.125, 6)
+		if style in ["boots","hightops"]: # styles: loafers have a low leather vamp
+
 			b.oval(kb, SLOT_SHOES, x, 0.125 if style == "hightops" else 0.15, -0.005, 0.05, 0.047 if style == "hightops" else 0.08, 0.052, 6)
 
 
@@ -440,9 +477,10 @@ static func _facial_hair(b: Builder, l: Dictionary) -> void:
 
 static func _glasses(b: Builder, l: Dictionary) -> void:
 	for k in [-1.0, 1.0]:
-		b.oval(Anim.HEAD, SLOT_DARK, k * 0.047, 1.654, 0.106, 0.039, 0.022, 0.006, 8, 3)
-		if l.glasses == "frames":
-			b.oval(Anim.HEAD, SLOT_WHITE, k * 0.047, 1.654, 0.111, 0.032, 0.016, 0.002, 8, 3)
+		if l.glasses == "frames": # styles: open lenses keep the eyes visible
+			Fit.hoop(b,Anim.HEAD,SLOT_DARK,Vector3(k*0.047,1.654,0.11),Vector2(0.038,0.022),0.0035)
+		else:
+			b.oval(Anim.HEAD, SLOT_DARK, k * 0.047, 1.654, 0.106, 0.039, 0.022, 0.006, 8, 3)
 		b.oval(Anim.HEAD, SLOT_DARK, k * 0.108, 1.66, 0.05, 0.004, 0.004, 0.055, 4, 3)     # arms to the ears
 	b.oval(Anim.HEAD, SLOT_DARK, 0.0, 1.658, 0.105, 0.019, 0.004, 0.004, 4, 3)
 
@@ -455,9 +493,14 @@ static func _backpack(b: Builder, l: Dictionary) -> void:
 
 
 static func _lanyard(b: Builder) -> void:
+	var depth := Fit.chest_depth(b) # styles: account for raised plackets and coat zips
 	for k in [-1.0, 1.0]:
-		b.oval(Anim.TORSO, SLOT_TRIM, k * 0.033, 1.369, 0.12, 0.008, 0.087, 0.008, 4, 3)
-	b.oval(Anim.TORSO, SLOT_BADGE, 0.0, 1.28, 0.122, 0.027, 0.034, 0.008, 6, 3)
+		b.oval(Anim.TORSO, SLOT_TRIM, k * 0.033, 1.369, depth, 0.008, 0.087, 0.008, 4, 3)
+	# styles: a plain ID card stays present at both mesh levels.
+	var previous := b.weight_bone
+	b.weight_bone = Anim.TORSO
+	b.box(Vector3(0, 1.28, -depth-0.008), Vector3(0.054, 0.068, 0.008), SLOT_BADGE)
+	b.weight_bone = previous
 
 
 static func _scarf(b: Builder) -> void:

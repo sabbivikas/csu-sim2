@@ -1,0 +1,421 @@
+extends SceneTree
+## Enumerate interacting layer choices. Body and height are affine transforms
+## of the whole dressed mesh, so check their transforms separately. A passing
+## sample is a regression check for the covered region named in probe().
+const Look := preload("res://scripts/people/look.gd")
+const Meshes := preload("res://scripts/people/body_mesh.gd")
+const Person := preload("res://scripts/people/person.gd")
+const Clips := preload("res://scripts/people/clips.gd")
+const Anim := preload("res://scripts/people/anim.gd")
+const Protocol := preload("res://scripts/net/protocol.gd")
+const Rig := preload("res://scripts/wardrobe/rig.gd")
+var failures := 0
+var scanned := 0
+var clothing_cases := 0
+var head_cases := 0
+var probes := 0
+var bindings := 0
+var poses: Array = []
+
+
+func check(value: bool, label: String) -> void:
+	if not value:
+		if failures < 12:
+			printerr("FAIL ", label)
+		failures += 1
+
+
+func _init() -> void:
+	run.call_deferred()
+
+
+func run() -> void:
+	var person := Person.new()
+	person.indoor = true
+	person.foot_lock = false
+	root.add_child(person)
+	person.set_process(false)
+	Clips.sync_load = true
+	Clips.request()
+	check(Clips.ready(), "motion library loaded")
+	for action in ["idle", "walk", "run", "sit", "stairs"]:
+		person.play("walk" if action == "stairs" else action, 0)
+		person.speed = 1.5 if action in ["walk", "stairs"] else (4.8 if action == "run" else 0.0)
+		person._stair = 0.85 if action == "stairs" else 0.0
+		person._blend = 1.0
+		person._apply(0.19)
+		var skin := Clips.skin_matrices(person._out)
+		for b in Anim.N:
+			var rig_pose := person.skeleton.get_bone_global_pose(b) * person.shared_skin().get_bind_pose(b)
+			check(rig_pose.is_equal_approx(skin[b]), "Mixamo bind motion " + str(b) + " " + action)
+			check(person.skeleton.get_bone_name(b) == Rig.PREFIX + Rig.DRIVEN[b], "Mixamo name")
+		poses.append(skin)
+	check(person.skeleton.get_bone_count() >= 65, "full hierarchy")
+	for body in Look.ids("body"):
+		for height in Look.ids("height"):
+			var l := Look.defaults()
+			l.body = body
+			l.height = height
+			person.set_look(l)
+			check(
+				person._visual.scale.x > 0 and person._visual.scale.y > 0 and person._visual.scale.z > 0,
+				"invertible shared body scale"
+			)
+	# The four body builds have two distinct mesh topologies. Heights and
+	# final build scaling are common to all layers. A positive diagonal
+	# transform preserves inside/outside ordering, including in each pose.
+	for body in ["m", "f"]:
+		var l := Look.defaults()
+		l.body = body
+		for top in Look.ids("top"):
+			l.top = top
+			for bottom in Look.ids("bottom"):
+				l.bottom = bottom
+				for outer in Look.ids("outerwear"):
+					l.outerwear = outer
+					for shoe in Look.ids("shoes"):
+						l.shoes = shoe
+						for cut in Look.ids("cut"):
+							l.cut = cut
+							var dressed := Look.outer_layer(l)
+							for lod in 2:
+								var mesh := Meshes.raw(dressed, lod)
+								verify_geometry(mesh)
+								if top in ["sari", "gown", "thobe"] or bottom == "chima":
+									probe_hem(mesh, top in ["sari", "gown", "thobe"])
+								clothing_cases += 1
+	print("Complete top, bottom, outerwear, footwear and cut cross-product: ", clothing_cases)
+	for hat in Look.ids("hat"):
+		for hair in Look.ids("hair"):
+			for texture in Look.ids("texture"):
+				for ceremony in Look.ids("ceremony"):
+					var l := Look.defaults()
+					l.merge({"hat": hat, "hair": hair, "texture": texture, "ceremony": ceremony}, true)
+					for lod in 2:
+						var mesh := Meshes.raw(l, lod)
+						verify_geometry(mesh)
+						check_crown(mesh, l)
+						head_cases += 1
+	print("Complete headwear, haircut, texture and academic cap cross-product: ", head_cases)
+	# A visible garment must be the nearest triangle along the sightline,
+	# including on wide jaws and the largest nose. Face mesh, veil and eyes
+	# share the head joint so convert the probe to pose space before casting.
+	for face in Look.ids("face"):
+		for feature in Look.N_FEATURES:
+			for beard in Look.ids("facialHair"):
+				var l := Look.defaults()
+				l.merge({"hat": "niqab", "face": face, "features": feature, "facialHair": beard}, true)
+				for lod in 2:
+					var mesh := Meshes.raw(l, lod)
+					for skin in poses:
+						for y in [1.583, 1.622, 1.65]:
+							var hit := probe(
+								mesh,
+								skin,
+								Vector3(0.039 if y > 1.64 else 0.0, y, -0.4),
+								Vector3(0.039 if y > 1.64 else 0.0, y, 0.02)
+							)
+							check(
+								hit != -1 and (hit != 6 if y > 1.64 else hit == 6),
+								"niqab eye/mouth/nose " + face + " lod " + str(lod) + " y " + str(y)
+							)
+	upper_accessories()
+	concealed_accessories()
+	pairwise()
+	layers()
+	for key in Look.Styles.EXTRA:
+		for option in Look.Styles.EXTRA[key]:
+			var look := Look.defaults()
+			look[key] = option[0]
+			var sent := Protocol.wire_look(look)
+			check(Look.OPTIONS[key].any(func(entry): return entry[0] == sent[key]), "legacy compatible " + key)
+			check(Look.clean(sent) == look, "v1 restore " + key)
+			check(Protocol.wire_look(sent) == sent, "v1 re-encoding " + key)
+	for label in Look.Styles.PRESETS:
+		var look := Look.Styles.preset(label, Look.defaults())
+		check(Look.clean(Protocol.wire_look(look)) == Look.clean(look), "profile round trip " + label)
+	print(
+		"FIT layer meshes=",
+		clothing_cases + head_cases,
+		" vertices=",
+		bindings,
+		" posed hem vertices=",
+		scanned,
+		" sightlines=",
+		probes,
+		" failures=",
+		failures
+	)
+	person.free()
+	Person.release()
+	quit(int(failures > 0))
+
+
+func check_crown(mesh: Dictionary, look: Dictionary) -> void:
+	var board_slot := Meshes.SLOT_HAT if look.hat == "gradcap" else Meshes.SLOT_DARK
+	var board := -INF
+	var hair := -INF
+	var covering := -INF
+	for i in mesh.pos.size():
+		if mesh.ba[i] != Anim.HEAD:
+			continue
+		var y: float = mesh.pos[i].y
+		match mesh.slot[i]:
+			Meshes.SLOT_HAIR:
+				hair = maxf(hair, y)
+			Meshes.SLOT_HAT:
+				covering = maxf(covering, y)
+		if mesh.slot[i] == board_slot:
+			board = maxf(board, y)
+	if look.hat in Look.Styles.COVERS:
+		check(hair <= 1.692, "hair above brow escaped " + look.hat)
+	if look.ceremony != "gradcap" and look.hat != "gradcap":
+		return
+	check(is_finite(board), "missing academic cap")
+	var upper := maxf(hair, covering if look.hat != "gradcap" else -INF)
+	if not is_finite(upper):
+		return
+	# Test the posed separation along the crown normal. Both points share
+	# the head joint, so colours, body scale and other worn pieces cannot
+	# change the sign of the separation.
+	for skin in poses:
+		var head: Transform3D = skin[Anim.HEAD]
+		var delta: Vector3 = (head * Vector3(0, board - 0.014, 0)) - (head * Vector3(0, upper, 0))
+		check(delta.dot(head.basis.y) >= -0.0001, "academic board intersection " + look.hat + "/" + look.hair)
+
+
+func verify_geometry(mesh: Dictionary) -> void:
+	for i in mesh.pos.size():
+		var ok: bool = (
+			mesh.ba[i] >= 0
+			and mesh.ba[i] < Anim.N
+			and mesh.bb[i] >= 0
+			and mesh.bb[i] < Anim.N
+			and mesh.wa[i] >= 0
+			and mesh.wa[i] <= 1
+			and mesh.pos[i].is_finite()
+			and mesh.nrm[i].is_finite()
+			and mesh.slot[i] < Meshes.N_SLOTS
+		)
+		if not ok:
+			check(false, "invalid bound vertex")
+	bindings += mesh.pos.size()
+
+
+func probe_hem(mesh: Dictionary, closed_top: bool) -> void:
+	for i in mesh.pos.size():
+		var p: Vector3 = mesh.pos[i]
+		var bone: int = mesh.ba[i]
+		if bone not in [Anim.LEG_L, Anim.LEG_R, Anim.KNEE_L, Anim.KNEE_R]:
+			continue
+		# Detect retained skin or an underlying trouser shell in the region
+		# between knee and hem. A chima uses the pants colour for its own cloth.
+		if p.y > 0.26 and p.y < 0.48:
+			check(mesh.slot[i] != 0 and (mesh.slot[i] != 4 or not closed_top), "opaque hem intersection")
+			for skin in poses:
+				check(deform(mesh, i, skin).is_finite(), "posed hem")
+				scanned += 1
+
+
+func deform(mesh: Dictionary, i: int, skin: Array) -> Vector3:
+	var p: Vector3 = mesh.pos[i]
+	var a: Vector3 = skin[mesh.ba[i]] * p
+	var b: Vector3 = skin[mesh.bb[i]] * p
+	return b.lerp(a, mesh.wa[i])
+
+
+func probe(
+	mesh: Dictionary, skin: Array, origin: Vector3, target: Vector3, reference := Anim.HEAD, only_joint := false
+) -> int:
+	var start: Vector3 = skin[reference] * origin
+	var end: Vector3 = skin[reference] * target
+	var distance := INF
+	var slot := -1
+	for t in range(0, mesh.idx.size(), 3):
+		var i: int = mesh.idx[t]
+		if (reference == Anim.HEAD or only_joint) and mesh.ba[i] != reference:
+			continue
+		var hit = Geometry3D.segment_intersects_triangle(
+			start,
+			end,
+			deform(mesh, i, skin),
+			deform(mesh, mesh.idx[t + 1], skin),
+			deform(mesh, mesh.idx[t + 2], skin)
+		)
+		if hit != null and start.distance_squared_to(hit) < distance:
+			distance = start.distance_squared_to(hit)
+			slot = mesh.slot[i]
+	probes += 1
+	return slot
+
+
+## A coat replaces the torso surface. Its inner top only changes geometry
+## below the waist, so enumerate each effective top once for chest/arm fit.
+func upper_accessories() -> void:
+	var keys := ["bag", "lanyard", "scarf", "neckwear", "wrist", "gloves"]
+	var choices := {}
+	var total := 1
+	for key in keys:
+		choices[key] = Look.ids(key)
+		total *= choices[key].size()
+	var cases := 0
+	for body in ["m", "f"]:
+		var l := Look.defaults()
+		l.body = body
+		for j in keys.size():
+			l[keys[j] + "Color"] = Look.OPTIONS.hatColor[j]
+		for top in Look.ids("top"):
+			l.top = top
+			for cut in Look.ids("cut"):
+				l.cut = cut
+				for state in total:
+					var code := state
+					for key in keys:
+						var options: Array = choices[key]
+						l[key] = options[code % options.size()]
+						code = code / options.size()
+					for lod in 2:
+						var mesh := Meshes.raw(l, lod)
+						for j in keys.size():
+							var k: String = keys[j]
+							var worn: bool = l[k] not in ["none", "no"]
+							check(mesh.slot.has(16 + j) == worn, "mounted " + k + " on " + top)
+						if l.lanyard == "yes":
+							check(mesh.slot.has(Meshes.SLOT_BADGE), "badge present at both mesh levels")
+						# Bag, watch and gloves do not change the card or torso surface.
+						# Vary every torso, cut, scarf and neck cloth for its sightline.
+						if l.lanyard == "yes" and l.bag == "none" and l.wrist == "none" and l.gloves == "none":
+							for pose in poses:
+								var slot := probe(
+									mesh, pose, Vector3(0, 1.263, -0.42), Vector3(0, 1.263, 0.0), Anim.TORSO, true
+								)
+								check(
+									slot in [Meshes.SLOT_BADGE, 18, 19, 32],
+									"card inside torso " + top + "/" + cut + "/" + str(slot)
+								)
+						cases += 1
+	print("Complete upper garment, cut and six torso and hand accessory cross-product: ", cases)
+
+
+## Each part has a unique dye here. Omitting its vertices makes concealment
+## independent of every other slot, movement, body transform and skin tone.
+func concealed_accessories() -> void:
+	var cases := 0
+	var keys := ["audio", "hearing", "earring", "nose", "forehead"]
+	for hat in Look.ids("hat"):
+		var l := Look.defaults()
+		l.hat = hat
+		for j in keys.size():
+			l[keys[j] + "Color"] = Look.OPTIONS.hatColor[j]
+		for bits in 48:
+			var state := bits
+			for key in keys:
+				var options := Look.ids(key)
+				l[key] = options[state % options.size()]
+				state = state / options.size()
+			for lod in 2:
+				var mesh := Meshes.raw(l, lod)
+				for j in keys.size():
+					var key: String = keys[j]
+					var veiled: bool = hat == "niqab" and key in ["nose", "forehead"]
+					var has_cover: bool = hat in Look.Styles.COVERS
+					var covered_ear: bool = (
+						has_cover and (key in ["hearing", "earring"] or (key == "audio" and l.audio == "earbuds"))
+					)
+					var visible: bool = l[key] != "none" and not (veiled or covered_ear)
+					check(mesh.slot.has(16 + j) == visible, "accessory exposure " + hat + "/" + key)
+				cases += 1
+	print("Complete covering and five face-accessory cross-product: ", cases)
+
+
+func pairwise() -> void:
+	var keys: Array = (
+		["top", "bottom", "hair", "hat", "shoes", "bag", "glasses", "face", "facialHair", "scarf", "lanyard"]
+		+ Look.Styles.FIELDS.keys()
+	)
+	var lists := {}
+	for key in keys:
+		lists[key] = Look.ids(key)
+		check(lists[key].size() <= 29, "pairwise alphabet bound")
+	check(keys.size() <= 30, "pairwise column bound")
+	var pose_count := 0
+	var max_per_vertex := Vector3(1.35, 2.3, 1.6)
+	for a in 29:
+		for b in 29:
+			var look := Look.defaults()
+			for j in keys.size():
+				var options: Array = lists[keys[j]]
+				look[keys[j]] = options[((a + j * b) % 29) % options.size()]
+			for body in Look.ids("body"):
+				look.body = body
+				var dressed := Look.outer_layer(look)
+				var mesh := Meshes.raw(dressed, (a + b) % 2)
+				verify_geometry(mesh)
+				var samples := PackedInt32Array()
+				# Sample the extents of each bone and palette region. Includes small
+				# parts such as earrings that a fixed-stride vertex sample can miss.
+				var seen := {}
+				for i in mesh.pos.size():
+					var region: int = mesh.slot[i] * Anim.N + mesh.ba[i]
+					if not seen.has(region):
+						seen[region] = true
+						samples.append(i)
+				for skin in poses:
+					var max_extent := Vector3.ZERO
+					for i in samples:
+						max_extent = max_extent.max(deform(mesh, i, skin).abs())
+					for height in Look.ids("height"):
+						var scale := Vector3(
+							{"slim": 0.84, "broad": 1.16, "f": 0.91}.get(body, 1.0),
+							{"short": 0.92, "tall": 1.075}.get(height, 1.0),
+							1.10 if body == "broad" else 0.99
+						)
+						var extent := max_extent * scale
+						check(
+							(
+								extent.x <= max_per_vertex.x
+								and extent.y <= max_per_vertex.y
+								and extent.z <= max_per_vertex.z
+							),
+							"posed garment outside character bounds"
+						)
+						pose_count += 1
+	print("Pairwise all-option coverage on four builds, three heights and five poses: ", pose_count)
+
+
+func layers() -> void:
+	for covering in Look.Styles.COVERS + ["kippah"]:
+		var l := Look.defaults()
+		l.hat = covering
+		l.hatColor = 0x27406b
+		for label in ["Graduation", "Rec Center", "Snow day"]:
+			var dressed := Look.Styles.preset(label, l)
+			check(dressed.hat == covering and dressed.hatColor == l.hatColor, "keep chosen head covering " + label)
+			check(label != "Graduation" or dressed.ceremony == "gradcap", "academic cap stacks")
+	for k in Look.Styles.DYES:
+		var l := Look.defaults()
+		var opts := Look.ids(k)
+		l[k] = opts[-1]
+		for i in Look.OPTIONS.hatColor.size():
+			l[k + "Color"] = Look.OPTIONS.hatColor[i]
+			var mesh := Meshes.raw(l, 0)
+			check(mesh.slot.has(16 + i), "independent dye " + k)
+			if k == "neckwear":
+				check(mesh.slot.has(29 + i), "dyed keffiyeh retains woven atlas")
+			check(Look.clean(Protocol.wire_look(l)) == l, "dye wire roundtrip " + k)
+	for top in ["thobe", "sari", "gown"]:
+		for outerwear in Look.ids("outerwear"):
+			var l := Look.defaults()
+			l.merge({"top": top, "outerwear": outerwear}, true)
+			var dressed := Look.outer_layer(l)
+			var mesh := Meshes.raw(dressed, 0)
+			for pose in poses:
+				for side in [-1, 1]:
+					var slot := probe(
+						mesh,
+						pose,
+						Vector3(side * 0.051, 0.89, -0.55),
+						Vector3(side * 0.051, 0.89, 0.14),
+						Anim.PELVIS
+					)
+					check(slot >= 0 and slot != Meshes.SLOT_PANTS, "covered hip " + top + " " + outerwear)

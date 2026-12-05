@@ -7,18 +7,22 @@ shader_type spatial;
 
 #include "res://shaders/look.gdshaderinc"
 
+// styles: share the fabric atlas with the crowd renderer.
+#include "res://scripts/wardrobe/fabric.gdshaderinc"
+varying vec3 styles_rest;
 uniform bool indoor = false;
 
-void vertex() { LOOK_VERTEX }
+void vertex() { styles_rest = VERTEX; LOOK_VERTEX }
 
 void fragment() {
+	vec3 cloth = styles_cloth(COLOR.rgb, styles_rest, UV.x);
 	vec3 n = look_world_normal(NORMAL, INV_VIEW_MATRIX);
 	if (indoor) {
 		float light = 0.80 + 0.14 * n.y + 0.06 * dot(n, normalize(CAMERA_POSITION_WORLD - look_wp));
 		ALBEDO = vec3(0.0); SPECULAR = 0.0; ROUGHNESS = 1.0;
-		EMISSION = clamp(look_enc(COLOR.rgb * light * 1.15), 0.0, 1.0);
+		EMISSION = clamp(look_enc(cloth * light * 1.15), 0.0, 1.0);
 	} else {
-		LookOut o = look_surface(COLOR.rgb, n, look_wp, CAMERA_POSITION_WORLD, vec3(0.0), 0.0);
+		LookOut o = look_surface(cloth, n, look_wp, CAMERA_POSITION_WORLD, vec3(0.0), 0.0);
 		LOOK_FRAGMENT(o)
 	}
 }

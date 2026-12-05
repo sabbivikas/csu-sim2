@@ -35,6 +35,9 @@ var _winter_check := 0.0
 
 func setup(m: Node) -> void:
 	main = m
+	var styles := preload("res://scripts/wardrobe/stream.gd").new() # styles
+	styles.game = m
+	add_child(styles)
 	_player = m.player
 	look = Look.load_saved()
 	winter = _winter_now()
@@ -53,6 +56,10 @@ func setup(m: Node) -> void:
 	_heading = _player.yaw
 	_last_pos = _player.global_position
 	var a: Dictionary = m._args
+	if a.has("styles-study"): # styles: explicit QA scene only
+		var study := preload("res://scripts/wardrobe/crowd_study.gd").new()
+		main.add_child(study)
+		study.setup(a["styles-study"])
 	if a.has("avatar-lineup") or a.has("avatar-anims"):
 		_lineup(a.has("avatar-anims"))
 	if a.has("avatar-crowd"):
@@ -136,6 +143,10 @@ func _winter_now() -> bool:
 	var snow := 0.0
 	if main.sky and "weather" in main.sky and main.sky.weather is Dictionary:
 		snow = float(main.sky.weather.get("snow_cover", 0.0))
+		var feed = main.features.get("weather")
+		var temp = feed.current.get("temp_f") if feed and "current" in feed else null # styles: actual weather overrides calendar fallback
+		if temp is float or temp is int:
+			return snow > 0.3 or temp <= 45 or (temp <= 52 and main.sky.weather.get("rain",0.0) > 0.0)
 	return Look.is_winter(d.month, snow)
 
 

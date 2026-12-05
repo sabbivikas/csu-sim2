@@ -21,6 +21,7 @@ extends Node
 ## write on the board, which the crowd's baked poses do not have).
 
 const Rules := preload("res://scripts/crowds/rules.gd")
+const Staff := preload("res://scripts/wardrobe/staff.gd") # styles
 const CrowdMM := preload("res://scripts/people/crowd_mm.gd")
 const Look := preload("res://scripts/people/look.gd")
 const Person := preload("res://scripts/people/person.gd")
@@ -89,6 +90,7 @@ func _on_chunk(id: String) -> void:
 
 
 # ---------------------------------------------------------------------------------------------------------------
+# styles: Rec Center hallway occupants and walkers wear athletic clothing.
 # Sites: one per interior chunk, read lazily.
 
 func _site(id: String, root: Node3D) -> Dictionary:
@@ -200,6 +202,7 @@ func _drop_site(id: String) -> void:
 	for room in s.rooms + [s.hall]:
 		_empty_room(room, true)
 		for pl in room.get("places", []):
+			Staff.update(crowd,pl,false) # styles
 			for pid in pl.ids:
 				if pid != 0:
 					crowd.remove(pid)
@@ -631,6 +634,7 @@ func _sleep_site(s: Dictionary) -> void:
 	for room in s.rooms + [s.hall]:
 		_empty_room(room, true)
 		for pl in room.get("places", []):
+			Staff.update(crowd,pl,false) # styles
 			for pid in pl.ids:
 				if pid != 0:
 					crowd.remove(pid)
@@ -741,7 +745,7 @@ func _rooms(s: Dictionary) -> void:
 		near_seats += 1
 		var want := Rules.h01(i * 31 + 7) < float(ht) / maxf(1.0, hall.seats.size()) * 1.0 and budget > 0
 		if want and not hall.ids.has(i) and _hidden(st.pos):
-			hall.ids[i] = crowd.add(CrowdMM.wardrobe_look(hash(s.id) % 1000 + i * 13), _seat_xf(st), LOUNGE_ANIMS[i % LOUNGE_ANIMS.size()], 0.0)
+			hall.ids[i] = crowd.add(CrowdMM.wardrobe_look(hash(s.id) % 1000 + i * 13, "rec" if s.id == "in_RC" else ""), _seat_xf(st), LOUNGE_ANIMS[i % LOUNGE_ANIMS.size()], 0.0)
 			budget -= 1
 		elif not want and hall.ids.has(i) and _hidden(st.pos):
 			crowd.remove(hall.ids[i])
@@ -949,7 +953,7 @@ func _teachers(s: Dictionary, dt: float) -> void:
 			if not _hidden(p, room):
 				continue
 			var av = main.features.get("avatar")
-			var look := Look.random_look(hash(room.num + str(room.session.start)) & 0xffffff)
+			var look := CrowdMM.wardrobe_look(hash(room.num + str(room.session.start)) & 0xffffff) # styles: everyday teaching outfit
 			t = av.make_person(look) if av else Person.new()
 			if av == null:
 				t.set_look(look)
@@ -1007,6 +1011,7 @@ func _queues(s: Dictionary, dt: float) -> void:
 			pl.open = _serving(pl.key)
 			if pl.slots.is_empty() and fl.astar != null:
 				_queue_slots(pl, room, fl)
+			Staff.update(crowd,pl,near and pl.open) # styles
 			var want := 0
 			if near and pl.open:
 				want = mini(pl.slots.size(), int(round(1.0 + 5.0 * _meal)))
@@ -1201,7 +1206,7 @@ func _spawn(s: Dictionary) -> void:
 					break
 			if crowded:
 				continue
-			var w := {"id": crowd.add(CrowdMM.wardrobe_look(_rng.randi() % 100000), Transform3D(Basis(), p), "walk", 0.0),
+			var w := {"id": crowd.add(CrowdMM.wardrobe_look(_rng.randi() % 100000, "rec" if s.id == "in_RC" else ""), Transform3D(Basis(), p), "walk", 0.0),
 				"site": s.id, "fk": s.fk, "pts": PackedVector3Array(), "k": 0, "speed": 1.1 + _rng.randf() * 0.45, "pause": 0.0,
 				"h": _rng.randf() * TAU, "pos": p, "leaving": false, "carry": false, "seat": null}
 			_new_goal(w, fl)

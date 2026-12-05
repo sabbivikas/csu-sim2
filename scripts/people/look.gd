@@ -11,6 +11,7 @@ extends RefCounted
 ## Use:  const Look = preload("res://scripts/people/look.gd")
 ##       var l := Look.clean(raw);  Look.random_look(seed);  Look.from_old_json(text);  Look.to_json(l)
 
+const Styles := preload("res://scripts/wardrobe/catalog.gd") # styles
 const OPTIONS := {
 	"body": [["m", "Classic"], ["f", "Narrow shoulders"], ["slim", "Slim"], ["broad", "Broad"]],
 	"top": [["hoodie", "Hoodie"], ["tee", "T-shirt"], ["jacket", "Jacket"], ["coat", "Winter coat"], ["sweater", "Sweater"],
@@ -59,7 +60,11 @@ const DESKTOP_PATH := "user://csu.look.json"
 
 
 static func defaults() -> Dictionary:
-	var d := {"name": ""}
+	var d := {"name": "", "outerColor": 0x1e2024} # styles
+	for k in Styles.DYES: # styles: -1 keeps the original material
+		d[k+"Color"] = -1
+	for k in Styles.FIELDS:
+		d[k] = Styles.FIELDS[k][0][0]
 	for k in KINDS:
 		d[k] = OPTIONS[k][0][0]
 	for k in COLOURS:
@@ -70,15 +75,22 @@ static func defaults() -> Dictionary:
 
 
 static func ids(kind: String) -> Array:
-	return OPTIONS[kind].map(func(o): return o[0])
+	return Styles.choices(kind, OPTIONS).map(func(o): return o[0])
 
 
 ## Anything (saved data, a relay message, null) -> a valid look; unknown fields and values fall back to defaults
 ## (old cleanLook). Colours must be one of the listed swatches, as before; JSON numbers arrive as floats.
 static func clean(raw) -> Dictionary:
-	var o: Dictionary = raw if raw is Dictionary else {}
+	var o: Dictionary = preload("res://scripts/wardrobe/wire.gd").unpack(raw) if raw is Dictionary else {} # styles
 	var out := defaults()
-	for k in KINDS:
+	for k in Styles.DYES: # styles
+		var v = o.get(k+"Color")
+		if (v is int or v is float) and OPTIONS.hatColor.has(int(v)):
+			out[k+"Color"] = int(v)
+	if o.get("outerColor") is float or o.get("outerColor") is int: # styles
+		if OPTIONS.topColor.has(int(o.outerColor)):
+			out.outerColor = int(o.outerColor)
+	for k in KINDS + Styles.FIELDS.keys():
 		if o.has(k) and o[k] is String and ids(k).has(o[k]):
 			out[k] = o[k]
 	for k in COLOURS:
@@ -114,7 +126,7 @@ static func random_look(seed_value: int) -> Dictionary:
 	r.seed = hash(seed_value) ^ 0x2121
 	var l := defaults()
 	for k in KINDS:
-		var opts: Array = OPTIONS[k]
+		var opts: Array = Styles.choices(k, OPTIONS) # styles
 		l[k] = opts[r.randi() % opts.size()][0]
 	for k in COLOURS:
 		var opts: Array = OPTIONS[k]
@@ -129,6 +141,12 @@ static func random_look(seed_value: int) -> Dictionary:
 	l.glasses = "shades" if g < 0.08 else ("frames" if g < 0.26 else "none")
 	var h := r.randf()
 	l.hat = "hijab" if h < 0.05 else ("turban" if h < 0.075 else ("cap" if h < 0.165 else ("beanie" if h < 0.255 else "none")))
+	if h >= 0.255 and h < 0.315: # styles: editor randomisation
+		l.hat = Styles.EXTRA.hat[r.randi() % Styles.EXTRA.hat.size()][0]
+	if l.facialHair != "none" and r.randf() < 0.25:
+		l.facialHair = Styles.EXTRA.facialHair[r.randi() % Styles.EXTRA.facialHair.size()][0]
+	if l.bag == "backpack" and r.randf() < 0.15:
+		l.bag = "tote"
 	l.topColor = pick(TOP_W, r.randf())
 	l.hatColor = pick(HAT_W, r.randf())
 	l.pants = pick(PANTS_W, r.randf())
@@ -156,14 +174,31 @@ static func pick(weights: Dictionary, u: float) -> int:
 static func coat_on(look: Dictionary) -> Dictionary:
 	var w := look.duplicate()
 	var style: String = look.get("wcoat", "coat")
+	if look.get("outerwear", "none") != "none": # styles
+		return outer_layer(look)
 	if style != "none":
+		w.innerTop = look.top # styles: keep longer hems visible beneath a coat
+		w.innerColor = look.topColor
 		w.top = style
 		w.topColor = int(look.get("wcoatColor", look.topColor))
 		w.pattern = 0
+		w.textile = "plain" # styles: base print stays underneath
 	elif w.top == "tee":
 		w.top = "sweater"          # no coat, but not in a T-shirt either
 	return w
 
+
+## styles: a closed coat covers the base top but the saved selection remains available.
+static func outer_layer(look: Dictionary) -> Dictionary:
+	if look.get("outerwear", "none") == "none" or look.has("innerTop"):
+		return look
+	var dressed := look.duplicate()
+	dressed.innerTop = look.top
+	dressed.innerColor = look.topColor
+	dressed.top = look.outerwear
+	dressed.topColor = look.outerColor
+	dressed.textile = "plain"
+	return dressed
 
 ## Winter clothes: a coat, a scarf, trousers and boots, and a beanie for anyone bareheaded (old crowd.js dress()).
 ## Hijabs, turbans and caps are kept. A look without wcoat (the player's) gets the plain winter coat, as before.
@@ -173,6 +208,7 @@ static func winter_dress(look: Dictionary) -> Dictionary:
 	if w.bottom == "shorts":
 		w.bottom = "trousers"
 	w.shoes = "boots"
+	w.gloves = "mittens" # styles
 	w.tights = "yes"            # skirts stay; legs are covered in the bottoms colour
 	if w.hat == "none":
 		w.hat = "beanie"
@@ -190,13 +226,13 @@ static func cold_month(month: int) -> bool:
 
 ## The key of everything that changes the mesh (colours do not): looks with one key share one mesh.
 static func shape_key(l: Dictionary) -> String:
-	return "%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%d|%s" % [l.body, l.top, l.bottom, l.hat, l.shoes, l.bag, l.glasses,
+	return str(l.get("innerTop","")) + "|" + Styles.signature(l) + "|" + "%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%d|%s" % [l.body, l.top, l.bottom, l.hat, l.shoes, l.bag, l.glasses,
 		hair_shown(l), l.face, l.facialHair, l.lanyard, l.scarf, l.features, l.get("tights", "no")]
 
 
 ## Hair under a turban or hijab is not drawn (old people.js); a cap or beanie shows it below the brim.
 static func hair_shown(l: Dictionary) -> String:
-	return "bald" if l.hat in ["turban", "hijab"] else l.hair
+	return "bald" if l.hat in Styles.COVERS else l.hair
 
 
 static func load_saved() -> Dictionary:

@@ -1,5 +1,7 @@
 // Small helpers shared by the relay (overnight build, 4 Dec 2026).
 
+import { wardrobe } from "../../data/wardrobe/relay.mjs"; // styles
+
 // A look is only ever a few short strings and colour numbers (same rules as tools/net/relay.mjs cleanLook).
 const LOOK_STR = ['body', 'top', 'hair', 'bottom', 'hat', 'shoes', 'bag', 'glasses', 'height', 'face', 'facialHair', 'lanyard'];
 const LOOK_NUM = ['hairColor', 'skin', 'topColor', 'pants', 'hatColor', 'shoeColor'];
@@ -10,6 +12,8 @@ export function cleanLook(raw) {
   const o = raw && typeof raw === 'object' ? raw : {}, out = {};
   for (const k of LOOK_STR) if (typeof o[k] === 'string' && /^[a-z]{1,10}$/.test(o[k])) out[k] = o[k];
   for (const k of LOOK_NUM) if (Number.isInteger(o[k]) && o[k] >= 0 && o[k] <= 0xffffff) out[k] = o[k];
+  const styles = wardrobe(o.wardrobe); // styles
+  if (styles) out.wardrobe = styles;
   if (typeof o.name === 'string') out.name = cleanName(o.name);
   return out;
 }

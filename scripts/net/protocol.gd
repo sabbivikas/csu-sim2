@@ -103,6 +103,7 @@ static func wire_look(look: Dictionary) -> Dictionary:
 	for k in NUM:
 		if look.has(k) and (look[k] is int or look[k] is float):
 			out[k] = int(look[k])
+	preload("res://scripts/wardrobe/wire.gd").attach(out, look) # styles
 	out["name"] = String(look.get("name", ""))
 	return out
 
