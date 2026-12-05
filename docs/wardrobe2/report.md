@@ -146,12 +146,16 @@ From the project root, use Godot 4.7.2, Blender 5.3, Python with Pillow, and Chr
 
 ```sh
 godot --headless --path . -s tools/wardrobe2/check.gd
+godot --headless --path . -s tools/wardrobe2/test_groom_and_fronts.gd
+godot --headless --path . -s tools/wardrobe2/test_lawn_seats.gd
+godot --headless --path . -s tools/wardrobe2_heads/test_residents.gd
 python3 tools/wardrobe2/fit.py
 tools/test/all.sh
 CHROME_CHANNEL=chrome tools/test/web_saves/run.sh
 godot --headless --path . -s tools/wardrobe/test_cover.gd
 node tools/wardrobe/relay_test.cjs
 STYLES_QA_OUTPUT=shots/wardrobe2/web node tools/wardrobe/benchmark.cjs http://127.0.0.1:18654
+node tools/food/chrome-bench.mjs http://127.0.0.1:18654/ wardrobe2-lunch --paired viking_marketplace
 STYLES_QA_OUTPUT=shots/wardrobe2/web node tools/wardrobe/phone.cjs http://127.0.0.1:18654
 node tools/wardrobe2/peers.cjs http://127.0.0.1:18654
 godot --path . -s tools/wardrobe2/lookbook.gd
