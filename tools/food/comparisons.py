@@ -8,7 +8,9 @@ Unreviewed mappings are identified as such. The source images are never modified
 import argparse
 import json
 import re
+from html import escape
 from pathlib import Path
+from urllib.parse import quote
 
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
@@ -86,6 +88,59 @@ def contact_sheet(output, models, catalog, records, destination):
     sheet.save(destination, quality=94, subsampling=0)
 
 
+def local_url(path):
+    return escape(quote(path, safe="/"), quote=True)
+
+
+def write_gallery_index(folder, venues, catalog, records, sheets, overview):
+    page = ['''<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CSU food gallery</title>
+<style>
+*{box-sizing:border-box}html{color:#20362f;background:#fafaf7;font:16px/1.5 system-ui,sans-serif}
+body{max-width:1400px;margin:auto;padding:clamp(12px,3vw,48px)}a{color:#125a48}
+header{border-bottom:2px solid #365e4f;padding-bottom:1rem}h1,h2,h3{line-height:1.2}
+h1{font:normal clamp(2.3rem,5vw,4rem) Georgia,serif;margin:0}
+h2{font:normal 2rem Georgia,serif;margin-bottom:.4rem}nav ul{columns:16rem;padding-left:1.3rem}
+nav li{break-inside:avoid;margin:.25rem 0}section{margin-top:3rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:1rem;margin-top:1rem}
+article{background:white;border:1px solid #d3dcd6;padding:.75rem}
+article img{display:block;width:100%;height:auto;background:#dce3df}h3{margin:.8rem 0 .3rem}
+article p{font-size:.9rem;margin:.3rem 0}article a{display:inline-block;margin-right:.7rem}
+article .thumb{display:block;margin:0}footer{margin-top:2rem}
+</style></head><body><header id="top"><h1>CSU food gallery</h1>''']
+    page.append(f'<p>{len(catalog)} dishes across {len(venues)} venues.</p>')
+    if overview:
+        page.append('<a href="comparisons/contact-sheet.jpg">Overview montage</a>')
+    page.append('</header><nav aria-label="Venues"><ul>')
+    for i, venue in enumerate(sorted(venues)):
+        page.append(f'<li><a href="#venue-{i}">{escape(venue)}</a></li>')
+    page.append('</ul></nav><main>')
+    for i, venue in enumerate(sorted(venues)):
+        page.append(f'<section id="venue-{i}"><h2>{escape(venue)}</h2>')
+        if venue in sheets:
+            url = local_url("comparisons/venues/" + sheets[venue]["sheet"])
+            page.append(f'<a href="{url}">Venue contact sheet</a>')
+        page.append('<div class="grid">')
+        for model in venues[venue]:
+            name = escape(catalog[model]["name"])
+            record = records[model]
+            pair = local_url(f"comparisons/{model}.jpg")
+            page.append(f'<article><a class="thumb" href="{pair}"><img loading="lazy" '
+                        f'width="1352" height="800" src="{pair}" alt="Comparison for {name}"></a>'
+                        f'<h3>{name}</h3><p>{escape(record["evidence"])}</p><p>')
+            if record["model_visible"]:
+                page.append(f'<a href="{local_url(f"models/{model}.png")}">Model PNG</a>')
+            page.append(f'<a href="{pair}">Pair JPG</a>')
+            if record["photo_visible"]:
+                url = local_url("photos/" + record["reference"])
+                page.append(f'<a href="{url}">Source photo</a>')
+            page.append('</p></article>')
+        page.append('</div></section>')
+    page.append('</main><footer><a href="#top">Back to venues</a></footer></body></html>')
+    (folder / "index.html").write_text("\n".join(page) + "\n", encoding="utf8")
+
+
 def build(folder, labels, sheet_models, venue_sheets=False):
     photos = (folder / "photos").resolve()
     models = folder / "models"
@@ -140,18 +195,19 @@ def build(folder, labels, sheet_models, venue_sheets=False):
         if unknown:
             raise ValueError(f"Unknown contact sheet IDs: {sorted(unknown)}")
         contact_sheet(output, sheet_models, catalog, records, output / "contact-sheet.jpg")
+    venues = {}
+    for model, dish in catalog.items():
+        venues.setdefault(dish["venue"], []).append(model)
+    sheets = {}
     if venue_sheets:
         directory = output / "venues"
         directory.mkdir(exist_ok=True)
-        venues = {}
-        for model, dish in catalog.items():
-            venues.setdefault(dish["venue"], []).append(model)
-        sheets = {}
         for venue, models in sorted(venues.items()):
             name = re.sub(r"[^\w]+", "-", venue.lower()).strip("-") + ".jpg"
             contact_sheet(output, models, catalog, records, directory / name)
             sheets[venue] = {"sheet": name, "models": models}
         (directory / "index.json").write_text(json.dumps(sheets, ensure_ascii=False, indent=2) + "\n")
+    write_gallery_index(folder, venues, catalog, records, sheets, sheet_models)
     paired = sum(r["photo_visible"] and r["model_visible"] for r in records.values())
     rendered = [r for r in records.values() if r["model_visible"]]
     representative = sum(r["photo_visible"] and r["evidence"].lower().startswith("representative") for r in rendered)
