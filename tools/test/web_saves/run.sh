@@ -10,7 +10,9 @@ cd "$(dirname "$0")/../../.."
 ROOT=$(pwd)
 P=$(mktemp -d /tmp/csu-web-saves-XXXXXX)
 trap 'kill $SRV 2>/dev/null; rm -rf "$P"' EXIT
-for f in scripts/ui/common.gd scripts/ui/keys.gd scripts/people/look.gd scripts/school/model.gd \
+# npc verification: school/model.gd now preloads the college clock and school rules (which preload exams).
+for f in scripts/econ/school_rules.gd scripts/school/exams.gd scripts/world/college.gd data/college.json \
+ scripts/ui/common.gd scripts/ui/keys.gd scripts/people/look.gd scripts/school/model.gd \
 		scripts/features/settings.gd scripts/world/clock.gd scripts/geo.gd tools/test/web_saves/harness.gd; do
 	mkdir -p "$P/$(dirname $f)" && cp "$f" "$P/$f"
 done
@@ -39,6 +41,7 @@ name="Web"
 platform="Web"
 runnable=true
 export_filter="all_resources"
+include_filter="data/college.json"
 export_path="build/index.html"
 
 [preset.0.options]

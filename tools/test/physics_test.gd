@@ -799,7 +799,11 @@ func _approach_all(people: Array, kind: String, moving := false, crowd: Node = n
 		for k in 8:
 			var a := TAU * k / 8.0
 			var pos: Vector3 = (crowd_node._people[e[0]].xf as Transform3D).origin if crowd_node._people.has(e[0]) else e[1]
-			await _approach(func(): return (crowd_node._people[e[0]].xf as Transform3D).origin if crowd_node._people.has(e[0]) else pos,
+			# npc scheduled people can enter another building during this eight-direction probe.
+			if not crowd_node._people.has(e[0]):
+				_res["departed"] = int(_res.get("departed", 0)) + 1
+				continue
+			await _approach(func(): return (crowd_node._people[e[0]].xf as Transform3D).origin if crowd_node._people.has(e[0]) else Vector3.INF,
 				pos, a, "%s %d side %d" % [kind, e[0], k], func(): return crowd_node.is_visible_in_tree())
 
 
@@ -834,15 +838,22 @@ func _approach(where: Callable, pos: Vector3, a: float, what: String, drawn := C
 	var trace := []
 	for f in 45:
 		var t: Vector3 = where.call()
+		if not t.is_finite(): # npc reached its destination during setup or pursuit
+			break
 		var d := Vector2(t.x - player.global_position.x, t.z - player.global_position.z)
 		var v := d.normalized() * SPRINT if d.length() > 0.05 else Vector2.ZERO
 		player.drive = Vector3(v.x, 0, v.y)
 		await get_tree().physics_frame
 		var t2: Vector3 = where.call()
+		if not t2.is_finite(): # npc departed on this physics frame
+			break
 		if absf(t2.y - player.global_position.y) < 1.5:
 			closest = minf(closest, Vector2(t2.x - player.global_position.x, t2.z - player.global_position.z).length())
 		trace.append("%d:%s/%s" % [f, str(Vector2(player.global_position.x, player.global_position.z).snapped(Vector2.ONE * 0.01)), str(Vector2(t2.x, t2.z).snapped(Vector2.ONE * 0.01))])
 	player.drive = Vector3.ZERO
+	if closest == INF and not where.call().is_finite(): # npc left before any shared floor samples
+		_res["departed"] = int(_res.get("departed", 0)) + 1
+		return
 	if closest < 0.5:
 		var t3: Vector3 = where.call()
 		_fail("npc %s: overlapped (%.2f m centre to centre; person at %s, drawn %s, inside %s, %d capsules)" % [what, closest,
