@@ -68,7 +68,7 @@ The full-resolution archive has 115 individual-piece sheets and five outfit shee
 
 The fit checks sample the real standing, walking, running, sitting and stair-climbing motion controller. They check joint bindings, headwear clearance, retained geometry beneath hems, accessory visibility and face-cover sightlines. The pairwise matrix covers all option pairs on four builds and three heights. These checks establish fit at the sampled poses and sightlines. They cannot establish zero intersection at every intermediate frame.
 
-The 24 repository suite entries passed across the suite and the separate stairs rerun. The first stairs run exceeded a 20-minute time limit. The repeat completed 708 crossings over 177 flights with zero failures. The 384,000 upper-garment and accessory cases, 8,320 headwear combinations and 8,640 eight-profile hip sightlines also passed. The full clothing cross-product is still running.
+All 24 repository tests passed in one run on the benchmarked game code. The stair test completed 708 crossings over 177 flights with zero failures in 635 seconds. Near-person animation averaged 110 microseconds per frame over 30 characters, below the 150-microsecond limit. The 384,000 upper-garment and accessory cases, 8,320 headwear combinations and 8,640 eight-profile hip sightlines also passed. The full clothing cross-product is still running.
 
 ## Web delivery
 
@@ -77,12 +77,12 @@ On a clean title screen Chrome made zero requests under `/wardrobe/`. After entr
 | Local web export | Main at 17be985 | Wardrobe2 |
 | --- | ---: | ---: |
 | Initial game pack, uncompressed | 3,167,976 B | 2,761,332 B |
-| Initial game pack, Brotli | 2,287,046 B | 1,882,198 B |
-| HTML, script, engine, pack and both audio worklets, Brotli | 9,253,951 B | 8,849,101 B |
+| Initial game pack, Brotli | 2,287,046 B | 1,881,962 B |
+| HTML, script, engine, pack and both audio worklets, Brotli | 9,253,951 B | 8,848,865 B |
 
 The complete optional stream directory is 6,303,772 bytes. That includes 4,826,393 bytes of modeled geometry, 385,677 bytes of textures and thumbnails, 594,281 bytes of sculpted faces, the 465,788-byte motion library and 31,633 bytes of compatibility data. The startup pack directory was inspected independently. [Byte comparison script](../../tools/wardrobe2/downloads.py)
 
-## December lawn
+## Earlier December lawn benchmark
 
 ![200 dressed people on the December main lawn](lawn-1x.webp)
 
