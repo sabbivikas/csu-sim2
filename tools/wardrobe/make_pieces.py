@@ -12,7 +12,7 @@ import base64
 
 ROOT = Path(__file__).resolve().parents[2]
 kit = {}
-HEAD, CHEST, HIP = "HEAD", "TORSO", "PELVIS"
+HEAD, CHEST = "mixamorig_Head", "mixamorig_Spine2"
 HAT, HAIR, TOP, TRIM = "hat", "hair", "top", "trim"
 
 
@@ -200,7 +200,7 @@ kit["top/thobe"] = [
 ]
 kit["top/gown"] = [drape(TOP, 0.234, 0.241, 0.152), collar(TRIM)]
 for side in [-1, 1]:
-    arm = "ELBOW_L" if side == 1 else "ELBOW_R"
+    arm = "mixamorig_LeftForeArm" if side == 1 else "mixamorig_RightForeArm"
     kit["top/gown"].append(
         rings(
             arm,
@@ -267,11 +267,11 @@ kit["bottom/chima"] = [
 for cut in ["wide", "salwar"]:
     parts = []
     for side in [-1, 1]:
-        suffix = "L" if side == 1 else "R"
+        joint_side = "mixamorig_Left" if side == 1 else "mixamorig_Right"
         x = side * 0.094
         parts.append(
             rings(
-                "LEG_" + suffix,
+                joint_side + "UpLeg",
                 "pants",
                 [
                     [x, 0.502, 0, 0.081, 0.084],
@@ -284,7 +284,7 @@ for cut in ["wide", "salwar"]:
         hem = 0.05 if cut == "salwar" else 0.075
         parts.append(
             rings(
-                "KNEE_" + suffix,
+                joint_side + "Leg",
                 "pants",
                 [
                     [x, 0.117, -0.005, hem, hem],
@@ -321,7 +321,7 @@ kit["nose/nosering"] = [
 ]
 kit["forehead/bindi"] = [oval(HEAD, "hat", 0, 1.682, 0.102, 0.006, 0.006, 0.003)]
 kit["gloves/mittens"] = []
-for side, joint in [(-1, "ELBOW_R"), (1, "ELBOW_L")]:
+for side, joint in [(-1, "mixamorig_RightHand"), (1, "mixamorig_LeftHand")]:
     x = side * 0.209
     kit["gloves/mittens"].extend(
         [
@@ -331,11 +331,11 @@ for side, joint in [(-1, "ELBOW_R"), (1, "ELBOW_L")]:
         ]
     )
 kit["wrist/watch"] = [
-    band("ELBOW_L", "dark", 0.209, 0.928, 0.003, 0.044, 0.045, 0.019, 8),
-    oval("ELBOW_L", "badge", 0.249, 0.938, 0.005, 0.008, 0.016, 0.016),
+    band("mixamorig_LeftForeArm", "dark", 0.209, 0.928, 0.003, 0.044, 0.045, 0.019, 8),
+    oval("mixamorig_LeftForeArm", "badge", 0.249, 0.938, 0.005, 0.008, 0.016, 0.016),
 ]
 kit["wrist/bangle"] = [
-    band("ELBOW_L", "badge", 0.209, 0.93, 0.003, 0.044, 0.044, 0.01, 8)
+    band("mixamorig_LeftForeArm", "badge", 0.209, 0.93, 0.003, 0.044, 0.044, 0.01, 8)
 ]
 kit["neckwear/keffiyeh"] = [
     rings(
@@ -365,6 +365,7 @@ for y in range(16):
             else:
                 ink = 90 if (x + y) % 8 < 2 or (x - y) % 8 < 2 else 248
             atlas.append(ink)
+kit["rig"] = "mixamo22-four-weights"
 kit["fabric"] = base64.b64encode(atlas).decode()
 # Pleats and the lower border are part of the draped textile and inherit
 # the same weights as the skirt. The diagonal shoulder end stays on the torso.

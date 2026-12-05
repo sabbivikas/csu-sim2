@@ -501,10 +501,7 @@ static func _lanyard(b: Builder) -> void:
 	for k in [-1.0, 1.0]:
 		b.oval(Anim.TORSO, SLOT_TRIM, k * 0.033, 1.369, depth, 0.008, 0.087, 0.008, 4, 3)
 	# styles: a plain ID card stays present at both mesh levels.
-	var previous := b.weight_bone
-	b.weight_bone = Anim.TORSO
-	b.box(Vector3(0, 1.28, -depth-0.008), Vector3(0.054, 0.068, 0.008), SLOT_BADGE)
-	b.weight_bone = previous
+	b.box(Vector3(0, 1.28, -depth-0.008), Vector3(0.054, 0.068, 0.008), SLOT_BADGE, BodyWeights.TORSO)
 
 
 static func _scarf(b: Builder) -> void:
@@ -713,7 +710,7 @@ class Builder:
 		rings(bone, s, r, n)
 
 	## Props: a box or a cylinder in model space at the gesture pose, carried back by `xform`.
-	func box(c: Vector3, size: Vector3, s: int) -> void:
+	func box(c: Vector3, size: Vector3, s: int, worn_region := -1) -> void:
 		var h := size * 0.5
 		for f in [[Vector3.RIGHT, Vector3.UP, Vector3.BACK], [Vector3.LEFT, Vector3.UP, Vector3.FORWARD],
 				[Vector3.UP, Vector3.RIGHT, Vector3.FORWARD], [Vector3.DOWN, Vector3.RIGHT, Vector3.BACK],
@@ -724,7 +721,7 @@ class Builder:
 			var base := pos.size()
 			for q in [[-1, -1], [1, -1], [1, 1], [-1, 1]]:
 				var p: Vector3 = c + Vector3(nv.x * h.x, nv.y * h.y, nv.z * h.z) + Vector3(u.x * h.x, u.y * h.y, u.z * h.z) * q[0] + Vector3(v.x * h.x, v.y * h.y, v.z * h.z) * q[1]
-				_vert(xform * p, (xform.basis * nv).normalized(), {weight_bone: 1.0}, s)
+				_vert(xform * p, (xform.basis * nv).normalized(), {worn_region: 1.0}, s)
 			var out := xform.basis * nv
 			_tri(base, base + 1, base + 2, out)
 			_tri(base, base + 2, base + 3, out)

@@ -1,12 +1,13 @@
 extends RefCounted
 const Anim := preload("res://scripts/people/anim.gd")
+const Weights := preload("res://scripts/people/body_weights.gd")
 const Styles := preload("res://scripts/wardrobe/catalog.gd")
 
 
 static func covered_bottom(look: Dictionary) -> bool:
 	return (
 		look.get("innerTop", look.top) in ["sari", "thobe", "gown"]
-		or look.bottom in ["wide", "salwar", "chima", "skirt"]
+		or look.bottom in ["wide", "salwar", "chima"]
 	)
 
 
@@ -16,24 +17,6 @@ static func legs(b, look: Dictionary) -> void:
 	var hem: float = {"sari": 0.149, "thobe": 0.159, "gown": 0.234}.get(look.get("innerTop", look.top), 0.0)
 	if hem == 0.0 and look.bottom == "chima":
 		hem = 0.148
-	if hem == 0.0 and look.bottom == "skirt":
-		var slot := 4 if look.get("tights", "no") == "yes" else 0
-		for side in [-1, 1]:
-			var x: float = side * 0.094
-			var shin := Anim.KNEE_R if side < 0 else Anim.KNEE_L
-			var thigh := Anim.LEG_R if side < 0 else Anim.LEG_L
-			b.rings(
-				shin,
-				slot,
-				[
-					[x, 0.108, 0, 0.041, 0.045],
-					[x, 0.361, -0.014, 0.062, 0.07],
-					[x, 0.505, 0, 0.06, 0.062],
-					[x, 0.535, 0, 0.061, 0.062, {shin: 0.45, thigh: 0.55}]
-				],
-				8
-			)
-			b.rings(thigh, slot, [[x, 0.506, 0, 0.06, 0.062], [x, 0.626, 0, 0.067, 0.073]], 8)
 	if hem == 0.0:
 		return
 	for side in [-1, 1]:
@@ -56,8 +39,6 @@ static func finish_hair(b, start: int, look: Dictionary) -> void:
 		return
 	var texture: String = look.get("texture", "natural")
 	var fitted: bool = look.hat in ["cap", "beanie", "gradcap"] or look.get("ceremony") == "gradcap"
-	if texture == "natural" and not fitted:
-		return
 	for i in range(start, b.pos.size()):
 		var p: Vector3 = b.pos[i]
 		var crown := smoothstep(1.625, 1.72, p.y)
@@ -75,6 +56,22 @@ static func finish_hair(b, start: int, look: Dictionary) -> void:
 			p.z = clampf(p.z, -0.09, 0.105)
 			p.y = minf(p.y, 1.745)
 		b.pos[i] = p
+		# The crown moves with the skull. Hair resting on the shoulders shares
+		# the upper torso's weights, with a smooth transition at the nape.
+		if p.y < 1.565:
+			var weights := Weights.weigh(Weights.HEAD, p)
+			var torso := Weights.weigh(Weights.TORSO, p)
+			var drape := 1.0 - smoothstep(1.395, 1.565, p.y)
+			for joint in weights:
+				weights[joint] *= 1.0 - drape
+			for joint in torso:
+				weights[joint] = weights.get(joint, 0.0) + drape * torso[joint]
+			var joints := PackedInt32Array()
+			var values := PackedFloat32Array()
+			Weights.top4(weights, joints, values)
+			for k in 4:
+				b.bi[4 * i + k] = joints[k]
+				b.bw[4 * i + k] = values[k]
 
 
 static func crown_lift(look: Dictionary) -> float:
@@ -88,7 +85,7 @@ static func silhouette(b, look: Dictionary) -> void:
 	if cut == "regular":
 		return
 	for i in b.pos.size():
-		if b.ba[i] != Anim.TORSO or b.slot[i] == 0:
+		if b.region[i] != Anim.TORSO or b.slot[i] == 0:
 			continue
 		var p: Vector3 = b.pos[i]
 		var waist := 1.0 - smoothstep(0.02, 0.34, absf(p.y - 1.10))
@@ -112,7 +109,7 @@ static func chest_depth(b) -> float:
 	var depth := 0.125
 	for t in range(0, b.idx.size(), 3):
 		var i: int = b.idx[t]
-		if b.ba[i] != Anim.TORSO:
+		if b.region[i] != Anim.TORSO:
 			continue
 		var a: Vector3 = b.pos[i]
 		var c: Vector3 = b.pos[b.idx[t + 1]]

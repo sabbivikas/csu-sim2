@@ -1,17 +1,8 @@
 extends RefCounted
 const Fit := preload("res://scripts/wardrobe/fit.gd")
 const Anim := preload("res://scripts/people/anim.gd")
-const BONES := {
-	"HEAD": Anim.HEAD,
-	"TORSO": Anim.TORSO,
-	"PELVIS": Anim.PELVIS,
-	"LEG_L": Anim.LEG_L,
-	"LEG_R": Anim.LEG_R,
-	"KNEE_L": Anim.KNEE_L,
-	"KNEE_R": Anim.KNEE_R,
-	"ELBOW_L": Anim.ELBOW_L,
-	"ELBOW_R": Anim.ELBOW_R
-}
+const Rig := preload("res://scripts/wardrobe/rig.gd")
+const BONES := Rig.REGIONS
 const FILE := "res://assets/wardrobe/pieces.json"
 const SLOTS := {
 	"skin": 0,
@@ -63,7 +54,7 @@ static func install(bytes: PackedByteArray) -> bool:
 	if digest.finish().hex_encode() != preload("res://scripts/wardrobe/kit_digest.gd").SHA256:
 		return false
 	var parsed = JSON.parse_string(bytes.get_string_from_utf8())
-	if not parsed is Dictionary or not parsed.has("hat/niqab"):
+	if not parsed is Dictionary or parsed.get("rig") != "mixamo22-four-weights" or not parsed.has("hat/niqab"):
 		return false
 	var pixels := Marshalls.base64_to_raw(str(parsed.get("fabric", "")))
 	if pixels.size() != 64 * 16:
@@ -83,12 +74,6 @@ static func prepare() -> void:
 
 
 static func draw(b, look: Dictionary, swatches: Array) -> void:
-	if (
-		look.bottom == "skirt"
-		and look.get("innerTop", look.top) not in ["gown", "thobe", "sari"]
-		and look.top != "longcoat"
-	):
-		_drape(b, 4, 0.615, 0.215, 0.142, false)
 	if pieces.is_empty():
 		var pending: String = look.get("innerTop", look.top)
 		if pending in ["sari", "gown", "thobe"] or look.bottom == "chima":
@@ -147,7 +132,7 @@ static func draw(b, look: Dictionary, swatches: Array) -> void:
 					var radii := Vector3(op[6], op[7], op[8])
 					if (
 						b.lod > 0
-						and key in ["hearing", "earring", "forehead", "audio"]
+						and key in ["hearing", "earring", "forehead", "audio", "facialHair"]
 						and radii[radii.max_axis_index()] < 0.035
 					):
 						Fit.small_detail(b, BONES[op[1]], SLOTS[op[2]], Vector3(op[3], op[4], op[5]), radii)
@@ -169,7 +154,7 @@ static func draw(b, look: Dictionary, swatches: Array) -> void:
 			# Place the board above the chosen covering, including a high kippah
 			# or the pom of a beanie. The cap and covering share one head joint.
 			for i in first:
-				if b.slot[i] == 6 and b.ba[i] == Anim.HEAD:
+				if b.slot[i] == 6 and b.region[i] == Rig.Weights.HEAD:
 					lift = maxf(lift, b.pos[i].y + 0.004 - 1.78)
 			for i in range(first, b.pos.size()):
 				b.pos[i].y += lift
@@ -207,14 +192,14 @@ static func _drape(b, slot: int, hem: float, width: float, depth: float, split: 
 			var a := j * TAU / sides
 			var x := rx * cos(a)
 			var z := rz * sin(a)
-			var leg := Anim.LEG_R if x < 0.0 else Anim.LEG_L
-			var knee := Anim.KNEE_R if x < 0.0 else Anim.KNEE_L
-			var parent := Anim.PELVIS if y >= 0.69 else knee
-			var influence := smoothstep(0.69, 0.975, y) if y >= 0.69 else 1.0 - smoothstep(0.46, 0.575, y)
+			# Blend the waist into the same hip/shoulder field as the top.
+			# Lower panels share knee and ankle weights with the covered leg.
+			var leg := Rig.Weights.LEG_R if x < 0.0 else Rig.Weights.LEG_L
+			var waist_weight := smoothstep(0.62, 0.92, y)
 			b._vert(
 				b.flip(x, y, z),
 				b.flip(cos(a), 0.12, sin(a)).normalized(),
-				{leg: 1.0 - influence, parent: influence},
+				{Rig.Weights.SKIRT: waist_weight, leg: 1.0 - waist_weight},
 				slot
 			)
 	for row in levels.size() - 1:
