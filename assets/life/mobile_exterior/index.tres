@@ -1,0 +1,6 @@
+[gd_resource type="Resource" format=3]
+
+[resource]
+metadata/browns = Vector3(-1948, 77.92778, -310.5)
+metadata/guardians = Vector3(-898.5, 143.95923, 774.5)
+metadata/rocket = Vector3(-1122.5, 118.68021, 582)
