@@ -1,0 +1,567 @@
+{
+ "_note": "Wall family and colour of prominent downtown buildings, each from a photo viewed on the date given (reference only: no photo is in the game). Read by tools/downtown/build_downtown.gd (STYLE_OVERRIDES). Label: approximate (real material and colour; the window grid is still generic). Sources: research/downtown-2026-12-04-skyline.md",
+ "189749443": {
+  "name": "Justice Center",
+  "style": "limestone",
+  "tone": "#cbbcab",
+  "src": "https://commons.wikimedia.org/wiki/File:Key_Marriott_-_Courts_Tower_-_Convention_Center_-_Hilton_-_Cleveland_Ohio_(28840623545).jpg",
+  "viewed": "2026-12-05",
+  "label": "approximate",
+  "shows": "Courts Tower in daylight: warm beige-pink granite panels, dark recessed window bands between vertical piers (photo 2016-06)",
+  "not_shown": "windows are horizontal recessed strips, not punched; the low jail blocks in the same footprint are white precast with slit windows; window grid, storey heights, base, cornice and roof are generic"
+ },
+ "1191713344": {
+  "name": "Sherwin-Williams Tower",
+  "style": "curtain",
+  "tone": "#5f84a6",
+  "src": "https://commons.wikimedia.org/wiki/File:Sherwin-Williams_HQ_August_2025.jpg",
+  "viewed": "2026-12-05",
+  "label": "approximate",
+  "shows": "whole tower from Public Square: all-glass curtain wall reading mid blue-grey under broken cloud (photo 2025-08)",
+  "not_shown": "notched crown and mid-height recess; window grid, storey heights, base, cornice and roof are generic"
+ },
+ "422843581": {
+  "name": "Hilton Cleveland Downtown",
+  "style": "curtain",
+  "tone": "#2f5d96",
+  "src": "https://commons.wikimedia.org/wiki/File:Cleveland_Hilton_(2).png",
+  "viewed": "2026-12-05",
+  "label": "approximate",
+  "shows": "tower from below: deep blue glass curtain wall, lit face mid blue, shaded face navy (photo 2023-03)",
+  "not_shown": "angled crease in the facade, podium canopy; window grid, storey heights, base, cornice and roof are generic"
+ },
+ "164342755": {
+  "name": "One Cleveland Center",
+  "style": "curtain",
+  "tone": "#a9aaa6",
+  "src": "https://commons.wikimedia.org/wiki/File:One-cleveland-center.jpg",
+  "viewed": "2026-12-05",
+  "label": "approximate",
+  "shows": "whole tower: silver reflective glass and aluminium in horizontal bands, chisel top (photo c. 2006)",
+  "not_shown": "pale green spandrel bands, sloped chisel roof; window grid, storey heights, base, cornice and roof are generic"
+ },
+ "255085692": {
+  "name": "Carl B. Stokes United States Courthouse",
+  "style": "limestone",
+  "tone": "#c9cbc1",
+  "src": "https://commons.wikimedia.org/wiki/File:Carl_B_Stokes_Courthouse_2022.png",
+  "viewed": "2026-12-05",
+  "label": "approximate",
+  "shows": "aerial view of the whole tower: pale grey-white stone/precast with punched windows, flared crown (photo 2022-11)",
+  "not_shown": "curved plan, crown fins, taller top-floor windows; window grid, storey heights, base, cornice and roof are generic",
+  "renamed_from": "Carl B. Stokes Federal Courthouse"
+ },
+ "207984529": {
+  "name": "Fifth Third Center",
+  "style": "limestone",
+  "tone": "#b3a39c",
+  "src": "https://commons.wikimedia.org/wiki/File:FifthThird.jpg",
+  "viewed": "2026-12-05",
+  "label": "approximate",
+  "shows": "tower from the street: rose-beige granite grid with punched blue-tinted windows, glazed corner bays (photo uploaded 2015)",
+  "not_shown": "stepped top, all-glass corner bays; window grid, storey heights, base, cornice and roof are generic"
+ },
+ "140019113": {
+  "name": "Anthony J. Celebrezze Federal Building",
+  "style": "curtain",
+  "tone": "#4f7ea8",
+  "src": "https://commons.wikimedia.org/wiki/File:Downtown_Cleveland_-_Key_Tower_Reflection_(8686170807).jpg",
+  "viewed": "2026-12-05",
+  "label": "approximate",
+  "shows": "whole slab: blue glass facade with silver mullion grid (new outer glass skin being fitted, scaffold at left) (photo 2013-04)",
+  "not_shown": "double-skin detail, mechanical top band; window grid, storey heights, base, cornice and roof are generic",
+  "renamed_from": "Anthony J. Celebreeze Federal Building"
+ },
+ "150720145": {
+  "name": "Landmark Office Towers",
+  "style": "limestone",
+  "tone": "#dcc6b0",
+  "src": "https://commons.wikimedia.org/wiki/File:Terminal_Tower_Blue_Skies.jpg",
+  "viewed": "2026-12-05",
+  "label": "approximate",
+  "shows": "river-side elevation in sun: warm buff stone, punched windows in vertical piers, stepped tops; one red-brick end wall (photo 2019-07)",
+  "not_shown": "art-deco setbacks, brick party wall on the east end; window grid, storey heights, base, cornice and roof are generic",
+  "status": "vacant: Sherwin-Williams left for its new tower (opened 2025); owned by Bedrock since 2023, offered for sale/redevelopment"
+ },
+ "371234478": {
+  "name": "Erieview Tower",
+  "style": "curtain",
+  "tone": "#3d5a54",
+  "src": "https://commons.wikimedia.org/wiki/File:Erieview_Tower_2023.jpg",
+  "viewed": "2026-12-05",
+  "label": "approximate",
+  "shows": "whole tower: dark green-tinted glass in a near-black bronze frame, black mechanical bands at mid-height and top (photo 2023-10)",
+  "not_shown": "black louvre bands; window grid, storey heights, base, cornice and roof are generic",
+  "renamed_from": "Tower at Erieview",
+  "status": "under conversion to W Cleveland hotel + W apartments (financing closed Sept 2026, opening about late 2027)"
+ },
+ "113495328": {
+  "name": "The Beacon",
+  "style": "panel",
+  "tone": "#9a8a7c",
+  "src": "https://commons.wikimedia.org/wiki/File:The_Beacon_building.jpg",
+  "viewed": "2026-12-05",
+  "label": "approximate",
+  "shows": "apartment tower from Euclid Ave: staggered metal panels in bronze, champagne and off-white with narrow windows, above a parking podium with blue glass screens (photo 2020-01)",
+  "not_shown": "tone is the average of three panel colours; the lower 8 or so storeys are the 515 Euclid garage (open decks behind blue glass screens); window grid, storey heights, base, cornice and roof are generic",
+  "renamed_from": "515 Garage"
+ },
+ "190952275": {
+  "name": "AmTrust Financial Building (800 Superior)",
+  "style": "redBrick",
+  "tone": "#74463c",
+  "src": "https://commons.wikimedia.org/wiki/File:Mcdonald.jpg",
+  "viewed": "2026-12-05",
+  "label": "approximate",
+  "shows": "whole tower: dark red-brown masonry piers running full height with narrow window slots between (photo uploaded 2015)",
+  "not_shown": "the windows are narrow vertical slots, not a grid; solid attic band; window grid, storey heights, base, cornice and roof are generic",
+  "renamed_from": "KeyBank Center"
+ },
+ "227780774": {
+  "name": "Oswald Tower",
+  "style": "curtain",
+  "tone": "#6f8fa3",
+  "src": "https://commons.wikimedia.org/wiki/File:Ernst_%26_Young_Cleveland.jpg",
+  "viewed": "2026-12-05",
+  "label": "approximate",
+  "shows": "tower above the Aloft hotel: blue glass in a white frame with vertical white fins, all-glass west end (photo 2016-05)",
+  "not_shown": "white fins and frame; the Aloft wing (red-brick panels) is a separate lower block; the sign in the photo is still Ernst & Young; window grid, storey heights, base, cornice and roof are generic",
+  "renamed_from": "Ernst & Young Tower"
+ },
+ "122844680": {
+  "name": "55 Public Square",
+  "style": "curtain",
+  "tone": "#59687d",
+  "src": "https://commons.wikimedia.org/wiki/File:55_Public_Square_from_West_3rd_Street.jpg",
+  "viewed": "2026-12-05",
+  "label": "approximate",
+  "shows": "whole slab: grey-blue glass with dark spandrels and thin bright mullions, white edge frame (photo 2011-11)",
+  "not_shown": "white stone edge frame, brick-clad base; window grid, storey heights, base, cornice and roof are generic"
+ },
+ "190600104": {
+  "name": "AECOM Building",
+  "style": "panel",
+  "tone": "#55514b",
+  "src": "https://commons.wikimedia.org/wiki/File:AECOM_Building_(June_2024).jpg",
+  "viewed": "2026-12-05",
+  "label": "approximate",
+  "shows": "whole building from E 9th St: dark bronze metal-clad frame with continuous bands of dark glass (photo 2024-06)",
+  "not_shown": "reads almost black in shade, taupe in direct sun (2015 photo); ribbon windows; window grid, storey heights, base, cornice and roof are generic"
+ },
+ "122151931": {
+  "name": "Standard Building",
+  "style": "limestone",
+  "tone": "#cfcdc0",
+  "src": "https://commons.wikimedia.org/wiki/File:Standard_Building.jpg",
+  "viewed": "2026-12-05",
+  "label": "approximate",
+  "shows": "both street fronts: cream glazed terracotta with punched windows, arcaded base (photo uploaded 2015)",
+  "not_shown": "terracotta ornament, arched base; window grid, storey heights, base, cornice and roof are generic"
+ },
+ "126820677": {
+  "name": "Federal Reserve Bank of Cleveland",
+  "style": "limestone",
+  "tone": "#b09886",
+  "src": "https://commons.wikimedia.org/wiki/File:Federal_Reserve_Bank_%E2%80%94_Cleveland,_Ohio.jpg",
+  "viewed": "2026-12-05",
+  "label": "approximate",
+  "shows": "E 6th and Superior fronts: pink-tan marble, rusticated arcaded base, punched windows, loggia at top (photo 2020-09)",
+  "not_shown": "rustication, arcade, cornice; window grid, storey heights, base, cornice and roof are generic"
+ },
+ "190600110": {
+  "name": "Lausche State Office Building",
+  "style": "curtain",
+  "tone": "#3a3d47",
+  "src": "https://commons.wikimedia.org/wiki/File:LauscheSOB.jpg",
+  "viewed": "2026-12-05",
+  "label": "approximate",
+  "shows": "main front: black reflective glass curtain wall with a fine dark grid, on a tan stone base (photo uploaded 2015)",
+  "not_shown": "faceted plan, stone podium; window grid, storey heights, base, cornice and roof are generic"
+ },
+ "333475725": {
+  "name": "Hotel Cleveland, Autograph Collection",
+  "style": "limestone",
+  "tone": "#d5d3ca",
+  "src": "https://commons.wikimedia.org/wiki/File:Terminal_Tower_with_Renaissance_Cleveland_Hotel_-_Cleveland_Ohio_(24912332650)-cropped.jpg",
+  "viewed": "2026-12-05",
+  "label": "approximate",
+  "shows": "Superior Ave side: off-white stone/terracotta wings with punched windows, blank stone ballroom block (photo 2015-08)",
+  "not_shown": "E-shaped wings, large top-floor windows; window grid, storey heights, base, cornice and roof are generic"
+ },
+ "207984520": {
+  "name": "Superior Building",
+  "style": "limestone",
+  "tone": "#c3c5c0",
+  "src": "https://commons.wikimedia.org/wiki/File:Superior_Bldg.jpg",
+  "viewed": "2026-12-05",
+  "label": "approximate",
+  "shows": "Superior Ave front: light grey granite and terracotta, vertical piers, colonnaded base, projecting cornice (photo before 2012)",
+  "not_shown": "piers and spandrels, cornice, colonnade; window grid, storey heights, base, cornice and roof are generic"
+ },
+ "333522133": {
+  "name": "Hampton Inn Cleveland Downtown",
+  "style": "redBrick",
+  "tone": "#75574e",
+  "src": "https://commons.wikimedia.org/wiki/File:Superior_Bldg.jpg",
+  "viewed": "2026-12-05",
+  "label": "approximate",
+  "shows": "E 9th St side (right half of the photo): brown-red brick with large tan stucco panels and small punched windows (photo before 2012)",
+  "not_shown": "about half the wall is tan stucco (#8a8478); window grid, storey heights, base, cornice and roof are generic"
+ },
+ "131556737": {
+  "name": "Cleveland Public Auditorium",
+  "style": "limestone",
+  "tone": "#a8a08e",
+  "src": "https://commons.wikimedia.org/wiki/File:Cleveland_Public_Auditorium_(2018).jpg",
+  "viewed": "2026-12-05",
+  "label": "approximate",
+  "shows": "Lakeside/E 6th corner: grey-buff limestone ashlar, few arched windows, heavy cornice (photo 2018-07)",
+  "not_shown": "mostly blank walls with a few arched windows; window grid, storey heights, base, cornice and roof are generic"
+ },
+ "117703365": {
+  "name": "Rockefeller Building",
+  "style": "redBrick",
+  "tone": "#63443c",
+  "src": "https://commons.wikimedia.org/wiki/File:Rockefeller_Bldg.jpg",
+  "viewed": "2026-12-05",
+  "label": "approximate",
+  "shows": "whole building from W 6th and Superior: dark red-brown brick grid with large windows, dark cast-iron lower floors (photo 2014-04)",
+  "not_shown": "dark iron-fronted lower 4 storeys; window grid, storey heights, base, cornice and roof are generic",
+  "status": "vacant: bought by K&D in May 2026 with plans for about 275 apartments"
+ },
+ "122844672": {
+  "name": "Huntington Convention Center of Cleveland (former Global Center for Health Innovation)",
+  "style": "precast",
+  "tone": "#d6d4ca",
+  "src": "https://commons.wikimedia.org/wiki/File:Key_Marriott_-_Courts_Tower_-_Convention_Center_-_Hilton_-_Cleveland_Ohio_(28840623545).jpg",
+  "viewed": "2026-12-05",
+  "label": "approximate",
+  "shows": "St Clair and Ontario fronts: off-white textured precast panels with scattered dark window slots, one large glass atrium wall (photo 2016-06)",
+  "not_shown": "irregular window slots, recessed glass atrium; window grid, storey heights, base, cornice and roof are generic",
+  "renamed_from": "Global Center for Health Innovation"
+ },
+ "122151932": {
+  "name": "Howard M. Metzenbaum United States Courthouse",
+  "style": "limestone",
+  "tone": "#a3a29b",
+  "src": "https://commons.wikimedia.org/wiki/File:Howard_M._Metzenbaum_United_States_Courthouse.jpg",
+  "viewed": "2026-12-05",
+  "label": "approximate",
+  "shows": "two fronts from above: grey granite, rusticated base, giant columns, green copper roof (photo 2018-07)",
+  "not_shown": "columns, sculpture groups, copper roof; window grid, storey heights, base, cornice and roof are generic"
+ },
+ "122844684": {
+  "name": "75 Public Square",
+  "style": "redBrick",
+  "tone": "#7d3f33",
+  "src": "https://commons.wikimedia.org/wiki/File:Old_Stone_Church,_Downtown_Cleveland.jpg",
+  "viewed": "2026-12-05",
+  "label": "approximate",
+  "shows": "Public Square front: dark red brick shaft with white terracotta base and top storeys (photo 2010-10)",
+  "not_shown": "white terracotta top three storeys and base; window grid, storey heights, base, cornice and roof are generic"
+ },
+ "150720144": {
+  "name": "Society for Savings Building",
+  "style": "limestone",
+  "tone": "#a9654a",
+  "src": "https://commons.wikimedia.org/wiki/File:Society_Bldg.jpg",
+  "viewed": "2026-12-05",
+  "label": "approximate",
+  "shows": "both street fronts: rock-faced red sandstone, arched window bays, granite column arcade (photo 2010-10)",
+  "not_shown": "stone, not brick; arches and corner turrets; window grid, storey heights, base, cornice and roof are generic"
+ },
+ "207984537": {
+  "name": "Guardian Bank Building",
+  "style": "tanBrick",
+  "tone": "#b09c82",
+  "src": "https://commons.wikimedia.org/wiki/File:Guardian_Building.jpg",
+  "viewed": "2026-12-05",
+  "label": "approximate",
+  "shows": "Euclid Ave front: tan-buff masonry, arched top storeys, stone colonnade at the base (photo 2010-10)",
+  "not_shown": "stone lower storeys, cornice; red-brick rear walls; window grid, storey heights, base, cornice and roof are generic",
+  "renamed_from": "National City Bank Building"
+ },
+ "121643233": {
+  "name": "Perry-Payne Building",
+  "style": "limestone",
+  "tone": "#a66a52",
+  "src": "https://commons.wikimedia.org/wiki/File:Perry-Payne_Bldg.jpg",
+  "viewed": "2026-12-05",
+  "label": "approximate",
+  "shows": "Superior Ave front: red sandstone piers and carved spandrels with very large windows (photo before 2012)",
+  "not_shown": "large window bays, iron storefront; window grid, storey heights, base, cornice and roof are generic"
+ },
+ "366731731": {
+  "name": "The Garfield",
+  "style": "tanBrick",
+  "tone": "#95806a",
+  "src": "https://commons.wikimedia.org/wiki/File:East_6th_Street.png",
+  "viewed": "2026-12-05",
+  "label": "approximate",
+  "shows": "E 6th St side from below: brown-tan brick, arcaded top storey, white stone base (photo 2022-05)",
+  "not_shown": "white stone lower two storeys, arcaded attic; window grid, storey heights, base, cornice and roof are generic"
+ },
+ "122815148": {
+  "name": "Park Building",
+  "style": "redBrick",
+  "tone": "#5d3d37",
+  "src": "https://commons.wikimedia.org/wiki/File:Park_Building_corner.jpg",
+  "viewed": "2026-12-05",
+  "label": "approximate",
+  "shows": "Ontario/Public Square corner: dark brown-red brick, punched windows, dark storefronts (photo 2010-12)",
+  "not_shown": "storefront band; window grid, storey heights, base, cornice and roof are generic"
+ },
+ "122815151": {
+  "name": "May Company Building",
+  "style": "limestone",
+  "tone": "#d9d9d2",
+  "src": "https://commons.wikimedia.org/wiki/File:May_Company_Building_Cleveland_April_2023.jpg",
+  "viewed": "2026-12-05",
+  "label": "approximate",
+  "shows": "Public Square front: white glazed terracotta frame with wide window bays, clock gable (photo 2023-04)",
+  "not_shown": "wide Chicago-style windows, ornament; red-brick rear; window grid, storey heights, base, cornice and roof are generic"
+ },
+ "154146266": {
+  "name": "JACK Cleveland Casino",
+  "style": "limestone",
+  "tone": "#b3ac9c",
+  "src": "https://commons.wikimedia.org/wiki/File:Downtown_Cleveland_-_Terminal_Tower_and_the_Horseshoe_Casino_(8753338875).jpg",
+  "viewed": "2026-12-05",
+  "label": "approximate",
+  "shows": "Ontario and Prospect fronts of the Higbee Building: grey-buff limestone, punched windows, fluted stone base (photo 2013-05)",
+  "not_shown": "photo is at dusk with Horseshoe signs (renamed JACK in 2016); tone taken with the daylight close-up File:Cleveland Horseshoe Casino from street (7291501914).jpg; window grid, storey heights, base, cornice and roof are generic"
+ },
+ "122844681": {
+  "name": "Cleveland Marriott Downtown at Key Tower",
+  "style": "limestone",
+  "tone": "#c4b6a2",
+  "src": "https://commons.wikimedia.org/wiki/File:Marriott_CLE.jpg",
+  "viewed": "2026-12-05",
+  "label": "approximate",
+  "shows": "tower from the mall side: beige-pink granite grid with punched windows, stepped top (photo 2016-05)",
+  "not_shown": "backlit photo; sunlit colour taken from the side wall behind the church in File:Old Stone Church, Downtown Cleveland.jpg; window grid, storey heights, base, cornice and roof are generic"
+ },
+ "190952278": {
+  "name": "Westin Cleveland",
+  "style": "concrete",
+  "tone": "#7f7a6f",
+  "src": "https://commons.wikimedia.org/wiki/File:Westin_Cleveland,_2023.jpg",
+  "viewed": "2026-12-05",
+  "label": "approximate",
+  "shows": "tower from E 9th and St Clair: taupe-grey flat panels with full-height vertical window strips; white panel and glass podium (photo 2023-10)",
+  "not_shown": "window strips are vertical; white podium; window grid, storey heights, base, cornice and roof are generic",
+  "renamed_from": "Westin"
+ },
+ "207984521": {
+  "name": "Pinnacle",
+  "style": "curtain",
+  "tone": "#8a9a94",
+  "src": "https://commons.wikimedia.org/wiki/File:Pinnacle_Condominiums,_Cleveland,_OH_(28669581997).jpg",
+  "viewed": "2026-12-05",
+  "label": "approximate",
+  "shows": "rear from W 9th St: pale green-grey glass and metal with projecting balconies, above a blank brick-red parking podium (photo 2018-07)",
+  "not_shown": "brick-red podium (about 5 storeys), balconies, curved roofline; window grid, storey heights, base, cornice and roof are generic"
+ },
+ "207984515": {
+  "name": "Leader Building",
+  "style": "limestone",
+  "tone": "#dcd6cb",
+  "src": "https://commons.wikimedia.org/wiki/File:Cleveland_turning_into_Metropolis_for_the_Superman_Movie_-_53805359711.jpg",
+  "viewed": "2026-12-05",
+  "label": "approximate",
+  "shows": "lower three storeys on Superior Ave: cream limestone ashlar, arched entrance, name carved 'THE LEADER BUILDING' (photo 2024-06)",
+  "not_shown": "only the base is in the photo (upper storeys same stone in File:LEADER.jpg); window grid, storey heights, base, cornice and roof are generic",
+  "renamed_from": "Leader-News Building"
+ },
+ "365743943": {
+  "name": "Crittenden Court",
+  "style": "redBrick",
+  "tone": "#7d4a42",
+  "src": "https://commons.wikimedia.org/wiki/File:Crittenden.jpg",
+  "viewed": "2026-12-05",
+  "label": "approximate",
+  "shows": "whole tower: red-brown brick with punched windows and thin stone bands (photo uploaded 2015)",
+  "not_shown": "stone band courses; window grid, storey heights, base, cornice and roof are generic"
+ },
+ "207984518": {
+  "name": "Bridgeview Apartments",
+  "style": "redBrick",
+  "tone": "#7a3a32",
+  "src": "https://commons.wikimedia.org/wiki/File:Bridgeview_Apartments,_Cleveland,_OH_(28669481207).jpg",
+  "viewed": "2026-12-05",
+  "label": "approximate",
+  "shows": "street side: dark red brick warehouse, arched windows on one block, large multi-pane windows on the other (photo 2018-07)",
+  "not_shown": "arched vs large factory windows; window grid, storey heights, base, cornice and roof are generic"
+ },
+ "180702249": {
+  "name": "The Bingham",
+  "style": "tanBrick",
+  "tone": "#86624c",
+  "src": "https://commons.wikimedia.org/wiki/File:Bingham_-_Bridgeview_-_Key_Tower_-_Crittenden.jpg",
+  "viewed": "2026-12-05",
+  "label": "approximate",
+  "shows": "river side from across the Cuyahoga: brown brick warehouse block with regular punched windows, blue name band at the roof (photo 2015-10)",
+  "not_shown": "distant view in low sun; painted name band; window grid, storey heights, base, cornice and roof are generic"
+ },
+ "122151930": {
+  "name": "The Bradley",
+  "style": "redBrick",
+  "tone": "#a04f48",
+  "src": "https://commons.wikimedia.org/wiki/File:Cleveland_West6th_WHD.jpg",
+  "viewed": "2026-12-05",
+  "label": "approximate",
+  "shows": "W 6th St front, lower storeys: red masonry piers and arches with large teal-framed windows (photo 2007-10)",
+  "not_shown": "only the lower three storeys are in the photo; arched bays; window grid, storey heights, base, cornice and roof are generic"
+ },
+ "190952280": {
+  "name": "IMG Center",
+  "style": "precast",
+  "tone": "#c2bfb5",
+  "src": "https://commons.wikimedia.org/wiki/File:AECOM_Building_(June_2024).jpg",
+  "viewed": "2026-12-05",
+  "label": "approximate",
+  "shows": "seen beyond the AECOM Building with its 'IMG' roof sign: pale grey-white concrete frame with recessed dark windows (photo 2024-06)",
+  "not_shown": "deep window recesses, sign; also the left edge of File:Westin Cleveland, 2023.jpg; window grid, storey heights, base, cornice and roof are generic"
+ },
+ "363990272": {
+  "name": "Brotherhood of Railroad Trainmen Building",
+  "style": "tanBrick",
+  "tone": "#b09d83",
+  "src": "https://commons.wikimedia.org/wiki/File:Brotherhood_of_Railroad_Trainmen_Building,_Cleveland,_OH_(28669541887).jpg",
+  "viewed": "2026-12-05",
+  "label": "approximate",
+  "shows": "Superior Ave front: buff-tan brick and stone, punched windows, arcaded top, rusticated base (photo 2018-07)",
+  "not_shown": "evening light; rusticated stone base; window grid, storey heights, base, cornice and roof are generic"
+ },
+ "365743941": {
+  "name": "Western Reserve Building",
+  "style": "redBrick",
+  "tone": "#6a4638",
+  "src": "https://commons.wikimedia.org/wiki/File:Brotherhood_of_Railroad_Trainmen_Building,_Cleveland,_OH_(28669541887).jpg",
+  "viewed": "2026-12-05",
+  "label": "approximate",
+  "shows": "left edge of the photo, across W 9th St: dark red-brown brick with arched window bays (photo 2018-07)",
+  "not_shown": "partial view in shade; window grid, storey heights, base, cornice and roof are generic"
+ },
+ "333475723": {
+  "name": "Hotel Cleveland",
+  "style": "limestone",
+  "tone": "#c9bda6",
+  "src": "https://commons.wikimedia.org/wiki/File:Cleveland_Public_Square_(27867395276).jpg",
+  "viewed": "2026-12-05",
+  "label": "approximate",
+  "shows": "the Terminal Tower group from Public Square: the hotel on the tower's west side is buff stone and brick with punched windows (seen in the Terminal Tower builder's reference photo; see research/downtown-2026-12-04-terminal_tower.md)"
+ },
+ "366381011": {
+  "style": "redBrick",
+  "tone": "#8c5b45",
+  "src": "https://commons.wikimedia.org/wiki/File:East_4th_Street_(48249910196).jpg",
+  "viewed": "2026-12-05",
+  "label": "approximate",
+  "shows": "East 4th Street looking north from mid-block (2019): the west side is red-brown brick fronts; which outline is which front is by position along the street, not by a caption"
+ },
+ "366381012": {
+  "style": "redBrick",
+  "tone": "#8c5b45",
+  "src": "https://commons.wikimedia.org/wiki/File:East_4th_Street_(48249910196).jpg",
+  "viewed": "2026-12-05",
+  "label": "approximate",
+  "shows": "East 4th Street looking north from mid-block (2019): the west side is red-brown brick fronts; which outline is which front is by position along the street, not by a caption"
+ },
+ "366381014": {
+  "style": "redBrick",
+  "tone": "#8c5b45",
+  "src": "https://commons.wikimedia.org/wiki/File:East_4th_Street_(48249910196).jpg",
+  "viewed": "2026-12-05",
+  "label": "approximate",
+  "shows": "East 4th Street looking north from mid-block (2019): the west side is red-brown brick fronts; which outline is which front is by position along the street, not by a caption"
+ },
+ "366383684": {
+  "style": "redBrick",
+  "tone": "#8c5b45",
+  "src": "https://commons.wikimedia.org/wiki/File:East_4th_Street_(48249910196).jpg",
+  "viewed": "2026-12-05",
+  "label": "approximate",
+  "shows": "East 4th Street looking north from mid-block (2019): the west side is red-brown brick fronts; which outline is which front is by position along the street, not by a caption"
+ },
+ "366383683": {
+  "style": "redBrick",
+  "tone": "#8c5b45",
+  "src": "https://commons.wikimedia.org/wiki/File:East_4th_Street_(48249910196).jpg",
+  "viewed": "2026-12-05",
+  "label": "approximate",
+  "shows": "East 4th Street looking north from mid-block (2019): the west side is red-brown brick fronts; which outline is which front is by position along the street, not by a caption"
+ },
+ "122815158": {
+  "style": "redBrick",
+  "tone": "#8c5b45",
+  "src": "https://commons.wikimedia.org/wiki/File:East_4th_Street_(48249910196).jpg",
+  "viewed": "2026-12-05",
+  "label": "approximate",
+  "shows": "East 4th Street looking north from mid-block (2019): the west side is red-brown brick fronts; which outline is which front is by position along the street, not by a caption"
+ },
+ "366381010": {
+  "style": "redBrick",
+  "tone": "#8c5b45",
+  "src": "https://commons.wikimedia.org/wiki/File:East_4th_Street_(48249910196).jpg",
+  "viewed": "2026-12-05",
+  "label": "approximate",
+  "shows": "East 4th Street looking north from mid-block (2019): the west side is red-brown brick fronts; which outline is which front is by position along the street, not by a caption"
+ },
+ "115175880": {
+  "style": "redBrick",
+  "tone": "#8c5b45",
+  "src": "https://commons.wikimedia.org/wiki/File:East_4th_Street_(48249910196).jpg",
+  "viewed": "2026-12-05",
+  "label": "approximate",
+  "shows": "East 4th Street looking north from mid-block (2019): the west side is red-brown brick fronts; which outline is which front is by position along the street, not by a caption"
+ },
+ "129436677": {
+  "style": "tanBrick",
+  "tone": "#c4a77e",
+  "src": "https://commons.wikimedia.org/wiki/File:East_4th_Street_(48249910196).jpg",
+  "viewed": "2026-12-05",
+  "label": "approximate",
+  "shows": "East 4th Street looking north from mid-block (2019): the east side is buff and tan brick fronts; which outline is which front is by position along the street, not by a caption"
+ },
+ "366390728": {
+  "style": "tanBrick",
+  "tone": "#c4a77e",
+  "src": "https://commons.wikimedia.org/wiki/File:East_4th_Street_(48249910196).jpg",
+  "viewed": "2026-12-05",
+  "label": "approximate",
+  "shows": "East 4th Street looking north from mid-block (2019): the east side is buff and tan brick fronts; which outline is which front is by position along the street, not by a caption"
+ },
+ "122815155": {
+  "style": "tanBrick",
+  "tone": "#c4a77e",
+  "src": "https://commons.wikimedia.org/wiki/File:East_4th_Street_(48249910196).jpg",
+  "viewed": "2026-12-05",
+  "label": "approximate",
+  "shows": "East 4th Street looking north from mid-block (2019): the east side is buff and tan brick fronts; which outline is which front is by position along the street, not by a caption"
+ },
+ "122815156": {
+  "style": "tanBrick",
+  "tone": "#c4a77e",
+  "src": "https://commons.wikimedia.org/wiki/File:East_4th_Street_(48249910196).jpg",
+  "viewed": "2026-12-05",
+  "label": "approximate",
+  "shows": "East 4th Street looking north from mid-block (2019): the east side is buff and tan brick fronts; which outline is which front is by position along the street, not by a caption"
+ },
+ "122815152": {
+  "style": "tanBrick",
+  "tone": "#c4a77e",
+  "src": "https://commons.wikimedia.org/wiki/File:East_4th_Street_(48249910196).jpg",
+  "viewed": "2026-12-05",
+  "label": "approximate",
+  "shows": "East 4th Street looking north from mid-block (2019): the east side is buff and tan brick fronts; which outline is which front is by position along the street, not by a caption"
+ },
+ "366390727": {
+  "style": "tanBrick",
+  "tone": "#c4a77e",
+  "src": "https://commons.wikimedia.org/wiki/File:East_4th_Street_(48249910196).jpg",
+  "viewed": "2026-12-05",
+  "label": "approximate",
+  "shows": "East 4th Street looking north from mid-block (2019): the east side is buff and tan brick fronts; which outline is which front is by position along the street, not by a caption"
+ }
+}

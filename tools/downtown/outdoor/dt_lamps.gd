@@ -5,6 +5,8 @@ extends RefCounted
 ## "Placed by rule" in docs/downtown/report.md: the real poles differ street by street.
 const PropKit := preload("res://tools/outdoor/prop_kit.gd")
 
+const Flora := preload("res://tools/downtown/outdoor/dt_flora.gd")
+
 const GAP := 34.0
 const CLASSES := ["primary", "secondary", "tertiary", "residential", "unclassified", "living_street"]
 
@@ -25,6 +27,7 @@ func build(o) -> void:
 	pool.material = pm
 	o.shadows("dt_lamp_pools", false)
 	o.shadows("dt_lamps", false)
+	var clear: Array = Flora.clearings("clear_lamps")
 	var r := PropKit.Rng.new(505)
 	var n := 0
 	for road in o.world.roads:
@@ -46,7 +49,7 @@ func build(o) -> void:
 				var dir := Vector2(b.x - a.x, b.z - a.z) / len
 				var x := a.x + (b.x - a.x) * u - dir.y * off
 				var z := a.z + (b.z - a.z) * u + dir.x * off
-				if o.building_at(x, z).is_empty():
+				if o.building_at(x, z).is_empty() and not Flora._cleared(clear, x, z):
 					# the arm reaches over the road: local +x points back toward the centre line
 					var yaw := atan2(dir.x * side, -dir.y * side) + PI * 0.5
 					o.instance("dt_lamps", lamp, Transform3D(Basis(Vector3.UP, yaw), Vector3(x, 0, z)))
@@ -57,6 +60,8 @@ func build(o) -> void:
 	var mapped := 0
 	for i in range(0, o.world.lamps.size(), 2):
 		var p := Geo.to_world(o.world.lamps[i], o.world.lamps[i + 1])
+		if Flora._cleared(clear, p.x, p.z):          # the landmark here draws its own lamps
+			continue
 		o.instance("dt_lamps", lamp, Transform3D(Basis(), p))
 		o.instance("dt_lamp_pools", pool, Transform3D(Basis(), p + Vector3(0, 0.05, 0)))
 		mapped += 1

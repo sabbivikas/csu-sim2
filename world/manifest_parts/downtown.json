@@ -1,6 +1,159 @@
 {
 	"chunks": [
 		{
+			"cx": -1287.71472167969,
+			"cz": 231.523345947266,
+			"id": "dt_lm_arcade",
+			"kind": "landmark",
+			"path": "res://world/chunks/dt_lm_arcade.scn",
+			"r": 79.3720474243164,
+			"top": 44.4000015258789
+		},
+		{
+			"cx": -1247.71691894531,
+			"cz": 384.899993896484,
+			"id": "dt_lm_east_4th",
+			"kind": "landmark",
+			"path": "res://world/chunks/dt_lm_east_4th.scn",
+			"r": 72.6210174560547,
+			"top": 10.9499998092651
+		},
+		{
+			"cx": -1657.88208007812,
+			"cz": -778.701904296875,
+			"id": "dt_lm_harbor",
+			"kind": "landmark",
+			"path": "res://world/chunks/dt_lm_harbor.scn",
+			"r": 324.860778808594,
+			"top": 27.504711151123
+		},
+		{
+			"cx": -940.639282226562,
+			"cz": 168.050033569336,
+			"id": "dt_lm_huntington_building",
+			"kind": "landmark",
+			"path": "res://world/chunks/dt_lm_huntington_building.scn",
+			"r": 93.2436294555664,
+			"top": 101.400001525879
+		},
+		{
+			"cx": -1551.90625,
+			"cz": 164.200744628906,
+			"id": "dt_lm_key_tower",
+			"kind": "landmark",
+			"path": "res://world/chunks/dt_lm_key_tower.scn",
+			"r": 48.7966651916504,
+			"top": 289.0
+		},
+		{
+			"cx": -1628.84399414062,
+			"cz": 232.095993041992,
+			"id": "dt_lm_old_stone_church",
+			"kind": "landmark",
+			"path": "res://world/chunks/dt_lm_old_stone_church.scn",
+			"r": 29.5663681030273,
+			"top": 55.5499992370605
+		},
+		{
+			"cx": -839.605834960938,
+			"cz": 725.307434082031,
+			"id": "dt_lm_progressive_field",
+			"kind": "landmark",
+			"path": "res://world/chunks/dt_lm_progressive_field.scn",
+			"r": 194.505218505859,
+			"top": 60.6562156677246
+		},
+		{
+			"cx": -1356.91870117188,
+			"cz": 128.925094604492,
+			"id": "dt_lm_public_library",
+			"kind": "landmark",
+			"path": "res://world/chunks/dt_lm_public_library.scn",
+			"r": 93.6952362060547,
+			"top": 58.7000007629395
+		},
+		{
+			"cx": -1535.87231445312,
+			"cz": 313.483947753906,
+			"id": "dt_lm_public_square",
+			"kind": "landmark",
+			"path": "res://world/chunks/dt_lm_public_square.scn",
+			"r": 123.931625366211,
+			"top": 9.19999980926514
+		},
+		{
+			"cx": -1388.5302734375,
+			"cz": 272.559234619141,
+			"id": "dt_lm_public_square_200",
+			"kind": "landmark",
+			"path": "res://world/chunks/dt_lm_public_square_200.scn",
+			"r": 68.6839065551758,
+			"top": 201.0
+		},
+		{
+			"cx": -1678.04809570312,
+			"cz": -631.778442382812,
+			"id": "dt_lm_rock_hall",
+			"kind": "landmark",
+			"path": "res://world/chunks/dt_lm_rock_hall.scn",
+			"r": 98.4717483520508,
+			"top": 49.0
+		},
+		{
+			"cx": -1109.99853515625,
+			"cz": 642.976867675781,
+			"id": "dt_lm_rocket_arena",
+			"kind": "landmark",
+			"path": "res://world/chunks/dt_lm_rocket_arena.scn",
+			"r": 149.987731933594,
+			"top": 34.4000015258789
+		},
+		{
+			"cx": -1813.85009765625,
+			"cz": -571.700012207031,
+			"id": "dt_lm_science_center",
+			"kind": "landmark",
+			"path": "res://world/chunks/dt_lm_science_center.scn",
+			"r": 145.292098999023,
+			"top": 43.8157424926758
+		},
+		{
+			"cx": -1581.39990234375,
+			"cz": 195.899566650391,
+			"id": "dt_lm_society_for_savings",
+			"kind": "landmark",
+			"path": "res://world/chunks/dt_lm_society_for_savings.scn",
+			"r": 37.8064231872559,
+			"top": 52.4000015258789
+		},
+		{
+			"cx": -1478.0,
+			"cz": 330.0,
+			"id": "dt_lm_soldiers_sailors",
+			"kind": "landmark",
+			"path": "res://world/chunks/dt_lm_soldiers_sailors.scn",
+			"r": 24.8500957489014,
+			"top": 38.0100021362305
+		},
+		{
+			"cx": -2034.35583496094,
+			"cz": -392.760375976562,
+			"id": "dt_lm_stadium",
+			"kind": "landmark",
+			"path": "res://world/chunks/dt_lm_stadium.scn",
+			"r": 193.466552734375,
+			"top": 51.5
+		},
+		{
+			"cx": -1551.33435058594,
+			"cz": 471.518310546875,
+			"id": "dt_lm_terminal_tower",
+			"kind": "landmark",
+			"path": "res://world/chunks/dt_lm_terminal_tower.scn",
+			"r": 68.4755783081055,
+			"top": 235.0
+		},
+		{
 			"cx": -1500.0,
 			"cz": -300.0,
 			"id": "dt_-8_-2",
@@ -34,7 +187,7 @@
 			"kind": "tile",
 			"path": "res://world/chunks/dt_-9_-3.scn",
 			"r": 141.44,
-			"top": 20.0
+			"top": 8.53999996185303
 		},
 		{
 			"cx": -2300.0,
@@ -286,7 +439,7 @@
 			"kind": "tile",
 			"path": "res://world/chunks/dt_-10_-4.scn",
 			"r": 141.44,
-			"top": 18.2999992370605
+			"top": 8.53999996185303
 		},
 		{
 			"cx": -1900.0,
@@ -835,7 +988,7 @@
 			"kind": "tile",
 			"path": "res://world/chunks/dt_-3_-8.scn",
 			"r": 141.44,
-			"top": 0.00000999999974737
+			"top": 0.00000999999974737875
 		},
 		{
 			"cx": -1900.0,
@@ -853,7 +1006,7 @@
 			"kind": "tile",
 			"path": "res://world/chunks/dt_-6_-4.scn",
 			"r": 141.44,
-			"top": 0.00000999999974737
+			"top": 0.00000999999974737875
 		},
 		{
 			"cx": -2500.0,
@@ -871,7 +1024,7 @@
 			"kind": "tile",
 			"path": "res://world/chunks/dt_-4_-6.scn",
 			"r": 141.44,
-			"top": 0.00000999999974737
+			"top": 0.00000999999974737875
 		},
 		{
 			"cx": -1900.0,
@@ -880,7 +1033,7 @@
 			"kind": "tile",
 			"path": "res://world/chunks/dt_-10_-5.scn",
 			"r": 141.44,
-			"top": 0.00000999999974737
+			"top": 0.00000999999974737875
 		},
 		{
 			"cx": -2100.0,
@@ -907,7 +1060,7 @@
 			"kind": "tile",
 			"path": "res://world/chunks/dt_-7_4.scn",
 			"r": 141.44,
-			"top": 0.00000999999974737
+			"top": 0.00000999999974737875
 		},
 		{
 			"cx": -1100.0,
@@ -925,7 +1078,7 @@
 			"kind": "tile",
 			"path": "res://world/chunks/dt_-6_-5.scn",
 			"r": 141.44,
-			"top": 0.00000999999974737
+			"top": 0.00000999999974737875
 		},
 		{
 			"cx": -1100.0,
@@ -934,7 +1087,7 @@
 			"kind": "tile",
 			"path": "res://world/chunks/dt_-6_-6.scn",
 			"r": 141.44,
-			"top": 0.00000999999974737
+			"top": 0.00000999999974737875
 		},
 		{
 			"cx": -2500.0,
@@ -952,7 +1105,7 @@
 			"kind": "tile",
 			"path": "res://world/chunks/dt_-2_-6.scn",
 			"r": 141.44,
-			"top": 0.00000999999974737
+			"top": 0.00000999999974737875
 		},
 		{
 			"cx": -1500.0,
@@ -961,7 +1114,7 @@
 			"kind": "tile",
 			"path": "res://world/chunks/dt_-8_-5.scn",
 			"r": 141.44,
-			"top": 0.00000999999974737
+			"top": 0.00000999999974737875
 		},
 		{
 			"cx": -2500.0,
@@ -970,7 +1123,7 @@
 			"kind": "tile",
 			"path": "res://world/chunks/dt_-13_-2.scn",
 			"r": 141.44,
-			"top": 0.00000999999974737
+			"top": 0.00000999999974737875
 		},
 		{
 			"cx": -2500.0,
@@ -979,7 +1132,7 @@
 			"kind": "tile",
 			"path": "res://world/chunks/dt_-13_-3.scn",
 			"r": 141.44,
-			"top": 0.00000999999974737
+			"top": 0.00000999999974737875
 		},
 		{
 			"cx": -500.0,
@@ -988,7 +1141,7 @@
 			"kind": "tile",
 			"path": "res://world/chunks/dt_-3_-6.scn",
 			"r": 141.44,
-			"top": 0.00000999999974737
+			"top": 0.00000999999974737875
 		},
 		{
 			"cx": -100.0,
@@ -1006,7 +1159,7 @@
 			"kind": "tile",
 			"path": "res://world/chunks/dt_-13_5.scn",
 			"r": 141.44,
-			"top": 0.00000999999974737
+			"top": 0.00000999999974737875
 		},
 		{
 			"cx": -2300.0,
@@ -1015,7 +1168,7 @@
 			"kind": "tile",
 			"path": "res://world/chunks/dt_-12_-4.scn",
 			"r": 141.44,
-			"top": 0.00000999999974737
+			"top": 0.00000999999974737875
 		},
 		{
 			"cx": -700.0,
@@ -1024,7 +1177,7 @@
 			"kind": "tile",
 			"path": "res://world/chunks/dt_-4_0.scn",
 			"r": 141.44,
-			"top": 0.00000999999974737
+			"top": 0.00000999999974737875
 		},
 		{
 			"cx": -900.0,
@@ -1033,7 +1186,7 @@
 			"kind": "tile",
 			"path": "res://world/chunks/dt_-5_-7.scn",
 			"r": 141.44,
-			"top": 0.00000999999974737
+			"top": 0.00000999999974737875
 		},
 		{
 			"cx": -1100.0,
@@ -1042,7 +1195,7 @@
 			"kind": "tile",
 			"path": "res://world/chunks/dt_-6_-7.scn",
 			"r": 141.44,
-			"top": 0.00000999999974737
+			"top": 0.00000999999974737875
 		},
 		{
 			"cx": -300.0,
@@ -1051,7 +1204,7 @@
 			"kind": "tile",
 			"path": "res://world/chunks/dt_-2_-4.scn",
 			"r": 141.44,
-			"top": 0.00000999999974737
+			"top": 0.00000999999974737875
 		},
 		{
 			"cx": -1300.0,
@@ -1060,7 +1213,7 @@
 			"kind": "tile",
 			"path": "res://world/chunks/dt_-7_-6.scn",
 			"r": 141.44,
-			"top": 0.00000999999974737
+			"top": 0.00000999999974737875
 		},
 		{
 			"cx": -900.0,
@@ -1069,7 +1222,7 @@
 			"kind": "tile",
 			"path": "res://world/chunks/dt_-5_4.scn",
 			"r": 141.44,
-			"top": 0.00000999999974737
+			"top": 0.00000999999974737875
 		},
 		{
 			"cx": -900.0,
@@ -1078,7 +1231,7 @@
 			"kind": "tile",
 			"path": "res://world/chunks/dt_-5_5.scn",
 			"r": 141.44,
-			"top": 0.00000999999974737
+			"top": 0.00000999999974737875
 		},
 		{
 			"cx": -2300.0,
@@ -1087,7 +1240,7 @@
 			"kind": "tile",
 			"path": "res://world/chunks/dt_-12_-1.scn",
 			"r": 141.44,
-			"top": 0.00000999999974737
+			"top": 0.00000999999974737875
 		},
 		{
 			"cx": -900.0,
@@ -1096,7 +1249,7 @@
 			"kind": "tile",
 			"path": "res://world/chunks/dt_-5_-5.scn",
 			"r": 141.44,
-			"top": 0.00000999999974737
+			"top": 0.00000999999974737875
 		},
 		{
 			"cx": -700.0,
@@ -1105,7 +1258,7 @@
 			"kind": "tile",
 			"path": "res://world/chunks/dt_-4_-5.scn",
 			"r": 141.44,
-			"top": 0.00000999999974737
+			"top": 0.00000999999974737875
 		},
 		{
 			"cx": -700.0,
@@ -1114,7 +1267,7 @@
 			"kind": "tile",
 			"path": "res://world/chunks/dt_-4_5.scn",
 			"r": 141.44,
-			"top": 0.00000999999974737
+			"top": 0.00000999999974737875
 		},
 		{
 			"cx": -2500.0,
@@ -1123,7 +1276,7 @@
 			"kind": "tile",
 			"path": "res://world/chunks/dt_-13_-1.scn",
 			"r": 141.44,
-			"top": 0.00000999999974737
+			"top": 0.00000999999974737875
 		},
 		{
 			"cx": -900.0,
@@ -1132,23 +1285,14 @@
 			"kind": "tile",
 			"path": "res://world/chunks/dt_-5_-4.scn",
 			"r": 141.44,
-			"top": 0.00000999999974737
+			"top": 0.00000999999974737875
 		},
 		{
-			"cx": -1700.0,
-			"cz": 1300.0,
-			"id": "dt_-9_6",
+			"cx": -900.0,
+			"cz": -1500.0,
+			"id": "dt_-5_-8",
 			"kind": "tile",
-			"path": "res://world/chunks/dt_-9_6.scn",
-			"r": 141.44,
-			"top": 0.0
-		},
-		{
-			"cx": -1300.0,
-			"cz": -1300.0,
-			"id": "dt_-7_-7",
-			"kind": "tile",
-			"path": "res://world/chunks/dt_-7_-7.scn",
+			"path": "res://world/chunks/dt_-5_-8.scn",
 			"r": 141.44,
 			"top": 0.0
 		},
@@ -1162,20 +1306,29 @@
 			"top": 0.0
 		},
 		{
+			"cx": -1300.0,
+			"cz": -1300.0,
+			"id": "dt_-7_-7",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-7_-7.scn",
+			"r": 141.44,
+			"top": 0.0
+		},
+		{
+			"cx": -1700.0,
+			"cz": 1300.0,
+			"id": "dt_-9_6",
+			"kind": "tile",
+			"path": "res://world/chunks/dt_-9_6.scn",
+			"r": 141.44,
+			"top": 0.0
+		},
+		{
 			"cx": -1100.0,
 			"cz": -1500.0,
 			"id": "dt_-6_-8",
 			"kind": "tile",
 			"path": "res://world/chunks/dt_-6_-8.scn",
-			"r": 141.44,
-			"top": 0.0
-		},
-		{
-			"cx": -900.0,
-			"cz": -1500.0,
-			"id": "dt_-5_-8",
-			"kind": "tile",
-			"path": "res://world/chunks/dt_-5_-8.scn",
 			"r": 141.44,
 			"top": 0.0
 		},
@@ -1588,7 +1741,7 @@
 	],
 	"names": [
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Willard Park Garage",
 			"ring": [
 				[
@@ -1640,7 +1793,7 @@
 			"z": -343.7
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Cleveland City Hall",
 			"ring": [
 				[
@@ -1744,7 +1897,7 @@
 			"z": -284.1
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Burke Lakefront Airport Terminal",
 			"ring": [
 				[
@@ -1864,7 +2017,7 @@
 			"z": -997.9
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Great Lakes Science Center",
 			"ring": [
 				[
@@ -2120,7 +2273,7 @@
 			"z": -546.5
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "The Archer Apartments",
 			"ring": [
 				[
@@ -2208,7 +2361,7 @@
 			"z": 289.8
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "North Point Parking Garage",
 			"ring": [
 				[
@@ -2240,7 +2393,7 @@
 			"z": -583.3
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "North Point Office Complex",
 			"ring": [
 				[
@@ -2308,7 +2461,7 @@
 			"z": -459.5
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "200 Public Square",
 			"ring": [
 				[
@@ -2420,8 +2573,8 @@
 			"z": 268.8
 		},
 		{
-			"campus": 0.0,
-			"n": "515 Garage",
+			"campus": 0,
+			"n": "The Beacon",
 			"ring": [
 				[
 					-1192.2,
@@ -2460,7 +2613,7 @@
 			"z": 246.1
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Fifth Third Center",
 			"ring": [
 				[
@@ -2488,7 +2641,7 @@
 			"z": 170.5
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Jack North Garage",
 			"ring": [
 				[
@@ -2544,8 +2697,8 @@
 			"z": 452.2
 		},
 		{
-			"campus": 0.0,
-			"n": "Rockefeller Building",
+			"campus": 0,
+			"n": "Rockefeller Building (vacant)",
 			"ring": [
 				[
 					-1903.1,
@@ -2608,7 +2761,7 @@
 			"z": 494.8
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Perry-Payne Building",
 			"ring": [
 				[
@@ -2632,7 +2785,7 @@
 			"z": 544.5
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Cleveland Police Department Headquarters",
 			"ring": [
 				[
@@ -2660,7 +2813,7 @@
 			"z": 112.4
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "The Bradley",
 			"ring": [
 				[
@@ -2684,7 +2837,7 @@
 			"z": 188.0
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Standard Building",
 			"ring": [
 				[
@@ -2708,7 +2861,7 @@
 			"z": 181.8
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Howard M. Metzenbaum United States Courthouse",
 			"ring": [
 				[
@@ -2732,7 +2885,7 @@
 			"z": 199.8
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Burgess Grocers Building",
 			"ring": [
 				[
@@ -2756,7 +2909,7 @@
 			"z": 418.0
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "United States Post Office Building",
 			"ring": [
 				[
@@ -2780,7 +2933,7 @@
 			"z": 568.4
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Marshall Place",
 			"ring": [
 				[
@@ -2804,7 +2957,7 @@
 			"z": 237.0
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Lakeside Place",
 			"ring": [
 				[
@@ -2836,7 +2989,7 @@
 			"z": 107.0
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Jack South Garage",
 			"ring": [
 				[
@@ -2988,7 +3141,7 @@
 			"z": 552.2
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "The Residences at 668",
 			"ring": [
 				[
@@ -3016,7 +3169,7 @@
 			"z": 381.6
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Park Building",
 			"ring": [
 				[
@@ -3040,7 +3193,7 @@
 			"z": 383.9
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Sincere Building",
 			"ring": [
 				[
@@ -3064,7 +3217,7 @@
 			"z": 437.1
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "May Company Building",
 			"ring": [
 				[
@@ -3112,7 +3265,7 @@
 			"z": 408.8
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Fredrick @ 4th",
 			"ring": [
 				[
@@ -3136,8 +3289,8 @@
 			"z": 400.4
 		},
 		{
-			"campus": 0.0,
-			"n": "Global Center for Health Innovation",
+			"campus": 0,
+			"n": "Huntington Convention Center of Cleveland",
 			"ring": [
 				[
 					-1643.7,
@@ -3176,7 +3329,7 @@
 			"z": 52.7
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Key Tower",
 			"ring": [
 				[
@@ -3224,7 +3377,7 @@
 			"z": 176.2
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "55 Public Square",
 			"ring": [
 				[
@@ -3260,7 +3413,7 @@
 			"z": 285.3
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Cleveland Marriott Downtown at Key Tower",
 			"ring": [
 				[
@@ -3284,7 +3437,7 @@
 			"z": 128.3
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "River Bend Condominiums",
 			"ring": [
 				[
@@ -3400,7 +3553,7 @@
 			"z": 598.0
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "75 Public Square",
 			"ring": [
 				[
@@ -3436,7 +3589,7 @@
 			"z": 241.5
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Courthouse Square",
 			"ring": [
 				[
@@ -3460,7 +3613,7 @@
 			"z": 39.2
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Cleveland Arcade",
 			"ring": [
 				[
@@ -3544,7 +3697,7 @@
 			"z": 236.0
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Federal Reserve Bank of Cleveland",
 			"ring": [
 				[
@@ -3568,7 +3721,7 @@
 			"z": 61.9
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "5th Street Arcades",
 			"ring": [
 				[
@@ -3632,7 +3785,7 @@
 			"z": 368.9
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "The Euclid Block",
 			"ring": [
 				[
@@ -3680,7 +3833,7 @@
 			"z": 350.5
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Cleveland Lakefront Station",
 			"ring": [
 				[
@@ -3736,7 +3889,7 @@
 			"z": -347.2
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Cleveland Public Auditorium",
 			"ring": [
 				[
@@ -3760,7 +3913,7 @@
 			"z": -117.6
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Western Reserve II",
 			"ring": [
 				[
@@ -3796,7 +3949,7 @@
 			"z": 564.4
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Hilliard Block",
 			"ring": [
 				[
@@ -3820,7 +3973,7 @@
 			"z": 485.2
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Galleria at Erieview",
 			"ring": [
 				[
@@ -3932,7 +4085,7 @@
 			"z": -248.9
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Cleveland Water",
 			"ring": [
 				[
@@ -3956,8 +4109,8 @@
 			"z": -543.2
 		},
 		{
-			"campus": 0.0,
-			"n": "Anthony J. Celebreeze Federal Building",
+			"campus": 0,
+			"n": "Anthony J. Celebrezze Federal Building",
 			"ring": [
 				[
 					-1388.9,
@@ -4000,7 +4153,7 @@
 			"z": -261.4
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "1301 E. 6th Street Garage",
 			"ring": [
 				[
@@ -4024,7 +4177,7 @@
 			"z": -145.9
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Mars Electric",
 			"ring": [
 				[
@@ -4048,7 +4201,7 @@
 			"z": -1443.5
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Society for Savings Building",
 			"ring": [
 				[
@@ -4072,8 +4225,8 @@
 			"z": 195.9
 		},
 		{
-			"campus": 0.0,
-			"n": "Landmark Office Towers",
+			"campus": 0,
+			"n": "Landmark Office Towers (vacant)",
 			"ring": [
 				[
 					-1490.3,
@@ -4124,7 +4277,7 @@
 			"z": 570.2
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "JACK Cleveland Casino",
 			"ring": [
 				[
@@ -4168,7 +4321,7 @@
 			"z": 472.6
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "One Cleveland Center",
 			"ring": [
 				[
@@ -4232,7 +4385,7 @@
 			"z": -130.7
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "USS Cod Submarine Memorial",
 			"ring": [
 				[
@@ -4272,7 +4425,7 @@
 			"z": -836.7
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Rockwell Building",
 			"ring": [
 				[
@@ -4296,7 +4449,7 @@
 			"z": 2.6
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "SS William G. Mather",
 			"ring": [
 				[
@@ -4364,7 +4517,7 @@
 			"z": -758.9
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "The Bingham",
 			"ring": [
 				[
@@ -4412,7 +4565,7 @@
 			"z": 397.3
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Drury Plaza Hotel Cleveland Downtown",
 			"ring": [
 				[
@@ -4468,7 +4621,7 @@
 			"z": 29.7
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Hoyt Block",
 			"ring": [
 				[
@@ -4500,7 +4653,7 @@
 			"z": 302.7
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Justice Center",
 			"ring": [
 				[
@@ -4548,7 +4701,7 @@
 			"z": 55.6
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "45 Erieview Plazza",
 			"ring": [
 				[
@@ -4592,7 +4745,7 @@
 			"z": -327.9
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "AECOM Building",
 			"ring": [
 				[
@@ -4624,7 +4777,7 @@
 			"z": -176.4
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Lausche State Office Building",
 			"ring": [
 				[
@@ -4664,8 +4817,8 @@
 			"z": 571.3
 		},
 		{
-			"campus": 0.0,
-			"n": "KeyBank Center",
+			"campus": 0,
+			"n": "AmTrust Financial Building",
 			"ring": [
 				[
 					-1114.4,
@@ -4688,7 +4841,7 @@
 			"z": 87.1
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Lincoln Building",
 			"ring": [
 				[
@@ -4716,8 +4869,8 @@
 			"z": -72.6
 		},
 		{
-			"campus": 0.0,
-			"n": "Westin",
+			"campus": 0,
+			"n": "Westin Cleveland",
 			"ring": [
 				[
 					-1400.2,
@@ -4740,7 +4893,7 @@
 			"z": -115.0
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Root-McBride Building",
 			"ring": [
 				[
@@ -4764,7 +4917,7 @@
 			"z": 219.1
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Gilman Building",
 			"ring": [
 				[
@@ -4792,7 +4945,7 @@
 			"z": 261.9
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Erie Building Lofts",
 			"ring": [
 				[
@@ -4816,7 +4969,7 @@
 			"z": 162.7
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "The Hat Factory",
 			"ring": [
 				[
@@ -4844,8 +4997,8 @@
 			"z": 171.9
 		},
 		{
-			"campus": 0.0,
-			"n": "Leader-News Building",
+			"campus": 0,
+			"n": "Leader Building",
 			"ring": [
 				[
 					-1293.9,
@@ -4916,7 +5069,7 @@
 			"z": 190.9
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Cort Building",
 			"ring": [
 				[
@@ -4948,7 +5101,7 @@
 			"z": 202.1
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Bridgeview Apartments",
 			"ring": [
 				[
@@ -4988,7 +5141,7 @@
 			"z": 412.9
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Cuyahoga County Criminal Court",
 			"ring": [
 				[
@@ -5116,7 +5269,7 @@
 			"z": -99.1
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Superior Building",
 			"ring": [
 				[
@@ -5156,7 +5309,7 @@
 			"z": 7.0
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Pinnacle",
 			"ring": [
 				[
@@ -5212,7 +5365,7 @@
 			"z": 218.6
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Baker Building",
 			"ring": [
 				[
@@ -5252,7 +5405,7 @@
 			"z": 222.2
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Fifth Third Center",
 			"ring": [
 				[
@@ -5308,7 +5461,7 @@
 			"z": 122.5
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Otis Terminal",
 			"ring": [
 				[
@@ -5332,7 +5485,7 @@
 			"z": 456.8
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Marion Building",
 			"ring": [
 				[
@@ -5356,8 +5509,8 @@
 			"z": 165.1
 		},
 		{
-			"campus": 0.0,
-			"n": "National City Bank Building",
+			"campus": 0,
+			"n": "Guardian Bank Building",
 			"ring": [
 				[
 					-1120.8,
@@ -5396,7 +5549,7 @@
 			"z": 247.8
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Liberty Textiles Building",
 			"ring": [
 				[
@@ -5420,8 +5573,8 @@
 			"z": 222.5
 		},
 		{
-			"campus": 0.0,
-			"n": "Ernst & Young Tower",
+			"campus": 0,
+			"n": "Oswald Tower",
 			"ring": [
 				[
 					-2367.9,
@@ -5444,7 +5597,7 @@
 			"z": 165.8
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Cloak Factory",
 			"ring": [
 				[
@@ -5492,7 +5645,7 @@
 			"z": 233.8
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "DoubleTree by Hilton Hotel Cleveland Downtown - Lakeside",
 			"ring": [
 				[
@@ -5516,8 +5669,8 @@
 			"z": -482.7
 		},
 		{
-			"campus": 0.0,
-			"n": "Carl B. Stokes Federal Courthouse",
+			"campus": 0,
+			"n": "Carl B. Stokes United States Courthouse",
 			"ring": [
 				[
 					-1809.0,
@@ -5560,7 +5713,7 @@
 			"z": 679.4
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Miller Building",
 			"ring": [
 				[
@@ -5584,7 +5737,7 @@
 			"z": 323.5
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "The Lucic Building",
 			"ring": [
 				[
@@ -5608,7 +5761,7 @@
 			"z": 335.7
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Bloch Block",
 			"ring": [
 				[
@@ -5632,7 +5785,7 @@
 			"z": 317.5
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "New York Coach Building",
 			"ring": [
 				[
@@ -5656,7 +5809,7 @@
 			"z": 249.9
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Tackaberry Trunk Building",
 			"ring": [
 				[
@@ -5680,7 +5833,7 @@
 			"z": 305.4
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "George Worthington Building",
 			"ring": [
 				[
@@ -5704,7 +5857,7 @@
 			"z": 348.5
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Hotel Cleveland, Autograph Collection",
 			"ring": [
 				[
@@ -5744,7 +5897,7 @@
 			"z": 439.5
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Terminal Tower",
 			"ring": [
 				[
@@ -5804,7 +5957,7 @@
 			"z": 458.9
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Old Stone Church",
 			"ring": [
 				[
@@ -5852,7 +6005,7 @@
 			"z": 239.0
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Louis Stokes Wing",
 			"ring": [
 				[
@@ -5876,7 +6029,7 @@
 			"z": 102.7
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Hampton Inn Cleveland Downtown",
 			"ring": [
 				[
@@ -5900,7 +6053,7 @@
 			"z": 5.6
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "The Sherwin-Williams Company - Breen Technical Center",
 			"ring": [
 				[
@@ -6012,7 +6165,7 @@
 			"z": 725.8
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Brotherhood of Railroad Trainmen Building",
 			"ring": [
 				[
@@ -6036,7 +6189,7 @@
 			"z": 560.6
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Shanman Building",
 			"ring": [
 				[
@@ -6060,7 +6213,7 @@
 			"z": 405.5
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Johnson Block",
 			"ring": [
 				[
@@ -6092,7 +6245,7 @@
 			"z": 362.8
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Grand Arcade",
 			"ring": [
 				[
@@ -6132,7 +6285,7 @@
 			"z": 254.5
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Klein-Marks Building",
 			"ring": [
 				[
@@ -6172,7 +6325,7 @@
 			"z": 244.4
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Waring Block",
 			"ring": [
 				[
@@ -6196,7 +6349,7 @@
 			"z": 280.8
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Ace Shoe Co. Building",
 			"ring": [
 				[
@@ -6220,7 +6373,7 @@
 			"z": 268.6
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Blair Block",
 			"ring": [
 				[
@@ -6244,7 +6397,7 @@
 			"z": 257.4
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "West Sixth Place",
 			"ring": [
 				[
@@ -6268,7 +6421,7 @@
 			"z": 216.1
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Ball Building",
 			"ring": [
 				[
@@ -6300,7 +6453,7 @@
 			"z": 153.6
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Stone Block",
 			"ring": [
 				[
@@ -6332,7 +6485,7 @@
 			"z": 135.8
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Bolton-Pratt Building",
 			"ring": [
 				[
@@ -6356,7 +6509,7 @@
 			"z": 199.1
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Worthington Yards",
 			"ring": [
 				[
@@ -6412,7 +6565,7 @@
 			"z": 282.3
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Linn",
 			"ring": [
 				[
@@ -6436,7 +6589,7 @@
 			"z": 329.2
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Seaport Building",
 			"ring": [
 				[
@@ -6460,7 +6613,7 @@
 			"z": 343.3
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Gilcrest Building",
 			"ring": [
 				[
@@ -6484,7 +6637,7 @@
 			"z": 345.2
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Joseph and Feiss Building",
 			"ring": [
 				[
@@ -6524,7 +6677,7 @@
 			"z": 333.3
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "The Powerhouse",
 			"ring": [
 				[
@@ -6548,7 +6701,7 @@
 			"z": 657.8
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Gray's Block",
 			"ring": [
 				[
@@ -6572,7 +6725,7 @@
 			"z": 455.7
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "The Lorenzo Carter",
 			"ring": [
 				[
@@ -6596,7 +6749,7 @@
 			"z": 461.9
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Crittenden Block",
 			"ring": [
 				[
@@ -6620,7 +6773,7 @@
 			"z": 475.4
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Parrish-Worthington Building",
 			"ring": [
 				[
@@ -6652,7 +6805,7 @@
 			"z": 489.1
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Western Reserve Building",
 			"ring": [
 				[
@@ -6680,7 +6833,7 @@
 			"z": 586.4
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Crittenden Court",
 			"ring": [
 				[
@@ -6796,7 +6949,7 @@
 			"z": 495.5
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Reliance Building",
 			"ring": [
 				[
@@ -6836,7 +6989,7 @@
 			"z": 494.4
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "W. T. Grant Lofts",
 			"ring": [
 				[
@@ -6868,7 +7021,7 @@
 			"z": 365.9
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Commercial Building",
 			"ring": [
 				[
@@ -6892,7 +7045,7 @@
 			"z": 409.2
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "The Butcher and the Brewer",
 			"ring": [
 				[
@@ -6924,7 +7077,7 @@
 			"z": 366.4
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "McCrory Building",
 			"ring": [
 				[
@@ -6956,7 +7109,7 @@
 			"z": 339.0
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "The Garfield",
 			"ring": [
 				[
@@ -7028,8 +7181,8 @@
 			"z": 233.8
 		},
 		{
-			"campus": 0.0,
-			"n": "Tower at Erieview",
+			"campus": 0,
+			"n": "Erieview Tower (closed for conversion)",
 			"ring": [
 				[
 					-1125.2,
@@ -7052,7 +7205,7 @@
 			"z": -311.8
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Signature Flight Support",
 			"ring": [
 				[
@@ -7132,7 +7285,7 @@
 			"z": -1195.3
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Barge 225",
 			"ring": [
 				[
@@ -7164,7 +7317,7 @@
 			"z": -893.5
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Tyler Building",
 			"ring": [
 				[
@@ -7276,7 +7429,7 @@
 			"z": -1189.3
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Hilton Cleveland Downtown",
 			"ring": [
 				[
@@ -7324,7 +7477,7 @@
 			"z": -41.1
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "REBOL",
 			"ring": [
 				[
@@ -7352,7 +7505,7 @@
 			"z": 372.7
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Cleveland Thermal",
 			"ring": [
 				[
@@ -7428,7 +7581,7 @@
 			"z": 810.7
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Bardons and Oliver Building",
 			"ring": [
 				[
@@ -7488,7 +7641,7 @@
 			"z": 130.0
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Cleveland Fire Station 5",
 			"ring": [
 				[
@@ -7512,7 +7665,7 @@
 			"z": -1477.0
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Slyman's",
 			"ring": [
 				[
@@ -7536,7 +7689,7 @@
 			"z": -1146.9
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Flat Iron Cafe",
 			"ring": [
 				[
@@ -7564,7 +7717,7 @@
 			"z": 904.6
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Harbor Verandas",
 			"ring": [
 				[
@@ -7588,7 +7741,7 @@
 			"z": -751.7
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Dome Theater",
 			"ring": [
 				[
@@ -7672,7 +7825,7 @@
 			"z": -533.7
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Nuevo",
 			"ring": [
 				[
@@ -7704,7 +7857,7 @@
 			"z": -875.1
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Hiring Hall",
 			"ring": [
 				[
@@ -7728,7 +7881,7 @@
 			"z": -247.3
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Cleveland Fire Department",
 			"ring": [
 				[
@@ -7760,7 +7913,7 @@
 			"z": 954.4
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "U.S. Coast Guard - Marine Safety Unit Cleveland",
 			"ring": [
 				[
@@ -7840,7 +7993,7 @@
 			"z": -745.3
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "U.S. Coast Guard - Station Cleveland Harbor",
 			"ring": [
 				[
@@ -7872,7 +8025,7 @@
 			"z": -764.1
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Coast Guard Exchange",
 			"ring": [
 				[
@@ -7896,7 +8049,7 @@
 			"z": -754.2
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "U.S. Army Corps of Engineers",
 			"ring": [
 				[
@@ -7920,7 +8073,7 @@
 			"z": -810.9
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "House of Blues",
 			"ring": [
 				[
@@ -7956,7 +8109,7 @@
 			"z": 357.3
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Cro-Bar",
 			"ring": [
 				[
@@ -8004,7 +8157,7 @@
 			"z": -1217.5
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "BrewDog Cleveland Outpost",
 			"ring": [
 				[
@@ -8028,7 +8181,7 @@
 			"z": 1089.2
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Public Square / Tower City",
 			"ring": [
 				[
@@ -8052,7 +8205,7 @@
 			"z": 396.0
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Frank Morrison Building",
 			"ring": [
 				[
@@ -8080,7 +8233,7 @@
 			"z": 512.6
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Sherwin-Williams Tower",
 			"ring": [
 				[
@@ -8120,7 +8273,7 @@
 			"z": 402.7
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Sherwin-Williams Pavilion",
 			"ring": [
 				[
@@ -8152,7 +8305,7 @@
 			"z": 337.0
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "USCBP Cruise Terminal",
 			"ring": [
 				[
@@ -8176,7 +8329,7 @@
 			"z": -400.8
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Port of Cleveland Main Gate",
 			"ring": [
 				[
@@ -8200,7 +8353,7 @@
 			"z": -291.5
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "ILA Local 1317",
 			"ring": [
 				[
@@ -8224,7 +8377,7 @@
 			"z": -143.5
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Flats Interlocking Tower",
 			"ring": [
 				[
@@ -8248,7 +8401,7 @@
 			"z": 980.6
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Sunoco",
 			"ring": [
 				[
@@ -8272,7 +8425,7 @@
 			"z": 939.9
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Sunoco",
 			"ring": [
 				[
@@ -8300,7 +8453,7 @@
 			"z": 947.8
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Rock and Roll Hall of Fame",
 			"ring": [
 				[
@@ -8404,7 +8557,7 @@
 			"z": -650.9
 		},
 		{
-			"campus": 0.0,
+			"campus": 0,
 			"n": "Huntington Bank Field",
 			"ring": [
 				[
@@ -8570,6 +8723,46 @@
 			],
 			"x": -2033.1,
 			"z": -388.7
+		},
+		{
+			"campus": 0,
+			"n": "IMG Center",
+			"ring": [
+				[
+					-1278.9,
+					-111.1
+				],
+				[
+					-1262.5,
+					-87.8
+				],
+				[
+					-1304.0,
+					-58.5
+				],
+				[
+					-1297.3,
+					-48.5
+				],
+				[
+					-1245.7,
+					-82.8
+				],
+				[
+					-1241.9,
+					-79.2
+				],
+				[
+					-1215.3,
+					-96.6
+				],
+				[
+					-1243.3,
+					-136.3
+				]
+			],
+			"x": -1261.1,
+			"z": -87.6
 		}
 	]
 }

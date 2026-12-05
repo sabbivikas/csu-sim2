@@ -187,5 +187,41 @@
    315
   ],
   "note": "West 6th, Warehouse District"
+ },
+ {
+  "name": "progressive_field",
+  "at": [
+   -816,
+   928
+  ],
+  "look": [
+   -846,
+   843
+  ],
+  "note": "stage 2: the ballpark's home-plate entrance from across Carnegie"
+ },
+ {
+  "name": "science_center",
+  "at": [
+   -1760,
+   -440
+  ],
+  "look": [
+   -1790,
+   -530
+  ],
+  "note": "stage 2: the Science Center, turbine and stadium from the south lawn"
+ },
+ {
+  "name": "superior_library",
+  "at": [
+   -1359,
+   205
+  ],
+  "look": [
+   -1500,
+   180
+  ],
+  "note": "stage 2: Superior Avenue at the library, looking west to Key Tower and the square"
  }
 ]

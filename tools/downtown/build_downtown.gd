@@ -27,6 +27,7 @@ const LM := preload("res://tools/downtown/landmarks/lm.gd")
 
 var parent := {}          # OSM id -> {"h": tallest part, "n": name}
 var chunks_out := []
+var dark_ids := {}          # closed or vacant buildings (data/downtown/building_refs.json status): no rooms lit at night
 var skip_ids := {}        # OSM ids a landmark model replaces (index.json "replaces")
 var box := Rect2()
 
@@ -52,10 +53,34 @@ func _bake() -> void:
 	height_refs = _json_or_empty(DT + "/height_refs.json")
 	STYLE_OVERRIDES = {}
 	var refs: Dictionary = _json_or_empty(DT + "/building_refs.json")
+	var ref_names := {}       # id -> the current name from a source viewed (renames, unnamed in OSM), with its state
 	for id in refs:
+		if not (refs[id] is Dictionary):       # "_note"
+			continue
 		var r: Dictionary = refs[id]
 		if WALLS.has(r.get("style", "")):
 			STYLE_OVERRIDES[int(id)] = [r.style, (Color(String(r.tone)).to_rgba32() >> 8) if String(r.get("tone", "")).begins_with("#") else -1]
+		var rn := String(r.get("name", ""))
+		if rn != "":
+			if rn.contains(" ("):
+				rn = rn.substr(0, rn.find(" ("))
+			var st := String(r.get("status", ""))
+			if st.begins_with("vacant"):
+				rn += " (vacant)"
+			elif st.begins_with("under conversion"):
+				rn += " (closed for conversion)"
+			ref_names[int(id)] = rn
+		if String(r.get("status", "")).begins_with("vacant") or String(r.get("status", "")).begins_with("under conversion") or String(r.get("status", "")).begins_with("closed"):
+			dark_ids[int(id)] = true
+	var named := {}
+	for n in world.names:
+		named[int(n.id)] = true
+		if ref_names.has(int(n.id)):
+			n.n = ref_names[int(n.id)]
+	for b in world.buildings:               # a sourced name for an outline OSM leaves unnamed
+		if ref_names.has(int(b.id)) and not named.has(int(b.id)) and not b.has("of"):
+			named[int(b.id)] = true
+			world.names.append({"n": ref_names[int(b.id)], "id": int(b.id), "r": b.r})
 	# Landmark models (tools/downtown/landmarks/<name>.gd, listed in index.json): each is one streamed chunk, and the
 	# OSM buildings it replaces stay only in the far city, switching by the landmark chunk's circle.
 	mats["glass"] = load("%s/materials/skybridges_glass.tres" % OUT)
@@ -80,7 +105,7 @@ func _bake() -> void:
 		var lm = LM.new(self, name)
 		script.new().build(lm)
 		var cir := _save_dt_landmark(lm)
-		var ids: Array = Array(script.get_script_constant_map().get("REPLACES", []))
+		var ids: Array = Array(script.get_script_constant_map().get("REPLACES", [])).duplicate()     # a constant array is read-only
 		ids.append_array(lm_index.get(name, {}).get("replaces", []))
 		for id in ids:
 			skip_ids[int(id)] = cir
@@ -218,8 +243,10 @@ func _add_dt_building(b: Dictionary, far_only := false) -> void:
 	var pid := int(b.get("of", b.id))
 	var sb := {"id": pid, "h": parent[pid].h if parent.has(pid) else h, "n": parent[pid].n if parent.has(pid) else b.get("n", ""), "c": 0}
 	var st := _wall_style(sb)
-	if t.has("building:colour"):
+	if t.has("building:colour") and not STYLE_OVERRIDES.has(pid):     # a colour from a photo viewed beats the map's tag
 		st.wall = Color.from_string(String(t["building:colour"]), st.wall)
+		if st.wall.s > 0.5:              # a named colour ("blue") is the pure hue: keep the hue, not the glare
+			st.wall = Color.from_hsv(st.wall.h, 0.42, minf(st.wall.v, 0.72))
 	if t.has("roof:colour"):
 		st.roof = Color.from_string(String(t["roof:colour"]), st.roof)
 	_sw = Vector4(c.x, c.y, 0.0, 0.0)
@@ -229,7 +256,7 @@ func _add_dt_building(b: Dictionary, far_only := false) -> void:
 	var dst: Dictionary = _new_arrays(true) if far_only else tile.walls
 	var solid: PackedVector3Array = PackedVector3Array()
 	var start: int = dst.v.size()
-	var wall_col := Color(st.wall.r, st.wall.g, st.wall.b, 1.0)
+	var wall_col := Color(st.wall.r, st.wall.g, st.wall.b, 0.75 if dark_ids.has(pid) else 1.0)     # 0.75: no rooms lit at night
 	var roof_col := Color(st.roof.r, st.roof.g, st.roof.b, 0.0)
 	var lab := _label(pid)
 	var uv2 := Vector2(st.id + 100.0 * lab, h)

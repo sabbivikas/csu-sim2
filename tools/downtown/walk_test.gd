@@ -56,6 +56,7 @@ func _walk(name: String, route: Dictionary) -> int:
 	player.global_position = pts[0] + Vector3(0, 0.3, 0)
 	player.velocity = Vector3.ZERO
 	await _settle(pts[0])
+	falls0 = player.falls.size()
 	var t0 := Time.get_ticks_msec()
 	var i := 1
 	var since_ray := 0.0
@@ -137,8 +138,16 @@ func _walk(name: String, route: Dictionary) -> int:
 ## Wait until the ground under p has streamed in and the player stands on it.
 func _settle(p: Vector3) -> void:
 	player.drive = Vector3.ZERO
-	for k in 600:
+	var ground := false         # the start tile may still be streaming in: hold the player until there is ground
+	for k in 1200:
 		await get_tree().physics_frame
+		if not ground:
+			var q := PhysicsRayQueryParameters3D.create(p + Vector3(0, 2.0, 0), p + Vector3(0, -2.0, 0))
+			q.exclude = [player.get_rid()]
+			ground = not player.get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+			player.global_position = p + Vector3(0, 0.3, 0)
+			player.velocity = Vector3.ZERO
+			continue
 		if player.is_on_floor():
 			return
 		if player.global_position.y < -5.0:

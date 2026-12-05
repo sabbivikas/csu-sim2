@@ -13,6 +13,7 @@ extends RefCounted
 ##                                                 limestone, curtain, panel, garage, shed). colour: 0xRRGGBB.
 ##                                                 opts: floor_h, bay, glass (0..1 window share), roof (colour: a
 ##                                                 flat roof at y1; -1 none), floor (true: an underside at y0),
+##                                                 dark (true: a closed or vacant building, no rooms lit at night),
 ##                                                 solid (false: no collision), open (true: an open polyline, no
 ##                                                 closing edge), parapet (false: no coping line at the top, for
 ##                                                 a band that continues above), storefront (true: shop glass on
@@ -106,7 +107,7 @@ func wall(ring: PackedVector2Array, y0: float, y1: float, family := "limestone",
 			inside_sign = -1.0
 	var tone: float = opts.get("tone", 0.5)
 	var n_edges := ring.size() - 1 if open else ring.size()
-	var col := Color(wall_c.r, wall_c.g, wall_c.b, 1.0)
+	var col := Color(wall_c.r, wall_c.g, wall_c.b, 0.75 if opts.get("dark", false) else 1.0)     # dark: no rooms lit at night
 	for i in n_edges:
 		var p0 := ring[i]
 		var p1 := ring[(i + 1) % ring.size()]
@@ -188,6 +189,22 @@ func bounds_circle() -> Vector3:
 
 
 ## Everything added, as nodes under `root` (the bake saves it; try.gd shows it). Returns the AABB.
+## The material of lm.flat: the map's ground shader as a layer above the map's own walks and road lines, so paving
+## and lawns drawn here cover what the map draws on the same spot at any distance, and take snow, rain and puddles
+## as the rest of the ground does. One shared file (world/materials/dt_paving.tres).
+static func paving_material() -> ShaderMaterial:
+	var path := "res://world/materials/dt_paving.tres"
+	if ResourceLoader.exists(path):
+		return load(path)
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/ground.gdshader")
+	m.set_shader_parameter("layer", 4.0)
+	m.set_shader_parameter("albedo", Color(1, 1, 1, 1))
+	ResourceSaver.save(m, path)
+	m.take_over_path(path)
+	return m
+
+
 func emit(root: Node3D, mats: Dictionary) -> AABB:
 	var aabb := AABB()
 	var first := true
@@ -198,7 +215,7 @@ func emit(root: Node3D, mats: Dictionary) -> AABB:
 		walls.sw[i * 4 + 2] = cir.z
 		walls.sw[i * 4 + 3] = 1.0
 	var parts := [["Walls", bake._mesh(walls, mats["facade"]), true], ["Props", null if prop.is_empty() else prop.mesh(), true],
-		["Glass", null if glass.is_empty() else glass.mesh(mats.get("glass")), false], ["Flat", null if flat.is_empty() else flat.mesh(), false]]
+		["Glass", null if glass.is_empty() else glass.mesh(mats.get("glass")), false], ["Flat", null if flat.is_empty() else flat.mesh(paving_material()), false]]
 	for p in parts:
 		if p[1] == null:
 			continue

@@ -94,7 +94,7 @@ func build(lm: LM) -> void:
   light up at night (lamps, lit signs, a floodlit crown). Boxes and posts big enough to bump into are solid.
   Sloped roofs, pyramids, domes, spires, columns, cornices, statues (as simple massing) all come from these.
 - `lm.glass`: the same kit, drawn as see-through glass (atrium roofs, glass pyramids, canopies). Solid.
-- `lm.flat`: the same kit for paving, lawns and painted lines: no shadow, never solid. Keep it at y >= 0.04 so it
+- `lm.flat`: the same kit for paving, lawns and painted lines: no shadow, never solid; drawn with the ground shader as the top ground layer, so it covers the map's own walks and takes snow and puddles. Keep it at y >= 0.04 so it
   sits above the map's own ground.
 - `lm.sign(text, pos, yaw, height, colour)`: plain text facing `yaw` (0 faces south towards +z, PI/2 faces east).
 - Helpers: `lm.rect(cx, cz, w, d, yaw)`, `lm.circle(cx, cz, r, sides)`, `lm.inset(ring, metres)`.

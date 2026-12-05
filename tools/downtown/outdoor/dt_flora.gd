@@ -104,6 +104,7 @@ func _spots(world: Dictionary) -> Array:
 	# them round Public Square cost 2.3 million triangles a frame). Mapped trees all stay; the rest are taken in a
 	# seeded shuffle so parks and streets thin evenly.
 	const NEAR_CAP := 80
+	var clear := clearings("clear_trees")       # landmark models keep rule-placed trees off their paving
 	const CELL := 50.0
 	var grid := {}
 	var kept := []
@@ -139,7 +140,7 @@ func _spots(world: Dictionary) -> Array:
 						crowded = true
 					if d2 < 150.0 * 150.0:
 						near += 1
-		if crowded or near >= NEAR_CAP:
+		if crowded or near >= NEAR_CAP or _cleared(clear, x, z):
 			dropped += 1
 			continue
 		add.call(x, z)
@@ -149,3 +150,23 @@ func _spots(world: Dictionary) -> Array:
 
 func _build_grass(_o) -> void:
 	pass
+
+
+## Circles [x, z, r] a landmark keeps clear of things placed by rule (tools/downtown/landmarks/index.json:
+## "clear_trees", "clear_lamps" per landmark). Mapped trees and lamps are never cleared by "clear_trees"; a lamp the
+## landmark draws itself is cleared with "clear_lamps".
+static func clearings(key: String) -> Array:
+	var out := []
+	var idx = JSON.parse_string(FileAccess.get_file_as_string("res://tools/downtown/landmarks/index.json"))
+	if idx is Dictionary:
+		for name in idx:
+			if idx[name] is Dictionary:
+				out.append_array(idx[name].get(key, []))
+	return out
+
+
+static func _cleared(clear: Array, x: float, z: float) -> bool:
+	for c in clear:
+		if (x - float(c[0])) ** 2 + (z - float(c[1])) ** 2 < float(c[2]) ** 2:
+			return true
+	return false
