@@ -37,5 +37,17 @@ func _init() -> void:
 	var summer := Time.get_unix_time_from_datetime_string("2026-06-06T00:15:00")
 	check(Calendar.opens({"team": "guardians", "start": summer}) == summer-7200, "Friday night Ohio time in summer")
 	check(Calendar.opens({"team": "guardians", "start": summer+2*86400}) == summer+2*86400-3600, "Sunday in summer")
+	var opener := {"id": "opener", "home": true, "on_site": true, "start": null, "date": "2027-04-01",
+		"team": "guardians", "venue": "guardians", "season_type": "regular", "status": "scheduled"}
+	calendar.load_schedule([opener])
+	var midnight := Time.get_unix_time_from_datetime_string("2027-04-01T04:00:00")
+	check(Calendar.presale_until(opener) == midnight, "Cleveland midnight in daylight time")
+	check(calendar.upcoming("guardians", start) == [opener], "advance ticket before first pitch is announced")
+	check(calendar.upcoming("guardians", midnight-1) == [opener], "last presale minute")
+	check(calendar.upcoming("guardians", midnight).is_empty(), "unknown start stops sales on event date")
+	check(calendar.current("guardians", midnight+12*3600).is_empty(), "unannounced start never opens gate")
+	var neutral_opener := opener.duplicate()
+	neutral_opener.on_site = false
+	check(not Calendar.dated_presale(neutral_opener), "date-only neutral game excluded")
 	print("Life calendar: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures else 0)

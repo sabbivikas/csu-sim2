@@ -4,17 +4,28 @@ const LENGTH_MIN := {"browns": 190, "guardians": 165, "monsters": 150, "cavalier
 const LONGEST_GAME_SECONDS := 190 * 60
 const EARLIEST_GATE_SECONDS := 150 * 60
 var by_venue := {}
+var ticket_windows := {}
 var games: Array = []
 
 func load_schedule(rows: Array) -> void:
 	games = rows
 	by_venue.clear()
+	ticket_windows.clear()
 	for g: Dictionary in rows:
-		if not playable_fixture(g):
+		var timed := playable_fixture(g)
+		if not timed and not dated_presale(g):
+			continue
+		if not ticket_windows.has(g.venue):
+			ticket_windows[g.venue] = []
+		var until := ends(g) if timed else presale_until(g)
+		ticket_windows[g.venue].append({"sort": int(g.start) if timed else until, "until": until, "game": g})
+		if not timed:
 			continue
 		if not by_venue.has(g.venue):
 			by_venue[g.venue] = []
 		by_venue[g.venue].append(g)
+	for list: Array in ticket_windows.values():
+		list.sort_custom(func(a, b): return a.sort < b.sort)
 	for list: Array in by_venue.values():
 		list.sort_custom(func(a, b): return a.start < b.start)
 
@@ -23,6 +34,19 @@ static func playable_fixture(game: Dictionary) -> bool:
 	return (game.get("home", false) and game.get("on_site", false) and game.get("start") != null
 		and LENGTH_MIN.has(game.get("team"))
 		and str(game.get("status", "")).to_lower() not in ["postponed", "cancelled", "canceled", "suspended"])
+
+## MLB publishes firm home dates before first-pitch times. These can be sold in-game
+## until the date begins in Cleveland. They never activate a gate or a street event.
+static func dated_presale(game: Dictionary) -> bool:
+	return (game.get("team") == "guardians" and game.get("venue") == "guardians"
+		and game.get("home", false) and game.get("on_site", false) and game.get("start") == null
+		and game.get("season_type") == "regular" and game.get("status") == "scheduled"
+		and str(game.get("date", "")).length() == 10)
+
+static func presale_until(game: Dictionary) -> int:
+	var civil := Time.get_unix_time_from_datetime_string(str(game.date) + "T00:00:00")
+	var guess := civil - Clock.utc_offset_h(civil) * 3600
+	return civil - Clock.utc_offset_h(guess) * 3600
 
 static func ends(game: Dictionary) -> int:
 	return int(game.start) + int(LENGTH_MIN[game.team]) * 60
@@ -54,11 +78,9 @@ func current(venue: String, now: int) -> Dictionary:
 
 func upcoming(venue: String, now: int) -> Array:
 	var result := []
-	var list: Array = by_venue.get(venue, [])
-	for i in range(_first_candidate(list, now), list.size()):
-		var game: Dictionary = list[i]
-		if now < ends(game):
-			result.append(game)
+	for sale: Dictionary in ticket_windows.get(venue, []):
+		if now < sale.until:
+			result.append(sale.game)
 	return result
 
 ## Skip completed seasons when polling a gate or opening the ticket window.
