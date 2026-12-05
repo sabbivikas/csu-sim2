@@ -843,7 +843,7 @@ harbour in July and the Square in July: 35 views. Pass marks: 58 and 30.
 **The clean run (5 Dec 2026, 10:18 to 10:40, load average 6.4 falling to 5.0): all 35 views at the mark. The
 slowest is the rink at night, 59.4 fps; throttled 4x the slowest is the same view, 30.7.** That run was on the
 build one fix before the final one (the fix only removes drawing: see below). The final build could not be
-measured cleanly, as set out under "The final build" below; stage 6 measures the whole table again.
+measured cleanly, as set out under "The final build" below; stage 6 ran the table again, also on a busy machine (see there).
 
 **What this stage found.** The first two runs put three Public Square views 1 to 4 fps under the mark. Trying
 things one at a time on the slowest of them (the north view) showed it was not the holiday set, and not street
@@ -974,8 +974,273 @@ None touched in this stage. `scripts/world/clock.gd`'s leaf rule was read and le
   level 2 of the Euclid rotunda (level 1 there is a closed room in this model).
 - **The harbour:** the ship's emblem, flags and stern lettering are left out; the pier's railing has no gap at
   the gangway; the wraps on five street lamps are placed by today's lamp rule and would not follow a change to it.
-- **Speed of the final build:** not measured on a quiet machine (see Speed); stage 6 runs the table again.
+- **Speed of the final build:** not measured on a quiet machine (see Speed). Stage 6's run was on a busy machine
+  too; it is to be measured again after the merge.
 - **Tree shadows:** between 35 and 150 m a tree's shadow is cast by its simpler far model, so a bare tree's
   shadow gains its smaller branches as the player comes within 35 m.
 - **Other seasons' events** with dates found but nothing built: the Cleveland Marathon (15-16 May 2027), the
   Air Show (4-6 Sep 2027), the summer markets and concerts on the Square (2027 dates not announced).
+
+## Stage 6: polish and proof
+
+**Done.** The walk from campus to the lake was made in the real game at the real time and in the real weather,
+and passes; the speed table was run again for every view, on a busy Mac, so it is to be run once more after the
+merge; what was wrong in this branch's own screenshots was fixed. The closing lists (sources, verified against approximate, what is left) follow this section.
+
+### The walk, as frame strips
+
+`tools/downtown/walk_test.gd` walked the player from the Student Center along Euclid Avenue to Public Square and
+on by the Mall and East 9th Street to the harbour and Voinovich Park, the way the keys would, with a window open
+and no time or weather set: **Saturday 5 Dec 2026, 2:55 to 3:07 pm Cleveland time, live weather "Fog, 50°F",
+cloud 100%, wind 5 mph from the north-north-east** (the game's own feed; the HUD in each frame shows the time and
+weather). A frame was saved every 200 m, the camera looking the way the walk was going.
+
+**Result: 4,397 m, falls 0, holes 0, blocked by the map 0** (held once for a few seconds by a vehicle standing at
+a light near the Rock Hall, counted apart as in stage 4). 22 frames, in order, four to a strip:
+
+![walk 1](img/s6_walk_1.jpg)
+0 to 600 m: the Student Center, Euclid Avenue on campus, a HealthLine station.
+
+![walk 2](img/s6_walk_2.jpg)
+800 to 1,400 m: Euclid Avenue downtown (a bus passes close in the first frame), shop fronts, the 5th Street
+Arcades, the Cleveland Visitors Center.
+
+![walk 3](img/s6_walk_3.jpg)
+1,600 to 2,200 m: Public Square on the real date (its trees wrapped in lights, not yet lit at 3 pm), then north
+on to the Mall.
+
+![walk 4](img/s6_walk_4.jpg)
+2,400 to 3,000 m: the Mall, East 9th Street, over the lakefront tracks, the Rock Hall.
+
+![walk 5](img/s6_walk_5.jpg)
+3,200 to 3,800 m: the harbour's quay, the footbridge with the Mather beyond, round the basin.
+
+![walk 6](img/s6_walk_6.jpg)
+4,000 to 4,200 m: Voinovich Park's pier with the Goodtime III at its winter berth, and the marina's docks, empty
+for the winter.
+
+Two frames at full size:
+
+| | |
+| --- | --- |
+| ![Public Square today](img/s6_square_today.jpg) Public Square, 2:59 pm: the wrapped trees, the big tree and the rink's boards behind them | ![The harbour today](img/s6_harbor_today.jpg) The harbour, 3:06 pm: the footbridge, the Goodtime III laid up for the winter |
+
+### Found and fixed
+
+- **Public Square was at the graphics limit** (58 to 60 fps since stage 2). Cause and fix are in stage 5's Speed
+  section (tree shadows): what is drawn per frame there fell by more than a third.
+- **The walk's frames looked wherever the camera was last left**, often back at the player. For strips the camera
+  now turns to the way ahead (`tools/downtown/walk_test.gd`, strips only; the test's rules are unchanged).
+- **A walk's window can stop drawing** when another window covers it (one run saved the same picture 20 times).
+  The run above was checked: no two frames are alike.
+Looked over for this stage: the 22 walk frames and the picture Chrome saves of each of the 35 speed views (the
+real web build). Nothing else was wrong enough to fix. Seen and left as it is: a bus passing close fills half of
+one walk frame; shop windows' shelves read as coloured blocks from across the street; in fog the open lake fades
+into the fog's colour (the harbour's water does not).
+
+### Speed
+
+**The Mac was busy all afternoon, so this table under-reads; speed is to be measured again on a quiet machine
+after the merge.** That was decided with the owner on 5 Dec rather than wait longer for a quiet spell.
+
+Same method and the same 35 views as stage 5, on the final build, 5 Dec 2026, 14:09 to 14:55. Other work was
+sharing the machine throughout (the system's file indexing, a meeting recorder, the iOS simulator, other
+sessions: load average 10 to 19).
+
+- **16 of the 35 views are at both marks (58 fps, and 30 with the CPU throttled 4x).** All 16 were measured in
+  the run's first ten minutes, while a control view read as it should.
+- From about 14:19 every outdoor view read 40 to 50 fps, **the open lake among them (0.42 M triangles, nothing
+  but water and sky, 60.1 fps whenever the machine is quiet)**, while the light indoor views stayed at 60. That
+  is the machine sharing its graphics, not the game. The 19 views caught by it were each measured three times and
+  the best run kept; they are marked "best of 3" and their numbers say more about the machine than the game.
+- A further attempt (15:00 to 15:40) measured three views at a time between two readings of the control view and
+  kept a batch only if both readings were normal. No batch qualified in 40 minutes; it was stopped.
+
+Why the build is believed to hold 60 fps everywhere all the same:
+
+1. Stage 5's clean run (10:18 to 10:40 the same day) had all 35 views at the mark, on a build that drew more per
+   frame than this one.
+2. In this run the heaviest places that were reached before the machine got busy are at the mark: Public Square
+   58.6, the Mall 60.0, Tower City 60.1, the warehouse district 60.1.
+3. What the renderer draws per frame is 27% less than at stage 4, when all 30 views held 60 (the primitives
+   column, which does not depend on how busy the machine is).
+
+To measure again: `tools/downtown/export_web.sh`, serve `build/web`, then
+`python3 tools/downtown/fps_paired.py <url> docs/downtown/fps/stage7.json shots/downtown/fps7` (it brackets every
+batch with the control view and marks anything it could not measure cleanly).
+
+| View | fps | worst frame ms | fps at 4x CPU | worst ms at 4x | draw calls | primitives | playable s |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| campus_spawn | 60.1 | 18.8 | 30.8 | 98.7 | 733 | 978300 | 6.31 |
+| euclid_seam (best of 3) | 60 | 33.4 | 25.5 | 200.3 | 648 | 656443 | 6.01 |
+| playhouse_square (best of 3) | 58.1 | 33.5 | 28.9 | 83.4 | 608 | 543419 | 7.78 |
+| euclid_e9 | 60.1 | 17.7 | 34.9 | 51 | 648 | 746200 | 6.09 |
+| east_4th | 60.1 | 17.7 | 34.5 | 50.8 | 517 | 534351 | 6.02 |
+| public_square | 58.6 | 34.3 | 32.2 | 50.9 | 652 | 1011755 | 6.22 |
+| public_square_north (best of 3) | 57.8 | 34.3 | 29.5 | 67.6 | 834 | 1165015 | 6.39 |
+| tower_city | 60.1 | 17.7 | 33.4 | 50.9 | 590 | 738233 | 6.18 |
+| gateway | 60.1 | 17.7 | 36.9 | 50.9 | 447 | 507306 | 6 |
+| mall | 60 | 33.3 | 34.7 | 51.6 | 794 | 880728 | 5.8 |
+| e9_lakefront | 59.5 | 34.2 | 36.3 | 66.9 | 576 | 648974 | 5.81 |
+| rock_hall | 60.1 | 18.6 | 40 | 50.2 | 491 | 706210 | 5.87 |
+| harbor | 60.1 | 18.7 | 41.8 | 51.4 | 445 | 570374 | 6 |
+| voinovich (best of 3) | 54.2 | 35.2 | 36 | 66.9 | 541 | 744029 | 6.67 |
+| stadium | 60.1 | 18.7 | 44.5 | 51.5 | 325 | 340457 | 5.96 |
+| warehouse | 60.1 | 18.5 | 33.4 | 51.8 | 759 | 937597 | 6 |
+| progressive_field (best of 3) | 51.1 | 35.3 | 30.2 | 68.2 | 765 | 904670 | 5.67 |
+| science_center (best of 3) | 47.1 | 35.4 | 35.2 | 99.8 | 538 | 673847 | 5.66 |
+| superior_library (best of 3) | 44.5 | 35.4 | 29.7 | 67 | 710 | 908600 | 6.86 |
+| lake_open (best of 3) | 47.8 | 34.4 | 38.7 | 66.4 | 205 | 422986 | 5.8 |
+| harbor_mather (best of 3) | 49.5 | 34.3 | 38.7 | 50.6 | 256 | 455586 | 6.01 |
+| euclid_shops (best of 3) | 49.2 | 34.2 | 29.4 | 66.1 | 732 | 486582 | 6.62 |
+| east_4th_dinner (best of 3) | 47.6 | 34.4 | 33.7 | 51 | 500 | 469321 | 6.21 |
+| public_square_rush (best of 3) | 41.4 | 34.4 | 27.1 | 100.9 | 638 | 986181 | 6.91 |
+| stadium_game_day (best of 3) | 47.3 | 34.3 | 37 | 67.7 | 409 | 402048 | 6.04 |
+| prospect_shops (best of 3) | 46.1 | 34.4 | 28.8 | 67.2 | 634 | 611151 | 6.6 |
+| in_butcher_brewer | 60 | 17.6 | 59.8 | 50.5 | 41 | 23588 | 6.93 |
+| in_cordelia | 60.1 | 17.6 | 59.8 | 34.2 | 44 | 96234 | 5.91 |
+| in_arcade | 60 | 17.7 | 59.9 | 33.3 | 41 | 97047 | 6.18 |
+| in_tower_city | 60 | 17.6 | 49.4 | 49.9 | 198 | 500524 | 6.01 |
+| square_holiday_night (best of 3) | 39.4 | 34.4 | 30.6 | 51 | 693 | 1033870 | 7.05 |
+| rink_night (best of 3) | 40.7 | 35.2 | 29.2 | 83.4 | 819 | 1199266 | 6.9 |
+| harbor_winter_night (best of 3) | 43 | 34.4 | 34.7 | 50.8 | 499 | 709609 | 6.22 |
+| harbor_summer (best of 3) | 47.2 | 35.3 | 41.2 | 51.2 | 190 | 437282 | 5.44 |
+| square_summer (best of 3) | 43.5 | 35.4 | 28 | 68.4 | 810 | 921328 | 6.27 |
+
+Raw numbers: `docs/downtown/fps/stage6.json` (each re-measured view keeps its other runs). First download:
+9.64 MB of the 25 MB allowed; downtown's chunks 207 files, 5.79 MB; all streamed chunks 476 files, 22.94 MB.
+
+### Tests
+
+On the final branch, rebased that afternoon onto the newest `main` (`2ed70a6`, which had gained the wardrobe and
+polish work: one conflict, in `export_presets.cfg`, settled by keeping main's lines and adding the two downtown
+exclusions to them), 5 Dec 2026, 15:44 to 15:59:
+
+- `tools/test/all.sh`: **all 24 tests pass** (stairs: 201 flights, 804 walks, 0 failed; furniture: 45,003 things in 52 interiors, 0 failures).
+- Walk-in test: 31 door walks and the Terminal Tower passage, 0 failures.
+- The downtown walk test: 5 routes, 0 falls, 0 holes, 0 blocked by the map (held up by a standing vehicle four
+  times in all, counted apart).
+- The water's edge test: 19 cases, 0 failures. Street-life test: pass. Seasons test: pass.
+
+The web build was not exported again after the rebase, so the download sizes above are from the build before it;
+main's own additions since then are not in them.
+
+### Shared files
+
+None touched in this stage.
+
+## Closing lists (all six stages)
+
+### Sources
+
+Every source, with the date it was viewed and what was taken from it, is in the 34 research files
+(`research/downtown-2026-12-04.md` is the index; about 550 links in all). By kind:
+
+| Kind | Used for | Where listed |
+| --- | --- | --- |
+| OpenStreetMap (Overpass extracts of 4 and 5 Dec 2026; ODbL, already credited in game) | every position and outline: buildings, streets, walks, rail, parks, the shoreline, piers, breakwaters, lights, mapped trees, lamps and signals | the index, stage 1; `-lake.md` |
+| Official and owners' sites | current names, opening hours, the Tower City directory and maps, the Arcade's hours, the rink's hours, holiday dates, sailing dates | each landmark's file; `-shops.md`, `-interiors.md`, `-holiday.md`, `-seasons.md`, `-harbor-seasons.md` |
+| RTA timetable data (20 Nov 2026) and service notices | which lines run and how often, the HealthLine's platforms, game-day Waterfront service | `-streetlife.md` |
+| Wikimedia Commons and Flickr photos under CC licences, news photos, architects' photos | the look of every landmark, the skyline from five viewpoints, the lake, the interiors, the holiday set. Reference only | each file, with file name, author, date and licence |
+| Measured drawings and surveys | the Arcade (HABS, 1962), heights from the sources in `-heights.md`, quay heights (USGS lidar), lake level, Lake Erie's ice record (NOAA GLERL, 1973 to 2025) | `-arcade.md`, `-interiors.md`, `-heights.md`, `-lake.md` |
+| Open street-level imagery (Mapillary) | once, to confirm a fenced car park on Prospect Avenue | `-shops.md` |
+
+**No photo is in the game.** Nothing was traced or copied into a texture, so there is no new credit to add (the
+"Textures from photos" list in the index is empty). No Google Street View or Google Maps imagery was opened.
+Photos viewed are kept in `private/downtown/` on this machine only, outside git. Where Commons was rate-limiting,
+a photo's licence is recorded as "not checked"; that would matter only if it became a texture.
+
+### Verified, approximate, no reference
+
+Each stage's "What was built" table labels every item; the research files label every feature. In short:
+
+**Verified** (a dated source shows or states it)
+
+- Where everything stands: building outlines, streets, walks, rail, shoreline, piers, breakwaters (as mapped).
+- The named form of 17 landmarks: the Terminal Tower's shaft and crown, Key Tower's tiers and pyramid, 200 Public
+  Square's bent slab, the Society for Savings Building, the Soldiers' and Sailors' Monument's plan, Public
+  Square's layout, Old Stone Church's front, the Arcade's two fronts and its interior's measured hall, both
+  library buildings, the Huntington Building's fronts, East 4th Street's paving and lights, Progressive Field's
+  frame and light towers, Rocket Arena's glass wall, the Rock Hall with its 2026 wing, the Science Center with its
+  parked turbine, the stadium's decks, the harbour's two ships and script sign.
+- Current names as plain text (161 named buildings, 46 shop fronts, ten names corrected from the map's), and the
+  closed and vacant ones shown as such (The Centennial, Landmark Office Towers, the Rockefeller Building, Erieview
+  Tower; vacant and closed shop units).
+- The water level under the quay, the two pierhead lights' positions and flashes, the bollards and chain.
+- Transit: which bus and rail lines run and how often, the bus-only roadway through Public Square, the
+  HealthLine's stations, the Waterfront Line on game days only.
+- Dates: 255 events to April 2027, the rink's season and hours, the tree lighting on 28 Nov 2026 at 5:30 pm, Tower
+  City's tree to 31 Dec, the Goodtime III's 2026 and 2027 seasons.
+
+**Approximate** (real, but sized, placed or coloured by judgement)
+
+- Almost every height and dimension inside a landmark's verified form; window grids; column counts.
+- Heights of 144 buildings from mapped levels or a sourced storey count; street widths from lane counts.
+- 43 skyline buildings' wall material and colour (real, from a photo; generic window grid); 14 East 4th fronts.
+- The lake's waves, colours, reflections and the look of its ice; quay walls away from the basin; breakwater
+  size.
+- Traffic's hourly shape, every crowd size, lead and clear-out times round events.
+- Interior sizes and layouts (Tower City, the two restaurants, the Terminal Tower passage).
+- Seasonal: the days the tree, lights and jets come down or go off; the usual dates used for any year after
+  2026-27; the Terminal Tower's holiday colours; the Arcade's holiday weeks; the Goodtime III's winter berth; every
+  seasonal piece's sizes.
+
+**No reference** (made by rule, copied from nothing)
+
+- Walls and windows of every building without a photo (19 of the top 69 by size among them); 236 guessed heights.
+- 2,373 rule-placed trees and 534 rule-placed lamps.
+- The form of each shop front and the room drawn behind its glass.
+- Rear and party walls and roofs of most landmarks; shop insides at Tower City; the HealthLine islands' form.
+
+### Speed
+
+- Stage tables: stages 1 to 3 (each under its Speed heading; those three were measured with the camera facing
+  away from each view's target, as stage 4 found and says), stage 4 (30 views, all at the mark), stage 5 (35
+  views, all at the mark in its clean run: the last clean measurement), stage 6 (35 views on a busy Mac: 16 at
+  both marks, the rest under-read; see its Speed section).
+- **To do after the merge: measure the whole table again on a quiet machine.**
+- First download: 9.64 MB of the 25 MB allowed. Downtown streams by distance in 207 chunks, 5.79 MB in all.
+
+### Screenshots
+
+Each stage has its own screenshot table (`docs/downtown/img/s1_*` to `s6_*`), and stages 2, 3 and 5 have
+side-by-side tables against the photo each view was checked with (the photo by link, not copied).
+
+### Shared files
+
+The table at the top of this report is complete: eight entries, none added since stage 4.
+
+### What is left
+
+Each stage's "Known gaps" list stands. The ones that matter most, and what would close them:
+
+**For the merge**
+
+0. Measure speed again on a quiet machine (stage 6's table was taken while the Mac was busy).
+1. `tools/export_web.sh` (shared, not changed here) rebakes campus and empties `world/chunks`: run
+   `tools/downtown/bake.sh` and `tools/downtown/bake_lake.sh` after it, or add those two lines to it.
+2. Three landmarks stand over plain boxes of the old campus map (Progressive Field, Rocket Arena, the Huntington
+   Building). Add ids 3421281, 25312465 and 4682394 to the campus bake's skip list, then drop the enclosures.
+3. Four campus-map buildings seen from afar are too pale or too blue (Reserve Square, "Sphere", PNC Center, Bohn
+   Tower): add their tones to the campus build's `data/building_refs.json`.
+4. Campus trees cast their shadows the costly way downtown's did; `scripts/downtown/tree_shadows.gd` shows the
+   fix, which the main build could adopt for the campus tiles.
+5. The in-game map (M) still shows campus only; the minimap follows the player downtown.
+
+**Not built**
+
+- The flat world: no slope down to the lake, no elevated Shoreway or bridges, no level change through the Arcade
+  or down to Tower City's concourse.
+- Tower City's rail station, Station Court, the casino and hotels; the Arcade's levels 3 to 5; the Rock Hall's
+  inside; any interior beyond the four.
+- The holiday light show's changing colours and projections, the Superior Avenue closure and curling rinks, the
+  Holiday Market's stalls; summer markets, the marathon and the air show (dates found).
+- Night floodlighting of stone fronts; carved detail; statues are dark massing with no likeness.
+- Swimming or a splash when the player falls in; the lake has no bed.
+
+**Simplified**
+
+- One headway per rail line all day; trains pass behind Tower City.
+- Shop fronts are plain forms by rule, 32 with hours by rule.
+- Skaters use a slowed walk; distant people move in small steps.
+- Ice is a smooth sheet; the breakwater is a flat band.

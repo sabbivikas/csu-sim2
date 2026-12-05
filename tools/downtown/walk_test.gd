@@ -78,7 +78,8 @@ func _walk(name: String, route: Dictionary) -> int:
 			stuck = 0.0
 			continue
 		player.drive = to / d * SPEED
-		player.yaw = atan2(-to.x, -to.z) + PI if false else player.yaw
+		if strip > 0.0:                   # for the frame strips the camera looks the way the walk is going
+			player.yaw = lerp_angle(player.yaw, atan2(-to.x, -to.z), 0.04)
 		await get_tree().physics_frame
 		var dt := 1.0 / Engine.physics_ticks_per_second
 		sim_t += dt
