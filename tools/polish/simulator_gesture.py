@@ -75,8 +75,10 @@ for flag, value in zip(flags, coords):
     args.extend([flag, round(value)])
 method = "AXe two-finger swipe"
 if axe([*args, "--duration", 1]).returncode:
-    method = "XCTest pinch"
-    xctest("TwoFingerGesture")
+    if orientation != "Landscape":
+        raise RuntimeError("Simulator refused the paired swipe")
+    method = "XCTest game canvas pinch and rotate"
+    xctest("TwoFingerLandscape")
 time.sleep(1)
 end = read()
 game = end["game"]

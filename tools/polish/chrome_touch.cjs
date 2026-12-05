@@ -34,13 +34,16 @@ const profiles = [[402,874], [874,402], [820,1180], [1180,820]];
       report.stick=held.stick;
       report.distance=Math.hypot(held.xy[0]-start.xy[0],held.xy[1]-start.xy[1]);
       report.yaw=Math.abs(held.yaw-start.yaw);
+      // A shared movement delta previously turned the 40 px swipe by up to 2.96 radians.
+      const expectedYaw=2.25*40/Math.min(width,height);
+      report.sensitivity=Math.abs(report.yaw-expectedYaw)<0.04;
       for (const [key,test] of [['Campus menu','csuPolish.controls["Close menu"]'],['Settings','csuPolish.controls.Resume'],['Resume','csuPolish.touch && !csuPolish.frozen']]){
         const pos=(await state()).controls[key];
         if(pos) await tap(pos);
         report[key]=Boolean(pos) && await wait(test);
       }
       console.log(JSON.stringify(report));
-      if (!report.run || !report.view || !report.released || !report.yaw || !report.distance || !report.stick || !report.Settings || !report.Resume) process.exitCode=1;
+      if (!report.run || !report.view || !report.released || !report.sensitivity || report.distance<0.1 || !report.stick || !report['Campus menu'] || !report.Settings || !report.Resume) process.exitCode=1;
       await context.close();
     }
   } finally {await browser.close();}

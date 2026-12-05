@@ -37,6 +37,7 @@ async function checkTwoThumbs() {
   await wait(400);
   const yaw=Math.abs(Math.atan2(Math.sin(held.yaw-before.yaw), Math.cos(held.yaw-before.yaw)));
   const distance=Math.hypot(held.xy[0]-before.xy[0],held.xy[1]-before.xy[1]);
-  return {yaw, distance, stick:held.stick, released:csuPolish.stick===0,
-          passed:yaw>0.02 && distance>0.1 && held.stick>0 && csuPolish.stick===0};
+  const sensitivity = Math.abs(yaw-2.25*40/Math.min(w,h)) < 0.04;
+  return {yaw, distance, sensitivity, stick:held.stick, released:csuPolish.stick===0,
+          passed:sensitivity && distance>0.1 && held.stick>0 && csuPolish.stick===0};
 }

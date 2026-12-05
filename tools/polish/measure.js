@@ -18,6 +18,9 @@
     return;
   }
   if (params.has('gestures')) {
+    const surface = document.querySelector('canvas');
+    surface.setAttribute('role','img');
+    surface.setAttribute('aria-label','Game touch surface');
     const events=[];
     let peak=0;
     for (const type of ['touchstart','touchend','touchcancel']) {
