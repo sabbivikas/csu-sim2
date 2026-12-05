@@ -22,7 +22,9 @@ The ordinary-week run passed all 433,776 checks, including 91 class meetings and
 
 The 11:25 class-change contact test completed 19 player approaches with 0.60 m minimum separation. In 21 other approaches the walker left the scene before the probe could finish. The Marketplace contact test completed 32 approaches with zero failures.
 
-Foreground Chrome 158 on this Mac, an Apple M4 Pro with 48 GiB, rendered at 1280 × 720. The lawn fixture verified each person's visible pixels before reporting speed. All 200 dressed people were visible in the distance-tier run and in the mixed run with 13 nearer actors. All four browser cases passed. The mixed-distance 4× run averaged 35.86 FPS and its slowest one-second sample was 34 FPS. [Chrome samples and per-person pixel counts](characters/crowd-benchmark.json)
+### Character integration run
+
+A separate export ran in foreground Chrome 158 at 1280 × 720 on this Apple M4 Pro Mac with 48 GiB. The lawn fixture verified each person's visible pixels before reporting speed. All 200 dressed people were visible in the distance-tier run and in the mixed run with 13 nearer actors. All four browser cases passed. The mixed-distance 4× run averaged 35.86 FPS and its slowest one-second sample was 34 FPS. [Chrome samples and per-person pixel counts](characters/crowd-benchmark.json)
 
 | Scene | Visible people | Throttle | Mean FPS | Lowest one-second sample |
 | --- | ---: | ---: | ---: | ---: |
@@ -52,7 +54,7 @@ The editable Blender file includes all 115 original cuts and the 14 alternatives
 
 The native asset check verified 155,759 bound vertices and every triangle index. [Blender library](../../tools/wardrobe2/library/Campus%20wardrobe.blend) · [Artist export script](../../tools/wardrobe2/export_blend.py)
 
-Four short Godot spring chains follow the chest, hips and head to move cords, soft hems, hair and straps. Displacement is bounded at 3.2 cm. A moving-character test measured the material displacement during movement and verified the spring rig was released when the character moved away.
+Four short Godot spring chains follow the chest, hips and head to move cords, soft hems, hair and straps. Displacement is bounded at 3.2 cm. A moving-character test measured the material displacement during movement (3.2 cm maximum in this run) and verified the spring rig was released when the character moved away.
 
 ## Dressing students
 
@@ -68,7 +70,19 @@ The full-resolution archive has 115 individual-piece sheets and five outfit shee
 
 The fit checks sample the real standing, walking, running, sitting and stair-climbing motion controller. They check joint bindings, headwear clearance, retained geometry beneath hems, accessory visibility and face-cover sightlines. The pairwise matrix covers all option pairs on four builds and three heights. These checks establish fit at the sampled poses and sightlines. They cannot establish zero intersection at every intermediate frame.
 
-All 24 repository tests passed in one run on the benchmarked game code. The stair test completed 708 crossings over 177 flights with zero failures in 635 seconds. Near-person animation averaged 110 microseconds per frame over 30 characters, below the 150-microsecond limit. The 384,000 upper-garment and accessory cases, 8,320 headwear combinations and 8,640 eight-profile hip sightlines also passed. All 604,800 clothing cases passed across four builds and both detail levels. The clothing checks examined 2,621,024,672 vertices and 15,917,760 posed hem vertices. [Per-group fit results](characters/fit-results.json)
+| Fit check | Verified cases |
+| --- | ---: |
+| Top × bottom × outerwear × footwear × cut, four builds and both LODs | 604,800 |
+| Upper garments, cuts and six accessory choices | 384,000 |
+| Headwear × hairstyle × texture × academic cap at both LODs | 8,320 |
+| Paired options across builds, heights and poses | 82,140 |
+| Coverings with five facial accessories | 1,248 |
+| Hip sightlines on eight body profiles × four builds | 8,640 |
+| Animated face-cover sightlines | 11,520 |
+
+All fit groups passed. The 24-entry Mac suite, 84 Chromium save checks and both local relay protocol suites (42 single-shard and 46 zoned checks) passed. One earlier suite run under concurrent fit load measured 190 µs against the 150 µs near-animation budget. The isolated rerun passed the original threshold. The stairs tour also exceeded a 20-minute wall-clock timeout during concurrent checks. Its separate run completed all 708 crossings. A subsequent 24-entry run on the benchmarked code passed in one invocation. It completed all 708 stair crossings in 635 seconds and averaged 110 µs per near-person animation frame against the 150 µs budget. A dedicated first-draw regression also verified protected avatars omit the underlying facial mesh while assets arrive.
+
+The clothing cross-product examined 2,621,024,672 bound vertices and 15,917,760 posed hem vertices. [Per-group fit results](characters/fit-results.json)
 
 ## Web delivery
 
@@ -77,16 +91,16 @@ On a clean title screen Chrome made zero requests under `/wardrobe/`. After entr
 | Local web export | Main at 17be985 | Wardrobe2 |
 | --- | ---: | ---: |
 | Initial game pack, uncompressed | 3,167,976 B | 2,761,332 B |
-| Initial game pack, Brotli | 2,287,046 B | 1,881,962 B |
-| HTML, script, engine, pack and both audio worklets, Brotli | 9,253,951 B | 8,848,865 B |
+| Initial game pack, Brotli | 2,287,046 B | 1,882,198 B |
+| HTML, script, engine, pack and both audio worklets, Brotli | 9,253,951 B | 8,849,101 B |
 
 The complete optional stream directory is 6,303,772 bytes. That includes 4,826,393 bytes of modeled geometry, 385,677 bytes of textures and thumbnails, 594,281 bytes of sculpted faces, the 465,788-byte motion library and 31,633 bytes of compatibility data. The startup pack directory was inspected independently. [Byte comparison script](../../tools/wardrobe2/downloads.py)
 
-## Earlier December lawn benchmark
+## December lawn
 
 ![200 dressed people on the December main lawn](lawn-1x.webp)
 
-The local release export used the merged main branch’s campus chunks and this branch’s client pack and streamed wardrobe. The lawn fixture places students in rows to make occlusion measurable. The foreground Chrome 158 test counted visible people from an ID-colour render, then sampled ten seconds of animation at 1280 × 720 on an Apple M4 Pro with 48 GiB RAM. 80 distinct Blender assets had loaded on the lawn. The engine sustained at least 36 fps in every one-second interval at 4× CPU throttle. Individual frames varied. [Machine-readable timing and size measurements](verification.json)
+The final wardrobe verification used the merged main branch’s campus chunks and this branch’s client pack and streamed wardrobe. The lawn fixture places students in rows to make occlusion measurable. The foreground Chrome 158 test counted visible people from an ID-colour render, then sampled ten seconds of animation at 1280 × 720 on an Apple M4 Pro with 48 GiB RAM. 80 distinct Blender assets had loaded on the lawn. The engine sustained at least 36 fps in every one-second interval at 4× CPU throttle. Individual frames varied. [Machine-readable timing and size measurements](verification.json)
 
 | Scene | Visible people | CPU throttle | Mean fps | Lowest one-second engine fps | 95th-percentile frame |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -94,7 +108,7 @@ The local release export used the merged main branch’s campus chunks and this 
 | December main lawn | 200 | 4× | 36.9 | 36 | 34.4 ms |
 | Rec centre | 16 | 1× | 120.8 | 120 | 9.7 ms |
 
-The 4× mixed-detail lawn drew 13 close and 187 distant people. It averaged 36.4 fps with a one-second low of 35 fps.
+The production crowd switches to the silhouette mesh at 18 m. In this overhead lawn view, 0 of the 200 actors used close meshes. The rec-centre camera put 16 of 16 in the close tier. An additional 200-person stress run restored the earlier 25 m threshold at 4×. It drew 13 close and 187 distant people at 36.4 fps, with a lowest one-second engine reading of 35 fps. During development, the earlier 25 m setting measured 29.9 fps under simultaneous CPU work on the Mac.
 
 ## Reproduce the checks
 

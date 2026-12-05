@@ -287,5 +287,92 @@
     },
     "editableMeshPairs": 129,
     "maximumMeasuredSpringTravelMetres": 0.03200000524521
+  },
+  "fit": {
+    "recipes": {
+      "meshes": 0,
+      "vertices": 10166,
+      "hem_vertices": 0,
+      "sightlines": 0,
+      "failures": 0
+    },
+    "headwear": {
+      "meshes": 8320,
+      "hem_vertices": 0,
+      "sightlines": 0,
+      "failures": 0
+    },
+    "veil": {
+      "meshes": 0,
+      "vertices": 0,
+      "hem_vertices": 0,
+      "sightlines": 11520,
+      "failures": 0
+    },
+    "concealed_accessories": {
+      "meshes": 0,
+      "vertices": 0,
+      "hem_vertices": 0,
+      "sightlines": 0,
+      "failures": 0,
+      "caseCount": 1248
+    },
+    "pairwise": {
+      "meshes": 0,
+      "hem_vertices": 0,
+      "sightlines": 0,
+      "failures": 0,
+      "poseBuildHeightCount": 82140
+    },
+    "layers": {
+      "meshes": 0,
+      "vertices": 0,
+      "hem_vertices": 0,
+      "sightlines": 270,
+      "failures": 0
+    },
+    "wire": {
+      "meshes": 0,
+      "vertices": 0,
+      "hem_vertices": 0,
+      "sightlines": 0,
+      "failures": 0
+    },
+    "upper_accessories": {
+      "meshes": 0,
+      "vertices": 0,
+      "hem_vertices": 0,
+      "sightlines": 24000,
+      "failures": 0,
+      "caseCount": 384000
+    },
+    "clothing": {
+      "meshes": 604800,
+      "vertices": 2621024672,
+      "hem_vertices": 15917760,
+      "sightlines": 0,
+      "failures": 0
+    },
+    "profiles": {
+      "meshes": 0,
+      "vertices": 0,
+      "hem_vertices": 0,
+      "sightlines": 8640,
+      "failures": 0
+    },
+    "integratedCoveredHeadsAndPoses": {
+      "meshes": 8320,
+      "vertices": 74263744,
+      "hem_vertices": 0,
+      "sightlines": 11790,
+      "failures": 0
+    }
+  },
+  "testRuns": {
+    "macSuitePassed": 24,
+    "webSaveChecksPassed": 84,
+    "singleShardProtocolChecksPassed": 42,
+    "zonedProtocolChecksPassed": 46,
+    "isolatedChromePeers": 2
   }
 }
