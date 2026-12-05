@@ -22,7 +22,13 @@ func _init() -> void:
 		var s: Array = manifest.spots[job.id]
 		var pos := Vector3(s[0],0,s[2])
 		var side: bool = job.id == "subway"
-		var offset := Vector3(-0.85,0.985,1.0) if side else Vector3(-1.0,1.05,-0.8)
+		var offset := Vector3(-1.0,1.05,-0.8)
+		if side:
+			# Subway's opaque baked guard has a flat top at 1.37 m. Rest the samples on it.
+			offset = Vector3(-1.01,1.37,1.0)
+		elif job.id == "rascal":
+			# Place servings on the open worktop to the customer's right of the dessert case.
+			offset.x = -2.85
 		locations[job.place] = [pos + frame.basis * offset, frame.basis * (Vector3.LEFT if side else Vector3.FORWARD),"in_R_" + str(job.id),false]
 		chunk.free()
 	var u := Vector3(30,0,-3.8).normalized()
