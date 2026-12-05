@@ -39,6 +39,13 @@ cases.unshift(
 );
 if (new Set(cases.map(c => c.id)).size !== cases.length) throw new Error('Duplicate screenshot names');
 const selection = process.argv.slice(4);
+// A lower supplemental camera reads the deli menu beneath the station's horizontal glass rail.
+if (selection.includes('market_3_menu')) {
+  const deli = cases.find(c => c.id === 'market_3');
+  const camera = [...deli.camera];
+  camera[1] = deli.floor + 1.08;
+  cases.push({ ...deli, id: 'market_3_menu', name: deli.name + ' (menu detail)', camera });
+}
 const selected = cases.filter(c => !selection.length || selection.includes(c.id));
 if (selection.some(id => !cases.some(c => c.id === id))) throw new Error('Unknown venue in selection');
 const viewport = { width: 1280, height: 720 };
