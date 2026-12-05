@@ -128,7 +128,10 @@ func run() -> void:
 			var look := Look.defaults()
 			look[key] = option[0]
 			var sent := Protocol.wire_look(look)
-			check(Look.OPTIONS[key].any(func(entry): return entry[0] == sent[key]), "legacy compatible " + key)
+			if key == "hat" and option[0] == "niqab":
+				check(sent.hat == "facecover", "protected wire placeholder")
+			else:
+				check(Look.OPTIONS[key].any(func(entry): return entry[0] == sent[key]), "legacy compatible " + key)
 			check(Look.clean(sent) == look, "v1 restore " + key)
 			check(Protocol.wire_look(sent) == sent, "v1 re-encoding " + key)
 	for label in Look.Styles.PRESETS:

@@ -72,7 +72,7 @@ const FIELDS := {
 	"cut": [["regular", "Regular"], ["boxed", "Boxy"], ["waisted", "Waisted"], ["relaxed", "Relaxed"]],
 	"neckwear": [["none", "None"], ["keffiyeh", "Folded keffiyeh"]]
 }
-const COVERS := ["turban", "hijab", "hijabwrap", "sporthijab", "niqab", "patka", "headscarf"]
+const COVERS := ["facecover", "turban", "hijab", "hijabwrap", "sporthijab", "niqab", "patka", "headscarf"]
 const PRESETS := {
 	"Campus casual": {"top": "hoodie", "bag": "backpack", "topColor": 0x4a6a8f},
 	"Green and white": {"top": "sweater", "topColor": 0x006747, "shoeColor": 0xe9e6de},

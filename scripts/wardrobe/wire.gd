@@ -20,7 +20,7 @@ const LEGACY := {
 	{
 		"hijabwrap": "hijab",
 		"sporthijab": "hijab",
-		"niqab": "hijab",
+		"niqab": "facecover",
 		"patka": "turban",
 		"headscarf": "hijab",
 		"kippah": "cap",

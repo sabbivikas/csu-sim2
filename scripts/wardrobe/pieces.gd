@@ -57,6 +57,11 @@ static func fabric() -> ImageTexture:
 
 
 static func install(bytes: PackedByteArray) -> bool:
+	var digest := HashingContext.new()
+	digest.start(HashingContext.HASH_SHA256)
+	digest.update(bytes)
+	if digest.finish().hex_encode() != preload("res://scripts/wardrobe/kit_digest.gd").SHA256:
+		return false
 	var parsed = JSON.parse_string(bytes.get_string_from_utf8())
 	if not parsed is Dictionary or not parsed.has("hat/niqab"):
 		return false
@@ -68,9 +73,16 @@ static func install(bytes: PackedByteArray) -> bool:
 	return true
 
 
-static func draw(b, look: Dictionary, swatches: Array) -> void:
+static func placeholder(look: Dictionary) -> bool:
+	return look.hat == "facecover" or (look.hat == "niqab" and not pieces.has("hat/niqab"))
+
+
+static func prepare() -> void:
 	if pieces.is_empty() and not OS.has_feature("web"):
 		install(FileAccess.get_file_as_bytes(FILE))
+
+
+static func draw(b, look: Dictionary, swatches: Array) -> void:
 	if (
 		look.bottom == "skirt"
 		and look.get("innerTop", look.top) not in ["gown", "thobe", "sari"]
@@ -94,17 +106,23 @@ static func draw(b, look: Dictionary, swatches: Array) -> void:
 			if op[0] == "drape" and op[2] < coat_hem:
 				_drape(b, 24, op[2], op[3], op[4], op[5], coat_hem + 0.012)
 	# Closed coverings also protect hair and face during the first web request.
-	if pieces.is_empty() and look.hat in ["niqab", "sporthijab", "hijabwrap", "patka", "headscarf"]:
+	if placeholder(look):
+		b.oval(Anim.HEAD, 6, 0, 1.655, -0.008, 0.142, 0.162, 0.15, 12)
+		b.oval(Anim.TORSO, 6, 0, 1.495, 0, 0.14, 0.105, 0.13)
+	if pieces.is_empty() and look.hat in ["sporthijab", "hijabwrap", "patka", "headscarf"]:
 		b.oval(Anim.HEAD, 6, 0, 1.7, -0.025, 0.127, 0.106, 0.125)
-		if look.hat in ["niqab", "sporthijab", "hijabwrap"]:
+		if look.hat in ["sporthijab", "hijabwrap"]:
 			for side in [-1, 1]:
 				b.oval(Anim.HEAD, 6, side * 0.101, 1.605, -0.026, 0.047, 0.143, 0.095)
 			b.oval(Anim.TORSO, 6, 0, 1.477, -0.013, 0.14, 0.095, 0.105)
-		if look.hat == "niqab":
-			b.oval(Anim.HEAD, 6, 0, 1.568, 0.051, 0.113, 0.078, 0.101)
 	for key in KEYS:
 		var id: String = look.get(key, "none")
 		if key == "hair" and look.hat in Fit.Styles.COVERS:
+			continue
+		if (
+			placeholder(look)
+			and key in ["hat", "hair", "facialHair", "nose", "forehead", "earring", "audio", "hearing"]
+		):
 			continue
 		if key == "facialHair" and look.hat == "niqab":
 			continue

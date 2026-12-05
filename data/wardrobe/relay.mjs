@@ -55,3 +55,15 @@ export function wardrobe(raw) {
   }
   return Object.keys(out).length > 1 ? out : undefined;
 }
+
+// 0 is an unmodified renderer, 1 draws the built-in mask, 2 draws a niqab.
+export function covered(look) {
+  return look?.hat === "facecover" || look?.hat === "niqab" || look?.wardrobe?.hat === "niqab";
+}
+
+export function appearance(look, capability) {
+  if (!covered(look)) return look;
+  if (capability === 2) return look;
+  if (capability === 1) return { hat: "facecover", name: look.name || "" };
+  return null;
+}

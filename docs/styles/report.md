@@ -18,6 +18,10 @@ The near renderer assembles one skinned body mesh on a 65-joint Mixamo-named hie
 
 Both renderers share a four-tile fabric atlas for stripe, plaid, geometric print and scarf weave. The web export streams the garment recipes and atlas together. The measured kit is **29,772 bytes raw, 6,515 bytes gzip and 5,069 bytes Brotli**. The launch pack contains the renderer, catalog and fallback silhouettes. The export listing excludes the external kit and nested build copies. Chrome requested the kit zero times on title and once after tapping **Customize character**. A phone-sized touch test selected Graduation, verified the saved gown and rotated the editor to landscape. This was desktop Chrome emulation.
 
+## Rig migration status
+
+The measurements and fitting sheets below were captured on the pre-migration eleven-deforming-joint build. Reweighting and verification on the main session’s rig are pending. The privacy follow-up adds a closed-face placeholder and recipient capability checks. Local tests exercised the missing and corrupt kit, both body detail levels, an old relay in Chrome, a mask-only observer, and an unmodified observer joining before and after the change. The zone test placed observers across the shard boundary. An unmodified client receives a leave and no covered avatar, because its renderer has no full-face mesh. [Compatibility proposal](protocol.md)
+
 ## Chrome crowd measurements
 
 Chrome 158.0.8127.108 produced the following results.
@@ -76,6 +80,8 @@ All captures are under the local, ignored `shots/styles/` directory. The 55 PNG 
 | `scripts/features/crowds.gd` | Pass current outdoor conditions to the crowd |
 | `scripts/crowds/indoor.gd` | Dress Rec Center occupants, teachers and staff in context |
 | `scripts/net/protocol.gd` | Attach the backwards-compatible appearance extension |
+| `scripts/features/net.gd` | Negotiate protected appearance support before sending a covered look |
+| `relay/src/shard.js` | Project appearances for each recipient, including joins, updates and recovery |
 | `relay/src/util.js` | Call the proposed bounded validator at the existing look boundary |
 | `tools/test/web_saves/run.sh` | Include wardrobe modules and dependencies required by the existing school model |
 
@@ -87,6 +93,7 @@ Run these commands at the repository root with Godot 4.7.2. The local browser ch
 tools/test/all.sh
 tools/test/web_saves/run.sh
 godot --headless --path . --script res://tools/wardrobe/test_fit.gd
+godot --headless --path . --script res://tools/wardrobe/test_cover.gd
 node tools/wardrobe/relay_test.cjs
 godot --path . --fixed-fps 60 --rendering-method gl_compatibility --resolution 1280x760 --script res://tools/wardrobe/sheets.gd
 ```
@@ -98,6 +105,7 @@ python3 -m http.server 18643 --bind 127.0.0.1 --directory build/web
 ```
 
 ```sh
+node tools/wardrobe/cover_browser.cjs http://127.0.0.1:18643
 node tools/wardrobe/phone.cjs http://127.0.0.1:18643
 node tools/wardrobe/benchmark.cjs http://127.0.0.1:18643
 ```

@@ -93,6 +93,8 @@ static func clean(raw) -> Dictionary:
 	for k in KINDS + Styles.FIELDS.keys():
 		if o.has(k) and o[k] is String and ids(k).has(o[k]):
 			out[k] = o[k]
+	if o.get("hat") == "facecover": # styles: reserved wire placeholder
+		out.hat = "facecover"
 	for k in COLOURS:
 		if o.has(k) and (o[k] is float or o[k] is int) and OPTIONS[k].has(int(o[k])):
 			out[k] = int(o[k])
@@ -236,11 +238,23 @@ static func hair_shown(l: Dictionary) -> String:
 
 
 static func load_saved() -> Dictionary:
-	return from_old_json(C.load_text(STORE_KEY, DESKTOP_PATH))
+	var private_save := C.load_text("csu.look.covered") # styles: older renderers must not load this identity
+	if not private_save.is_empty():
+		return from_old_json(private_save)
+	var look := from_old_json(C.load_text(STORE_KEY, DESKTOP_PATH))
+	if look.hat in ["niqab", "facecover"]:
+		save(look)
+	return look
 
 
 static func save(look: Dictionary) -> void:
-	C.save_text(STORE_KEY, to_json(look), DESKTOP_PATH)
+	if look.get("hat") in ["niqab", "facecover"]: # styles
+		C.save_text("csu.look.covered", to_json(look))
+		C.save_text(STORE_KEY, "{}", DESKTOP_PATH)
+	else:
+		C.save_text(STORE_KEY, to_json(look), DESKTOP_PATH)
+		if not C.load_text("csu.look.covered").is_empty():
+			C.save_text("csu.look.covered", "")
 
 
 static func rgb(hex: int) -> Color:

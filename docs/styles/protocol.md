@@ -10,7 +10,13 @@ A v1 client sends the existing `hello`, `look` and account `profile` messages. E
 }
 ```
 
-Left unchanged, a reader of the original format draws its hijab and braids. A v1 reader restores both exact IDs before constructing the mesh, including the haircut beneath the covering. A niqab also uses the legacy hijab silhouette, which leaves the face visible on an older renderer. That mixed-version limitation matters to players choosing face coverage.
+A legacy reader draws the sport hijab as its existing hijab. The niqab has a separate rule. Its wire silhouette is `facecover` and the v1 extension records `niqab`. A client with an incomplete, corrupt or missing garment kit draws a built-in opaque head with no underlying facial mesh at either detail level.
+
+## Face-cover negotiation
+
+Before account access or joining, a renderer can send `{"t":"cover","v":2}` for the complete veil and built-in mask, or version 1 for the opaque mask alone. The relay acknowledges the version. It sends a mask-only observer just `hat: facecover` and the display name. The previous release cannot draw a full-face covering from any valid combination of its hats. A connection that has not advertised support receives no join or position for the covered avatar. If it already knows the wearer, it receives a leave when the covering changes. The same projection applies to cross-shard appearances. Only a version 2 client can resume or recover a protected account.
+
+A new client waits for relay acknowledgement before publishing a protected look or profile. Changing into a niqab on an old relay disconnects an already visible avatar. Local covered saves use `csu.look.covered` and clear the identifying look from the old shared save slot. Previously distributed clients need a renderer update to show the placeholder. Their offline behaviour and information they received before a covering was selected are outside the relay's control.
 
 ## Validation and storage
 

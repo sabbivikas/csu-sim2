@@ -50,8 +50,10 @@ const run = (file, args) =>
         .trim();
       const stmts = sql.split(/;(?=\s*(?:CREATE|$))/i).filter(Boolean);
       for (const statement of stmts) await db.prepare(statement.trim()).run();
-      const open = async (tag) => {
-        const c = await new Client(url, tag).open();
+      const open = async (tag, east = false) => {
+        const endpoint = new URL(url);
+        if (east && mode === "zones") endpoint.searchParams.set("shard", "z-east");
+        const c = await new Client(endpoint.toString(), tag).open();
         clients.push(c);
         return c;
       };
@@ -112,6 +114,8 @@ const run = (file, args) =>
       recovered.send({ t: "recover", code: account.code });
       assert.deepEqual((await recovered.wait("acct", 8000)).look, peer.look);
       console.log("PASS", mode, "join, profile, peer appearance, validated SQLite recovery");
+      for (const c of clients.splice(0)) c.close();
+      await require("./cover_relay.cjs")(open, LOOK);
       for (const c of clients.splice(0)) c.close();
       await run("relay/test/protocol.test.mjs", [url, mode]);
     } finally {

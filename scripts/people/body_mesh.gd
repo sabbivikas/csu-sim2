@@ -24,6 +24,7 @@ const BodyWeights := preload("res://scripts/people/body_weights.gd")
 enum { SLOT_SKIN, SLOT_HAIR, SLOT_TOP, SLOT_TRIM, SLOT_PANTS, SLOT_SHOES, SLOT_HAT, SLOT_DARK, SLOT_WHITE,
 	SLOT_BAG, SLOT_LIP, SLOT_BADGE, SLOT_IRIS, SLOT_SOLE, SLOT_TRAY, SLOT_FOOD }
 const N_SLOTS := 37 # styles: eight individually dyed accessory slots
+const Pieces := preload("res://scripts/wardrobe/pieces.gd") # styles
 const Fit := preload("res://scripts/wardrobe/fit.gd")
 ## Crowd props: drawn only on instances whose prop id matches (crowd_mm.gd).
 const PROPS := ["", "tray", "phone", "book", "cup", "pencil", "laptop", "fork"]     # at most 8 (3 bits)
@@ -38,6 +39,7 @@ static func raw(look: Dictionary, lod: int, with_props := false) -> Dictionary:
 		return _cache[key]
 	var b := Builder.new()
 	b.lod = lod
+	Pieces.prepare() # styles
 	_body(b, look)
 	if with_props:
 		for i in range(1, PROPS.size()):
@@ -186,15 +188,17 @@ static func _body(b: Builder, l: Dictionary) -> void:
 	else:
 		_bottom(b, l)
 	_shoes(b, l)
-	_face(b, l)
+	var masked := Pieces.placeholder(l)
+	if not masked:
+		_face(b, l)
 	var hair_start := b.pos.size() # styles
 	_hair(b, l)
 	Fit.finish_hair(b,hair_start,l)
 	if l.hat in ["cap","beanie","hijab","turban"]: # styles: other hats come from the kit
 		_hat(b, l)
-	if l.facialHair != "none" and l.hat != "niqab": # styles
+	if not masked and l.facialHair != "none" and l.hat != "niqab": # styles
 		_facial_hair(b, l)
-	if l.glasses != "none":
+	if not masked and l.glasses != "none":
 		var first := b.pos.size() # styles
 		_glasses(b, l)
 		Fit.dye(b,first,l,"glasses",Look.OPTIONS.hatColor,[SLOT_DARK])
@@ -206,7 +210,7 @@ static func _body(b: Builder, l: Dictionary) -> void:
 		var first := b.pos.size() # styles
 		_scarf(b)
 		Fit.dye(b,first,l,"scarf",Look.OPTIONS.hatColor,[SLOT_HAT])
-	preload("res://scripts/wardrobe/pieces.gd").draw(b,l,Look.OPTIONS.hatColor) # styles
+	Pieces.draw(b,l,Look.OPTIONS.hatColor) # styles
 	if l.lanyard == "yes":
 		var first := b.pos.size() # styles
 		_lanyard(b)
