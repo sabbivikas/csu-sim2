@@ -1,36 +1,19 @@
-# Character appearance
+# Campus characters
 
-Six original Blender head meshes use different chin, jaw, forehead and cheek profiles. A second face control changes the nose and eye line independently of appearance and skin colour. Eye whites, irises, lips and brows have their own geometry. The editor offers two lip tints that save and travel with the existing wardrobe profile. Existing eyewear and facial hair stay available on the same rig.
+The 30 fictional residents below use their saved in-game appearance. Each sheet shows the same six residents from the front, at three quarters and in profile. The first comparison records the earlier game and the unmodified free kit before adaptation.
 
-The character editor and the nearest four named residents use fully skinned meshes. They support blinks, gaze shifts, smiles, focused brows, tired eyes, laughs and fingers that curl when the character holds an object. NPCs farther away use shorter face meshes and shader-driven eye motion on instanced bodies. The farthest tier keeps the silhouette and palette without small facial details. Close rigs follow the instanced collision and interaction record. The existing fallback for covered faces keeps the head out of the geometry.
+[Base comparison](characters/base-comparison.jpg) · [Residents 1–6](characters/kit-portraits-1.webp) · [7–12](characters/kit-portraits-2.webp) · [13–18](characters/kit-portraits-3.webp) · [19–24](characters/kit-portraits-4.webp) · [25–30](characters/kit-portraits-5.webp)
 
-The shoulder and hip adjustments follow build presets and act on garments and the underlying body together. Soft fill and a small rim lift operate in linear colour in the Compatibility renderer. The 12 skin swatches keep their saved values. Shared schedules choose standing gestures according to traits and activity. Lawn groups face inward, shift weight or gesture, and walkers retain the Mixamo gait at their planned speed. This round uses the existing Mixamo clips and adds procedural standing poses.
+## Faces, bodies and motion
 
-## Matched views
+Six head meshes combine the Quaternius Standard topology, local sculpting and displacement from six seeded adult MPFB models. Eye landmarks align the source geometry. Skin swatch, facial proportions, hair texture and colour can vary independently. In the closest tier the meshes have 4,638–5,266 triangles. The medium tier uses simplified geometry. Eye whites, irises, pupils, brows and lips retain distinct geometry and palette controls. Close rigs blink, shift gaze, smile, focus, look tired and laugh. The held-object control curls the fingers. Skin uses soft fill and rim lighting in the Compatibility renderer.
 
-Portrait rows use the same 30 named residents and camera settings in both builds. Campus views use the same clock, camera and venue. The local release at 17be985 is the before reference.
+Eight sets of MPFB shoulder and hip measurements refine the four selectable builds. The fitted layers and underlying skin share the width adjustments. Nearby residents use individual looks and context-sensitive gestures, including checking a phone, folding their arms, pocketing their hands and stretching. The existing Mixamo clips drive locomotion and seated actions. The downloaded Quaternius animation pack was evaluated. The game uses the existing motion library. [Sources, versions and licences](../../research/wardrobe2-assets-2026-12-05.md)
 
-| Portraits | Front | Three-quarter |
-| --- | --- | --- |
-| 1–6 | [Pair](characters/portraits-1-front.jpg) | [Pair](characters/portraits-1-three-quarter.jpg) |
-| 7–12 | [Pair](characters/portraits-2-front.jpg) | [Pair](characters/portraits-2-three-quarter.jpg) |
-| 13–18 | [Pair](characters/portraits-3-front.jpg) | [Pair](characters/portraits-3-three-quarter.jpg) |
-| 19–24 | [Pair](characters/portraits-4-front.jpg) | [Pair](characters/portraits-4-three-quarter.jpg) |
-| 25–30 | [Pair](characters/portraits-5-front.jpg) | [Pair](characters/portraits-5-three-quarter.jpg) |
+## Campus scenes
 
-- [Main lawn at class change](characters/lawn.jpg)
-- [Marketplace at lunch](characters/lunch.jpg)
-- [Coffee group talking](characters/group.jpg)
+The camera, time and room are matched in each pair. The Marketplace view uses Wednesday, December 2 at 12:15 Cleveland time and looks over the tables. The lounge population cap had also been applied to dining rooms, while seat reservations removed additional seats from the lunchtime population. Dining now uses its venue and meal-period budget. The check counted 77 seated in the Marketplace, 11 in retail dining and three in the upstairs lounge. Native and Chrome captures also revealed a browser-specific animation texture readback error. Building the dining atlas from the original CPU pose rows restored seated poses in Chrome.
 
-## Verification
+[Friends at the café](characters/group.jpg) · [Main lawn at class change](characters/lawn.jpg) · [Marketplace at lunch](characters/lunch.jpg) · [Camera and clock fixture](characters/camera-scenes.json)
 
-- The cast reached all 91 class meetings and all 22 scheduled shifts in the ordinary-week test. The motion check found zero overlaps across 5,040 sampled frames, with 0.733 m minimum separation.
-- The close rig retained all 22 joints. The skinning test sampled 288 looks and checked both crowd levels. The posed edge test checked all 64 residents in seated conversation, eating and the standing poses. The focused headwear matrix passed all 5,280 combinations.
-- The shaped heads and fingers use a separate 4,000-average close-mesh budget in the 300-look regression check. The batch averaged under 1,000 triangles at far distance. The 200-person browser study exercised the lower-cost geometry at 1280 × 720.
-- Chrome on this Mac showed all 200 actors at 120.00 FPS normally and 48.46 FPS at 4× CPU slowdown. The [benchmark records](characters/crowd-benchmark.json) include individual engine samples and render counts.
-
-The stock browser build showed distorted seated crowd limbs in the café. The after view promotes the nearby named residents to the joint-based face rig. The instanced vertex data also stores linear weights separately in CUSTOM0. The campus shots include both rendering paths.
-
-## Reproduce
-
-The editable Blender file and mesh generator are [in the tools directory](../../tools/wardrobe2_heads). Use the existing repository Web export and Chrome benchmark scripts for the 200-person study. The [camera fixture](characters/camera-scenes.json) and the scripts in the same tools directory reproduce the matched portraits and campus scenes.
+The ordinary-week simulation checked 433,776 conditions including 91 class meetings and 22 shifts. All passed. There were zero closed-venue samples. The motion test sampled 5,040 frames with zero overlaps and a minimum gap of 0.7326 m. Chrome passed all 84 legacy-save checks.
