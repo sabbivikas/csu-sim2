@@ -4,11 +4,20 @@ extends RefCounted
 ## meal_<dish> includes the plate; tray_<dish> includes the plate, tray and drink.
 
 const DISHES := ["burger", "pizza", "salad"]
+const RETAIL_DISHES := ["chicken_sandwich", "nuggets", "croissant", "breakfast_sandwich"]
 const MATERIAL := preload("res://world/materials/interior_kit.tres")
 const CERAMIC := 0xf1e9d5
 const PAPER := 0xf8ebd4
 const STEEL := 0xb7babc
 static var _cache := {}
+
+
+static func drink_for(dish: String) -> String:
+	if dish in ["chicken_sandwich", "nuggets"]:
+		return "soda"
+	if dish in ["croissant", "breakfast_sandwich"]:
+		return "coffee"
+	return "cup"
 
 
 static func mesh(kind: String) -> Mesh:
@@ -19,11 +28,11 @@ static func mesh(kind: String) -> Mesh:
 	if kind.begins_with("meal_") or kind.begins_with("tray_"):
 		var on_tray := kind.begins_with("tray_")
 		var dish := kind.substr(kind.find("_") + 1)
-		if dish not in DISHES:
+		if dish not in DISHES and dish not in RETAIL_DISHES:
 			return null
 		if on_tray:
 			b.tray()
-			b.cup(Vector3(0.145, 0.009, -0.07))
+			b.cup(Vector3(0.145, 0.009, -0.07), drink_for(dish))
 		var base := Vector3(-0.036, 0.009, 0) if on_tray else Vector3.ZERO
 		b.plate(base)
 		b.food(dish, base + Vector3.UP * 0.009)
@@ -34,7 +43,7 @@ static func mesh(kind: String) -> Mesh:
 				b.plate(Vector3.ZERO)
 				b.portion(Vector3.UP * 0.009)
 			"tray": b.tray()
-			"coffee", "cup": b.cup(Vector3.ZERO)
+			"coffee", "cup", "soda": b.cup(Vector3.ZERO, kind)
 			"drink":
 				b.cup(Vector3.ZERO)
 				b.shell(Vector3.UP * 0.124, b.circle(10,0.041), [[1,0,PAPER],[1,0.004,PAPER]], PAPER)
@@ -105,9 +114,10 @@ class Builder:
 		shell(Vector3.ZERO, rim, [[0.94, 0, 0x613c2d], [1, 0.019, 0x98634b],
 			[0.97, 0.020, 0xb58361], [0.93, 0.009, 0x81543f]], 0x875943)
 
-	func cup(at: Vector3) -> void:
+	func cup(at: Vector3, kind := "cup") -> void:
+		var band := 0xc85148 if kind == "soda" else (0xb18c63 if kind == "coffee" else 0x35776f)
 		shell(at, circle(10, 0.04), [[0.72, 0, PAPER], [0.82, 0.032, PAPER],
-			[0.94, 0.089, 0x35776f], [1, 0.121, PAPER], [1.04, 0.124, PAPER],
+			[0.94, 0.089, band], [1, 0.121, PAPER], [1.04, 0.124, PAPER],
 			[0.92, 0.125, 0xfff6e0], [0.90, 0.116, 0xd6bb93]], 0x58352a)
 
 	func food(kind: String, at: Vector3) -> void:
@@ -121,6 +131,24 @@ class Builder:
 					var seed := Vector2.from_angle(i * 2.40) * sqrt(float(i)) * 0.011
 					strip(bun + Vector3(seed.x, 0.074, seed.y), Vector2(0.005, 0.0017), 0.0015, i, PAPER)
 				fries(at + Vector3(0.061, 0, 0.004))
+			"chicken_sandwich":
+				var bun := at + Vector3(-0.035, 0, 0)
+				shell(bun, circle(10, 0.057), [[0.88,0,0xca965c],[1,0.016,0xe3b16a],
+					[0.86,0.021,0x7d873e],[1.06,0.033,0xa25f31],[0.94,0.047,0xc28645],
+					[1,0.05,0xf2cb80],[0.85,0.064,0xda9f5d],[0.52,0.071,0xe0aa69]], 0xe5b274)
+				waffle_fries(at + Vector3(0.061,0,0.005))
+			"nuggets":
+				for i in 8:
+					var offset := Vector2.from_angle(i * 2.4) * sqrt(float(i)) * 0.017
+					var nugget := at + Vector3(-0.032 + offset.x,0,offset.y)
+					shell(nugget, circle(7,0.023), [[0.76,0,0xad753c],[1,0.013,0xc38a48],
+						[0.67,0.024,0xd89d55]], 0xdca763)
+				waffle_fries(at + Vector3(0.061,0,0.005))
+			"croissant": croissant(at)
+			"breakfast_sandwich":
+				shell(at, circle(10,0.065), [[0.88,0,0xebc58b],[1,0.014,0xd7a366],
+					[0.94,0.031,0xf8d773],[1.02,0.036,0xe6ac50],[0.97,0.042,0xa8583b],
+					[1,0.049,0xeac28b],[0.84,0.059,0xd4a36e]], 0xdbaf78)
 			"fries": fries(at)
 			"pizza":
 				var slice := PackedVector2Array([Vector2(-0.08,-0.075), Vector2(0.08,-0.075), Vector2(0,0.10)])
@@ -150,13 +178,7 @@ class Builder:
 				shell(Vector3.ZERO, rect, [[0.58,0,0xb58a52],[0.84,0.105,0xd6ad73],
 					[0.73,0.124,0xc79b61],[0.62,0.131,0xe2c190]], 0xceab76)
 				strip(Vector3(0,0.130,0), Vector2(0.056,0.004), 0.003, 0, 0xa27b4b)
-			"pastry":
-				# Tapered laminated folds curve round the two ends of a crescent.
-				for i in range(-3,4):
-					var size := 1.0 - absf(i) * 0.18
-					var at := Vector3(i * 0.021,0,0.005 * i * i)
-					shell(at, circle(8,0.045 * size), [[0.75,0,0xbb7945],[1,0.019 * size,0xdf9e53],
-						[0.74,0.039 * size,0xf0bc71],[0.3,0.051 * size,0xd69550]], 0xde9a52)
+			"pastry": croissant(Vector3.ZERO)
 			"fruit", "chaat", "bowl":
 				shell(Vector3.ZERO, circle(12,0.095), [[0.54,0,0xb5c3b4],[1,0.055,0xdde3ce],
 					[0.94,0.058,0xf5eed6],[0.87,0.046,0xc6cfb4]], 0xb77c48 if kind != "fruit" else 0xd7b169)
@@ -169,6 +191,23 @@ class Builder:
 						var color: int = colors[i % colors.size()]
 						shell(Vector3(p.x,0.047,p.y), circle(7,0.022), [[0.84,0,color],[1,0.013,color],
 							[0.57,0.029,color]], color)
+
+	func croissant(origin: Vector3) -> void:
+		# Tapered laminated folds curve round the two ends of a crescent.
+		for i in range(-3,4):
+			var size := 1.0 - absf(i) * 0.18
+			var at := origin + Vector3(i * 0.021,0,0.005 * i * i)
+			shell(at, circle(8,0.045 * size), [[0.75,0,0xbb7945],[1,0.019 * size,0xdf9e53],
+				[0.74,0.039 * size,0xf0bc71],[0.3,0.051 * size,0xd69550]], 0xde9a52)
+
+	func waffle_fries(at: Vector3) -> void:
+		# Crossed ridges leave openings through each waffle slice.
+		for i in 3:
+			var center := at + Vector3(0.01 * cos(i * 2), 0.004 * i, (i - 1) * 0.027)
+			for j in range(-2,3):
+				var half_length := sqrt(0.024 * 0.024 - pow(j * 0.009, 2))
+				strip(center + Vector3(j * 0.009,0,0), Vector2(0.0027,half_length), 0.004, 0, 0xe8af53)
+				strip(center + Vector3(0,0.003,j * 0.009), Vector2(half_length,0.0027), 0.003, 0, 0xf0bc64)
 
 	func portion(at: Vector3) -> void:
 		for i in 9:

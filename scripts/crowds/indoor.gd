@@ -33,7 +33,7 @@ const CLASS_KINDS := ["classroom", "class", "lecture", "lecture hall", "lab", "a
 const OPEN_ROOM_KINDS := ["dining", "lounge"]
 const STUDY_KINDS := ["study", "reading", "computers"]     # the library's study floors and rooms
 
-# FOOD integration: meals use the existing indoor crowd transforms and dining timers.
+# codex/food: meals use the existing indoor crowd transforms and dining timers.
 var _food := preload("res://scripts/food/diners.gd").new()
 
 var main: Node
@@ -73,7 +73,7 @@ var _day := 1.0                   # how busy campus is now, weekends scaled down
 func setup(m: Node, c: Node3D, is_phone: bool) -> void:
 	main = m
 	crowd = c
-	add_child(_food) # FOOD integration
+	add_child(_food) # codex/food
 	phone = is_phone
 	_rng.seed = 404
 	_re_walk.compile(WALK_RE)
@@ -532,7 +532,7 @@ func tick(dt: float) -> void:
 		if _active:
 			_active = false
 			_clear_all()
-			_food.hide() # FOOD integration
+			_food.hide() # codex/food
 		return
 	_active = true
 	var n := Rules.now()
@@ -581,7 +581,7 @@ func tick(dt: float) -> void:
 	for id in live:
 		_queues(live[id], dt)
 		_teachers(live[id], dt)
-	_food.show() # FOOD integration
+	_food.show() # codex/food
 	_food.sync(crowd, live, _walkers, dt)
 	_count()
 
@@ -1141,7 +1141,8 @@ func _carry(id: int, pl: Dictionary, room: Dictionary, s: Dictionary, fl: Dictio
 		return false
 	path.append(st.pos)
 	var tray: bool = pl.key != "viking_marketplace" and pl.key != "viking_express"
-	crowd.set_anim(id, "carry_tray") # FOOD integration: both trays and plates use the carrying pose.
+	crowd._people[id].food_dish = _food.dish_for_counter(pl.key, id) # codex/food: retained when this person sits.
+	crowd.set_anim(id, "carry_tray") # codex/food: both trays and plates use the carrying pose.
 	_walkers.append({"id": id, "site": s.id, "fk": s.fk, "pts": path, "k": 0, "speed": 1.0 + _rng.randf() * 0.2, "pause": 0.0,
 		"h": 0.0, "pos": pl.pos[0], "food_tray": tray, "leaving": false, "carry": true, "seat": [room, i]})
 	return true

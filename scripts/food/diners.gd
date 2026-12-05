@@ -35,11 +35,20 @@ func sync(crowd: Crowd, sites: Dictionary, walkers: Array, dt: float) -> void:
 					crowd.set_anim(id, "sit_talk")
 					_put("empty_plate", p.xf.translated_local(table))
 					continue
-				var dish: String = Props.DISHES[id % Props.DISHES.size()]
+				if not p.has("food_dish"):
+					# The initial room fill has no pickup event. Use a serving counter in this room.
+					var places: Array = room.get("places", [])
+					var serving := places.filter(func(place): return place.open)
+					if serving.is_empty():
+						serving = places
+					var venue := "" if serving.is_empty() else str(serving[posmod(hash(id), serving.size())].key)
+					p.food_dish = dish_for_counter(venue, id)
+				var dish: String = p.food_dish
+				var drink := Props.drink_for(dish)
 				_put("meal_" + dish, p.xf.translated_local(table))
 				var cup := DRINK + Vector3.UP * (table.y - PLATE.y)
 				if p.anim != "sit_eat":
-					_put("cup", p.xf.translated_local(cup))
+					_put(drink, p.xf.translated_local(cup))
 					continue
 				_prepare(crowd)
 				# Remaining meal time counts down as the body's loop clock counts up. The sum changes
@@ -53,9 +62,9 @@ func sync(crowd: Crowd, sites: Dictionary, walkers: Array, dt: float) -> void:
 				var body: Transform3D = p.xf
 				xf.origin *= Vector3(p.scale.x, p.scale.y, p.scale.z)
 				if sip:
-					_put("cup", body * xf)
+					_put(drink, body * xf)
 				else:
-					_put("cup", body.translated_local(cup))
+					_put(drink, body.translated_local(cup))
 					_put("bite" if f >= 5 and f < 13 else "fork", body * xf)
 	for w in walkers:
 		if not w.has("food_tray") or not w.carry:
@@ -74,7 +83,7 @@ func sync(crowd: Crowd, sites: Dictionary, walkers: Array, dt: float) -> void:
 		var center: Vector3 = (hands[0] + hands[1]) * 0.5 if w.food_tray else hands[0] - Vector3.RIGHT * 0.095
 		center = center * p.scale + Vector3(0, 0.018, -0.012)
 		var prefix := "tray_" if w.food_tray else "meal_"
-		_put(prefix + Props.DISHES[w.id % Props.DISHES.size()], p.xf.translated_local(center))
+		_put(prefix + p.food_dish, p.xf.translated_local(center))
 	for b in _batches.values():
 		var mm: MultiMesh = b.mm
 		var count: int = b.copies.size()
@@ -83,6 +92,13 @@ func sync(crowd: Crowd, sites: Dictionary, walkers: Array, dt: float) -> void:
 		mm.visible_instance_count = count
 		for i in count:
 			mm.set_instance_transform(i, b.copies[i])
+
+
+static func dish_for_counter(venue: String, id: int) -> String:
+	match venue:
+		"chick_fil_a": return ["chicken_sandwich", "nuggets"][id % 2]
+		"starbucks": return ["croissant", "breakfast_sandwich"][id % 2]
+		_: return Props.DISHES[id % Props.DISHES.size()]
 
 
 func _put(kind: String, xf: Transform3D) -> void:
