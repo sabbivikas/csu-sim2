@@ -18,7 +18,8 @@ func _export_views() -> void:
 		var anchor: Array = Locations.ALL[venue]
 		var counter: Vector3 = anchor[0]
 		var outward: Vector3 = anchor[1]
-		var floor_y := 4.7 if anchor[2] == "in_SC_hall" else 0.1
+		# Both food-court floors share the hall chunk. Counters are about a metre above their slab.
+		var floor_y := snappedf(counter.y - 1.0, 4.6) + 0.1 if anchor[2] == "in_SC_hall" else 0.1
 		var eye := counter + outward * 2.15
 		eye.y = floor_y + 1.64
 		# Look down over counter fixtures, clear of the dessert case and sneeze guard.

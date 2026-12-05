@@ -33,9 +33,16 @@ for (const rate of run.cpuRates) {
   for (const entry of run.cases) {
     const sample = rate === 1 ? entry : entry.throttled;
     await check(entry, sample, rate);
+    for (const pack of entry.roomMenus ?? [entry.menuPack]) {
+      const served = entry.served['chunks/' + pack + '.pck'];
+      assert(served?.status === 200 && served.bytes > 0 && /^[0-9a-f]{64}$/.test(served.sha256), pack);
+    }
+    if (entry.chunk) {
+      assert.equal(entry.served['chunks/' + entry.chunk + '.pck'].sha256, entry.chunkSha256);
+    }
     if (entry.menuPack) {
       assert.equal(entry.served['chunks/' + entry.menuPack + '.pck'].sha256, entry.menuSha256);
-      if (rate === 1 && entry.dishSha256) {
+      if (rate === 1 && !run.profiling) {
         const dish = await readFile(join(dirname(path), entry.id, 'signature.jpg'));
         assert.equal(createHash('sha256').update(dish).digest('hex'), entry.dishSha256);
       }
