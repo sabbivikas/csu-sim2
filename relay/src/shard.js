@@ -16,6 +16,7 @@ import { zoneOf, layout, shards, shardDist, SPAWN, NEAR, FAR, FAR_OUT } from './
 import { createGuest, resume, recover, saveProfile } from './accounts.js';
 import { runActions, stateOf, loadState, withSecret } from './econ.js';
 import { domains } from './gen/domains.js';
+import { ClevelandWeather, weatherStore } from './weather.js';
 import DATA from './gen/data.js';
 
 const TICK_MS = 100, S_MIN_MS = 190, SETTLE_MS = 3000, IDLE_TICKS = 30, CHUNK = 40, MAX_FRAME = 4096;
@@ -29,6 +30,7 @@ export class Shard extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     this.env = env;
+    this.weatherSource = new ClevelandWeather(ctx.storage);
     this.mode = env.SHARDS === 'zones' ? 'zones' : 'one';
     this.maxClients = +env.MAX_CLIENTS || 600;
     this.data = withSecret(DATA, env);  // the rules' data plus the server-only exam secret (EXAM_SECRET), if set
@@ -75,6 +77,17 @@ export class Shard extends DurableObject {
     if (send(ws, t)) { this.stats.msgsOut++; this.stats.bytesOut += t.length; }
   }
   shardIndex() { return Math.max(0, shards(this.mode).indexOf(this.name)); }
+
+  async readClevelandWeather(scheduledTime) {
+    return this.weatherSource.read(scheduledTime ?? Date.now(), scheduledTime !== undefined);
+  }
+  broadcastClevelandWeather(reading) {
+    for (const c of this.conns.values()) if (c.joined && c.godot) this.out(c.ws, reading);
+  }
+  async sendClevelandWeather(c) {
+    const reading = await weatherStore(this.env).readClevelandWeather();
+    if (reading && this.conns.has(c.ws)) this.out(c.ws, reading);
+  }
 
   // ---- HTTP: WebSocket upgrade and stats ----------------------------------------------------------------------
   async fetch(req) {
@@ -187,6 +200,7 @@ export class Shard extends DurableObject {
     if (!look.name && c.profileName) look.name = c.profileName;
     c.look = look; c.name = look.name || 'Viking ' + c.cid;
     this.out(c.ws, { t: 'welcome', id: c.cid, name: c.name });
+    if (c.godot) this.ctx.waitUntil(this.sendClevelandWeather(c).catch(() => {}));
     c.needInterest = true;
     this.persist(c);
     this.start();

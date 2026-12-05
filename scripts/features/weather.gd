@@ -2,7 +2,8 @@ extends Node
 ## Weather and time of day (parity rows: clouds, four fixed times, live weather, snow cover and tracks, puddles,
 ## thunderstorms). Ported from the three.js game's weather.js, precip.js, tracks.js, storm.js and main.js setTime.
 ##
-## Live weather: Cleveland's current conditions from Open-Meteo (https://open-meteo.com, CC BY 4.0, no key; only the
+## Multiplayer uses a shared NOAA Cleveland Burke Lakefront reading from the relay.
+## Standalone live weather uses Cleveland's current conditions from Open-Meteo (https://open-meteo.com, CC BY 4.0, no key; only the
 ## campus coordinates are sent), read at start and every 15 minutes, shaped as weather.js did, and eased into the
 ## sky (scripts/world/sky.gd ease_to). When the feed cannot be read the game keeps a calm, partly cloudy day (FAIR).
 ## Like the old game, the live sky shows only at "Now"; the fixed times of day and any --time/?time test time get
@@ -110,7 +111,7 @@ func setup(m: Node) -> void:
 		var w := String(a.wind).split(",")
 		sky.wind_from = w[0].to_float()
 		sky.wind_mph = w[1].to_float() if w.size() > 1 else 10.0
-	if override == "live":
+	if override == "live" and not _uses_relay_weather():
 		_http = HTTPRequest.new()
 		_http.timeout = 20.0
 		add_child(_http)
@@ -150,6 +151,23 @@ func set_live(w: Dictionary, every_time := false) -> void:
 	_apply(false)
 
 
+func refresh_relay_weather() -> void:
+	_apply(false)
+
+
+func _uses_relay_weather() -> bool:
+	var net = main.features.get("net")
+	return net != null and net.has_relay()
+
+
+## Multiplayer routing is independent of local presets and optional sky rendering.
+static func npc_weather(m: Node) -> Dictionary:
+	var net = m.features.get("net")
+	if net != null and net.has_relay():
+		return net.campus_weather
+	return m.features.weather.current if m.features.has("weather") else m.sky.weather
+
+
 func hud_text() -> String:
 	if preset > 0:
 		return TIMES[preset].name
@@ -179,6 +197,8 @@ func _apply(instant: bool) -> void:
 			w[k] = sky.weather[k]
 	elif override != "live" and override != "off":
 		w = _named(override)
+	elif override == "live" and _uses_relay_weather() and preset == 0 and not test_time:
+		w = main.features.net.campus_weather
 	elif (preset == 0 and not test_time or live_always) and not live.is_empty():
 		w = live
 	else:

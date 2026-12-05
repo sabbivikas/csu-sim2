@@ -5,6 +5,7 @@
   "main": "src/index.js",
   "compatibility_date": "2026-10-01",
   "workers_dev": true,
+  "triggers": { "crons": ["*/15 * * * *"] },
   "routes": [{ "pattern": "relay.csusimulator.com", "custom_domain": true }],
   "durable_objects": { "bindings": [{ "name": "SHARD", "class_name": "Shard" }] },
   // SQLite-backed Durable Objects: the only kind the free plan has.

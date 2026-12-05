@@ -35,6 +35,12 @@ Differences from the old relay that old clients cannot tell apart from normal pl
 - beyond 170 m: nothing (`leave` past 185 m, `join` again within 170 m);
 - standing still: snaps for 3 s after the last move (so interpolated speed falls to 0), then none.
 
+## Cleveland weather
+
+Joined Godot clients receive `{t:"weather", interval, expires, current}` after welcome and on the quarter-hour broadcast. All room shards use one SQLite-backed Durable Object named `cleveland-weather`. It reserves each upstream attempt in storage before contacting NOAA. A join can bootstrap an empty cache. Subsequent joins and zone hops reuse the broadcast observation.
+
+The source is the latest METAR at Cleveland Burke Lakefront Airport (KBKL). The relay maps reported weather and cloud coverage to the game’s weather code and converts temperature to Fahrenheit and wind to mph. `interval` is the refresh time in UTC quarter-hours since the Unix epoch. `expires` is Unix seconds, two hours after the station observation. A failed refresh retains the previous reading until that deadline. A null `current` selects fair weather. Clients discard out-of-order intervals. Personal sky presets affect rendering while multiplayer NPCs follow shared conditions. [NOAA Aviation Weather Center data API](https://aviationweather.gov/data/api/)
+
 ## New messages (Godot client only)
 
 | Up | Down | Notes |

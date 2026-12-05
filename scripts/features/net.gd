@@ -40,6 +40,7 @@ extends Node
 ##                                  (tests the 5-a-second limit and the silence when standing)
 
 const Protocol := preload("res://scripts/net/protocol.gd")
+const Weather := preload("res://scripts/features/weather.gd")
 const Relay := preload("res://scripts/net/relay.gd")
 const Overlay := preload("res://scripts/net/overlay.gd")
 const ChatUI := preload("res://scripts/net/chat_ui.gd")
@@ -70,6 +71,9 @@ signal emoted(id: int, e: String)
 var main: Node
 var url := ""
 var relay: Relay
+var campus_weather: Dictionary = Weather.FAIR
+var _weather_interval := -1
+var _weather_expires := 0
 var me_id := 0
 var me_name := ""
 var count := 0
@@ -328,6 +332,9 @@ func _unhandled_input(e: InputEvent) -> void:
 
 
 func _process(dt: float) -> void:
+	if _weather_expires > 0 and Time.get_unix_time_from_system() >= _weather_expires:
+		_weather_expires = 0
+		_set_weather(Weather.FAIR)
 	if relay == null:
 		return
 	var t0 := Time.get_ticks_usec()
@@ -436,8 +443,43 @@ func _process(dt: float) -> void:
 
 # ---- messages from the relay ----------------------------------------------------------------------------------
 
+## One reading per relay interval, including across zone hops and reconnects.
+func _receive_weather(message: Dictionary) -> void:
+	var interval = message.get("interval")
+	var expires = message.get("expires")
+	var reading = message.get("current")
+	if typeof(interval) not in [TYPE_INT, TYPE_FLOAT] or typeof(expires) not in [TYPE_INT, TYPE_FLOAT]:
+		return
+	if int(interval) <= _weather_interval or not message.has("current"):
+		return
+	if reading != null:
+		if not reading is Dictionary or typeof(reading.get("weather_code")) not in [TYPE_INT, TYPE_FLOAT]:
+			return
+		for key in ["temperature_2m", "cloud_cover", "wind_direction_10m", "wind_speed_10m", "snow_depth"]:
+			if reading.has(key) and typeof(reading[key]) not in [TYPE_INT, TYPE_FLOAT, TYPE_NIL]:
+				return
+		if reading.has("cloud_cover") and reading.cloud_cover == null:
+			return
+	_weather_interval = int(interval)
+	if reading != null and int(expires) > Time.get_unix_time_from_system():
+		_weather_expires = int(expires)
+		_set_weather(Weather.shape(reading))
+	else:
+		_weather_expires = 0
+		_set_weather(Weather.FAIR)
+
+
+func _set_weather(reading: Dictionary) -> void:
+	campus_weather = reading
+	var weather = main.features.get("weather")
+	if weather:
+		weather.refresh_relay_weather()
+
+
 func _on_message(m: Dictionary) -> void:
 	match String(m.t):
+		"weather":
+			_receive_weather(m)
 		"count":
 			count = int(m.get("n", 0))
 			chat.set_count(count)

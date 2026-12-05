@@ -13,11 +13,12 @@ function run(cmd, args, label) {
 run('node', ['test/college.test.mjs'], 'college');
 run('node', ['test/rules.test.mjs'], 'rules');
 run('node', ['test/zones.test.mjs'], 'zones');
+run('node', ['--test', 'test/weather.test.mjs'], 'weather');
 async function relay(mode, port) {
   const dir = `.wrangler/test-${mode}`;
   rmSync(here + dir, { recursive: true, force: true });
   spawnSync('npx', ['-y', 'wrangler@4', 'd1', 'migrations', 'apply', 'csu-game', '--local', '--persist-to', dir], { cwd: here, stdio: 'ignore' });
-  const p = spawn('npx', ['-y', 'wrangler@4', 'dev', '--port', String(port), '--var', `SHARDS:${mode}`, '--var', `PUBLIC_WS:ws://127.0.0.1:${port}`, '--persist-to', dir,
+  const p = spawn('npx', ['-y', 'wrangler@4', 'dev', '--test-scheduled', '--port', String(port), '--var', `SHARDS:${mode}`, '--var', `PUBLIC_WS:ws://127.0.0.1:${port}`, '--persist-to', dir,
     ...(mode === 'zones' ? ['--var', 'EXAM_SECRET:protocol-test'] : [])],   // one relay with an exam secret, one without
     { cwd: here, stdio: ['ignore', 'pipe', 'pipe'], detached: true });
   let log = '';
@@ -32,6 +33,7 @@ for (const mode of ['one', 'zones']) {
   let p; const port = await freePort();   // other agents run their own wrangler dev on 879x
   try {
     p = await relay(mode, port);
+    run('node', ['test/weather-wire.mjs', String(port), mode], `weather-wire-${mode}`);
     run('node', ['test/protocol.test.mjs', `ws://127.0.0.1:${port}`, mode], `protocol-${mode}`);
   } catch (e) { console.log(e.message); failed.push(`protocol-${mode}`); }
   finally { if (p) try { process.kill(-p.pid, 'SIGTERM'); } catch { } }

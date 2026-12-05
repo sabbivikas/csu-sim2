@@ -82,7 +82,7 @@ func road_people() -> PackedVector2Array:
 
 
 func _weather_band() -> String:
-	var w: Dictionary = main.features.weather.current if main.features.has("weather") else main.sky.weather
+	var w: Dictionary = preload("res://scripts/features/weather.gd").npc_weather(main)
 	if float(w.get("rain", 0)) + float(w.get("snowfall", 0)) > .06:
 		return "wet"
 	var temp = w.get("temp_f")

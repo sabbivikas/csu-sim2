@@ -1,9 +1,16 @@
 // csu-relay Worker (overnight build, 4 Dec 2026): sends each WebSocket to its shard (a Durable Object) and answers
 // a plain-text status page. Connect: wss://relay.csusimulator.com (any path); ?shard=<name> only after a 'hop'.
 import { layout, shards } from './zones.js';
+import { weatherStore } from './weather.js';
 export { Shard } from './shard.js';
 
 export default {
+  async scheduled(event, env) {
+    const reading = await weatherStore(env).readClevelandWeather(event.scheduledTime);
+    const mode = env.SHARDS === 'zones' ? 'zones' : 'one';
+    await Promise.all(shards(mode).map(name =>
+      env.SHARD.get(env.SHARD.idFromName(name)).broadcastClevelandWeather(reading)));
+  },
   async fetch(req, env) {
     const url = new URL(req.url);
     const mode = env.SHARDS === 'zones' ? 'zones' : 'one';
