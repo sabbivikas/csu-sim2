@@ -582,7 +582,7 @@ func tick(dt: float) -> void:
 		_queues(live[id], dt)
 		_teachers(live[id], dt)
 	_food.show() # codex/food
-	_food.sync(crowd, live, _walkers, dt)
+	_food.sync(crowd, live, _walkers, dt, _cam_pos) # codex/food: prop detail follows the camera.
 	_count()
 
 
@@ -756,11 +756,7 @@ func _rooms(s: Dictionary) -> void:
 
 
 func _serving(key: String) -> bool:
-	var d = main.features.get("dining")
-	if d and d.has_method("serving"):
-		return bool(d.serving(key))
-	var h = main.features.get("hours")
-	return true if h == null else bool(h.is_open(key))
+	return _food.counter_open(key) # codex/food: queues use the same operating hours as checkout.
 
 
 func _seat_xf(st: Dictionary) -> Transform3D:
@@ -1141,7 +1137,10 @@ func _carry(id: int, pl: Dictionary, room: Dictionary, s: Dictionary, fl: Dictio
 		return false
 	path.append(st.pos)
 	var tray: bool = pl.key != "viking_marketplace" and pl.key != "viking_express"
-	crowd._people[id].food_dish = _food.dish_for_counter(pl.key, id) # codex/food: retained when this person sits.
+	# codex/food: only leave the queue with a dish from its operating counter.
+	var dish: String = _food.dish_for_counter(pl.key, id) if pl.open else ""
+	if dish.is_empty(): return false
+	crowd._people[id].food_dish = dish
 	crowd.set_anim(id, "carry_tray") # codex/food: both trays and plates use the carrying pose.
 	_walkers.append({"id": id, "site": s.id, "fk": s.fk, "pts": path, "k": 0, "speed": 1.0 + _rng.randf() * 0.2, "pause": 0.0,
 		"h": 0.0, "pos": pl.pos[0], "food_tray": tray, "leaving": false, "carry": true, "seat": [room, i]})

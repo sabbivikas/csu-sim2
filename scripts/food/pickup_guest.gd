@@ -1,12 +1,12 @@
-extends Node3D
+extends "res://scripts/food/diners.gd".Guest
 ## A customer beside a takeaway counter. Walk the short clear frontage with the chosen order.
-const Person = preload("res://scripts/people/person.gd")
 const Look = preload("res://scripts/people/look.gd")
 const Props = preload("res://scripts/food/props.gd")
-var person := Person.new()
 var held := MeshInstance3D.new()
 var menu: Array
 var order := 0
+var held_order := -1
+var last_tasting := false
 var elapsed := 0.0
 var start: Vector3
 
@@ -21,13 +21,9 @@ static func make(counter: Node3D, venue: String, rows: Array) -> Node3D:
 	guest.person.indoor = venue == "Pizza Hut"
 	guest.person.set_meta("food_in_hand", true)
 	counter.add_child(guest)
-	guest.add_child(guest.person)
 	guest.add_child(guest.held)
 	guest._advance(0)
 	return guest
-
-func _process(dt: float) -> void:
-	if is_visible_in_tree(): _advance(dt)
 
 func _advance(dt: float) -> void:
 	elapsed += dt
@@ -37,7 +33,6 @@ func _advance(dt: float) -> void:
 	var collecting := elapsed < 3.0
 	var leaving := elapsed > 12.0
 	person.visible = elapsed < 14.0
-	person.set_process(person.visible)
 	held.visible = person.visible and not collecting
 	if not person.visible: return
 	var category: String = menu[order][4] if menu[order].size() > 4 else menu[order][2]
@@ -51,5 +46,11 @@ func _advance(dt: float) -> void:
 	elif tasting: person.play("drink" if drink else "eat")
 	else: person.play("carry_tray")
 	if held.visible:
-		held.mesh = Props.mesh(menu[order][2])
-		person.follow_food(held, category, 8.75 - elapsed if tasting else 0.0)
+		var new_order := order != held_order
+		if new_order:
+			held.mesh = Props.mesh(menu[order][2])
+			held_order = order
+		# Once bound, the hand attachment follows the skeleton_updated signal.
+		if new_order or tasting or last_tasting:
+			person.follow_food(held, category, 8.75 - elapsed if tasting else 0.0)
+	last_tasting = tasting
