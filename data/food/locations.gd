@@ -26,4 +26,5 @@ const ALL := {
 	"starbucks": [Vector3(6.016813, 5.69, 34.891533), Vector3(-0.992073, 0, 0.12566258), "in_SC_hall", false],
 	"chick_fil_a": [Vector3(5.0743437, 5.69, 27.450987), Vector3(-0.992073, 0, 0.12566258), "in_SC_hall", false],
 	"viking_express": [Vector3(-24.46893, 5.6, 13.452506), Vector3(0.12566258, 0, 0.992073), "in_SC_hall", false],
+	"Barrio": [Vector3(34.56, 1.055, -82.55), Vector3(1, 0, 0), "in_BH", false],
 }

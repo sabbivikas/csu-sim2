@@ -1,0 +1,71 @@
+extends RefCounted
+## US cents; approximate marks prices without a verified current CSU charge.
+## Historical Barrio recipes are retained for the closed exhibit.
+const ITEMS := {
+	"market_0": [
+		["Blueberry pancake breakfast + entry", 900, "b_pancakes", false, "plate"],
+		["Hamburger lunch + entry", 1300, "b_hamburger", false, "burger"],
+		["General Tso's chicken lunch + entry", 1300, "b_tso", false, "bowl"],
+		["Crispy chicken sandwich lunch + entry", 1300, "b_chicken_bun", false, "sandwich"],
+		["Weekend brunch entry", 1200, "b_scramble", false, "plate"],
+		["Crispy tater tots brunch + entry", 1200, "b_tots", false, "plate"],
+	],
+	"market_1": [
+		["Pepperoni slice lunch + entry", 1300, "b_pepperoni", false, "pizza"],
+		["Penne Alfredo lunch + entry", 1300, "b_alfredo", false, "bowl"],
+		["Mushroom slice lunch + entry", 1300, "b_mushroom", false, "pizza"],
+		["16-inch cheese pizza to go", 1400, "b_whole_cheese", true, "box"],
+		["16-inch pepperoni pizza to go", 1600, "b_whole_pepp", true, "box"],
+		["Classic cheese slice lunch + entry", 1300, "b_cheese_slice", false, "pizza"],
+	],
+	"market_2": [
+		["Choolaah chicken bowl lunch + entry", 1300, "b_tandoor", false, "bowl"],
+		["Three-bean chili lunch + entry", 1300, "b_chili", false, "bowl"],
+		["Chicken noodle soup lunch + entry", 1300, "b_noodles", false, "bowl"],
+		["Paneer and rice lunch + entry", 1300, "b_paneer", false, "bowl"],
+		["Oatmeal breakfast + entry", 900, "b_oatmeal", false, "bowl"],
+		["Yellow dal lunch + entry", 1300, "b_dal", false, "bowl"],
+	],
+	"market_3": [
+		["Turkey and Swiss deli lunch + entry", 1300, "b_turkey_swiss", false, "sandwich"],
+		["Spring mix salad lunch + entry", 1300, "b_spring_mix", false, "salad"],
+		["Fruit and yogurt breakfast + entry", 900, "b_parfait", false, "fruit"],
+		["Brownie with dinner + entry", 1300, "b_brownie", false, "pastry"],
+		["Chocolate chip cookie with dinner + entry", 1300, "b_cookie", false, "pastry"],
+		["Oatmeal raisin cookie with dinner + entry", 1300, "b_raisin", false, "pastry"],
+	],
+	"chick_fil_a": [
+		["Original chicken sandwich", 525, "b_original", true, "sandwich"],
+		["Waffle potato fries (medium)", 300, "b_waffle", true, "fries"],
+		["Chicken nuggets (8 count)", 600, "b_nuggets", true, "box"],
+		["Spicy deluxe sandwich", 695, "b_spicy_deluxe", true, "sandwich"],
+		["Chick-n-Strips (3 count)", 650, "b_strips", true, "box"],
+		["Fruit cup", 395, "b_fruit_cup", true, "fruit"],
+		["Chick-fil-A lemonade (medium)", 315, "b_lemonade", true, "drink"],
+	],
+	"starbucks": [
+		["Caffè latte (grande)", 545, "b_latte", true, "coffee"],
+		["Bacon, Gouda and egg sandwich", 545, "b_gouda", true, "sandwich"],
+		["Brewed coffee (grande)", 365, "b_coffee", true, "coffee"],
+		["Butter croissant", 365, "b_croissant", true, "pastry"],
+		["Cold brew (grande)", 445, "b_cold_brew", true, "drink"],
+		["Blueberry muffin", 395, "b_muffin", true, "pastry"],
+		["Caramel Frappuccino (grande)", 595, "b_caramel_frappuccino", true, "drink"],
+	],
+	"viking_express": [
+		["Grab-and-go sandwich", 650, "b_deli_pack", true, "sandwich"],
+		["Botrista boba tea", 599, "b_boba", true, "cup"],
+		["Bag of chips", 269, "b_chips", true, "bag"],
+		["Botrista tropical smoothie", 599, "b_smoothie", true, "drink"],
+		["Grab-and-go sushi", 795, "b_sushi", true, "box"],
+		["Overnight oats", 395, "b_overnight", true, "bowl"],
+	],
+	"Barrio": [
+		["Barbacoa beef taco", 500, "b_barbacoa", true, "sandwich"],
+		["Spice-rubbed chicken taco", 500, "b_pollo", true, "sandwich"],
+		["Green Goddess black bean taco", 550, "b_goddess", true, "sandwich"],
+		["Thai chili tofu rice bowl", 1000, "b_tofu", true, "bowl"],
+		["Queso blanco nachos", 1200, "b_nachos", true, "plate"],
+		["Chips and guacamole", 600, "b_guac", true, "bag"],
+	],
+}

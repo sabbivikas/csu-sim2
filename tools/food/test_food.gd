@@ -16,6 +16,8 @@ func _init() -> void:
 	var data := Econ.load_data()
 	var seed_player := Econ.new_player("p","Ada",1,data)
 	var start := {"players":{"p":seed_player},"units":{},"groups":{}}
+	var original := start.duplicate(true)
+	var historical_orders := {}
 	for venue in Catalog.Locations.ALL:
 		var items := Catalog.items(venue)
 		check(not items.is_empty(), "counter has a menu: " + venue)
@@ -24,6 +26,13 @@ func _init() -> void:
 			check(shape != null and shape.get_surface_count() > 0, "visible prop for " + str(row[0]))
 			check(row[1] > 0, "positive catalog price")
 			var order := {"venue":venue,"item":row[0],"price":1}
+			if venue == "Barrio":
+				var lunch := Time.get_unix_time_from_datetime_string("2026-12-04T17:15:00")
+				var rejected := Econ.apply(start,"p","food.buy",order,lunch,data)
+				check(not rejected.ok and rejected.error == "Barrio has no current service.", "closed Barrio: " + str(row[0]))
+				check(rejected.world == original and start == original and rejected.events.is_empty(), "closed order has no effect: " + str(row[0]))
+				historical_orders[row[0]] = true
+				continue
 			var bought := Econ.apply(start,"p","food.buy",order,10,data)
 			check(bought.ok,"buy " + str(row[0]))
 			if not bought.ok: continue
@@ -37,6 +46,7 @@ func _init() -> void:
 			check(eaten.ok and not eaten.world.players.p.has("meal"),"consume saved meal")
 			check(eaten.world.players.p.money == customer.money,"eat without another charge")
 			check(not Econ.apply(eaten.world,"p","food.eat",{},13,data).ok,"no double consumption")
+	check(historical_orders.size() == 6, "six distinct historical Barrio orders exercised")
 	check(seed_player.ledger.is_empty() and not seed_player.has("meal"),"original world unchanged")
 	check(not Econ.apply(start,"p","food.buy",{"venue":"bad","item":"unknown"},10,data).ok,"unknown menu")
 	seed_player.money = 0
