@@ -595,21 +595,15 @@ func _apply(dt: float) -> void:
 	var spec: Array = Anim.ANIMS[anim]
 	var legs: String = spec[0]
 	var g: String = spec[1]
-	Anim.pose(anim, _phase, _t, speed, _pose)
-	if legs == "air":
-		_air(_pose)
-	Clips.from_euler(_pose, _pq)
 	if Clips.ready():
 		_clip_layer(legs, g, dt)
 	else:
-		for i in Clips.QN:
-			_qp[i] = _pq[i]
+		_qp = _procedural_pose().duplicate()
 	_emote_layer(dt)
 	if _blend < 1.0:
 		Clips.blend(_from, _qp, smoothstep(0.0, 1.0, _blend), _out)
 	else:
-		for i in Clips.QN:
-			_out[i] = _qp[i]
+		_out = _qp.duplicate() # wardrobe2: copy the packed pose before applying IK.
 	_additive(legs)
 	# Whole-body emotes, the stepping idle clips (Sad Idle, Warming Up) and the clips that step on their own (turns,
 	# standing up, landing) place the feet themselves: let go smoothly.
@@ -632,6 +626,16 @@ func _apply(dt: float) -> void:
 	skeleton.set_bone_pose_position(Rig.HIPS, Rig.POS[Rig.HIPS] + Rig.off(_out))
 
 
+## wardrobe2: a complete sampled clip already supplies all 22 joints. Compute
+## the procedural pose only when an animation needs its fallback or arm layer.
+func _procedural_pose() -> PackedFloat32Array:
+	Anim.pose(anim, _phase, _t, speed, _pose)
+	if Anim.ANIMS[anim][0] == "air":
+		_air(_pose)
+	Clips.from_euler(_pose, _pq)
+	return _pq
+
+
 ## Jumping and falling before the clips arrive (hand-made, anim.gd air_pose): takeoff crouch springing open, arms up
 ## and knees tucked at the top, legs reaching down and arms out coming down.
 func _air(e: PackedFloat32Array) -> void:
@@ -647,9 +651,9 @@ func _clip_layer(legs: String, g: String, dt: float) -> void:
 				Clips.sample(ARMS_CLIP[g], _t + _toff, _tb)
 				Clips.blend_bones(_qp, _tb, ARMS_HEAD, 1.0)
 			elif not CLIP_GESTURE.has(g) or not Clips.has(CLIP_GESTURE[g]):
-				Clips.blend_bones(_qp, _pq, ARMS_HEAD, 1.0)
+				Clips.blend_bones(_qp, _procedural_pose(), ARMS_HEAD, 1.0)
 			elif g == "phone" and speed > 0.3 and not Clips.has("walk_text"):
-				Clips.blend_bones(_qp, _pq, ARMS_HEAD, 1.0)
+				Clips.blend_bones(_qp, _procedural_pose(), ARMS_HEAD, 1.0)
 			_transitions(g, dt)
 			_sit_layer(dt)
 			_land_layer(dt)
@@ -661,23 +665,20 @@ func _clip_layer(legs: String, g: String, dt: float) -> void:
 				c = "sit_desk" if Clips.has("sit_desk") else "sit"
 			Clips.sample(c, _t + _toff, _qp)
 			if not SIT_CLIP.has(g) or (g == "talk" and not Clips.has("sit_talk")):
-				Clips.blend_bones(_qp, _pq, ARMS_HEAD, 1.0)
+				Clips.blend_bones(_qp, _procedural_pose(), ARMS_HEAD, 1.0)
 			_sit_layer(dt)
 		"air":
 			if Clips.has("jump") and Clips.has("fall"):
 				_air_clips(dt)
 			else:
-				for i in Clips.QN:
-					_qp[i] = _pq[i]
+				_qp = _procedural_pose().duplicate()
 		"lie":
 			if Clips.has("sleep"):                 # Laying Sleeping: on the back, head toward +Z, as _lying()
 				Clips.sample("sleep", _t + _toff, _qp)
 			else:
-				for i in Clips.QN:
-					_qp[i] = _pq[i]
+				_qp = _procedural_pose().duplicate()
 		_:
-			for i in Clips.QN:
-				_qp[i] = _pq[i]
+			_qp = _procedural_pose().duplicate()
 
 
 ## Locomotion by ground speed: Standing Idle, Unarmed Walk Forward (1.4 m/s), Jogging (3.5 m/s, with some of the
