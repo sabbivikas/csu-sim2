@@ -5,6 +5,10 @@ const Props = preload("res://scripts/food/props.gd")
 const Displays = preload("res://scripts/food/displays.gd")
 const Sig = preload("res://scripts/food/signatures.gd")
 
+const FOOD_KINDS := ["restaurant", "cafe", "bakery", "bar", "fast_food", "pizza"]
+const CAMPUS_COUNTERS := ["chick_fil_a", "starbucks", "viking_express", "Barrio",
+		"market_0", "market_1", "market_2", "market_3"]
+
 var ids := {}
 var fingerprints := {}
 var failures := 0
@@ -43,6 +47,21 @@ func _check_mesh(id: String) -> bool:
 	fingerprints[digest] = id
 	return true
 
+func _check_coverage(groups: Dictionary, only: String) -> void:
+	var data = JSON.parse_string(FileAccess.get_file_as_string("res://data/places.json"))
+	if not data is Dictionary or not data.get("places") is Array or data.places.is_empty():
+		_fail("Unable to read the independent campus places list")
+		return
+	var expected := CAMPUS_COUNTERS.duplicate()
+	for place in data.places:
+		if place.k in FOOD_KINDS:
+			var venue := "chick_fil_a" if place.n == "Chick-fil-A" else str(place.n)
+			if not expected.has(venue): expected.append(venue)
+	for venue in expected:
+		if not only.is_empty() and venue != only: continue
+		if not groups.has(venue) or not Catalog.Locations.ALL.has(venue):
+			_fail("Required venue missing from signature groups or counter locations: " + venue)
+
 func _init() -> void:
 	_run.call_deferred()
 
@@ -58,12 +77,15 @@ func _run() -> void:
 			if not only.is_empty() and venue != only: continue
 			venues[venue] = true
 			if not Catalog.Locations.ALL.has(venue): _fail("Missing counter: " + venue)
+	_check_coverage(venues, only)
 	for venue in Catalog.Locations.ALL:
 		if not only.is_empty() and venue != only: continue
 		var menu := Catalog.items(venue)
 		if not venues.has(venue) or menu.is_empty() or menu != Sig.items(venue):
 			_fail("Missing signature menu fixture: " + venue)
 			continue
+		if menu.size() < 6 or menu.size() > 12:
+			_fail("%s has %d menu rows; expected 6–12" % [venue, menu.size()])
 		var valid := true
 		var menu_meshes := []
 		for row in menu:

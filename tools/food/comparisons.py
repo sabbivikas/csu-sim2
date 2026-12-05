@@ -58,7 +58,7 @@ def read_json(path):
         return json.load(handle)
 
 
-def contact_sheet(output, models, catalog, records):
+def contact_sheet(output, models, catalog, records, destination):
     """Keep the photo and model adjacent, with captions readable at sheet scale."""
     cell_width, tile = 360, 170
     columns = min(3, len(models))
@@ -83,10 +83,10 @@ def contact_sheet(output, models, catalog, records):
                             (x + j * (tile + 5), y + 48))
         evidence = record["evidence"]
         draw.text((x, y + tile + 52), evidence, font=fit_text(draw, evidence, 13, cell_width-12), fill=INK)
-    sheet.save(output / "contact-sheet.jpg", quality=94, subsampling=0)
+    sheet.save(destination, quality=94, subsampling=0)
 
 
-def build(folder, labels, sheet_models):
+def build(folder, labels, sheet_models, venue_sheets=False):
     photos = (folder / "photos").resolve()
     models = folder / "models"
     output = folder / "comparisons"
@@ -139,7 +139,19 @@ def build(folder, labels, sheet_models):
         unknown = set(sheet_models) - records.keys()
         if unknown:
             raise ValueError(f"Unknown contact sheet IDs: {sorted(unknown)}")
-        contact_sheet(output, sheet_models, catalog, records)
+        contact_sheet(output, sheet_models, catalog, records, output / "contact-sheet.jpg")
+    if venue_sheets:
+        directory = output / "venues"
+        directory.mkdir(exist_ok=True)
+        venues = {}
+        for model, dish in catalog.items():
+            venues.setdefault(dish["venue"], []).append(model)
+        sheets = {}
+        for venue, models in sorted(venues.items()):
+            name = re.sub(r"[^\w]+", "-", venue.lower()).strip("-") + ".jpg"
+            contact_sheet(output, models, catalog, records, directory / name)
+            sheets[venue] = {"sheet": name, "models": models}
+        (directory / "index.json").write_text(json.dumps(sheets, ensure_ascii=False, indent=2) + "\n")
     paired = sum(r["photo_visible"] and r["model_visible"] for r in records.values())
     rendered = [r for r in records.values() if r["model_visible"]]
     representative = sum(r["photo_visible"] and r["evidence"].lower().startswith("representative") for r in rendered)
@@ -154,5 +166,6 @@ if __name__ == "__main__":
     parser.add_argument("--root", type=Path, default=ROOT)
     parser.add_argument("--labels", type=Path)
     parser.add_argument("--sheet", nargs="+", metavar="MODEL", help="Build a contact sheet of these model IDs")
+    parser.add_argument("--venues", action="store_true", help="Write a comparison sheet for each venue")
     args = parser.parse_args()
-    raise SystemExit(build(args.root, read_json(args.labels) if args.labels else {}, args.sheet))
+    raise SystemExit(build(args.root, read_json(args.labels) if args.labels else {}, args.sheet, args.venues))
