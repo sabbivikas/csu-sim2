@@ -1,8 +1,12 @@
-# Wardrobe2 review
+# Campus wardrobe · December 2026
+
+The wardrobe has 115 selectable modeled pieces and hairstyles fitted to the game's 22-joint Mixamo rig. The six looks below use the same clothes, dyes and hairstyles players can select. Campus references include a yellow graphic tee with washed denim at Penn, UCLA's dark green crewneck with wide trousers, and a pale jacket with a short dark hem at Princeton. The visual study covers 17 photographs from four US student publications and a dated student-style survey. [Research and photo credits](../../research/wardrobe2-2026-12-05.md)
+
+![Six outfits captured in the character renderer](lookbook.webp)
+
+## Character changes on the shared branch
 
 Players and named residents share six adapted head meshes, eight MPFB-derived body variations, 12 saved skin swatches and a wardrobe of 115 selectable modeled pieces and haircuts. The free Quaternius Standard character download supplied two base bodies and five haircuts. Fourteen adapted hair options use the existing hairstyle IDs. Credits appear in the game. [Character implementation and portraits](characters.md) · [Asset licences](../../research/wardrobe2-assets-2026-12-05.md)
-
-## Visual review
 
 | Material | Evidence |
 | --- | --- |
@@ -12,15 +16,11 @@ Players and named residents share six adapted head meshes, eight MPFB-derived bo
 | Garments, haircuts, construction details and styled outfits | [120 fit sheets](fit-sheets.zip) · [Six student outfits](lookbook.webp) · [Construction details](construction.webp) |
 | Editor and multiplayer | [Phone portrait](phone-portrait.webp) · [Phone landscape](phone-landscape.webp) · [Multiplayer](multiplayer.webp) |
 
-The wardrobe study used 17 photographs from US student publications. Three game looks are paired with campus photographs in the ignored local file `shots/wardrobe2/comparison-local.jpg`. [Campus sources](../../research/wardrobe2-2026-12-05.md)
-
-The close rig supports gaze, blinks, expressions, hand grips and secondary motion. Seasonal and activity choices dress NPCs for campus, work and the gym. Medium-distance people retain body silhouettes and outfit colours. The editor provides a turntable, thumbnails, custom dyes, randomisation and outfit slots.
-
-## Marketplace
-
 The crowd test counted 77 seated diners in Viking Marketplace at 12:15 on Wednesday, December 2, plus 11 in retail dining. Dining rooms had inherited a 12-person lounge cap and the named population reserved more chairs than it used. Room-specific limits and paired reservations restore the lunchtime population. Chrome also exposed distorted limbs in the dining room. Its dining atlas now takes the pose rows directly from CPU memory. [Matched dining views](characters/lunch.jpg)
 
-## Browser performance and download
+The ordinary-week run passed all 433,776 checks, including 91 class meetings and 22 shifts. There were zero closed-venue samples. The motion run recorded zero overlaps in 5,040 frames. Two Chrome clients with different cameras and visitor limits matched all 64 named positions and activities at three clock samples. All 84 Chrome legacy-save checks passed. The asset validator checked 115 selections, 155,759 weighted vertices and the near and medium face meshes. The coat-over-gown repair passed all 270 layer sightlines. The seated-and-standing pose check across the named cast found a maximum edge extension of 0.153 m.
+
+The 11:25 class-change contact test completed 19 player approaches with 0.60 m minimum separation. The shared clock advanced 21 other walkers out of the test before an approach could finish. The Marketplace contact test completed 32 approaches with zero failures.
 
 Foreground Chrome 158 on this Mac, an Apple M4 Pro with 48 GiB, rendered at 1280 × 720. The lawn fixture verified each person's visible pixels before reporting speed. All 200 dressed people were visible in the distance-tier run and in the mixed run with 13 nearer actors. All four browser cases passed. The mixed-distance 4× run averaged 35.86 FPS and its slowest one-second sample was 34 FPS. [Chrome samples and per-person pixel counts](characters/crowd-benchmark.json)
 
@@ -33,8 +33,91 @@ Foreground Chrome 158 on this Mac, an Apple M4 Pro with 48 GiB, rendered at 1280
 
 The optional character stream totals 6,303,772 bytes including motion, meshes, faces, textures and the wardrobe manifest. The initial raw download shrank by 406,644 bytes relative to merged main. The Brotli download shrank by 405,086 bytes. The startup pack inspection found the streamed assets excluded. [Byte measurements](characters/downloads.json)
 
-## Verification
+## The models
 
-The ordinary-week run passed all 433,776 checks, including 91 class meetings and 22 shifts. There were zero closed-venue samples. The motion run recorded zero overlaps in 5,040 frames. Two Chrome clients with different cameras and visitor limits matched all 64 named positions and activities at three clock samples. All 84 Chrome legacy-save checks passed. The asset validator checked 115 selections, 155,759 weighted vertices and the near and medium face meshes. The coat-over-gown repair passed all 270 layer sightlines. The seated-and-standing pose check across the named cast found a maximum edge extension of 0.153 m.
+| Family | Pieces | Close triangles per piece | Distance triangles |
+| --- | ---: | ---: | ---: |
+| Tops, dresses and outerwear | 25 | 2,386–3,508 | 264–492 |
+| Bottoms | 12 | 2,008–2,392 | 228–492 |
+| Footwear | 7 | 1,672–2,696 | 216–312 |
+| Hair | 31 | 830–3,600 | 96–690 |
+| Headwear | 12 | 1,200–2,376 | 48–240 |
+| Bags, jewelry, facial hair and other details | 28 | Varies by item | Separate distance mesh |
 
-The 11:25 class-change contact test completed 19 player approaches with 0.60 m minimum separation. The shared clock advanced 21 other walkers out of the test before an approach could finish. The Marketplace contact test completed 32 approaches with zero failures. The full repository suite and final fit verification are in progress. The geometry tests sample movement, extremities, visibility and critical garment sightlines. An exhaustive claim about every intermediate animation frame would exceed that coverage.
+The median close mesh has 2,168 triangles. The construction budget follows the silhouette. The hoodie uses 3,190 triangles for its hood, pouch, cuffs and cords. The long puffer uses 3,508 for its longer run of baffles. Small jewelry uses much less geometry. Plaid overshirts, quilt channels, trouser hems, boot treads, bag straps and braided locks have modeled depth. Seven textile tiles distinguish denim, knit, fleece, nylon, leather, canvas and cotton. Washes, artwork and colour blocking use the same dye system. [Per-piece triangle counts](../../tools/wardrobe2/statistics.json)
+
+![Six Blender close-ups showing puffer baffles, pouch construction, cargo pockets, braids, sock slides and headphone cups](construction.webp)
+
+The editable Blender file includes all 115 original cuts and the 14 alternatives used by the character update. The adapted cuts preserve their saved hairstyle IDs. Longer styles share weights with the upper body at the nape. Each piece has close and distant geometry, normalized bone groups, textile materials, UVs and point attributes for dye, region, textile and spring movement. An independent export from the saved Blender scene reproduced all 258 source surfaces with identical vertex positions, indices and material codes. Maximum deviations in normals and joint weights were below 0.00000012. The active hairstyle set combines original work with adapted CC0 geometry. [Character asset provenance](../../research/wardrobe2-assets-2026-12-05.md)
+
+The native asset check verified 155,759 bound vertices and every triangle index. [Blender library](../../tools/wardrobe2/library/Campus%20wardrobe.blend) · [Artist export script](../../tools/wardrobe2/export_blend.py)
+
+Four short Godot spring chains follow the chest, hips and head to move cords, soft hems, hair and straps. Displacement is bounded at 3.2 cm. A moving-character test measured the material displacement during movement and verified the spring rig was released when the character moved away.
+
+## Dressing students
+
+The editor has a drag-to-turn preview, categories with model thumbnails, palette swatches, custom colour pickers, randomization, presets and three local outfit slots. On a 393 × 852 touch viewport, Chrome saved an outfit, selected another top, restored the original and changed to a graduation gown. The editor also ran in landscape at 852 × 393. This was browser phone emulation on a Mac. [Portrait](phone-portrait.webp) · [Landscape](phone-landscape.webp)
+
+NPC outfits use repeatable combinations of tops, bottoms, bags and accessories. The outdoor winter pass adds coats, boots and warm layers. Rain, warm weather, the rec centre and work shifts have separate dressing rules. Outfit selection uses the activity, setting, weather and outfit seed. A player's faith headwear persists through weather and graduation changes. All pieces are available in the editor. The optional retail purchase flow is outside this round.
+
+Old save IDs select the corresponding modeled piece. New clients transmit exact custom dyes alongside legacy palette values. Two separate Chrome processes on a local relay loaded one another's outfits, including the niqab and custom dye. The niqab removes identifying face geometry beneath the eye opening. The compatible fallback draws a full-face placeholder. For clients predating even the placeholder, the relay withholds the protected avatar. The old-relay timeout and retry tests also passed. [Two-browser capture](multiplayer.webp)
+
+## Fit and visual evidence
+
+The full-resolution archive has 115 individual-piece sheets and five outfit sheets. Each contains 18 captures across three builds, heights and skin tones, with front, side and back views standing and walking. The six styled outfits above are additional captures. A separate local board pairs three game looks with student photographs. It is saved as `shots/wardrobe2/comparison-local.jpg` in the review checkout. [Download the 120 sheets](fit-sheets.zip)
+
+The fit checks sample the real standing, walking, running, sitting and stair-climbing motion controller. They check joint bindings, headwear clearance, retained geometry beneath hems, accessory visibility and face-cover sightlines. The pairwise matrix covers all option pairs on four builds and three heights. These checks establish fit at the sampled poses and sightlines. They cannot establish zero intersection at every intermediate frame.
+
+The 24 repository suite entries passed across the suite and the separate stairs rerun. The first stairs run exceeded a 20-minute time limit. The repeat completed 708 crossings over 177 flights with zero failures. The 384,000 upper-garment and accessory cases, 8,320 headwear combinations and 8,640 eight-profile hip sightlines also passed. The full clothing cross-product is still running.
+
+## Web delivery
+
+On a clean title screen Chrome made zero requests under `/wardrobe/`. After entry, the loader requests the individual piece files the scene needs. The thumbnail atlas loads when the editor opens. Moving the existing animation library behind Play also reduces the initial download. Desktop exports package the models locally.
+
+| Local web export | Main at 17be985 | Wardrobe2 |
+| --- | ---: | ---: |
+| Initial game pack, uncompressed | 3,167,976 B | 2,761,332 B |
+| Initial game pack, Brotli | 2,287,046 B | 1,882,198 B |
+| HTML, script, engine, pack and both audio worklets, Brotli | 9,253,951 B | 8,849,101 B |
+
+The complete optional stream directory is 6,303,772 bytes. That includes 4,826,393 bytes of modeled geometry, 385,677 bytes of textures and thumbnails, 594,281 bytes of sculpted faces, the 465,788-byte motion library and 31,633 bytes of compatibility data. The startup pack directory was inspected independently. [Byte comparison script](../../tools/wardrobe2/downloads.py)
+
+## December lawn
+
+![200 dressed people on the December main lawn](lawn-1x.webp)
+
+The local release export used the merged main branch’s campus chunks and this branch’s client pack and streamed wardrobe. The lawn fixture places students in rows to make occlusion measurable. The foreground Chrome 158 test counted visible people from an ID-colour render, then sampled ten seconds of animation at 1280 × 720 on an Apple M4 Pro with 48 GiB RAM. 80 distinct Blender assets had loaded on the lawn. The engine sustained at least 36 fps in every one-second interval at 4× CPU throttle. Individual frames varied. [Machine-readable timing and size measurements](verification.json)
+
+| Scene | Visible people | CPU throttle | Mean fps | Lowest one-second engine fps | 95th-percentile frame |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| December main lawn | 200 | 1× | 120.9 | 119 | 9.8 ms |
+| December main lawn | 200 | 4× | 36.9 | 36 | 34.4 ms |
+| Rec centre | 16 | 1× | 120.8 | 120 | 9.7 ms |
+
+The 4× mixed-detail lawn drew 13 close and 187 distant people. It averaged 36.4 fps with a one-second low of 35 fps.
+
+## Reproduce the checks
+
+From the project root, use Godot 4.7.2, Blender 5.3, Python with Pillow, and Chrome. The local test tools used Playwright 1.65.2, Miniflare 5.20261201.0-beta and esbuild 0.28.2. Set `NODE_PATH` to the module directories if they are installed outside the checkout. The web checks below use a locally served release export. The browser commands accept a loopback base URL.
+
+```sh
+godot --headless --path . -s tools/wardrobe2/check.gd
+python3 tools/wardrobe2/fit.py
+tools/test/all.sh
+CHROME_CHANNEL=chrome tools/test/web_saves/run.sh
+godot --headless --path . -s tools/wardrobe/test_cover.gd
+node tools/wardrobe/relay_test.cjs
+STYLES_QA_OUTPUT=shots/wardrobe2/web node tools/wardrobe/benchmark.cjs http://127.0.0.1:18654
+STYLES_QA_OUTPUT=shots/wardrobe2/web node tools/wardrobe/phone.cjs http://127.0.0.1:18654
+node tools/wardrobe2/peers.cjs http://127.0.0.1:18654
+godot --path . -s tools/wardrobe2/lookbook.gd
+godot --path . -s tools/wardrobe2/sheets.gd
+```
+
+To export hand edits, open the supplied library in Blender, edit the meshes or weights, save, then run the following with Blender on the command path. Rebuild the thumbnail atlas after changing silhouettes.
+
+```sh
+blender -b 'tools/wardrobe2/library/Campus wardrobe.blend' --python-exit-code 1 -P tools/wardrobe2/export_blend.py -- assets/wardrobe2
+python3 tools/wardrobe2/atlas.py
+blender -b 'tools/wardrobe2/library/Campus wardrobe.blend' --python-exit-code 1 -P tools/wardrobe2/details.py
+```
