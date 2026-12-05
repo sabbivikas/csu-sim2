@@ -12,6 +12,10 @@ const R := 0.33
 var _front: MeshInstance3D
 var _back: MeshInstance3D
 var _lean := 0.22
+var _roll := 0.0
+var _steer := 0.0
+var _last_heading := 0.0
+var _was_riding := false
 
 
 func _init() -> void:
@@ -48,9 +52,20 @@ func _init() -> void:
 func place(p: Vector3, h: float, riding: bool, dist: float) -> void:
 	_lean = lerpf(_lean, 0.0 if riding else 0.22, 0.2)
 	global_transform = Transform3D(Basis.from_euler(Vector3(0, h, _lean)), p)
+	if riding and _was_riding and dist > 0.0001:
+		# Steer the front wheel into the path. Heading change per metre
+		# is curvature, and the axles are 1.04 m apart.
+		var turn := wrapf(h - _last_heading, -PI, PI)
+		var target := clampf(atan(1.04 * turn / dist), -0.55, 0.55)
+		_steer = lerpf(_steer, target, 1.0 - exp(-dist / 0.18))
+	elif not riding:
+		_steer = 0.0
+	_last_heading = h
+	_was_riding = riding
 	if dist > 0.0:
-		_front.rotation.x -= dist / R
-		_back.rotation.x -= dist / R
+		_roll = fmod(_roll - dist / R, TAU)
+	_front.basis = Basis(Vector3.UP, _steer) * Basis(Vector3.RIGHT, _roll)
+	_back.rotation.x = _roll
 
 
 static func _mat(c: Color) -> ShaderMaterial:

@@ -39,7 +39,6 @@ var _avatar: Node
 var _settings: Node
 var _winter_t := 0.0
 var _settings_t := 0.0
-var _last_pos := Vector3.INF
 var _lean := 0.0
 var _hud_t := 0
 var _arg_extras := ""
@@ -59,6 +58,7 @@ func setup(m: Node) -> void:
 		person.always_near = true
 		person.set_look(Look.load_saved())
 		player.add_child(person)
+	bind_body()
 	var a: Dictionary = m._args
 	_arg_extras = String(a.get("extras", ""))
 	_settings = m.features.get("settings")
@@ -103,6 +103,10 @@ func setup(m: Node) -> void:
 		m._hud_layer.add_child(touch)
 		player.touch_ui = true
 		prompt_label.visible = false
+
+
+func bind_body() -> void:
+	person.posed.connect(func(dt: float): body.apply(person, player, dt))
 
 
 func _wants_touch(a: Dictionary) -> bool:
@@ -180,13 +184,8 @@ func _process(dt: float) -> void:
 		_settings_t = 2.0
 		_apply_settings()
 	# Speed over the ground, measured (a player pushing against a wall does not walk on the spot).
-	var p := player.global_position
-	var spd := 0.0
-	if _last_pos != Vector3.INF and dt > 0.0:
-		spd = Vector2(p.x - _last_pos.x, p.z - _last_pos.z).length() / dt
-		if spd > 20.0:                            # placed (tours, elevators): not moved
-			spd = 0.0
-	_last_pos = p
+	var spd: float = player.ground_speed
+	person.position = player.render_offset()
 	var anim := "idle"
 	if player.sit_anim != "":
 		anim = player.sit_anim
@@ -211,7 +210,6 @@ func _process(dt: float) -> void:
 	person.rotation = Vector3(0, player.heading, _lean)
 	person.visible = not player.cam_hides_body
 	person.indoor = main.interiors.inside if main.interiors else false
-	body.apply(person, player, dt)
 	_hud_t += 1
 	if _hud_t % 6 == 0:
 		_update_prompt()

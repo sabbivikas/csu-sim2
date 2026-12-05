@@ -286,6 +286,10 @@ static func emote_seconds(name: String) -> float:
 ## arms where a prop is held, so the crowd's props, built for those arms, stay in the hands), anim.gd's procedural
 ## pose otherwise (and for floor sitting).
 static func baked_pose(row: int, f: int, frames: int, out: PackedFloat32Array) -> void:
+	if Anim.BAKED[row] == "ride":
+		Rig.copy(Rig.new_pose(), out)
+		preload("res://scripts/player/body.gd").ride_pose(Vector3.ONE, TAU * f / frames, out)
+		return
 	var args: Array = Anim.baked_args(row, f, frames)
 	var e := PackedFloat32Array()
 	e.resize(Anim.N * 3 + 3)
