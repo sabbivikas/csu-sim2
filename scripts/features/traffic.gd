@@ -65,6 +65,8 @@ var _skip := 0
 var _acc := 0.0
 var _people := PackedVector2Array()
 var riders = null
+var _mobile_bounds := Rect2()
+var _mobile_remote := false
 
 
 func setup(m: Node) -> void:
@@ -84,6 +86,19 @@ func setup(m: Node) -> void:
 		sim.bus_first = float(main._args["bus-at"])
 	_log = main._args.has("traffic-log")
 	station_spots = sim.station_spots()
+	if phone:
+		# Include lane offsets, garage manoeuvres and full bus bodies beyond road centrelines.
+		var bounds := Rect2(net.roads[0].p[0], Vector2.ZERO)
+		for road in net.roads:
+			for point in road.p:
+				bounds = bounds.expand(point)
+		for i in _parked_n:
+			bounds = bounds.expand(Vector2(_parked[i*4],_parked[i*4+1]))
+		for g in sim.garages:
+			bounds = bounds.expand(Vector2(g.mx,g.mz))
+		for stop in station_spots:
+			bounds = bounds.expand(Vector2(stop.px,stop.pz))
+		_mobile_bounds = bounds.grow(maxf(draw, park_draw) + 24.0)
 	_update_clock()
 
 	var mat := ShaderMaterial.new()
@@ -293,22 +308,40 @@ func _process(delta: float) -> void:
 	var outdoors: bool = not main.interiors.inside
 	# Inside a building with no view out the streets still run, at a quarter of the rate.
 	var hidden: bool = not main.interiors.outdoor_on
+	var pp: Vector3 = main.player.global_position
+	if phone:
+		var remote := not cam.get_cull_mask_value(1) or (
+				not _mobile_bounds.has_point(sim.cam) and not _mobile_bounds.has_point(Vector2(pp.x, pp.z)))
+		if remote != _mobile_remote:
+			_mobile_remote = remote
+			_park_t = 0.0
+			set_physics_process(not remote)
+			if remote:
+				for mi in _mmi + _park_mmi:
+					mi.hide()
+				for body in _bodies:
+					body.position = Vector3(0,-100,0)
+				if riders != null:
+					riders.tick(0.0, cam, true)
+				_hud.text = ""
+		hidden = hidden or remote
 	_acc += minf(delta, 0.1)
 	_skip += 1
 	# codex/food: streets viewed through dining-room windows advance at up to 20 Hz.
 	# Accumulate the actual time between updates so bus schedules and vehicle speeds stay in sync.
 	if not outdoors and not hidden and _acc < 0.05:
 		return
-	if hidden and _skip % 4 != 0:
+	if _mobile_remote and _acc < 0.20:
+		return
+	if hidden and not _mobile_remote and _skip % 4 != 0:
 		return
 	var dt := minf(_acc, 0.25)
-	_acc = 0.0
+	_acc = _acc - dt if _mobile_remote else 0.0
 	_people.clear()
-	var pp: Vector3 = main.player.global_position
-	if outdoors and pp.y < 2.0:
+	if outdoors and not _mobile_remote and pp.y < 2.0:
 		_people.append(Vector2(pp.x, pp.z))
 	var crowds = main.features.get("crowds")
-	if crowds != null and crowds.has_method("traffic_people"):
+	if not _mobile_remote and crowds != null and crowds.has_method("traffic_people"):
 		_people.append_array(crowds.traffic_people())
 	sim.people = _people
 	var t := Time.get_ticks_usec()
@@ -316,6 +349,8 @@ func _process(delta: float) -> void:
 	if riders != null:
 		riders.tick(dt, cam, hidden)
 	Prof.add("traffic_sim", Time.get_ticks_usec() - t)
+	if _mobile_remote:
+		return # bus clock and virtual platforms advanced; no campus batches, HUD or bodies in reach
 	t = Time.get_ticks_usec()
 	for mi in _mmi:
 		mi.visible = not hidden

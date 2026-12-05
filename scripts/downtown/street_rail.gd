@@ -22,6 +22,9 @@ extends Node
 
 const Vehicles := preload("res://scripts/traffic/vehicles.gd")
 
+const StreetTraffic := preload("res://scripts/downtown/street_traffic.gd")
+const MOBILE_RANGE := 260.0
+
 const CRUISE := 12.5           # m/s
 const DWELL := 22.0
 const INSIDE := 13.0           # metres past a tunnel mouth's edge at which a car is taken away
@@ -31,6 +34,12 @@ const DEFAULT := {"Red": {"headway": 900.0, "first": 4.0, "last": 25.0}, "Blue":
 	"Waterfront": {"headway": 900.0, "first": 9.5, "last": 18.25, "dates": []}}
 const COLLIDERS := 4
 
+var phone := false
+var _hidden_street := false
+var _next_sample := 0.0
+var _eye := Vector3.INF
+var _forward := Vector3.ZERO
+var _had_bodies := false
 var main: Node
 var lines: Array = []          # {line, name, p, cum, len, hidden, legs, dur, base, model}
 var rules := {}
@@ -51,6 +60,7 @@ var _log_t := 0.0
 
 func setup(m: Node, rail: Array, life: Dictionary) -> void:
 	main = m
+	phone = main._is_phone() or main._args.has("phone")
 	rules = DEFAULT.duplicate(true)
 	var lr: Dictionary = life.get("rail", {})
 	for k in lr:
@@ -265,20 +275,45 @@ func _process(delta: float) -> void:
 		return
 	var cp := cam.global_position
 	_wake_t -= delta
+	if phone:
+		if StreetTraffic.street_hidden(get_parent(), main, cam):
+			if not _hidden_street:
+				_hidden_street = true
+				asleep = true
+				cars_now.clear()
+				for mi in _mmi.values():
+					mi.hide()
+			return
+		var forward := -cam.global_basis.z
+		if _hidden_street or cp.distance_squared_to(_eye) > 36.0 or forward.dot(_forward) < 0.98:
+			_hidden_street = false
+			_wake_t = 0.0
+			_next_sample = 0.0
+		_next_sample -= delta
+		if _next_sample > 0.0:
+			return
+		_eye = cp
+		_forward = forward
+		_next_sample = 0.25 # no nearby visible train; its next pose is still read from the clock
 	if _wake_t <= 0.0:
 		_wake_t = 1.0
 		var near := false
+		var reach := (MOBILE_RANGE + 120.0) if phone else 700.0
 		for q in _watch:
-			if absf(q.x - cp.x) < 700.0 and absf(q.y - cp.z) < 700.0:
+			if absf(q.x - cp.x) < reach and absf(q.y - cp.z) < reach:
 				near = true
 				break
 		asleep = not near
 	var show: bool = not asleep and main.interiors.outdoor_on
-	for model in _mmi:
-		_mmi[model].visible = show
+	if not phone or not show:
+		for model in _mmi:
+			_mmi[model].visible = show
 	cars_now.clear()
 	if not show:
 		return
+	var planes: Array[Plane] = []
+	if phone:
+		planes = cam.get_frustum()
 	var now := Clock.unix()
 	var d := Clock.local_dict()
 	var hour: float = d.hour + d.minute / 60.0
@@ -312,12 +347,21 @@ func _process(delta: float) -> void:
 				var a := _at(L, dc - 7.5)
 				var b := _at(L, dc + 7.5)
 				var c := (a + b) * 0.5
-				if (c.x - cp.x) * (c.x - cp.x) + (c.y - cp.z) * (c.y - cp.z) > 900.0 * 900.0:
+				var radius := MOBILE_RANGE if phone else 900.0
+				if c.distance_squared_to(Vector2(cp.x, cp.z)) > radius * radius:
 					continue
 				var hd := atan2(b.x - a.x, b.y - a.y)
 				var idx: int = n[L.model]
 				if idx >= 16:
 					continue
+				# At-grade road traffic and player collision include cars behind the camera.
+				cars_now.append({"x": c.x, "z": c.y, "h": hd, "model": L.model, "line": L.line, "d": dc, "stand": w.y > 0.5})
+				if phone:
+					if c.distance_squared_to(Vector2(main.player.global_position.x, main.player.global_position.z)) < 55.0 * 55.0:
+						_next_sample = 0.0
+					if not StreetTraffic.in_view(planes, Vector3(c.x, 2.0, c.y), 15.0):
+						continue
+					_next_sample = minf(_next_sample, 0.075)
 				var buf: PackedFloat32Array = _buf[L.model]
 				var o := idx * 16
 				var s := sin(hd)
@@ -328,12 +372,13 @@ func _process(delta: float) -> void:
 				buf[o + 12] = 1.0; buf[o + 13] = 1.0; buf[o + 14] = 1.0; buf[o + 15] = (8.0 if w.y > 0.5 else 0.0) / 255.0
 				_buf[L.model] = buf
 				n[L.model] = idx + 1
-				cars_now.append({"x": c.x, "z": c.y, "h": hd, "model": L.model, "line": L.line, "d": dc, "stand": w.y > 0.5})
 	for model in _mmi:
 		var mm: MultiMesh = _mmi[model].multimesh
 		if n[model] > 0:
 			RenderingServer.multimesh_set_buffer(mm.get_rid(), _buf[model])
 		mm.visible_instance_count = n[model]
+		if phone:
+			_mmi[model].visible = n[model] > 0
 	if _log:
 		_log_t -= delta
 		if _log_t <= 0.0:
@@ -343,7 +388,7 @@ func _process(delta: float) -> void:
 
 ## The player bumps into the cars nearest to them.
 func _physics_process(_delta: float) -> void:
-	if _bodies.is_empty():
+	if _bodies.is_empty() or (phone and cars_now.is_empty() and not _had_bodies):
 		return
 	var pp: Vector3 = main.player.global_position
 	var near := []
@@ -353,6 +398,7 @@ func _physics_process(_delta: float) -> void:
 			near.append([dd, c])
 	if near.size() > COLLIDERS:
 		near.sort_custom(func(a, b): return a[0] < b[0])
+	_had_bodies = not near.is_empty()
 	for i in COLLIDERS:
 		var body: AnimatableBody3D = _bodies[i]
 		if i < near.size():
