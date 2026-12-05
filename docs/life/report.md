@@ -39,7 +39,7 @@ Butcher and the Brewer and Cordelia use downtown’s baked dining rooms. The Str
 
 ## Stadium seats and concourses
 
-The seat pans measure 0.48 m wide by 0.46 m deep, 0.46 m above the tread. A visitor can sit, see over the row ahead and return through the assigned section. Within 30 m, seats and spectators have individual shapes. Farther rows share one patterned surface. The three concourses draw on published venue photographs. Numbered piers and a grill mark the Browns concourse, white trusses frame the Progressive Field market, and a glazed lounge and wine-colored portal distinguish Rocket Arena. Direction signs sit on architectural surfaces. Short prompts appear at the seller, scanner and usher. [Photo references and matched concourse and seating captures](../../research/life-concourses.md)
+The seat pans measure 0.48 m wide by 0.46 m deep, 0.46 m above the tread. A visitor can sit, see over the row ahead and return through the assigned section. Within 30 m, seats and spectators have individual shapes. Farther rows share one patterned surface. The three concourses draw on published venue photographs. Numbered piers and a grill mark the Browns concourse, white trusses frame the Progressive Field market, and a glazed lounge and wine-colored portal distinguish Rocket Arena. Direction signs sit on architectural surfaces. Short prompts appear at the seller, scanner and usher. The gate panel animates a bag on the tray and the visitor crossing an arch before the attendant accepts the pass. [Photo references and matched concourse and seating captures](../../research/life-concourses.md)
 
 [Staffed ticket offices, queue, scanner and usher](screens/box-offices/2026-12-05-ticket-visit.jpg) · [Rock Hall handoff](screens/rockhall/admissions-handoff.jpg) · [Student receipt](screens/rockhall/rockhall-receipt.jpg) · [Gallery scanner](screens/rockhall/rockhall-scanner.jpg)
 
@@ -52,8 +52,9 @@ The seat pans measure 0.48 m wide by 0.46 m deep, 0.46 m above the tread. A visi
 | `scripts/downtown/street_life.gd` | Feeds active event pressure into the existing street-level crowd calculation |
 | `scripts/downtown/street_sim.gd` | Applies game-day demand to the existing traffic simulation |
 | `scripts/downtown/street_traffic.gd` | Uses the event-aware rider renderer for the existing buses and stops |
-| `project.godot`, `scripts/main.gd` | Detect mobile WebGL, including desktop-mode iPad, and select startup, streaming and light budgets |
+| `project.godot`, `scripts/main.gd` | Detect mobile WebGL, including desktop-mode iPad, select startup, streaming and light budgets, and reuse the current building label while the player stands still |
 | `scripts/features/settings.gd` | Pick the mobile Auto resolution from actual backing pixels and preserve explicit quality choices |
+| `scripts/features/minimap.gd`, `scripts/downtown/minimap_dt.gd` | Bind the map when the district changes and redraw the overlay when its player, display or markers change |
 | `scripts/world/streamer.gd` | Switch distant stadiums to the baked city shell and choose lightweight trees and labels for phone tiles |
 | `scripts/world/sky.gd`, `shaders/look_common.gdshaderinc` | Render the same weather and Cleveland day/night cycle with cheaper mobile sky and noise sampling |
 | `scripts/downtown/downtown.gd` | Avoid preparing tree-shadow passes on shadowless phones |
