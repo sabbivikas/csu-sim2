@@ -92,7 +92,7 @@ func exercise() -> void:
 		{
 			"top": "hoodie",
 			"bottom": "midi",
-			"hair": "knotless",
+			"hair": "long",
 			"bag": "sling",
 			"dyes2": {"topColor": 0x99557c}
 		},
@@ -101,12 +101,29 @@ func exercise() -> void:
 	p.set_look(l)
 	p.always_near = true
 	var moved := 0.0
+	var hair_travel := 0.0
+	var cards := 0
+	var max_weight := 0.0
+	var visible_mesh := Body.person_mesh(l)
+	var arrays := visible_mesh.surface_get_arrays(0)
+	for i in arrays[Mesh.ARRAY_VERTEX].size():
+		var uv: Vector2 = arrays[Mesh.ARRAY_TEX_UV][i]
+		var spring_data: Vector2 = arrays[Mesh.ARRAY_TEX_UV2][i]
+		if uv.x > 7.5:
+			cards += 1
+			check(roundi(spring_data.x) == 3, "fringe follows the head spring")
+			max_weight = maxf(max_weight,spring_data.y)
+	check(cards > 0 and max_weight > .45, "tapered flyaways have tip movement")
 	for i in 48:
 		p.position.x = .23 * sin(i * .19)
 		await physics_frame
 		if p._cloth_motion and p._cloth_motion.modified:
 			var d: Vector3 = p._cloth_motion.modified.get_shader_parameter("wardrobe2_sway1")
 			moved = maxf(moved, d.length())
+			var h: Vector3 = p._cloth_motion.modified.get_shader_parameter("wardrobe2_sway3")
+			hair_travel = maxf(hair_travel,h.length())
+	check(hair_travel > .0001 and hair_travel <= .0321, "hair spring reaches the material")
+	print("Flyaway vertices ", cards, ", maximum spring-driven tip travel ", hair_travel*max_weight, " m")
 	check(moved > .0001, "spring motion reaches the garment shader")
 	p.always_near = false
 	p.position.x = 60

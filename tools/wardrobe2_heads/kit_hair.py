@@ -1,4 +1,4 @@
-"""Fit the free Standard hairstyles to the campus skull, preserving their layered topology."""
+"""Bake adapted Standard cuts and original layered or curly cuts to the campus rig."""
 
 from pathlib import Path
 from array import array
