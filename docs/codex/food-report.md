@@ -20,11 +20,51 @@ Offline item purchases use the existing economy dispatcher. The rules look up th
 
 ## Verification
 
-The Godot 4.7.2 game started offline at base commit 7b9131e. The full existing suite passed before and after the food changes, including 4,800 JavaScript/GDScript economy steps with zero differences. All 1,268 food checks passed. Food tests cover all 124 selections, foreign prices in requests, insufficient funds, full hands, receipt totals, save round trips and repeated consumption. The rendered UI test clicked the Marketplace menu, confirmed breakfast was unavailable at lunch, bought a $13 hamburger meal from a $2,000 starting balance, ate it, and verified one receipt and $1,987 in the saved account. The visual lunch tour observed 78 seated Marketplace diners and 27 in the adjacent retail area, plus seven people carrying food.
+The Godot 4.7.2 game started offline at base commit 7b9131e. The full existing suite passed before and after the food changes, including 4,800 JavaScript/GDScript economy steps with zero differences. All 1,268 food checks passed. Food tests cover all 124 selections, foreign prices in requests, insufficient funds, full hands, receipt totals, save round trips and repeated consumption. The rendered UI test clicked the Marketplace menu, confirmed breakfast was unavailable at lunch, bought a $13 hamburger meal from a $2,000 starting balance, ate it, and verified one receipt and $1,987 in the saved account. A second checkout in headless Chrome clicked the same menu in the local Web export. Browser localStorage showed $2,000 and no meal before purchase, $1,987 with one receipt and a burger after purchase, and $1,987 with the same receipt and empty hands after eating. The browser used zero external requests or relay connections. The visual lunch tour observed 78 seated Marketplace diners and 27 in the adjacent retail area, plus seven people carrying food.
 
-The screenshots are local under `shots/codex/`. The rendered counter test saves `counter_menu.png` and `counter_meal.png`. The gesture check saves `diner-gesture.png`. The fixture close-ups are in `counter-displays/`.
+The screenshots are local under `shots/codex/`. The rendered counter test saves `counter_menu.png` and `counter_meal.png`. The lunch close-up in `marketplace-bite.png` shows a diner raising a fork to their mouth in the running Marketplace. The isolated gesture check saves `diner-gesture.png`. The fixture close-ups are in `counter-displays/`.
 
 To reproduce the rules checks, run `godot --headless --path . --script tools/food/test_food.gd`. The independent [diner test](../../tools/food/test_diners.gd) checks the rendered bite, cup, tray, served dish, empty plate and cleared table. It passed headless with the same command using `tools/food/test_diners.gd`. For the rendered check, use the disposable-profile command in [the counter flow test](../../tools/food/test_counter_flow.gd). The original suite runs with `tools/test/all.sh`.
+
+## Chrome performance
+
+All 27 stationary lunch views exceeded 60 FPS on an Apple M4 Pro in windowed Chrome 158 at 1280 × 720. Each row covers ten seconds after loading and a twelve-second warmup. The lowest Chrome average was 101.91 FPS. Some individual frames took up to 18.6 ms. The second column measures browser frames and the third samples Godot once a second.
+
+| Counter or dining room | Chrome FPS | Godot FPS |
+| --- | ---: | ---: |
+| Viking Marketplace (dining room) | 104.71 | 104.6 |
+| Yours Truly (occupied booth) | 120.02 | 120.0 |
+| Viking Public House | 120.00 | 120.0 |
+| Bombay Chaat | 120.00 | 120.0 |
+| Café Ah-Roma | 120.00 | 120.0 |
+| Subway | 120.00 | 120.0 |
+| Rascal House Pizza | 120.00 | 120.0 |
+| Dunkin' | 120.00 | 120.0 |
+| Pizza Hut | 120.00 | 120.0 |
+| YumVillage | 119.89 | 119.9 |
+| Hofbräuhaus Cleveland | 120.01 | 120.0 |
+| Moe's Tavern & Brewing | 119.99 | 120.0 |
+| Corbo's Bakery | 120.00 | 120.0 |
+| Bin 216 | 120.00 | 120.0 |
+| Sushi En | 120.00 | 120.0 |
+| Republic Food and Drink | 120.00 | 120.0 |
+| Gochujang | 120.00 | 120.0 |
+| Brel's | 120.00 | 120.0 |
+| Yours Truly | 119.99 | 120.0 |
+| Sittoo's Lebanese Grill | 120.00 | 120.0 |
+| Viking Marketplace station 1 | 103.09 | 102.9 |
+| Viking Marketplace station 2 | 101.91 | 102.0 |
+| Viking Marketplace station 3 | 102.91 | 103.1 |
+| Viking Marketplace station 4 | 101.91 | 102.4 |
+| Starbucks | 109.61 | 109.7 |
+| Chick-fil-A | 102.72 | 102.7 |
+| Viking Express | 120.00 | 120.0 |
+
+The main captures are in `shots/codex/food-reviewed/`. Two front views exposed an opaque baked fixture in front of the food. Subway now displays sandwiches on the guard’s upper shelf and Rascal House displays pizza beside the dessert case. The corrected screenshots and measurements for both are in `shots/codex/food-reviewed-retest/`. The other 25 camera views used the earlier export. The 265 streamed world packs matched between the two runs. See [benchmark details](food-performance.md) for frame intervals, pack hashes and reproduction steps.
+
+## Limits of this build
+
+Menus are curated selections and prices are before tax or tips. The nine storefront pickup counters are a game approximation. The game uses existing campus and job hours where available. Pickup counters without either schedule remain available. The restaurant table guests eat in place, while the Student Center crowd walks from its service lines to its seats. The branch covers local purchases and the existing online Marketplace swipe. Account-persistent online retail orders are proposed separately.
 
 ## Shared integration files
 
