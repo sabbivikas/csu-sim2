@@ -68,7 +68,7 @@ The full-resolution archive has 115 individual-piece sheets and five outfit shee
 
 The fit checks sample the real standing, walking, running, sitting and stair-climbing motion controller. They check joint bindings, headwear clearance, retained geometry beneath hems, accessory visibility and face-cover sightlines. The pairwise matrix covers all option pairs on four builds and three heights. These checks establish fit at the sampled poses and sightlines. They cannot establish zero intersection at every intermediate frame.
 
-All 24 repository tests passed in one run on the benchmarked game code. The stair test completed 708 crossings over 177 flights with zero failures in 635 seconds. Near-person animation averaged 110 microseconds per frame over 30 characters, below the 150-microsecond limit. The 384,000 upper-garment and accessory cases, 8,320 headwear combinations and 8,640 eight-profile hip sightlines also passed. The full clothing cross-product is still running.
+All 24 repository tests passed in one run on the benchmarked game code. The stair test completed 708 crossings over 177 flights with zero failures in 635 seconds. Near-person animation averaged 110 microseconds per frame over 30 characters, below the 150-microsecond limit. The 384,000 upper-garment and accessory cases, 8,320 headwear combinations and 8,640 eight-profile hip sightlines also passed. All 604,800 clothing cases passed across four builds and both detail levels. The clothing checks examined 2,621,024,672 vertices and 15,917,760 posed hem vertices. [Per-group fit results](characters/fit-results.json)
 
 ## Web delivery
 
