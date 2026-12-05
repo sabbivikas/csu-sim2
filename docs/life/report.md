@@ -21,7 +21,7 @@ The sports schedules include away dates, neutral sites and unconfirmed starts. O
 |---|---|
 | Staff at the three sports windows | [Browns south plaza](screens/box-offices/browns-line.jpg) · [Guardians Left Field](screens/box-offices/guardians-line.jpg) · [Rocket Arena Ticket Lab](screens/box-offices/cavaliers-line.jpg) |
 | Rock Hall admissions | [Clerk in the public lobby](screens/rockhall/admissions-desk.jpg) · [Student ticket handoff](screens/rockhall/admissions-handoff.jpg) |
-| Entry and seating | [Gate attendant scanning a mobile ticket](screens/box-offices/monsters-scan.jpg) · [Usher at the assigned section](screens/box-offices/guardians-usher.jpg) |
+| Entry and seating | [Bag check](screens/box-offices/browns-bag-check.jpg) · [Show the pass at the scanner](screens/box-offices/browns-gate-wallet.jpg) · [Usher at the assigned section](screens/box-offices/guardians-usher.jpg) |
 
 ## Evidence and estimates
 
