@@ -1,0 +1,254 @@
+{
+  "as_of": "2026-12-05",
+  "venues": {
+    "key": {
+      "name": "KeyBank · Public Square",
+      "kind": "bank",
+      "anchor": "public_square_keybank_branch_in_key_tower",
+      "at": [
+        -1544.4,
+        192.3
+      ],
+      "yaw": -146.31,
+      "week": [
+        [
+          "12345",
+          540,
+          990
+        ]
+      ],
+      "source": "https://www.key.com/locations/OH/Cleveland/BRCH01010000/127-Public-Square",
+      "atm": "lobby"
+    },
+    "huntington": {
+      "name": "Huntington Bank · Public Square",
+      "kind": "bank",
+      "anchor": "euclid_huntington_bank_branch",
+      "at": [
+        -1370.6,
+        307.1
+      ],
+      "yaw": -169.54,
+      "week": [
+        [
+          "12345",
+          540,
+          1020
+        ]
+      ],
+      "source": "https://www.huntington.com/Community/branch-info?locationId=16160",
+      "atm": "walk_up"
+    },
+    "citizens": {
+      "name": "Citizens · East 9th Street",
+      "kind": "bank",
+      "anchor": "euclid_citizens_bank_branch",
+      "at": [
+        -971.7,
+        266.2
+      ],
+      "yaw": 10.561,
+      "week": [
+        [
+          "12345",
+          540,
+          960
+        ]
+      ],
+      "source": "https://locations.citizensbank.com/oh/cleveland/2000-east-9th-street.html"
+    },
+    "hq": {
+      "name": "Sherwin-Williams · reception",
+      "kind": "office",
+      "anchor": "public_square_sherwin_williams_headquarters_entrance_pavilio",
+      "at": [
+        -1673.6,
+        327.1
+      ],
+      "yaw": -76.801,
+      "week": [
+        [
+          "12345",
+          480,
+          1080
+        ]
+      ],
+      "source": "https://www.sherwin-williams.com/content/sherwin/corp/corp-aem-sherwin/us/en/media-center/building-our-future/building-our-future-news---updates/headquarters.html",
+      "hours_approx": true
+    },
+    "office": {
+      "name": "Downtown Cleveland, Inc. · reception",
+      "kind": "office",
+      "anchor": "euclid_downtown_cleveland_inc_office",
+      "at": [
+        -1109.7,
+        290.6
+      ],
+      "yaw": 10.146,
+      "week": [
+        [
+          "12345",
+          510,
+          1020
+        ]
+      ],
+      "source": "https://www.downtowncleveland.com/blog/we-have-moved-downtown-cleveland-incs-new-downtown-digs",
+      "hours_approx": true
+    },
+    "clothing": {
+      "name": "CLE Clothing Co.",
+      "kind": "shop",
+      "anchor": "euclid_cle_clothing_co",
+      "at": [
+        -1270.2,
+        320.0
+      ],
+      "yaw": 10.098,
+      "week": [
+        [
+          "1234",
+          660,
+          1140
+        ],
+        [
+          "56",
+          660,
+          1200
+        ],
+        [
+          "0",
+          720,
+          1080
+        ]
+      ],
+      "source": "https://cleclothingco.com/pages/locations-hours"
+    },
+    "butcher": {
+      "name": "Butcher and the Brewer",
+      "kind": "dining",
+      "anchor": "east_4th_butcher_and_the_brewer",
+      "at": [
+        -1242.3,
+        371
+      ],
+      "yaw": 101.691,
+      "week": [
+        [
+          "234",
+          960,
+          1380
+        ],
+        [
+          "56",
+          720,
+          1380
+        ],
+        [
+          "0",
+          900,
+          1260
+        ]
+      ],
+      "source": "https://www.butcherandthebrewer.com/contact-us",
+      "chunk": "in_DT_butcher_brewer"
+    },
+    "cordelia": {
+      "name": "Cordelia",
+      "kind": "dining",
+      "anchor": "east_4th_cordelia",
+      "at": [
+        -1247.5,
+        408.9
+      ],
+      "yaw": -78.309,
+      "week": [
+        [
+          "23456",
+          960,
+          1320
+        ],
+        [
+          "0",
+          660,
+          900
+        ]
+      ],
+      "source": "https://cordeliacle.com/",
+      "chunk": "in_DT_cordelia"
+    },
+    "arcade": {
+      "name": "The Arcade",
+      "kind": "concourse",
+      "anchor": "in_DT_arcade",
+      "at": [
+        -1287,
+        229.5
+      ],
+      "yaw": 28,
+      "week": [
+        [
+          "0123456",
+          420,
+          1140
+        ]
+      ],
+      "source": "https://www.theclevelandarcade.com/hours.htm",
+      "chunk": "in_DT_arcade"
+    },
+    "tower": {
+      "name": "Tower City Center",
+      "kind": "concourse",
+      "anchor": "in_DT_tower_city",
+      "at": [
+        -1572.5,
+        609
+      ],
+      "yaw": 175,
+      "week": [
+        [
+          "123456",
+          660,
+          1140
+        ],
+        [
+          "0",
+          720,
+          1020
+        ]
+      ],
+      "source": "https://www.towercitycenter.com/hours-location",
+      "chunk": "in_DT_tower_city"
+    },
+    "theatre": {
+      "name": "Yours Truly",
+      "kind": "food",
+      "anchor": "Yours Truly",
+      "at": [
+        -718.4,
+        218.6
+      ],
+      "yaw": 100,
+      "week": [],
+      "source": "https://ytr.com/playhouse-square/"
+    },
+    "square": {
+      "name": "Public Square",
+      "kind": "square",
+      "anchor": "Public Square fountain plaza, west promenade",
+      "at": [
+        -1547.8,
+        346.7
+      ],
+      "yaw": 142.24,
+      "week": [
+        [
+          "0123456",
+          480,
+          1380
+        ]
+      ],
+      "source": "https://winterlandcle.com/skating",
+      "hours_approx": true
+    }
+  }
+}

@@ -3,8 +3,7 @@ extends Node
 ##
 ## The map is painted once, after play starts, from the baked map data (assets/ui/map_shapes.res: OSM areas,
 ## streets, footpaths and building footprints from data/world.json) into a 2048 px image (1024 on phones) covering
-## 2.4 km round the origin, in the old game's colours. Each frame the minimap only moves a shader's uniforms (one
-## draw call) and redraws the arrow and the Viking Run markers.
+## 2.4 km round the origin, in the old game's colours. The minimap updates its shader and overlay when their inputs change.
 ##   - Minimap: round, 170 m from the player to the rim, top right; forward is up unless Settings > "Minimap
 ##     north-up" (then the arrow turns). Settings > "Minimap" hides it. Click it for the full map.
 ##   - Full map: the whole campus framed (620 m half-span round (30, 120)), campus buildings named, a yellow dot
@@ -32,6 +31,15 @@ var _labels: Array = []              # [text, Vector2 world]
 var _yaw := 0.0
 var _pos := Vector2.ZERO
 var _north_up := false
+var _downtown_map: Texture2D
+var _downtown_center := Vector2.ZERO
+var _downtown_half := HALF
+var _bound_map: Texture2D
+var _map_uv := Vector2.INF
+var _map_angle := INF
+var _markers: Array = []
+var _overlay_size := Vector2.ZERO
+var _overlay_scale := 0.0
 
 const SHADER := """
 shader_type canvas_item;
@@ -149,20 +157,58 @@ func _process(_dt: float) -> void:
 		return
 	var st = main.features.get("settings")
 	var show: bool = st == null or st.value("minimap")
-	_north_up = st != null and st.value("northUp")
+	var north_up: bool = st != null and st.value("northUp")
 	var ui = main.features.get("ui")
 	if ui and ui.has_method("on_title") and ui.on_title():
 		show = false
+	var revealed := show and not _mini.visible
 	_mini.visible = show
 	if not show and not is_full_open():
 		return
 	var p: Vector3 = main.player.global_position
-	_pos = Vector2(p.x, p.z)
-	_yaw = main.player.yaw
-	if show:
-		_mini_mat.set_shader_parameter("center", (_pos + Vector2(HALF, HALF)) / (2.0 * HALF))
-		_mini_mat.set_shader_parameter("angle", 0.0 if _north_up else _yaw)
+	var pos := Vector2(p.x, p.z)
+	var yaw: float = main.player.yaw
+	var moved := pos != _pos or yaw != _yaw or north_up != _north_up
+	_pos = pos
+	_yaw = yaw
+	_north_up = north_up
+	if not show:
+		return
+	_update_map()
+	var run = main.features.get("vikingrun")
+	var markers: Array = run.markers() if run and run.has_method("markers") else []
+	var markers_changed := markers != _markers
+	if markers_changed:
+		_markers = markers.duplicate()
+	if moved or revealed or markers_changed or _overlay_size != _mini.size or _overlay_scale != main._hud_scale:
+		_overlay_size = _mini.size
+		_overlay_scale = main._hud_scale
 		_overlay.queue_redraw()
+
+
+func set_downtown_map(map: Texture2D, center: Vector2, half: float) -> void:
+	_downtown_map = map
+	_downtown_center = center
+	_downtown_half = half
+
+
+func _update_map() -> void:
+	var map := texture
+	var uv := (_pos / HALF + Vector2.ONE) * 0.5
+	var rel := _pos - _downtown_center
+	if _downtown_map and (_pos.x < -1030.0 or _pos.y < -1030.0) and absf(rel.x) < _downtown_half - VIEW and absf(rel.y) < _downtown_half - VIEW:
+		map = _downtown_map
+		uv = (rel / _downtown_half + Vector2.ONE) * 0.5
+	if map != _bound_map:
+		_bound_map = map
+		_mini_mat.set_shader_parameter("map", map)
+	if uv != _map_uv:
+		_map_uv = uv
+		_mini_mat.set_shader_parameter("center", uv)
+	var angle := 0.0 if _north_up else _yaw
+	if angle != _map_angle:
+		_map_angle = angle
+		_mini_mat.set_shader_parameter("angle", angle)
 
 
 ## Paint the map once into an image (a SubViewport drawn one time, read back, then freed).
@@ -199,7 +245,6 @@ func _paint() -> void:
 		if _labels.any(func(x): return x[0] == name):
 			continue
 		_labels.append([name, b[3].get_center()])
-	_mini_mat.set_shader_parameter("map", texture)
 	_state = 2
 	print("ui minimap: painted %d px map" % size_px)
 	if has_meta("open_when_ready"):
@@ -259,19 +304,17 @@ func _draw_overlay() -> void:
 			house.append(center + corner * unit)
 		_overlay.draw_circle(center, 9 * unit, Color("#293632"))
 		_overlay.draw_colored_polygon(house, Color("#ffe69b"))
-	var run = main.features.get("vikingrun")
-	if run and run.has_method("markers"):
-		for m in run.markers():
-			var dx: float = (m.x - _pos.x) * R / VIEW
-			var dz: float = (m.y - _pos.y) * R / VIEW
-			var p := Vector2(dx * ca - dz * sa, dx * sa + dz * ca)
-			var d := p.length()
-			var edge: float = R - 9.0 * main._hud_scale
-			if d > edge:
-				p *= edge / d
-			var rad: float = (5.0 if d > edge else 7.0) * main._hud_scale
-			_overlay.draw_circle(ctr + p, rad + 2.0, Color(0, 0, 0, 0.55))
-			_overlay.draw_circle(ctr + p, rad, C.ACCENT)
+	for m in _markers:
+		var dx: float = (m.x - _pos.x) * R / VIEW
+		var dz: float = (m.y - _pos.y) * R / VIEW
+		var p := Vector2(dx * ca - dz * sa, dx * sa + dz * ca)
+		var d := p.length()
+		var edge: float = R - 9.0 * main._hud_scale
+		if d > edge:
+			p *= edge / d
+		var rad: float = (5.0 if d > edge else 7.0) * main._hud_scale
+		_overlay.draw_circle(ctr + p, rad + 2.0, Color(0, 0, 0, 0.55))
+		_overlay.draw_circle(ctr + p, rad, C.ACCENT)
 	var t := Transform2D(0.0 if not _north_up else -_yaw, ctr)
 	var s: float = main._hud_scale
 	var arrow := PackedVector2Array([Vector2(0, -9), Vector2(6, 7), Vector2(0, 3), Vector2(-6, 7)])

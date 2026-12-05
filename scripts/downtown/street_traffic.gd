@@ -16,9 +16,13 @@ const SIM_STEP := 0.05         # seconds between steps of the simulation
 const Sim := preload("res://scripts/downtown/street_sim.gd")
 const Vehicles := preload("res://scripts/traffic/vehicles.gd")
 const Signals := preload("res://scripts/traffic/signals.gd")
-const Riders := preload("res://scripts/traffic/riders.gd")
+const Riders := preload("res://scripts/life/streets/event_riders.gd") # downtown-life
 
 const STRIDE := 16
+# Mobile presentation distances. The fleet, road reach, signals and route rules stay in Sim.
+const MOBILE_MOVING := 195.0
+const MOBILE_PARKED := 130.0
+const BACKGROUND_STEP := 0.20
 const COLLIDERS := 6
 const HEIGHT := {"sedan": 1.45, "suv": 1.8, "pickup": 1.8, "van": 1.85, "truck": 3.0, "citybus": 2.7, "healthline": 3.3}
 const CELL := 80.0
@@ -62,13 +66,27 @@ var _people := PackedVector2Array()
 var _cross_cells := {}
 var _log := false
 var _log_t := 0.0
+var _street_hidden := false
+var _seen_moving := true
+var _near_moving := false
+var _draw_elapsed := 0.0
+var _collision_dirty := true
+var _collision_eye := Vector3.INF
+var _collision_outside := false
+var _last_draw_eye := Vector3.INF
+var _last_draw_forward := Vector3.ZERO
+var _park_forward := Vector3.ZERO
+var _last_fill := -1.0
+var _rider_dt := 0.0
+var _rider_scan := 0.0
+var _platform_visible := true
 
 
 func setup(m: Node, net: Dictionary, life: Dictionary = {}) -> void:
 	main = m
 	phone = main._is_phone() or main._args.has("phone")
-	draw = 280.0 if phone else 450.0
-	park_draw = 180.0 if phone else 260.0
+	draw = MOBILE_MOVING if phone else 450.0
+	park_draw = MOBILE_PARKED if phone else 260.0
 	sim = Sim.new(net, phone)
 	sim.life = life
 	crossings = net.crossings
@@ -217,6 +235,51 @@ func blocks(x: float, z: float) -> bool:
 	return false
 
 
+## Bowl cameras exclude street layer 1. Rock Hall keeps that layer, but loads a separate
+## walkable room above the plaza only during a visit. Windowed ordinary interiors keep their view.
+static func street_hidden(district: Node, game: Node, cam: Camera3D) -> bool:
+	if not game.interiors.outdoor_on or not cam.get_cull_mask_value(1):
+		return true
+	if game.player.global_position.y > 3.0:
+		var museum := district.get_node_or_null("Life/museum")
+		return museum != null and museum.get("_rooms") != null
+	return false
+
+
+## Test the whole vehicle with clearance for motion before the next presentation update.
+static func in_view(planes: Array[Plane], center: Vector3, radius: float) -> bool:
+	for plane in planes:
+		if plane.distance_to(center) > radius:
+			return false
+	return true
+
+
+func _mobile_riders(delta: float, cam: Camera3D, hidden: bool) -> void:
+	if riders == null:
+		return
+	_rider_dt += delta
+	_rider_scan -= delta
+	var was_visible := _platform_visible
+	if hidden:
+		_platform_visible = false
+		_rider_scan = 0.0
+	elif _rider_scan <= 0.0:
+		_rider_scan = 0.25
+		_platform_visible = false
+		var planes := cam.get_frustum()
+		for platform in riders.platforms:
+			var pos: Vector3 = platform.xf.origin
+			if pos.distance_squared_to(main.player.global_position) < 35.0 * 35.0 or (
+					pos.distance_squared_to(cam.global_position) < 230.0 * 230.0 and in_view(planes, pos, 20.0)):
+				_platform_visible = true
+				break
+	# Hidden platforms still accrue virtual arrivals and service passing buses. Deactivate once
+	# immediately (also releases a boarding hold), then advance them twice per second.
+	if was_visible != _platform_visible or _rider_dt >= (SIM_STEP if _platform_visible else 0.5):
+		riders.tick(_rider_dt, cam, not _platform_visible)
+		_rider_dt = 0.0
+
+
 func _process(delta: float) -> void:
 	if sim == null or main.streamer.starting:
 		return
@@ -228,29 +291,51 @@ func _process(delta: float) -> void:
 	var f := -cam.global_transform.basis.z
 	var f2 := Vector2(f.x, f.z)
 	sim.cam_fwd = f2.normalized() if f2.length() > 0.3 else Vector2.ZERO
+	var outdoors: bool = not main.interiors.inside
+	var hidden: bool = street_hidden(get_parent(), main, cam) if phone else not main.interiors.outdoor_on
+	var refresh := phone and (_street_hidden != hidden or _last_draw_eye.distance_squared_to(cp) > 36.0
+		or _last_draw_forward.dot(f) < 0.98)
+	if phone:
+		_mobile_riders(minf(delta, 0.25), cam, hidden or sim.asleep)
+		_draw_elapsed += delta
+		if hidden != _street_hidden:
+			_collision_dirty = true
+			_street_hidden = hidden
+			_park_at = Vector2(INF, INF)
+			_clock_t = 0.0
+			if hidden:
+				for mi in _mmi:
+					mi.hide()
+				for mi in _park_mmi:
+					mi.hide()
+				_near_spots.clear()
+	_acc += minf(delta, 0.1)
+	_skip += 1
 	_clock_t -= delta
 	if _clock_t <= 0.0:
 		_clock_t = 1.0
 		_update_clock()
-	sim.clock = fposmod(Clock.unix(), Signals.CYCLE)
-	var outdoors: bool = not main.interiors.inside
-	var hidden: bool = not main.interiors.outdoor_on
-	_acc += minf(delta, 0.1)
-	_skip += 1
-	if hidden and _skip % 4 != 0:
+	var interval := SIM_STEP
+	if phone and (hidden or (not _near_moving and not refresh)):
+		interval = BACKGROUND_STEP if hidden or not _seen_moving else 0.1
+	if phone and hidden and _acc < interval:
 		return
+	if not phone and hidden and _skip % 4 != 0:
+		return
+	sim.clock = fposmod(Clock.unix(), Signals.CYCLE)
 	# The simulation steps 20 times a second (SIM_STEP); between steps the vehicles are drawn carried on at their
 	# speed, so they move every frame. In Chrome the step was the dearest part of downtown's street life, and at
 	# 60 frames a second this is a third of it (measured 5 Dec 2026, CPU throttled 4x).
-	if not hidden and _acc < SIM_STEP:
+	if not hidden and _acc < interval:
 		_lead = _acc
-		if riders != null and not sim.asleep:
+		if not phone and riders != null and not sim.asleep:
 			riders.tick(minf(delta, 0.1), cam, hidden)
-		if outdoors and not sim.asleep:
-			_draw(cp)
+		if outdoors and not sim.asleep and not _vi.is_empty() and (
+				not phone or _near_moving or refresh or (_seen_moving and _draw_elapsed >= SIM_STEP)):
+			_draw(cam)
 		return
 	var dt := minf(_acc, 0.25)
-	_acc = 0.0
+	_acc = _acc - dt if phone else 0.0
 	_lead = 0.0
 	# Fewer cars while the game runs under 58 frames a second (as the people on foot do: street_crowd.gd).
 	if not hidden and not sim.asleep and outdoors:
@@ -273,15 +358,15 @@ func _process(delta: float) -> void:
 	_skip = 0
 	_people.clear()
 	var pp: Vector3 = main.player.global_position
-	if outdoors and pp.y < 2.0:
+	if outdoors and pp.y < 2.0 and not _street_hidden:
 		_people.append(Vector2(pp.x, pp.z))
 	var crowd = get_parent().get("street_crowd")
-	if crowd != null:
+	if crowd != null and not _street_hidden:
 		_people.append_array(crowd.road_people())
 	# A train on the street is something to wait for too (the tracks cross a few streets at grade in the game's
 	# flat ground): three points along each car.
 	var rail = get_parent().get("street_rail")
-	if rail != null:
+	if rail != null and not _street_hidden:
 		for c in rail.cars_now:
 			var along := Vector2(sin(c.h), cos(c.h))
 			for k in [-8.0, 0.0, 8.0]:
@@ -289,6 +374,12 @@ func _process(delta: float) -> void:
 	sim.people = _people
 	var t := Time.get_ticks_usec()
 	sim.update(dt)
+	if phone and hidden:
+		# Advance the normal HealthLine due clock, dwell and fleet on coarse steps. No
+		# transform interpolation, instance uploads or rider geometry in isolated rooms.
+		Prof.add("dt_traffic_sim", Time.get_ticks_usec() - t)
+		return
+	_collision_dirty = true
 	if _vi.is_empty():
 		for i in sim.fleet.size():
 			_vi[sim.fleet[i]] = i
@@ -297,6 +388,9 @@ func _process(delta: float) -> void:
 		_late.resize(sim.fleet.size())
 	for i in sim.fleet.size():
 		var v = sim.fleet[i]
+		if phone and not v.active:
+			_late[i] = 0.0
+			continue
 		if v.active and v.lag > 0.0:
 			_late[i] = v.lag                         # not stepped this time: it keeps its speed on the screen
 			continue
@@ -308,23 +402,33 @@ func _process(delta: float) -> void:
 		# (never faster than the vehicle's own speed: at a sharp corner of a street's line a lane's position skips on)
 		_vel[i] = d / l * minf(l / span, absf(v.speed) * 1.05 + 0.2) if v.active and l > 0.0001 and l < 45.0 * span + 0.05 else Vector2.ZERO
 		_was[i] = at
-	if riders != null and not sim.asleep:
+	if not phone and riders != null and not sim.asleep:
 		riders.tick(minf(delta, 0.1) if not hidden else dt, cam, hidden)
 	Prof.add("dt_traffic_sim", Time.get_ticks_usec() - t)
 	t = Time.get_ticks_usec()
 	var show: bool = not hidden and not sim.asleep
-	for mi in _mmi:
-		mi.visible = show
-	for mi in _park_mmi:
-		mi.visible = show
+	if not phone or not show:
+		for mi in _mmi:
+			mi.visible = show
+		for mi in _park_mmi:
+			mi.visible = show
 	if show:
-		_draw(cp)
+		_draw(cam)
 		_park_t -= dt
-		if _park_t <= 0.0 or Vector2(cp.x, cp.z).distance_to(_park_at) > 25.0:
+		var rebuild := _park_t <= 0.0 or Vector2(cp.x, cp.z).distance_to(_park_at) > 25.0
+		if phone:
+			rebuild = Vector2(cp.x, cp.z).distance_squared_to(_park_at) > 16.0 or _last_fill != _park_fill or _park_forward.dot(f) < 0.996
+		if rebuild:
 			_park_t = 1.0
-			_draw_parked(cp)
-	elif not _near_spots.is_empty():
+			_draw_parked(cam)
+	else:
 		_near_spots.clear()
+		if phone:
+			_seen_moving = false
+			_near_moving = false
+			_last_draw_eye = cp
+			_last_draw_forward = f
+			_park_at = Vector2(INF, INF)
 	Prof.add("dt_traffic_draw", Time.get_ticks_usec() - t)
 	if _log:
 		_log_t -= dt
@@ -334,7 +438,18 @@ func _process(delta: float) -> void:
 				sim.asleep, sim.near.size(), JSON.stringify(counts()), _near_spots.size(), JSON.stringify(sim.stats)])
 
 
-func _draw(cp: Vector3) -> void:
+func _draw(cam: Camera3D) -> void:
+	var cp := cam.global_position
+	var planes: Array[Plane] = []
+	if phone:
+		planes = cam.get_frustum()
+	var pp: Vector3 = main.player.global_position
+	if phone:
+		_draw_elapsed = 0.0
+		_last_draw_eye = cp
+		_last_draw_forward = -cam.global_basis.z
+		_seen_moving = false
+		_near_moving = false
 	var d2 := draw * draw
 	for k in _mmi.size():
 		var b: PackedFloat32Array = _buf[k]
@@ -345,8 +460,14 @@ func _draw(cp: Vector3) -> void:
 				continue
 			var dx: float = v.x - cp.x
 			var dz: float = v.z - cp.z
+			if phone and Vector2(v.x - pp.x, v.z - pp.z).length_squared() < 40.0 * 40.0:
+				_near_moving = true
 			if dx * dx + dz * dz > d2:
 				continue
+			if phone:
+				if not in_view(planes, Vector3(v.x, v.deck + 1.5, v.z), v.len * 0.5 + 3.0):
+					continue
+				_seen_moving = true
 			var o := n * STRIDE
 			var s := sin(v.heading)
 			var c := cos(v.heading)
@@ -360,13 +481,22 @@ func _draw(cp: Vector3) -> void:
 		var mm: MultiMesh = _mmi[k].multimesh
 		if n > 0:
 			RenderingServer.multimesh_set_buffer(mm.get_rid(), b)
-		mm.visible_instance_count = n
+		if not phone or mm.visible_instance_count != n:
+			mm.visible_instance_count = n
+		if phone:
+			_mmi[k].visible = n > 0
 		_buf[k] = b
 
 
 ## The parked cars in the grid cells round the camera: nearest first, as many as the hour fills (each spot's own
 ## rank decides whether it has a car), a third of them SUVs.
-func _draw_parked(cp: Vector3) -> void:
+func _draw_parked(cam: Camera3D) -> void:
+	var cp := cam.global_position
+	var planes: Array[Plane] = []
+	if phone:
+		planes = cam.get_frustum()
+	_park_forward = -cam.global_basis.z
+	_last_fill = _park_fill
 	_park_at = Vector2(cp.x, cp.z)
 	_near_spots.clear()
 	var c := Vector2i(floori(cp.x / CELL), floori(cp.z / CELL))
@@ -395,9 +525,12 @@ func _draw_parked(cp: Vector3) -> void:
 	_park_buf = [PackedFloat32Array(), PackedFloat32Array()]
 	for e in found:
 		var i := int(e.y)
-		_near_spots.append(i)
+		_near_spots.append(i) # physics includes occupied spots behind the camera
+		if phone and not in_view(planes, Vector3(_parked[i * 4], 1.0, _parked[i * 4 + 1]), 18.0):
+			continue
 		var k := 1 if i % 3 == 2 else 0
 		var b: PackedFloat32Array = bufs[k]
+		bufs[k] = PackedFloat32Array() # take ownership before writing (packed arrays copy on write)
 		var o: int = n[k] * STRIDE
 		var hh := _parked[i * 4 + 2]
 		var s := sin(hh)
@@ -414,6 +547,8 @@ func _draw_parked(cp: Vector3) -> void:
 		if n[k] > 0:
 			RenderingServer.multimesh_set_buffer(mm.get_rid(), bufs[k])
 		mm.visible_instance_count = n[k]
+		if phone:
+			_park_mmi[k].visible = n[k] > 0
 	_park_buf = bufs
 
 
@@ -421,8 +556,15 @@ func _physics_process(_delta: float) -> void:
 	if sim == null:
 		return
 	var pp: Vector3 = main.player.global_position
+	var enabled: bool = not _street_hidden and not sim.asleep and not main.interiors.inside and pp.y < 6.0
+	if phone:
+		if enabled == _collision_outside and (not enabled or (not _collision_dirty and pp == _collision_eye)):
+			return
+		_collision_outside = enabled
+		_collision_eye = pp
+		_collision_dirty = false
 	var near := []
-	if not sim.asleep and not main.interiors.inside and pp.y < 6.0:
+	if enabled:
 		for v in sim.fleet:
 			if not v.active:
 				continue

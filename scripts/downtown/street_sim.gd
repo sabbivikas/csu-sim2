@@ -24,6 +24,7 @@ var asleep := true
 var life: Dictionary = {}              # street.res meta "life": the hourly car flow, the HealthLine's and the buses' times
 var real_hour := 12.0
 var cap := 1.0                         # share of the hour's cars put out (street_traffic.gd lowers it under 58 fps)
+var event_pressure := 0.0              # downtown-life: local arriving/departing traffic
 var real_dow := 3
 var buses_wanted := 0                  # city buses out now: from how many an hour the routes near the camera run
 var near_routes := {}                  # route -> its roads within REACH
@@ -263,7 +264,7 @@ func update(dt: float) -> void:
 	var vol := Life.cars(life, real_hour, real_dow)
 	if vol >= 0.0:
 		# never under 0.13: the campus rule takes the city buses off below 0.12, and downtown's run past 2 am
-		hour = hour_for(maxf(0.13, vol * cap))
+		hour = hour_for(maxf(0.13, minf(1.0, vol + 0.38 * event_pressure) * cap)) # downtown-life
 		dow = 3
 	_update(dt)
 	if vol >= 0.0:

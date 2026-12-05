@@ -34,14 +34,17 @@ var _spawn_ids: Array = []
 var _last_us := 0
 var _fixed_cam: Camera3D
 var _args := {}
+const MobileQuality := preload("res://scripts/life/mobile_quality.gd") # downtown-life
 var _stats_visible := true
 var _names: Array = []
+var _name_position := Vector2.INF
+var _name_at_position := ""
 
 
 func _ready() -> void:
-	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
 	print("ready start %d ms" % Time.get_ticks_msec())
 	_args = _parse_args()
+	_touch_web = int(MobileQuality.touch_browser()) # downtown-life: detect desktop-mode iPad before setting up the renderer.
 	# polish: use CSS points on mobile. A square base follows the short side
 	# in either orientation, keeping the same control scale after rotation.
 	if _is_phone():
@@ -51,6 +54,7 @@ func _ready() -> void:
 			short_side = maxi(320, int(JavaScriptBridge.eval("Math.min(innerWidth, innerHeight)", true)))
 		get_window().content_scale_size = Vector2i(short_side, short_side)
 	Prof.on = _args.has("prof")
+	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), not _is_phone() or Prof.on) # downtown-life: avoid synchronous GPU timer readback in mobile play.
 	Clock.init_from_args(OS.get_cmdline_user_args())
 	if _args.has("time") and String(_args.time).contains(":"):   # preset names (morning, night...) go to weather
 		Clock.set_local(_args.time)
@@ -61,7 +65,7 @@ func _ready() -> void:
 	RenderingServer.global_shader_parameter_set("look_labels", 1.0 if _args.has("labels") else 0.0)
 	sky = preload("res://scripts/world/sky.gd").new()
 	add_child(sky)
-	sky.setup(_shadows_ok())
+	sky.setup(_shadows_ok(), _is_phone() or _args.has("phone"))
 	if _args.has("shadow"):    # A/B: --shadow=SPLITS,MAX_DISTANCE (step 3 performance work)
 		var sp := String(_args.shadow).split(",")
 		sky.sun.directional_shadow_mode = {"1": DirectionalLight3D.SHADOW_ORTHOGONAL, "2": DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS}.get(sp[0], DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS)
@@ -82,9 +86,10 @@ func _ready() -> void:
 	print("sky+setting %d ms" % Time.get_ticks_msec())
 
 	streamer = preload("res://scripts/world/streamer.gd").new()
-	if _is_phone():
-		streamer.load_radius = 400.0
-		streamer.landmark_bonus = 200.0
+	if _is_phone() or _args.has("phone"): # downtown-life: switch sooner to the baked distant stadium shells.
+		streamer.load_radius = MobileQuality.STREAM_METRES
+		streamer.landmark_bonus = MobileQuality.LANDMARK_BONUS
+		streamer.interior_radius = MobileQuality.INTERIOR_METRES
 	streamer.timing = _args.has("timing")
 	streamer.phone = _is_phone() or _args.has("phone")
 	if _args.has("noproxy"):    # A/B: no merged sun-shadow casters (scripts/world/shadow_proxy.gd)
@@ -115,7 +120,7 @@ func _ready() -> void:
 		player.yaw = ia[3] if ia.size() > 3 else 0.0
 	add_child(player)
 	streamer.target = player
-	_spawn_ids = streamer.ids_near(start, 150.0)
+	_spawn_ids = streamer.ids_near(start, minf(150.0, streamer.load_radius)) # downtown-life: wait only for planned tiles.
 
 	if _args.has("cam") and _args.cam.size() < 6:
 		push_warning("--cam needs x,y,z,tx,ty,tz: ignored")
@@ -134,8 +139,7 @@ func _ready() -> void:
 		var planned: Array = streamer.ids_near(Vector3(c[0], 0, c[2]), streamer.load_radius)
 		_spawn_ids = streamer.ids_near(Vector3(c[3], 0, c[5]), 400.0).filter(func(id): return id in planned)
 
-	for n in streamer.manifest.names:
-		_names.append(n)
+	_prepare_names(streamer.manifest.names)
 	_build_hud()
 	interiors = preload("res://scripts/world/interiors.gd").new()
 	add_child(interiors)
@@ -235,16 +239,16 @@ func _is_web_webkit() -> bool:
 var _touch_web := -1
 
 func _is_phone() -> bool:
-	# polish: iPad Safari can request the desktop site and identify as a Mac.
+	# polish + downtown-life: iPad Safari can request the desktop site and identify as a Mac.
 	if OS.has_feature("web") and _touch_web == -1:
-		_touch_web = int(bool(JavaScriptBridge.eval("navigator.maxTouchPoints > 1 && navigator.platform === 'MacIntel'", true)))
+		_touch_web = int(MobileQuality.touch_browser())
 	return _args.has("touch") or _args.has("phone") or _touch_web == 1 or OS.has_feature("web_ios") or OS.has_feature("web_android") or OS.has_feature("mobile")
 
 
 ## Dynamic sun shadows: off in Safari/WebKit, where Godot 4.7.2's Compatibility renderer draws the whole
 ## shadow-map area dark (step 1 finding, DESIGN.md). Off with ?noshadow too.
 func _shadows_ok() -> bool:
-	return not _args.has("noshadow") and not _is_web_webkit()
+	return not (_is_phone() or _args.has("phone") or _args.has("noshadow") or _is_web_webkit()) # downtown-life
 
 
 func _build_ground() -> void:
@@ -396,27 +400,38 @@ func _update_hud() -> void:
 			_js("fetch('/__report?stats=' + encodeURIComponent(JSON.stringify(window.csuStats)));")
 
 
+func _prepare_names(names: Array) -> void:
+	_names.clear()
+	_name_position = Vector2.INF
+	for n in names:
+		var polygon := PackedVector2Array()
+		for point in n.ring:
+			polygon.append(Vector2(point[0], point[1]))
+		_names.append({"center": Vector2(n.x, n.z), "polygon": polygon, "name": n.n})
+
+
 ## Name of the named building whose wall is within 12 m of the player (OSM name), else "".
 func _nearest_name() -> String:
 	if _fixed_cam:
 		return ""
 	var p := Vector2(player.global_position.x, player.global_position.z)
+	if p == _name_position:
+		return _name_at_position
 	var best := ""
 	var best_d := 12.0
 	for n in _names:
-		if Vector2(n.x, n.z).distance_to(p) > 300.0:
+		if n.center.distance_squared_to(p) > 300.0 * 300.0:
 			continue
-		var ring: Array = n.ring
-		var poly := PackedVector2Array()
-		for q in ring:
-			poly.append(Vector2(q[0], q[1]))
+		var poly: PackedVector2Array = n.polygon
 		var d := 0.0 if Geometry2D.is_point_in_polygon(p, poly) else INF
 		for i in poly.size():
 			var c := Geometry2D.get_closest_point_to_segment(p, poly[i], poly[(i + 1) % poly.size()])
 			d = minf(d, c.distance_to(p))
 		if d < best_d:
 			best_d = d
-			best = n.n
+			best = n.name
+	_name_position = p
+	_name_at_position = best
 	return best
 
 

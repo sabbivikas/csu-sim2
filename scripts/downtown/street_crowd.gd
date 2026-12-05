@@ -15,6 +15,7 @@ extends "res://scripts/crowds/outdoor.gd"
 ## Labels: footways verified as mapped; the numbers are a rule (no count of people was used), see the report.
 
 const Life := preload("res://scripts/downtown/street_life.gd")
+const StreetTraffic := preload("res://scripts/downtown/street_traffic.gd")
 const Skaters := preload("res://scripts/downtown/skaters.gd")
 
 var _indoors := false          # the outdoor world is hidden: the pool is put away
@@ -42,7 +43,7 @@ func setup_dt(m: Node, c: Node3D, is_phone: bool, nav: Dictionary, life_data: Di
 	life = life_data
 	traffic = traffic_node
 	_rng.seed = 4141
-	n_walkers = int(main._args.get("dt-walkers", 90 if phone else 170))
+	n_walkers = int(main._args.get("dt-walkers", preload("res://scripts/life/mobile_quality.gd").WALKERS if phone else 170)) # downtown-life: background walkers only
 	paths = nav.paths
 	lens = nav.lens
 	links = nav.links
@@ -142,6 +143,16 @@ func tick_dt(dt: float, outdoors: bool, windowed: bool) -> void:
 	var cam := main.get_viewport().get_camera_3d()
 	if cam == null or paths.is_empty():
 		return
+	if phone and StreetTraffic.street_hidden(get_parent(), main, cam):
+		if not _indoors:
+			_indoors = true
+			_put_away()
+		return
+	if phone and _indoors:
+		_zone_t = 0.0
+		_clock_t = 0.0
+		_still_t = 0.0
+		_indoors = false
 	_zone_t -= dt
 	if _zone_t <= 0.0:
 		_zone_t = 1.0

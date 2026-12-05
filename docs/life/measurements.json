@@ -1,0 +1,2305 @@
+{
+  "started": "2026-12-05T20:25:53.973Z",
+  "cpu": "Apple M4 Pro",
+  "ramGiB": 48,
+  "chrome": "158.0.8127.108",
+  "pckSha256": "eab6d4b6e4e1aecfc313109e8478b6a93dfe0f0d1a944b5bb9e7b31149065ef7",
+  "viewport": [
+    1280,
+    720
+  ],
+  "views": [
+    {
+      "name": "browns_outside",
+      "clevelandTime": "2026-12-06T12:10",
+      "shots": {
+        "browns-arrival": "e5d2aa3a3d86c97e5a0ac65a6bc9bf82d3f1a753d164dac95b2fbd63b2c2876e"
+      },
+      "fps1": {
+        "fps": 120.01,
+        "renderedFps": 120,
+        "frames": 961,
+        "elapsedMs": 8007.4,
+        "p95ms": 8.9,
+        "drawCalls": 437,
+        "triangles": 647196,
+        "engineSampleRange": [
+          120,
+          120
+        ]
+      },
+      "fps4": {
+        "fps": 43.45,
+        "renderedFps": 43.41,
+        "frames": 348,
+        "elapsedMs": 8008.700000000001,
+        "p95ms": 33.3,
+        "drawCalls": 419,
+        "triangles": 536230,
+        "engineSampleRange": [
+          37,
+          46
+        ]
+      }
+    },
+    {
+      "name": "guardians_outside",
+      "clevelandTime": "2026-10-18T16:18",
+      "shots": {
+        "guardians-arrival": "b4278303b33ab442c6613f8a49101c85b6e5f7270531d5560a0d732dd12d97e0"
+      },
+      "fps1": {
+        "fps": 119.99,
+        "renderedFps": 120.01,
+        "frames": 960,
+        "elapsedMs": 8000.9000000000015,
+        "p95ms": 9.2,
+        "drawCalls": 778,
+        "triangles": 1022228,
+        "engineSampleRange": [
+          120,
+          120
+        ]
+      },
+      "fps4": {
+        "fps": 32,
+        "renderedFps": 32.07,
+        "frames": 256,
+        "elapsedMs": 8000.899999999998,
+        "p95ms": 41.8,
+        "drawCalls": 736,
+        "triangles": 889454,
+        "engineSampleRange": [
+          25,
+          38
+        ]
+      }
+    },
+    {
+      "name": "rocket_outside",
+      "clevelandTime": "2026-12-06T17:10",
+      "shots": {
+        "rocket-arrival": "2befe6bc2edd53cf00573db6fc8407e9b302f84e1ad3393b4b414c929f3d8c79"
+      },
+      "fps1": {
+        "fps": 119.99,
+        "renderedFps": 119.98,
+        "frames": 960,
+        "elapsedMs": 8000.6,
+        "p95ms": 9.1,
+        "drawCalls": 489,
+        "triangles": 681088,
+        "engineSampleRange": [
+          119,
+          120
+        ]
+      },
+      "fps4": {
+        "fps": 31.47,
+        "renderedFps": 31.49,
+        "frames": 252,
+        "elapsedMs": 8008.5,
+        "p95ms": 41.7,
+        "drawCalls": 473,
+        "triangles": 595398,
+        "engineSampleRange": [
+          29,
+          32
+        ]
+      }
+    },
+    {
+      "name": "browns_inside",
+      "clevelandTime": "2026-12-06T13:00",
+      "shots": {
+        "browns-gate-refused": "b74e800d54aa4680a3df740d66500b405cf9c008789d724e392c9db6c3f1013b",
+        "browns-staffed-line": "b454b0c9b531751a1d6388d745dd641aee9fcff2b402cd28a82a934bda6f2758",
+        "browns-ticket-window": "81b6feaf50932127205d85e8a012a94110e68186bb300ddb8972dc8a7effe08e",
+        "browns-ticket-issued": "df311e4b96315e6665263a5e99e44b970be9171c3b7184fa178c97ca3e464e7e",
+        "browns-bag-check": "3e37e1c9d35c4bfa8300a6e7d0f5ebaef9315c5283d8f3e18709b1f8eff5cbf6",
+        "browns-gate-wallet": "875e5228bc2ce287e9a68d204b21677c540fa4a5f5adb19e65aefaca5da6cb34",
+        "browns-concourse": "20a95ce0b7b6d4ff839de5aa4dc00f74ecdeb99778f8107f440e88287ca0a212",
+        "browns-concession-receipt": "f002e2389e7cba8c2b06597321447760e9819166f119f2d3832092073dfeef5c",
+        "browns-bowl": "1e0d42a9787acb4c014b138404fbc8847487fda622180b050ed4e6feed52938a"
+      },
+      "fps1": {
+        "fps": 120,
+        "renderedFps": 120.04,
+        "frames": 961,
+        "elapsedMs": 8008,
+        "p95ms": 9.2,
+        "drawCalls": 76,
+        "triangles": 205834,
+        "engineSampleRange": [
+          120,
+          120
+        ]
+      },
+      "fps4": {
+        "fps": 45.16,
+        "renderedFps": 45.09,
+        "frames": 362,
+        "elapsedMs": 8016.5,
+        "p95ms": 33.3,
+        "drawCalls": 76,
+        "triangles": 205834,
+        "engineSampleRange": [
+          37,
+          50
+        ]
+      }
+    },
+    {
+      "name": "guardians_inside",
+      "clevelandTime": "2026-10-18T17:10",
+      "shots": {
+        "guardians-gate-refused": "1b9c013e3e6b3ce166c317dc50c6c5a22b451a1d2affe3f7f387c13730636e9c",
+        "guardians-staffed-line": "4c95d31c74ca8de47336afcd9a802fdee9139f38b55aca650f6b89eaf1b9a9c5",
+        "guardians-ticket-window": "85f41e133b0fb846085e201eea02f702f0fe7e2a198fa636a94284032c5b34c4",
+        "guardians-ticket-issued": "3c0b5679edc433c95a65040d8531eba4d854d43a3bb931d2bae120852eb76591",
+        "guardians-bag-check": "d89a1b1692ca389544ccc28f6df06f726cb8a6f567a63d2999b940a539c089be",
+        "guardians-gate-wallet": "d95d304039b564cfdb44d4c132d35994f18bba49a09abf9c3b9ddc5e66dcf1d0",
+        "guardians-concourse": "d23e2248fa8ebb37cc7886e4d5f611a1e7852a14d35e55f1e5b3da20d7c57677",
+        "guardians-concession-receipt": "c0e517cae3fc354c5ee70521ed5406e3af0a3a3856b5b665d0536367462bcc69",
+        "guardians-bowl": "1b5db8af63500e42ff438923f2309fe4d2404eeead5e3789237e5efe333be7d3"
+      },
+      "fps1": {
+        "fps": 119.99,
+        "renderedFps": 119.99,
+        "frames": 960,
+        "elapsedMs": 8001,
+        "p95ms": 9.1,
+        "drawCalls": 71,
+        "triangles": 178444,
+        "engineSampleRange": [
+          120,
+          120
+        ]
+      },
+      "fps4": {
+        "fps": 47.24,
+        "renderedFps": 47.2,
+        "frames": 378,
+        "elapsedMs": 8000.900000000009,
+        "p95ms": 25.8,
+        "drawCalls": 71,
+        "triangles": 178444,
+        "engineSampleRange": [
+          42,
+          51
+        ]
+      }
+    },
+    {
+      "name": "rocket_inside",
+      "clevelandTime": "2026-12-06T18:02",
+      "shots": {
+        "rocket-gate-refused": "eddf6fb4265580bc988462b62068879c8b0a9240dd2b56304c4312d42a85344a",
+        "rocket-staffed-line": "d62f15fcf8851c7616395c06f508ada3971596b77ead6f31c64297122eeb8580",
+        "rocket-ticket-window": "4ed47869ac27ed37c84866f95573a01eacaebaa7b05459b411f658efc90bbd4d",
+        "rocket-ticket-issued": "9978d3915bd6084a0267c9e72c819ef4cd9437df59cafc3bdd2924f134ca195e",
+        "rocket-bag-check": "6e6c50df7ad484a96ac8fb8771bd44013894b35f7067df648de142ce5090552d",
+        "rocket-gate-wallet": "04cc0f66ea235ecae5290f3199f872fd9f721cfbaaf642a3f02f4ca6750ab738",
+        "rocket-concourse": "b5f016f5273a9e1c6bc40d3027af4a06f8be15147d651d7a4bad08b13ad29dc5",
+        "rocket-concession-receipt": "eb9df30c1b156776e09c53b9695b6ece03a2674f5125d934bbb40548c982aeca",
+        "rocket-bowl": "d45e2d6b462ad6cf877b58ea983981120a5295848db3505ac3217ce921c53544"
+      },
+      "fps1": {
+        "fps": 120,
+        "renderedFps": 120,
+        "frames": 960,
+        "elapsedMs": 8000,
+        "p95ms": 9.1,
+        "drawCalls": 62,
+        "triangles": 152910,
+        "engineSampleRange": [
+          120,
+          120
+        ]
+      },
+      "fps4": {
+        "fps": 47.12,
+        "renderedFps": 47.28,
+        "frames": 377,
+        "elapsedMs": 8000.599999999991,
+        "p95ms": 25.9,
+        "drawCalls": 62,
+        "triangles": 152910,
+        "engineSampleRange": [
+          42,
+          52
+        ]
+      }
+    },
+    {
+      "name": "monsters_inside",
+      "clevelandTime": "2026-12-02T19:02",
+      "shots": {
+        "monsters-gate-refused": "ae68dd9bf47b96e74f61dcff0e3f64abf3da6ca6af21f36c7a0c36ccdc381343",
+        "monsters-staffed-line": "d55bf1f94a48b1e75e9a2168461963c206167619f06676f03c9d0ec480bac17e",
+        "monsters-ticket-window": "3c72ff4a6c244e010246edd469ad36a6ccf2251270372d5d36b1b7ab7d905662",
+        "monsters-ticket-issued": "14ea1562b771aa4d9db69bfc942e413b6284d3283ba76d907f35ef27589d9332",
+        "monsters-bag-check": "9743cea82b164824580d7599d0f6202c2a28643059ceef7af895611f2d2a1dab",
+        "monsters-gate-wallet": "8f73efdc55d0b999ec7bc78ac08c973f803e9e1881760bc7c75c9a5d5adfd7ec",
+        "monsters-concourse": "97d500c49d48dbdde11497dc5dff155c2c2bbc26a8a86747eae101b6fd7b6655",
+        "monsters-concession-receipt": "56bd1dfddaa1808673261f0f33d123641faad2ab00d5e8b07c8badd7ef727015",
+        "monsters-bowl": "f24fbd6d7c76458958e240ee438edbbe1b2877012f3652c16c5ebe1a532b47fe"
+      },
+      "fps1": {
+        "fps": 120,
+        "renderedFps": 120,
+        "frames": 960,
+        "elapsedMs": 8000.0999999999985,
+        "p95ms": 9.2,
+        "drawCalls": 60,
+        "triangles": 140388,
+        "engineSampleRange": [
+          120,
+          120
+        ]
+      },
+      "fps4": {
+        "fps": 47.32,
+        "renderedFps": 47.49,
+        "frames": 379,
+        "elapsedMs": 8008.600000000006,
+        "p95ms": 33.3,
+        "drawCalls": 60,
+        "triangles": 140388,
+        "engineSampleRange": [
+          43,
+          52
+        ]
+      }
+    },
+    {
+      "name": "browns_tailgate",
+      "clevelandTime": "2026-12-06T11:25",
+      "shots": {
+        "muni-lot-tailgate": "22afaab55fa7b719d85d70225a3e64c61e8bfa30ca1c5c0b6185c82579461393"
+      }
+    },
+    {
+      "name": "rockhall",
+      "clevelandTime": "2026-12-05T11:30",
+      "shots": {
+        "rockhall-atrium": "e868de4eefdb52df7371576dbf4c2fc06c3eb0eeb1f390540d90c243c2f2a965",
+        "rockhall-conversation": "0cd2e789ce838ae12cbe2d9012bf3a805ff124b2b9b839d82f4c4f6fab21fbb3",
+        "rockhall-receipt": "fec4609b69662530e15594c7984af8b44fc6c3a07960ede0cee2938a470a4977",
+        "rockhall-scanner": "6c07aea824d394c94f0466da46a6a3417c71d8b07cc4443ce112bec7618779ef",
+        "rockhall-gallery": "3a4f22d955caaec5f29c3397a2e67ecb4789456b4ef9276885e19b158a6cd892"
+      }
+    },
+    {
+      "name": "bank",
+      "clevelandTime": "2026-12-04T12:10",
+      "shots": {
+        "bank-lobby": "b0b470bfa303a6e84f16e15abd8db302d55a1292ceaaa0eb7c509b674aa5200a"
+      }
+    },
+    {
+      "name": "restaurant",
+      "clevelandTime": "2026-12-04T12:25",
+      "shots": {
+        "east-fourth-lunch": "33ccefa2f18ef31104388a41cc575c15ac147bb829c44da012b77a109b468c27"
+      }
+    },
+    {
+      "name": "square",
+      "clevelandTime": "2026-12-05T17:15",
+      "shots": {
+        "public-square-evening": "75ea25656c595302aa57dbcab8884b57acd9f203285b8e510f69d3a53e43b94b"
+      }
+    },
+    {
+      "name": "guardians_presale",
+      "clevelandTime": "2026-12-05T13:15",
+      "shots": {
+        "guardians-april-presale": "b3cde6ddc52d56511a9e3281f816ee97b62d443dddbe697b2fec4aa1c8f493d9",
+        "guardians-quiet-december": "f665e9c27b0ac9e3d1390164ae5c70eab5cee73c237b1354fc37e4cc0cb0daaa"
+      }
+    }
+  ],
+  "chromeAttempts": {
+    "browns_outside": [
+      {
+        "input": 0,
+        "started": "2026-12-05T20:25:53.973Z",
+        "record": "final/chrome.json",
+        "recordSha256": "748aceaf710fac9725f62fda6bacf7c001737d3c951b79b412a09198a8ff428f",
+        "status": "selected",
+        "drawnFps": [
+          120,
+          43.41
+        ]
+      }
+    ],
+    "guardians_outside": [
+      {
+        "input": 0,
+        "started": "2026-12-05T20:25:53.973Z",
+        "record": "final/chrome.json",
+        "recordSha256": "748aceaf710fac9725f62fda6bacf7c001737d3c951b79b412a09198a8ff428f",
+        "status": "selected",
+        "drawnFps": [
+          120.01,
+          32.07
+        ]
+      }
+    ],
+    "rocket_outside": [
+      {
+        "input": 0,
+        "started": "2026-12-05T20:25:53.973Z",
+        "record": "final/chrome.json",
+        "recordSha256": "748aceaf710fac9725f62fda6bacf7c001737d3c951b79b412a09198a8ff428f",
+        "status": "selected",
+        "drawnFps": [
+          119.98,
+          31.49
+        ]
+      }
+    ],
+    "browns_inside": [
+      {
+        "input": 0,
+        "started": "2026-12-05T20:25:53.973Z",
+        "record": "final/chrome.json",
+        "recordSha256": "748aceaf710fac9725f62fda6bacf7c001737d3c951b79b412a09198a8ff428f",
+        "status": "selected",
+        "drawnFps": [
+          120.04,
+          45.09
+        ]
+      }
+    ],
+    "guardians_inside": [
+      {
+        "input": 0,
+        "started": "2026-12-05T20:25:53.973Z",
+        "record": "final/chrome.json",
+        "recordSha256": "748aceaf710fac9725f62fda6bacf7c001737d3c951b79b412a09198a8ff428f",
+        "status": "selected",
+        "drawnFps": [
+          119.99,
+          47.2
+        ]
+      }
+    ],
+    "rocket_inside": [
+      {
+        "input": 0,
+        "started": "2026-12-05T20:25:53.973Z",
+        "record": "final/chrome.json",
+        "recordSha256": "748aceaf710fac9725f62fda6bacf7c001737d3c951b79b412a09198a8ff428f",
+        "status": "selected",
+        "drawnFps": [
+          120,
+          47.28
+        ]
+      }
+    ],
+    "monsters_inside": [
+      {
+        "input": 0,
+        "started": "2026-12-05T20:25:53.973Z",
+        "record": "final/chrome.json",
+        "recordSha256": "748aceaf710fac9725f62fda6bacf7c001737d3c951b79b412a09198a8ff428f",
+        "status": "selected",
+        "drawnFps": [
+          120,
+          47.49
+        ]
+      }
+    ],
+    "browns_tailgate": [
+      {
+        "input": 0,
+        "started": "2026-12-05T20:25:53.973Z",
+        "record": "final/chrome.json",
+        "recordSha256": "748aceaf710fac9725f62fda6bacf7c001737d3c951b79b412a09198a8ff428f",
+        "status": "selected"
+      }
+    ],
+    "rockhall": [
+      {
+        "input": 0,
+        "started": "2026-12-05T20:25:53.973Z",
+        "record": "final/chrome.json",
+        "recordSha256": "748aceaf710fac9725f62fda6bacf7c001737d3c951b79b412a09198a8ff428f",
+        "status": "selected"
+      }
+    ],
+    "bank": [
+      {
+        "input": 0,
+        "started": "2026-12-05T20:25:53.973Z",
+        "record": "final/chrome.json",
+        "recordSha256": "748aceaf710fac9725f62fda6bacf7c001737d3c951b79b412a09198a8ff428f",
+        "status": "selected"
+      }
+    ],
+    "restaurant": [
+      {
+        "input": 0,
+        "started": "2026-12-05T20:25:53.973Z",
+        "record": "final/chrome.json",
+        "recordSha256": "748aceaf710fac9725f62fda6bacf7c001737d3c951b79b412a09198a8ff428f",
+        "status": "selected"
+      }
+    ],
+    "square": [
+      {
+        "input": 0,
+        "started": "2026-12-05T20:25:53.973Z",
+        "record": "final/chrome.json",
+        "recordSha256": "748aceaf710fac9725f62fda6bacf7c001737d3c951b79b412a09198a8ff428f",
+        "status": "selected"
+      }
+    ],
+    "guardians_presale": [
+      {
+        "input": 0,
+        "started": "2026-12-05T20:25:53.973Z",
+        "record": "final/chrome.json",
+        "recordSha256": "748aceaf710fac9725f62fda6bacf7c001737d3c951b79b412a09198a8ff428f",
+        "status": "selected"
+      }
+    ]
+  },
+  "simulators": [
+    {
+      "view": "browns_outside",
+      "device": "iphone",
+      "deviceModel": "iPhone 17 Pro",
+      "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+      "query": "at=-1928%2C-327&time=2026-12-06T12%3A10&yaw=0.9272952180016122&server=off&notitle=&life-inspect=",
+      "viewport": [
+        874,
+        292
+      ],
+      "touchPoints": 5,
+      "frames": {
+        "count": 247,
+        "elapsedMs": 8015,
+        "fps": 30.817217716781034,
+        "p95ms": 35
+      },
+      "engine": {
+        "firstFrame": 110,
+        "lastFrame": 360,
+        "elapsedUs": 8114000,
+        "drawn": 250
+      },
+      "renderedFps": 30.81094404732561,
+      "drawCalls": 112,
+      "canvas": {
+        "width": 874,
+        "height": 292,
+        "cssWidth": 874,
+        "cssHeight": 292,
+        "devicePixelRatio": 3,
+        "viewport": [
+          2155,
+          720
+        ],
+        "drawingBuffer": [
+          874,
+          292
+        ]
+      },
+      "qualityBefore": {
+        "camera_far": 450,
+        "cap": 0.68,
+        "lod": 6,
+        "msaa": 0,
+        "phone": true,
+        "quality": "auto",
+        "scale": 0.607919991016388,
+        "shadows": false,
+        "stream_radius": 130
+      },
+      "quality": {
+        "camera_far": 450,
+        "cap": 0.68,
+        "lod": 6,
+        "msaa": 0,
+        "phone": true,
+        "quality": "auto",
+        "scale": 0.509999990463257,
+        "shadows": false,
+        "stream_radius": 130
+      },
+      "sampleSeconds": 8,
+      "venue": "browns",
+      "room": "street",
+      "event": "browns-bengals-at-browns-2026-reg-13",
+      "rafFps": 30.817217716781034,
+      "rafP95Ms": 35,
+      "engineRollingP95Ms": 40,
+      "triangles": 36165,
+      "samples": [
+        {
+          "settled": {
+            "chunks": 13,
+            "fetchedBytes": 2232760,
+            "waitMs": 2020
+          },
+          "stable": true,
+          "elapsedMs": 8015,
+          "renderedFps": 30.81094404732561,
+          "rafFps": 30.817217716781034,
+          "p95ms": 35
+        }
+      ],
+      "startup": {
+        "navigationToPlayableMs": 8433,
+        "firstFrameMs": 3033,
+        "enginePlayableMs": 7794,
+        "chunksAtPlayable": 0,
+        "bytesAtPlayable": 0,
+        "maxLoadFrameMs": 2368,
+        "loadFramesOver250ms": 3
+      },
+      "sampleProtocol": "settled",
+      "run": "09e78c90802942d7b8ce36029a52d337",
+      "screenshotSha256": "eeb5e3c3b3dc3bcc3adfa3f0b0d0b289756725ce03b21697b350a1c25e4c9c1b",
+      "screenPixels": [
+        2622,
+        1206
+      ],
+      "attempts": [
+        {
+          "input": 1,
+          "run": "09e78c90802942d7b8ce36029a52d337",
+          "recordSha256": "bf4abfb8a521eb3ba47363f4fcd4c6fb12464f42797727c9b553ec951507eb76",
+          "screenshotSha256": "eeb5e3c3b3dc3bcc3adfa3f0b0d0b289756725ce03b21697b350a1c25e4c9c1b",
+          "sampleAttempts": [
+            {
+              "settled": {
+                "chunks": 13,
+                "fetchedBytes": 2232760,
+                "waitMs": 2020
+              },
+              "stable": true,
+              "elapsedMs": 8015,
+              "renderedFps": 30.81094404732561,
+              "rafFps": 30.817217716781034,
+              "p95ms": 35
+            }
+          ],
+          "status": "selected",
+          "sampleSeconds": 8,
+          "rafFps": 30.817217716781034,
+          "renderedFps": 30.81094404732561
+        }
+      ]
+    },
+    {
+      "view": "guardians_outside",
+      "device": "iphone",
+      "deviceModel": "iPhone 17 Pro",
+      "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+      "query": "at=-846%2C850&time=2026-10-18T16%3A18&yaw=-0.4081491037550893&server=off&notitle=&life-inspect=",
+      "viewport": [
+        874,
+        292
+      ],
+      "touchPoints": 5,
+      "frames": {
+        "count": 318,
+        "elapsedMs": 8011,
+        "fps": 39.69541879915117,
+        "p95ms": 28
+      },
+      "engine": {
+        "firstFrame": 137,
+        "lastFrame": 460,
+        "elapsedUs": 8134000,
+        "drawn": 323
+      },
+      "renderedFps": 39.70985984755348,
+      "drawCalls": 94,
+      "canvas": {
+        "width": 874,
+        "height": 292,
+        "cssWidth": 874,
+        "cssHeight": 292,
+        "devicePixelRatio": 3,
+        "viewport": [
+          2155,
+          720
+        ],
+        "drawingBuffer": [
+          874,
+          292
+        ]
+      },
+      "qualityBefore": {
+        "camera_far": 450,
+        "cap": 0.68,
+        "lod": 6,
+        "msaa": 0,
+        "phone": true,
+        "quality": "auto",
+        "scale": 0.607919991016388,
+        "shadows": false,
+        "stream_radius": 130
+      },
+      "quality": {
+        "camera_far": 450,
+        "cap": 0.68,
+        "lod": 6,
+        "msaa": 0,
+        "phone": true,
+        "quality": "auto",
+        "scale": 0.509999990463257,
+        "shadows": false,
+        "stream_radius": 130
+      },
+      "sampleSeconds": 8,
+      "venue": "guardians",
+      "room": "street",
+      "event": "guardians-849817",
+      "rafFps": 39.69541879915117,
+      "rafP95Ms": 28,
+      "engineRollingP95Ms": 34,
+      "triangles": 43110,
+      "samples": [
+        {
+          "settled": {
+            "chunks": 14,
+            "fetchedBytes": 1860788,
+            "waitMs": 2140
+          },
+          "stable": true,
+          "elapsedMs": 8011,
+          "renderedFps": 39.70985984755348,
+          "rafFps": 39.69541879915117,
+          "p95ms": 28
+        }
+      ],
+      "startup": {
+        "navigationToPlayableMs": 7798,
+        "firstFrameMs": 3313,
+        "enginePlayableMs": 7248,
+        "chunksAtPlayable": 0,
+        "bytesAtPlayable": 0,
+        "maxLoadFrameMs": 2397,
+        "loadFramesOver250ms": 3
+      },
+      "sampleProtocol": "settled",
+      "run": "09e78c90802942d7b8ce36029a52d337",
+      "screenshotSha256": "2dc08278593ad68a518c4fbc8e72dc7a7cb091f9564da7c2e091854ce2e0deda",
+      "screenPixels": [
+        2622,
+        1206
+      ],
+      "attempts": [
+        {
+          "input": 1,
+          "run": "09e78c90802942d7b8ce36029a52d337",
+          "recordSha256": "efcb18eb66f649106cfbe98fd987560f9b3c6762246b67231e0af8c30ded7479",
+          "screenshotSha256": "2dc08278593ad68a518c4fbc8e72dc7a7cb091f9564da7c2e091854ce2e0deda",
+          "sampleAttempts": [
+            {
+              "settled": {
+                "chunks": 14,
+                "fetchedBytes": 1860788,
+                "waitMs": 2140
+              },
+              "stable": true,
+              "elapsedMs": 8011,
+              "renderedFps": 39.70985984755348,
+              "rafFps": 39.69541879915117,
+              "p95ms": 28
+            }
+          ],
+          "status": "selected",
+          "sampleSeconds": 8,
+          "rafFps": 39.69541879915117,
+          "renderedFps": 39.70985984755348
+        }
+      ]
+    },
+    {
+      "view": "rocket_outside",
+      "device": "iphone",
+      "deviceModel": "iPhone 17 Pro",
+      "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+      "query": "at=-1181%2C614&time=2026-12-06T17%3A10&yaw=-2.498091544796509&server=off&notitle=&life-inspect=",
+      "viewport": [
+        874,
+        292
+      ],
+      "touchPoints": 5,
+      "frames": {
+        "count": 245,
+        "elapsedMs": 8015,
+        "fps": 30.56768558951965,
+        "p95ms": 35
+      },
+      "engine": {
+        "firstFrame": 101,
+        "lastFrame": 352,
+        "elapsedUs": 8209000,
+        "drawn": 251
+      },
+      "renderedFps": 30.57619685710805,
+      "drawCalls": 110,
+      "canvas": {
+        "width": 874,
+        "height": 292,
+        "cssWidth": 874,
+        "cssHeight": 292,
+        "devicePixelRatio": 3,
+        "viewport": [
+          2155,
+          720
+        ],
+        "drawingBuffer": [
+          874,
+          292
+        ]
+      },
+      "qualityBefore": {
+        "camera_far": 450,
+        "cap": 0.68,
+        "lod": 6,
+        "msaa": 0,
+        "phone": true,
+        "quality": "auto",
+        "scale": 0.607919991016388,
+        "shadows": false,
+        "stream_radius": 130
+      },
+      "quality": {
+        "camera_far": 450,
+        "cap": 0.68,
+        "lod": 6,
+        "msaa": 0,
+        "phone": true,
+        "quality": "auto",
+        "scale": 0.509999990463257,
+        "shadows": false,
+        "stream_radius": 130
+      },
+      "sampleSeconds": 8,
+      "venue": "rocket",
+      "room": "street",
+      "event": "cavaliers-0022601207",
+      "rafFps": 30.56768558951965,
+      "rafP95Ms": 35,
+      "engineRollingP95Ms": 43,
+      "triangles": 48534,
+      "samples": [
+        {
+          "settled": {
+            "chunks": 13,
+            "fetchedBytes": 1939260,
+            "waitMs": 2028
+          },
+          "stable": true,
+          "elapsedMs": 8015,
+          "renderedFps": 30.57619685710805,
+          "rafFps": 30.56768558951965,
+          "p95ms": 35
+        }
+      ],
+      "startup": {
+        "navigationToPlayableMs": 8698,
+        "firstFrameMs": 2795,
+        "enginePlayableMs": 8339,
+        "chunksAtPlayable": 0,
+        "bytesAtPlayable": 0,
+        "maxLoadFrameMs": 2370,
+        "loadFramesOver250ms": 5
+      },
+      "sampleProtocol": "settled",
+      "run": "09e78c90802942d7b8ce36029a52d337",
+      "screenshotSha256": "e874c92608032cb60ea280d1530b1967e6d72b8efc5f6514ca1c1a5876be798d",
+      "screenPixels": [
+        2622,
+        1206
+      ],
+      "attempts": [
+        {
+          "input": 1,
+          "run": "09e78c90802942d7b8ce36029a52d337",
+          "recordSha256": "99d21c41e625c736f5016b5c09d082708468725d09f01c09bc4ca9673f65c516",
+          "screenshotSha256": "e874c92608032cb60ea280d1530b1967e6d72b8efc5f6514ca1c1a5876be798d",
+          "sampleAttempts": [
+            {
+              "settled": {
+                "chunks": 13,
+                "fetchedBytes": 1939260,
+                "waitMs": 2028
+              },
+              "stable": true,
+              "elapsedMs": 8015,
+              "renderedFps": 30.57619685710805,
+              "rafFps": 30.56768558951965,
+              "p95ms": 35
+            }
+          ],
+          "status": "selected",
+          "sampleSeconds": 8,
+          "rafFps": 30.56768558951965,
+          "renderedFps": 30.57619685710805
+        }
+      ]
+    },
+    {
+      "view": "browns_inside",
+      "device": "iphone",
+      "deviceModel": "iPhone 17 Pro",
+      "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+      "query": "at=-1963.46%2C-296.57&time=2026-12-06T13%3A00&yaw=2.0859006180677304&server=off&notitle=&life-inspect=",
+      "viewport": [
+        874,
+        292
+      ],
+      "touchPoints": 5,
+      "frames": {
+        "count": 404,
+        "elapsedMs": 8010,
+        "fps": 50.43695380774032,
+        "p95ms": 23
+      },
+      "engine": {
+        "firstFrame": 1742,
+        "lastFrame": 2150,
+        "elapsedUs": 8088000,
+        "drawn": 408
+      },
+      "renderedFps": 50.445103857566764,
+      "drawCalls": 106,
+      "canvas": {
+        "width": 874,
+        "height": 292,
+        "cssWidth": 874,
+        "cssHeight": 292,
+        "devicePixelRatio": 3,
+        "viewport": [
+          2155,
+          720
+        ],
+        "drawingBuffer": [
+          874,
+          292
+        ]
+      },
+      "qualityBefore": {
+        "camera_far": 450,
+        "cap": 0.68,
+        "lod": 6,
+        "msaa": 0,
+        "phone": true,
+        "quality": "auto",
+        "scale": 0.509999990463257,
+        "shadows": false,
+        "stream_radius": 130
+      },
+      "quality": {
+        "camera_far": 450,
+        "cap": 0.68,
+        "lod": 6,
+        "msaa": 0,
+        "phone": true,
+        "quality": "auto",
+        "scale": 0.509999990463257,
+        "shadows": false,
+        "stream_radius": 130
+      },
+      "sampleSeconds": 8,
+      "venue": "browns",
+      "room": "seat",
+      "event": "browns-bengals-at-browns-2026-reg-13",
+      "rafFps": 50.43695380774032,
+      "rafP95Ms": 23,
+      "engineRollingP95Ms": 23,
+      "triangles": 124626,
+      "ticket": {
+        "completedBefore": 0,
+        "event": "browns-bengals-at-browns-2026-reg-13",
+        "section": "upper_endzone",
+        "completedAfter": 2
+      },
+      "samples": [
+        {
+          "settled": {
+            "chunks": 15,
+            "fetchedBytes": 2270920,
+            "waitMs": 2125
+          },
+          "stable": true,
+          "elapsedMs": 8010,
+          "renderedFps": 50.445103857566764,
+          "rafFps": 50.43695380774032,
+          "p95ms": 23
+        }
+      ],
+      "startup": {
+        "navigationToPlayableMs": 8990,
+        "firstFrameMs": 2995,
+        "enginePlayableMs": 8611,
+        "chunksAtPlayable": 0,
+        "bytesAtPlayable": 0,
+        "maxLoadFrameMs": 2476,
+        "loadFramesOver250ms": 5
+      },
+      "sampleProtocol": "settled",
+      "run": "09e78c90802942d7b8ce36029a52d337",
+      "screenshotSha256": "9c22c81007a3495a759829238fbe658b1d9349bda94d7e4cba7ed790ddb0a967",
+      "screenPixels": [
+        2622,
+        1206
+      ],
+      "attempts": [
+        {
+          "input": 1,
+          "run": "09e78c90802942d7b8ce36029a52d337",
+          "recordSha256": "1c90ee10a49f2ad507201ece49db31d7801f91e0db24fbf2fb0d3a7b1014aed3",
+          "screenshotSha256": "9c22c81007a3495a759829238fbe658b1d9349bda94d7e4cba7ed790ddb0a967",
+          "sampleAttempts": [
+            {
+              "settled": {
+                "chunks": 15,
+                "fetchedBytes": 2270920,
+                "waitMs": 2125
+              },
+              "stable": true,
+              "elapsedMs": 8010,
+              "renderedFps": 50.445103857566764,
+              "rafFps": 50.43695380774032,
+              "p95ms": 23
+            }
+          ],
+          "status": "selected",
+          "sampleSeconds": 8,
+          "rafFps": 50.43695380774032,
+          "renderedFps": 50.445103857566764
+        }
+      ]
+    },
+    {
+      "view": "guardians_inside",
+      "device": "iphone",
+      "deviceModel": "iPhone 17 Pro",
+      "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+      "query": "at=-953.8%2C703.4&time=2026-10-18T17%3A10&yaw=-0.5667292175235014&server=off&notitle=&life-inspect=",
+      "viewport": [
+        874,
+        292
+      ],
+      "touchPoints": 5,
+      "frames": {
+        "count": 399,
+        "elapsedMs": 8012,
+        "fps": 49.80029955067399,
+        "p95ms": 23
+      },
+      "engine": {
+        "firstFrame": 1915,
+        "lastFrame": 2329,
+        "elapsedUs": 8313000,
+        "drawn": 414
+      },
+      "renderedFps": 49.80151569830386,
+      "drawCalls": 103,
+      "canvas": {
+        "width": 874,
+        "height": 292,
+        "cssWidth": 874,
+        "cssHeight": 292,
+        "devicePixelRatio": 3,
+        "viewport": [
+          2155,
+          720
+        ],
+        "drawingBuffer": [
+          874,
+          292
+        ]
+      },
+      "qualityBefore": {
+        "camera_far": 450,
+        "cap": 0.68,
+        "lod": 6,
+        "msaa": 0,
+        "phone": true,
+        "quality": "auto",
+        "scale": 0.509999990463257,
+        "shadows": false,
+        "stream_radius": 130
+      },
+      "quality": {
+        "camera_far": 450,
+        "cap": 0.68,
+        "lod": 6,
+        "msaa": 0,
+        "phone": true,
+        "quality": "auto",
+        "scale": 0.509999990463257,
+        "shadows": false,
+        "stream_radius": 130
+      },
+      "sampleSeconds": 8,
+      "venue": "guardians",
+      "room": "seat",
+      "event": "guardians-849817",
+      "rafFps": 49.80029955067399,
+      "rafP95Ms": 23,
+      "engineRollingP95Ms": 23,
+      "triangles": 105304,
+      "ticket": {
+        "completedBefore": 0,
+        "event": "guardians-849817",
+        "section": "lower_bleachers",
+        "completedAfter": 2
+      },
+      "samples": [
+        {
+          "settled": {
+            "chunks": 20,
+            "fetchedBytes": 1952568,
+            "waitMs": 2151
+          },
+          "stable": true,
+          "elapsedMs": 8012,
+          "renderedFps": 49.80151569830386,
+          "rafFps": 49.80029955067399,
+          "p95ms": 23
+        }
+      ],
+      "startup": {
+        "navigationToPlayableMs": 7841,
+        "firstFrameMs": 2375,
+        "enginePlayableMs": 7514,
+        "chunksAtPlayable": 13,
+        "bytesAtPlayable": 1932816,
+        "maxLoadFrameMs": 2433,
+        "loadFramesOver250ms": 5
+      },
+      "sampleProtocol": "settled",
+      "run": "09e78c90802942d7b8ce36029a52d337",
+      "screenshotSha256": "68992077a4b9c4aff6ab64898e6d9076ec3aaefd9692b6868dc8eaf6906a0a51",
+      "screenPixels": [
+        2622,
+        1206
+      ],
+      "attempts": [
+        {
+          "input": 1,
+          "run": "09e78c90802942d7b8ce36029a52d337",
+          "recordSha256": "4941ba72a53eaea4748b25058600d16b42508523cf9a2dafb0804a4bda333a48",
+          "screenshotSha256": "68992077a4b9c4aff6ab64898e6d9076ec3aaefd9692b6868dc8eaf6906a0a51",
+          "sampleAttempts": [
+            {
+              "settled": {
+                "chunks": 20,
+                "fetchedBytes": 1952568,
+                "waitMs": 2151
+              },
+              "stable": true,
+              "elapsedMs": 8012,
+              "renderedFps": 49.80151569830386,
+              "rafFps": 49.80029955067399,
+              "p95ms": 23
+            }
+          ],
+          "status": "selected",
+          "sampleSeconds": 8,
+          "rafFps": 49.80029955067399,
+          "renderedFps": 49.80151569830386
+        }
+      ]
+    },
+    {
+      "view": "rocket_inside",
+      "device": "iphone",
+      "deviceModel": "iPhone 17 Pro",
+      "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+      "query": "at=-1066.6%2C545.48&time=2026-12-06T18%3A02&yaw=-2.619592122737859&server=off&notitle=&life-inspect=",
+      "viewport": [
+        874,
+        292
+      ],
+      "touchPoints": 5,
+      "frames": {
+        "count": 416,
+        "elapsedMs": 8001,
+        "fps": 51.99350081239845,
+        "p95ms": 22
+      },
+      "engine": {
+        "firstFrame": 1755,
+        "lastFrame": 2186,
+        "elapsedUs": 8298000,
+        "drawn": 431
+      },
+      "renderedFps": 51.94022656061701,
+      "drawCalls": 98,
+      "canvas": {
+        "width": 874,
+        "height": 292,
+        "cssWidth": 874,
+        "cssHeight": 292,
+        "devicePixelRatio": 3,
+        "viewport": [
+          2155,
+          720
+        ],
+        "drawingBuffer": [
+          874,
+          292
+        ]
+      },
+      "qualityBefore": {
+        "camera_far": 450,
+        "cap": 0.68,
+        "lod": 6,
+        "msaa": 0,
+        "phone": true,
+        "quality": "auto",
+        "scale": 0.509999990463257,
+        "shadows": false,
+        "stream_radius": 130
+      },
+      "quality": {
+        "camera_far": 450,
+        "cap": 0.68,
+        "lod": 6,
+        "msaa": 0,
+        "phone": true,
+        "quality": "auto",
+        "scale": 0.509999990463257,
+        "shadows": false,
+        "stream_radius": 130
+      },
+      "sampleSeconds": 8,
+      "venue": "rocket",
+      "room": "seat",
+      "event": "cavaliers-0022601207",
+      "rafFps": 51.99350081239845,
+      "rafP95Ms": 22,
+      "engineRollingP95Ms": 22,
+      "triangles": 95246,
+      "ticket": {
+        "completedBefore": 0,
+        "event": "cavaliers-0022601207",
+        "section": "loudville",
+        "completedAfter": 2
+      },
+      "samples": [
+        {
+          "settled": {
+            "chunks": 20,
+            "fetchedBytes": 2045248,
+            "waitMs": 2105
+          },
+          "stable": true,
+          "elapsedMs": 8001,
+          "renderedFps": 51.94022656061701,
+          "rafFps": 51.99350081239845,
+          "p95ms": 22
+        }
+      ],
+      "startup": {
+        "navigationToPlayableMs": 9214,
+        "firstFrameMs": 2902,
+        "enginePlayableMs": 8859,
+        "chunksAtPlayable": 12,
+        "bytesAtPlayable": 1976712,
+        "maxLoadFrameMs": 2317,
+        "loadFramesOver250ms": 5
+      },
+      "sampleProtocol": "settled",
+      "run": "09e78c90802942d7b8ce36029a52d337",
+      "screenshotSha256": "7a728455f384e87217f665c9d904753eaab028894e003221080f14e9f5988c75",
+      "screenPixels": [
+        2622,
+        1206
+      ],
+      "attempts": [
+        {
+          "input": 1,
+          "run": "09e78c90802942d7b8ce36029a52d337",
+          "recordSha256": "9543ba63c64736cc9714d66f982337d45c046d68109131f7df58d1db06725fab",
+          "screenshotSha256": "7a728455f384e87217f665c9d904753eaab028894e003221080f14e9f5988c75",
+          "sampleAttempts": [
+            {
+              "settled": {
+                "chunks": 20,
+                "fetchedBytes": 2045248,
+                "waitMs": 2105
+              },
+              "stable": true,
+              "elapsedMs": 8001,
+              "renderedFps": 51.94022656061701,
+              "rafFps": 51.99350081239845,
+              "p95ms": 22
+            }
+          ],
+          "status": "selected",
+          "sampleSeconds": 8,
+          "rafFps": 51.99350081239845,
+          "renderedFps": 51.94022656061701
+        }
+      ]
+    },
+    {
+      "view": "monsters_inside",
+      "device": "iphone",
+      "deviceModel": "iPhone 17 Pro",
+      "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+      "query": "at=-1066.6%2C545.48&time=2026-12-02T19%3A02&yaw=-2.619592122737859&server=off&notitle=&life-inspect=",
+      "viewport": [
+        874,
+        292
+      ],
+      "touchPoints": 5,
+      "frames": {
+        "count": 409,
+        "elapsedMs": 8011,
+        "fps": 51.05479965048059,
+        "p95ms": 22
+      },
+      "engine": {
+        "firstFrame": 1733,
+        "lastFrame": 2157,
+        "elapsedUs": 8314000,
+        "drawn": 424
+      },
+      "renderedFps": 50.99831609333654,
+      "drawCalls": 96,
+      "canvas": {
+        "width": 874,
+        "height": 292,
+        "cssWidth": 874,
+        "cssHeight": 292,
+        "devicePixelRatio": 3,
+        "viewport": [
+          2155,
+          720
+        ],
+        "drawingBuffer": [
+          874,
+          292
+        ]
+      },
+      "qualityBefore": {
+        "camera_far": 450,
+        "cap": 0.68,
+        "lod": 6,
+        "msaa": 0,
+        "phone": true,
+        "quality": "auto",
+        "scale": 0.509999990463257,
+        "shadows": false,
+        "stream_radius": 130
+      },
+      "quality": {
+        "camera_far": 450,
+        "cap": 0.68,
+        "lod": 6,
+        "msaa": 0,
+        "phone": true,
+        "quality": "auto",
+        "scale": 0.509999990463257,
+        "shadows": false,
+        "stream_radius": 130
+      },
+      "sampleSeconds": 8,
+      "venue": "rocket",
+      "room": "seat",
+      "event": "monsters-76449",
+      "rafFps": 51.05479965048059,
+      "rafP95Ms": 22,
+      "engineRollingP95Ms": 23,
+      "triangles": 88196,
+      "ticket": {
+        "completedBefore": 0,
+        "event": "monsters-76449",
+        "section": "loudville",
+        "completedAfter": 2
+      },
+      "samples": [
+        {
+          "settled": {
+            "chunks": 20,
+            "fetchedBytes": 2045248,
+            "waitMs": 2098
+          },
+          "stable": true,
+          "elapsedMs": 8011,
+          "renderedFps": 50.99831609333654,
+          "rafFps": 51.05479965048059,
+          "p95ms": 22
+        }
+      ],
+      "startup": {
+        "navigationToPlayableMs": 8876,
+        "firstFrameMs": 3424,
+        "enginePlayableMs": 8528,
+        "chunksAtPlayable": 13,
+        "bytesAtPlayable": 1976712,
+        "maxLoadFrameMs": 2211,
+        "loadFramesOver250ms": 3
+      },
+      "sampleProtocol": "settled",
+      "run": "09e78c90802942d7b8ce36029a52d337",
+      "screenshotSha256": "578fbdda6969e36032d73182b5b18e426af3800880defc39825f3439e6cec63c",
+      "screenPixels": [
+        2622,
+        1206
+      ],
+      "attempts": [
+        {
+          "input": 1,
+          "run": "09e78c90802942d7b8ce36029a52d337",
+          "recordSha256": "7d08934f65f79b451ca1e53d0c6a9dab19a8561791edfdd9be63d14a10ef0d06",
+          "screenshotSha256": "578fbdda6969e36032d73182b5b18e426af3800880defc39825f3439e6cec63c",
+          "sampleAttempts": [
+            {
+              "settled": {
+                "chunks": 20,
+                "fetchedBytes": 2045248,
+                "waitMs": 2098
+              },
+              "stable": true,
+              "elapsedMs": 8011,
+              "renderedFps": 50.99831609333654,
+              "rafFps": 51.05479965048059,
+              "p95ms": 22
+            }
+          ],
+          "status": "selected",
+          "sampleSeconds": 8,
+          "rafFps": 51.05479965048059,
+          "renderedFps": 50.99831609333654
+        }
+      ]
+    },
+    {
+      "view": "browns_outside",
+      "device": "ipad",
+      "deviceModel": "iPad (A16)",
+      "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+      "query": "at=-1928%2C-327&time=2026-12-06T12%3A10&yaw=0.9272952180016122&server=off&notitle=&life-inspect=",
+      "viewport": [
+        1180,
+        688
+      ],
+      "touchPoints": 5,
+      "frames": {
+        "count": 258,
+        "elapsedMs": 8031,
+        "fps": 32.12551363466567,
+        "p95ms": 34
+      },
+      "engine": {
+        "firstFrame": 117,
+        "lastFrame": 380,
+        "elapsedUs": 8187000,
+        "drawn": 263
+      },
+      "renderedFps": 32.12409918162941,
+      "drawCalls": 108,
+      "canvas": {
+        "width": 2360,
+        "height": 1376,
+        "cssWidth": 1180,
+        "cssHeight": 688,
+        "devicePixelRatio": 2,
+        "viewport": [
+          1280,
+          746
+        ],
+        "drawingBuffer": [
+          2360,
+          1376
+        ]
+      },
+      "qualityBefore": {
+        "camera_far": 450,
+        "cap": 0.311451235814062,
+        "lod": 6,
+        "msaa": 0,
+        "phone": true,
+        "quality": "auto",
+        "scale": 0.278437405824661,
+        "shadows": false,
+        "stream_radius": 130
+      },
+      "quality": {
+        "camera_far": 450,
+        "cap": 0.311451235814062,
+        "lod": 6,
+        "msaa": 0,
+        "phone": true,
+        "quality": "auto",
+        "scale": 0.233588427305222,
+        "shadows": false,
+        "stream_radius": 130
+      },
+      "sampleSeconds": 8,
+      "venue": "browns",
+      "room": "street",
+      "event": "browns-bengals-at-browns-2026-reg-13",
+      "rafFps": 32.12551363466567,
+      "rafP95Ms": 34,
+      "engineRollingP95Ms": 38,
+      "triangles": 34532,
+      "samples": [
+        {
+          "settled": {
+            "chunks": 13,
+            "fetchedBytes": 2232760,
+            "waitMs": 3074
+          },
+          "stable": true,
+          "elapsedMs": 8031,
+          "renderedFps": 32.12409918162941,
+          "rafFps": 32.12551363466567,
+          "p95ms": 34
+        }
+      ],
+      "startup": {
+        "navigationToPlayableMs": 22571,
+        "firstFrameMs": 2790,
+        "enginePlayableMs": 21914,
+        "chunksAtPlayable": 0,
+        "bytesAtPlayable": 0,
+        "maxLoadFrameMs": 9023,
+        "loadFramesOver250ms": 6
+      },
+      "sampleProtocol": "settled",
+      "run": "d4ca22a74423472cbd304c7baaf7bea3",
+      "screenshotSha256": "621e23db08d6efbafd0d940e7501ac7b094742ddbba2cbdfda2d150523c1ec08",
+      "screenPixels": [
+        2360,
+        1640
+      ],
+      "attempts": [
+        {
+          "input": 0,
+          "run": "d4ca22a74423472cbd304c7baaf7bea3",
+          "recordSha256": "d61da7d61687ffd35c4e821b4c4655c42662d03f98c248dfd69c6d5c1f00b2b5",
+          "screenshotSha256": "621e23db08d6efbafd0d940e7501ac7b094742ddbba2cbdfda2d150523c1ec08",
+          "sampleAttempts": [
+            {
+              "settled": {
+                "chunks": 13,
+                "fetchedBytes": 2232760,
+                "waitMs": 3074
+              },
+              "stable": true,
+              "elapsedMs": 8031,
+              "renderedFps": 32.12409918162941,
+              "rafFps": 32.12551363466567,
+              "p95ms": 34
+            }
+          ],
+          "status": "selected",
+          "sampleSeconds": 8,
+          "rafFps": 32.12551363466567,
+          "renderedFps": 32.12409918162941
+        }
+      ]
+    },
+    {
+      "view": "guardians_outside",
+      "device": "ipad",
+      "deviceModel": "iPad (A16)",
+      "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+      "query": "at=-846%2C850&time=2026-10-18T16%3A18&yaw=-0.4081491037550893&server=off&notitle=&life-inspect=",
+      "viewport": [
+        1180,
+        688
+      ],
+      "touchPoints": 5,
+      "frames": {
+        "count": 256,
+        "elapsedMs": 8007,
+        "fps": 31.97202447858124,
+        "p95ms": 30
+      },
+      "engine": {
+        "firstFrame": 126,
+        "lastFrame": 389,
+        "elapsedUs": 8195000,
+        "drawn": 263
+      },
+      "renderedFps": 32.09273947528981,
+      "drawCalls": 93,
+      "canvas": {
+        "width": 2360,
+        "height": 1376,
+        "cssWidth": 1180,
+        "cssHeight": 688,
+        "devicePixelRatio": 2,
+        "viewport": [
+          1280,
+          746
+        ],
+        "drawingBuffer": [
+          2360,
+          1376
+        ]
+      },
+      "qualityBefore": {
+        "camera_far": 450,
+        "cap": 0.311451235814062,
+        "lod": 6,
+        "msaa": 0,
+        "phone": true,
+        "quality": "auto",
+        "scale": 0.248923033475876,
+        "shadows": false,
+        "stream_radius": 130
+      },
+      "quality": {
+        "camera_far": 450,
+        "cap": 0.311451235814062,
+        "lod": 6,
+        "msaa": 0,
+        "phone": true,
+        "quality": "auto",
+        "scale": 0.233588427305222,
+        "shadows": false,
+        "stream_radius": 130
+      },
+      "sampleSeconds": 8,
+      "venue": "guardians",
+      "room": "street",
+      "event": "guardians-849817",
+      "rafFps": 31.97202447858124,
+      "rafP95Ms": 30,
+      "engineRollingP95Ms": 41,
+      "triangles": 41044,
+      "samples": [
+        {
+          "settled": {
+            "chunks": 14,
+            "fetchedBytes": 1860788,
+            "waitMs": 2368
+          },
+          "stable": true,
+          "elapsedMs": 8007,
+          "renderedFps": 32.09273947528981,
+          "rafFps": 31.97202447858124,
+          "p95ms": 30
+        }
+      ],
+      "startup": {
+        "navigationToPlayableMs": 7768,
+        "firstFrameMs": 3085,
+        "enginePlayableMs": 7320,
+        "chunksAtPlayable": 0,
+        "bytesAtPlayable": 0,
+        "maxLoadFrameMs": 2617,
+        "loadFramesOver250ms": 3
+      },
+      "sampleProtocol": "settled",
+      "run": "d4ca22a74423472cbd304c7baaf7bea3",
+      "screenshotSha256": "e37265269bd03b19c0df0b75afd529b3540b4285f0414f1673f6777da773d257",
+      "screenPixels": [
+        2360,
+        1640
+      ],
+      "attempts": [
+        {
+          "input": 0,
+          "run": "d4ca22a74423472cbd304c7baaf7bea3",
+          "recordSha256": "dbc73af9e595c29a1fe52d453d7eeac592a913fbf1efa6677c0f02ea3aa695a4",
+          "screenshotSha256": "e37265269bd03b19c0df0b75afd529b3540b4285f0414f1673f6777da773d257",
+          "sampleAttempts": [
+            {
+              "settled": {
+                "chunks": 14,
+                "fetchedBytes": 1860788,
+                "waitMs": 2368
+              },
+              "stable": true,
+              "elapsedMs": 8007,
+              "renderedFps": 32.09273947528981,
+              "rafFps": 31.97202447858124,
+              "p95ms": 30
+            }
+          ],
+          "status": "selected",
+          "sampleSeconds": 8,
+          "rafFps": 31.97202447858124,
+          "renderedFps": 32.09273947528981
+        }
+      ]
+    },
+    {
+      "view": "rocket_outside",
+      "device": "ipad",
+      "deviceModel": "iPad (A16)",
+      "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+      "query": "at=-1181%2C614&time=2026-12-06T17%3A10&yaw=-2.498091544796509&server=off&notitle=&life-inspect=",
+      "viewport": [
+        1180,
+        688
+      ],
+      "touchPoints": 5,
+      "frames": {
+        "count": 258,
+        "elapsedMs": 8014,
+        "fps": 32.193661093087094,
+        "p95ms": 34
+      },
+      "engine": {
+        "firstFrame": 120,
+        "lastFrame": 385,
+        "elapsedUs": 8238000,
+        "drawn": 265
+      },
+      "renderedFps": 32.168001942218986,
+      "drawCalls": 104,
+      "canvas": {
+        "width": 2360,
+        "height": 1376,
+        "cssWidth": 1180,
+        "cssHeight": 688,
+        "devicePixelRatio": 2,
+        "viewport": [
+          1280,
+          746
+        ],
+        "drawingBuffer": [
+          2360,
+          1376
+        ]
+      },
+      "qualityBefore": {
+        "camera_far": 450,
+        "cap": 0.311451235814062,
+        "lod": 6,
+        "msaa": 0,
+        "phone": true,
+        "quality": "auto",
+        "scale": 0.248923033475876,
+        "shadows": false,
+        "stream_radius": 130
+      },
+      "quality": {
+        "camera_far": 450,
+        "cap": 0.311451235814062,
+        "lod": 6,
+        "msaa": 0,
+        "phone": true,
+        "quality": "auto",
+        "scale": 0.233588427305222,
+        "shadows": false,
+        "stream_radius": 130
+      },
+      "sampleSeconds": 8,
+      "venue": "rocket",
+      "room": "street",
+      "event": "cavaliers-0022601207",
+      "rafFps": 32.193661093087094,
+      "rafP95Ms": 34,
+      "engineRollingP95Ms": 41,
+      "triangles": 40638,
+      "samples": [
+        {
+          "settled": {
+            "chunks": 13,
+            "fetchedBytes": 1939260,
+            "waitMs": 2179
+          },
+          "stable": true,
+          "elapsedMs": 8014,
+          "renderedFps": 32.168001942218986,
+          "rafFps": 32.193661093087094,
+          "p95ms": 34
+        }
+      ],
+      "startup": {
+        "navigationToPlayableMs": 9551,
+        "firstFrameMs": 2828,
+        "enginePlayableMs": 9101,
+        "chunksAtPlayable": 0,
+        "bytesAtPlayable": 0,
+        "maxLoadFrameMs": 2826,
+        "loadFramesOver250ms": 6
+      },
+      "sampleProtocol": "settled",
+      "run": "d4ca22a74423472cbd304c7baaf7bea3",
+      "screenshotSha256": "bd873a88613b14e8032f5679cd77765a173d9fb1e40c2f5d48d08d0510751c46",
+      "screenPixels": [
+        2360,
+        1640
+      ],
+      "attempts": [
+        {
+          "input": 0,
+          "run": "d4ca22a74423472cbd304c7baaf7bea3",
+          "recordSha256": "f961f83b9e777196278bf41b31ea677bc1fcf552c7f2ccdcef177bb413f10921",
+          "screenshotSha256": "bd873a88613b14e8032f5679cd77765a173d9fb1e40c2f5d48d08d0510751c46",
+          "sampleAttempts": [
+            {
+              "settled": {
+                "chunks": 13,
+                "fetchedBytes": 1939260,
+                "waitMs": 2179
+              },
+              "stable": true,
+              "elapsedMs": 8014,
+              "renderedFps": 32.168001942218986,
+              "rafFps": 32.193661093087094,
+              "p95ms": 34
+            }
+          ],
+          "status": "selected",
+          "sampleSeconds": 8,
+          "rafFps": 32.193661093087094,
+          "renderedFps": 32.168001942218986
+        }
+      ]
+    },
+    {
+      "view": "browns_inside",
+      "device": "ipad",
+      "deviceModel": "iPad (A16)",
+      "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+      "query": "at=-1963.46%2C-296.57&time=2026-12-06T13%3A00&yaw=2.0859006180677304&server=off&notitle=&life-inspect=",
+      "viewport": [
+        1180,
+        688
+      ],
+      "touchPoints": 5,
+      "frames": {
+        "count": 322,
+        "elapsedMs": 8019,
+        "fps": 40.15463274722534,
+        "p95ms": 26
+      },
+      "engine": {
+        "firstFrame": 1577,
+        "lastFrame": 1907,
+        "elapsedUs": 8216000,
+        "drawn": 330
+      },
+      "renderedFps": 40.165530671859784,
+      "drawCalls": 110,
+      "canvas": {
+        "width": 2360,
+        "height": 1376,
+        "cssWidth": 1180,
+        "cssHeight": 688,
+        "devicePixelRatio": 2,
+        "viewport": [
+          1280,
+          746
+        ],
+        "drawingBuffer": [
+          2360,
+          1376
+        ]
+      },
+      "qualityBefore": {
+        "camera_far": 450,
+        "cap": 0.311451235814062,
+        "lod": 6,
+        "msaa": 0,
+        "phone": true,
+        "quality": "auto",
+        "scale": 0.233588427305222,
+        "shadows": false,
+        "stream_radius": 130
+      },
+      "quality": {
+        "camera_far": 450,
+        "cap": 0.311451235814062,
+        "lod": 6,
+        "msaa": 0,
+        "phone": true,
+        "quality": "auto",
+        "scale": 0.233588427305222,
+        "shadows": false,
+        "stream_radius": 130
+      },
+      "sampleSeconds": 8,
+      "venue": "browns",
+      "room": "seat",
+      "event": "browns-bengals-at-browns-2026-reg-13",
+      "rafFps": 40.15463274722534,
+      "rafP95Ms": 26,
+      "engineRollingP95Ms": 26,
+      "triangles": 124626,
+      "ticket": {
+        "completedBefore": 0,
+        "event": "browns-bengals-at-browns-2026-reg-13",
+        "section": "upper_endzone",
+        "completedAfter": 2
+      },
+      "samples": [
+        {
+          "settled": {
+            "chunks": 15,
+            "fetchedBytes": 2270920,
+            "waitMs": 2159
+          },
+          "stable": true,
+          "elapsedMs": 8019,
+          "renderedFps": 40.165530671859784,
+          "rafFps": 40.15463274722534,
+          "p95ms": 26
+        }
+      ],
+      "startup": {
+        "navigationToPlayableMs": 9387,
+        "firstFrameMs": 3371,
+        "enginePlayableMs": 8919,
+        "chunksAtPlayable": 0,
+        "bytesAtPlayable": 0,
+        "maxLoadFrameMs": 2896,
+        "loadFramesOver250ms": 4
+      },
+      "sampleProtocol": "settled",
+      "run": "d4ca22a74423472cbd304c7baaf7bea3",
+      "screenshotSha256": "f2069ab9add3fc8584d1461d7a02c7d86ec2c1cf85ad42b6d29e1c5810e7011b",
+      "screenPixels": [
+        2360,
+        1640
+      ],
+      "attempts": [
+        {
+          "input": 0,
+          "run": "d4ca22a74423472cbd304c7baaf7bea3",
+          "recordSha256": "4682fc86fe25b43dc83b74e14b2afe99b416284a53e6c5fc4c0be2a2f11bbf8e",
+          "screenshotSha256": "f2069ab9add3fc8584d1461d7a02c7d86ec2c1cf85ad42b6d29e1c5810e7011b",
+          "sampleAttempts": [
+            {
+              "settled": {
+                "chunks": 15,
+                "fetchedBytes": 2270920,
+                "waitMs": 2159
+              },
+              "stable": true,
+              "elapsedMs": 8019,
+              "renderedFps": 40.165530671859784,
+              "rafFps": 40.15463274722534,
+              "p95ms": 26
+            }
+          ],
+          "status": "selected",
+          "sampleSeconds": 8,
+          "rafFps": 40.15463274722534,
+          "renderedFps": 40.165530671859784
+        }
+      ]
+    },
+    {
+      "view": "guardians_inside",
+      "device": "ipad",
+      "deviceModel": "iPad (A16)",
+      "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+      "query": "at=-953.8%2C703.4&time=2026-10-18T17%3A10&yaw=-0.5667292175235014&server=off&notitle=&life-inspect=",
+      "viewport": [
+        1180,
+        688
+      ],
+      "touchPoints": 5,
+      "frames": {
+        "count": 331,
+        "elapsedMs": 8017,
+        "fps": 41.28726456280404,
+        "p95ms": 26
+      },
+      "engine": {
+        "firstFrame": 1637,
+        "lastFrame": 1974,
+        "elapsedUs": 8160000,
+        "drawn": 337
+      },
+      "renderedFps": 41.299019607843135,
+      "drawCalls": 105,
+      "canvas": {
+        "width": 2360,
+        "height": 1376,
+        "cssWidth": 1180,
+        "cssHeight": 688,
+        "devicePixelRatio": 2,
+        "viewport": [
+          1280,
+          746
+        ],
+        "drawingBuffer": [
+          2360,
+          1376
+        ]
+      },
+      "qualityBefore": {
+        "camera_far": 450,
+        "cap": 0.311451235814062,
+        "lod": 6,
+        "msaa": 0,
+        "phone": true,
+        "quality": "auto",
+        "scale": 0.233588427305222,
+        "shadows": false,
+        "stream_radius": 130
+      },
+      "quality": {
+        "camera_far": 450,
+        "cap": 0.311451235814062,
+        "lod": 6,
+        "msaa": 0,
+        "phone": true,
+        "quality": "auto",
+        "scale": 0.233588427305222,
+        "shadows": false,
+        "stream_radius": 130
+      },
+      "sampleSeconds": 8,
+      "venue": "guardians",
+      "room": "seat",
+      "event": "guardians-849817",
+      "rafFps": 41.28726456280404,
+      "rafP95Ms": 26,
+      "engineRollingP95Ms": 26,
+      "triangles": 105120,
+      "ticket": {
+        "completedBefore": 0,
+        "event": "guardians-849817",
+        "section": "lower_bleachers",
+        "completedAfter": 2
+      },
+      "samples": [
+        {
+          "settled": {
+            "chunks": 20,
+            "fetchedBytes": 1952568,
+            "waitMs": 2143
+          },
+          "stable": true,
+          "elapsedMs": 8017,
+          "renderedFps": 41.299019607843135,
+          "rafFps": 41.28726456280404,
+          "p95ms": 26
+        }
+      ],
+      "startup": {
+        "navigationToPlayableMs": 9433,
+        "firstFrameMs": 2469,
+        "enginePlayableMs": 8968,
+        "chunksAtPlayable": 12,
+        "bytesAtPlayable": 1932816,
+        "maxLoadFrameMs": 2962,
+        "loadFramesOver250ms": 6
+      },
+      "sampleProtocol": "settled",
+      "run": "d4ca22a74423472cbd304c7baaf7bea3",
+      "screenshotSha256": "1820e2e1313819d04ee952f73de14657482f14662ee44387525b2a852584d2f6",
+      "screenPixels": [
+        2360,
+        1640
+      ],
+      "attempts": [
+        {
+          "input": 0,
+          "run": "d4ca22a74423472cbd304c7baaf7bea3",
+          "recordSha256": "57e4d6300862ee1b3ab7ee29d16a32630621761ef2437a74dc32fef2a4993fcb",
+          "screenshotSha256": "1820e2e1313819d04ee952f73de14657482f14662ee44387525b2a852584d2f6",
+          "sampleAttempts": [
+            {
+              "settled": {
+                "chunks": 20,
+                "fetchedBytes": 1952568,
+                "waitMs": 2143
+              },
+              "stable": true,
+              "elapsedMs": 8017,
+              "renderedFps": 41.299019607843135,
+              "rafFps": 41.28726456280404,
+              "p95ms": 26
+            }
+          ],
+          "status": "selected",
+          "sampleSeconds": 8,
+          "rafFps": 41.28726456280404,
+          "renderedFps": 41.299019607843135
+        }
+      ]
+    },
+    {
+      "view": "rocket_inside",
+      "device": "ipad",
+      "deviceModel": "iPad (A16)",
+      "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+      "query": "at=-1066.6%2C545.48&time=2026-12-06T18%3A02&yaw=-2.619592122737859&server=off&notitle=&life-inspect=",
+      "viewport": [
+        1180,
+        688
+      ],
+      "touchPoints": 5,
+      "frames": {
+        "count": 373,
+        "elapsedMs": 8001,
+        "fps": 46.61917260342457,
+        "p95ms": 24
+      },
+      "engine": {
+        "firstFrame": 1660,
+        "lastFrame": 2044,
+        "elapsedUs": 8243000,
+        "drawn": 384
+      },
+      "renderedFps": 46.584981196166446,
+      "drawCalls": 96,
+      "canvas": {
+        "width": 2360,
+        "height": 1376,
+        "cssWidth": 1180,
+        "cssHeight": 688,
+        "devicePixelRatio": 2,
+        "viewport": [
+          1280,
+          746
+        ],
+        "drawingBuffer": [
+          2360,
+          1376
+        ]
+      },
+      "qualityBefore": {
+        "camera_far": 450,
+        "cap": 0.311451235814062,
+        "lod": 6,
+        "msaa": 0,
+        "phone": true,
+        "quality": "auto",
+        "scale": 0.233588427305222,
+        "shadows": false,
+        "stream_radius": 130
+      },
+      "quality": {
+        "camera_far": 450,
+        "cap": 0.311451235814062,
+        "lod": 6,
+        "msaa": 0,
+        "phone": true,
+        "quality": "auto",
+        "scale": 0.233588427305222,
+        "shadows": false,
+        "stream_radius": 130
+      },
+      "sampleSeconds": 8,
+      "venue": "rocket",
+      "room": "seat",
+      "event": "cavaliers-0022601207",
+      "rafFps": 46.61917260342457,
+      "rafP95Ms": 24,
+      "engineRollingP95Ms": 24,
+      "triangles": 95102,
+      "ticket": {
+        "completedBefore": 0,
+        "event": "cavaliers-0022601207",
+        "section": "loudville",
+        "completedAfter": 2
+      },
+      "samples": [
+        {
+          "settled": {
+            "chunks": 20,
+            "fetchedBytes": 2045248,
+            "waitMs": 2141
+          },
+          "stable": true,
+          "elapsedMs": 8001,
+          "renderedFps": 46.584981196166446,
+          "rafFps": 46.61917260342457,
+          "p95ms": 24
+        }
+      ],
+      "startup": {
+        "navigationToPlayableMs": 9851,
+        "firstFrameMs": 2860,
+        "enginePlayableMs": 9348,
+        "chunksAtPlayable": 12,
+        "bytesAtPlayable": 1976712,
+        "maxLoadFrameMs": 2903,
+        "loadFramesOver250ms": 4
+      },
+      "sampleProtocol": "settled",
+      "run": "d4ca22a74423472cbd304c7baaf7bea3",
+      "screenshotSha256": "9189897d3e5756f6c0f27aed02455629641e8ef0901ba5f8fc7df16d5884aafc",
+      "screenPixels": [
+        2360,
+        1640
+      ],
+      "attempts": [
+        {
+          "input": 0,
+          "run": "d4ca22a74423472cbd304c7baaf7bea3",
+          "recordSha256": "d82997e72208b4d5661fbb282a8afdf1dcd0a955513295ba27bd6a8b335a36fd",
+          "screenshotSha256": "9189897d3e5756f6c0f27aed02455629641e8ef0901ba5f8fc7df16d5884aafc",
+          "sampleAttempts": [
+            {
+              "settled": {
+                "chunks": 20,
+                "fetchedBytes": 2045248,
+                "waitMs": 2141
+              },
+              "stable": true,
+              "elapsedMs": 8001,
+              "renderedFps": 46.584981196166446,
+              "rafFps": 46.61917260342457,
+              "p95ms": 24
+            }
+          ],
+          "status": "selected",
+          "sampleSeconds": 8,
+          "rafFps": 46.61917260342457,
+          "renderedFps": 46.584981196166446
+        }
+      ]
+    },
+    {
+      "view": "monsters_inside",
+      "device": "ipad",
+      "deviceModel": "iPad (A16)",
+      "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+      "query": "at=-1066.6%2C545.48&time=2026-12-02T19%3A02&yaw=-2.619592122737859&server=off&notitle=&life-inspect=",
+      "viewport": [
+        1180,
+        688
+      ],
+      "touchPoints": 5,
+      "frames": {
+        "count": 385,
+        "elapsedMs": 8016,
+        "fps": 48.028942115768466,
+        "p95ms": 25
+      },
+      "engine": {
+        "firstFrame": 1675,
+        "lastFrame": 2065,
+        "elapsedUs": 8119000,
+        "drawn": 390
+      },
+      "renderedFps": 48.03547234881143,
+      "drawCalls": 94,
+      "canvas": {
+        "width": 2360,
+        "height": 1376,
+        "cssWidth": 1180,
+        "cssHeight": 688,
+        "devicePixelRatio": 2,
+        "viewport": [
+          1280,
+          746
+        ],
+        "drawingBuffer": [
+          2360,
+          1376
+        ]
+      },
+      "qualityBefore": {
+        "camera_far": 450,
+        "cap": 0.311451235814062,
+        "lod": 6,
+        "msaa": 0,
+        "phone": true,
+        "quality": "auto",
+        "scale": 0.233588427305222,
+        "shadows": false,
+        "stream_radius": 130
+      },
+      "quality": {
+        "camera_far": 450,
+        "cap": 0.311451235814062,
+        "lod": 6,
+        "msaa": 0,
+        "phone": true,
+        "quality": "auto",
+        "scale": 0.233588427305222,
+        "shadows": false,
+        "stream_radius": 130
+      },
+      "sampleSeconds": 8,
+      "venue": "rocket",
+      "room": "seat",
+      "event": "monsters-76449",
+      "rafFps": 48.028942115768466,
+      "rafP95Ms": 25,
+      "engineRollingP95Ms": 24,
+      "triangles": 88052,
+      "ticket": {
+        "completedBefore": 0,
+        "event": "monsters-76449",
+        "section": "loudville",
+        "completedAfter": 2
+      },
+      "samples": [
+        {
+          "settled": {
+            "chunks": 20,
+            "fetchedBytes": 2045248,
+            "waitMs": 2096
+          },
+          "stable": true,
+          "elapsedMs": 8016,
+          "renderedFps": 48.03547234881143,
+          "rafFps": 48.028942115768466,
+          "p95ms": 25
+        }
+      ],
+      "startup": {
+        "navigationToPlayableMs": 9885,
+        "firstFrameMs": 2838,
+        "enginePlayableMs": 9467,
+        "chunksAtPlayable": 12,
+        "bytesAtPlayable": 1976712,
+        "maxLoadFrameMs": 2998,
+        "loadFramesOver250ms": 4
+      },
+      "sampleProtocol": "settled",
+      "run": "d4ca22a74423472cbd304c7baaf7bea3",
+      "screenshotSha256": "bdc25c47f301900de459dfc1f0044dd374b687cae1e5b999e060aa35587ad1ae",
+      "screenPixels": [
+        2360,
+        1640
+      ],
+      "attempts": [
+        {
+          "input": 0,
+          "run": "d4ca22a74423472cbd304c7baaf7bea3",
+          "recordSha256": "0fe73d8d4451b1dcaffeb0701e3207481dcecf3f65c38a10f45a9f5843f285db",
+          "screenshotSha256": "bdc25c47f301900de459dfc1f0044dd374b687cae1e5b999e060aa35587ad1ae",
+          "sampleAttempts": [
+            {
+              "settled": {
+                "chunks": 20,
+                "fetchedBytes": 2045248,
+                "waitMs": 2096
+              },
+              "stable": true,
+              "elapsedMs": 8016,
+              "renderedFps": 48.03547234881143,
+              "rafFps": 48.028942115768466,
+              "p95ms": 25
+            }
+          ],
+          "status": "selected",
+          "sampleSeconds": 8,
+          "rafFps": 48.028942115768466,
+          "renderedFps": 48.03547234881143
+        }
+      ]
+    }
+  ],
+  "sampling": {
+    "selection": "First passing attempt per device and scene in CLI order",
+    "rafP95Ms": "95th percentile of browser animation-frame intervals during the sample",
+    "renderedFps": "Godot drawn-frame delta divided by elapsed engine seconds between inspections",
+    "engineRollingP95Ms": "Godot rolling frame time p95 over up to 600 frames",
+    "screenPixels": "Full Simulator screenshot dimensions, including Safari chrome"
+  }
+}

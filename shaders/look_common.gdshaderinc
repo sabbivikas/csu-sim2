@@ -48,6 +48,7 @@ float look_luma(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
 
 // Smooth value noise from the lattice texture (bilinear, like the three.js LinearFilter lookups): p in texels/64.
 float look_lat(vec2 p) {
+	if (look_phone > 0.5) return texture(look_lattice, fract(p)).r; // downtown-life: a single hardware-filtered lookup.
 	vec2 q = p * 64.0 - 0.5;
 	ivec2 i = ivec2(floor(q));
 	vec2 f = fract(q);
@@ -56,6 +57,7 @@ float look_lat(vec2 p) {
 	return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
 }
 vec2 look_noi(vec2 p) {                  // the 256 noise texture, bilinear: x = R patches, y = G grain
+	if (look_phone > 0.5) return texture(look_noise, fract(p)).rg; // downtown-life
 	vec2 q = p * 256.0 - 0.5;
 	ivec2 i = ivec2(floor(q));
 	vec2 f = fract(q);
@@ -84,6 +86,9 @@ float look_cfbm(vec2 p) {
 	return n / 0.9375;
 }
 float look_cloud_base(vec2 p) {
+	if (look_phone > 0.5) { // downtown-life: filter the existing tileable noise texture directly.
+		return 0.74 * texture(look_noise, fract(p * 1.57)).r + 0.26 * texture(look_noise, fract(p * 3.29 + 0.17)).r;
+	}
 	p *= 0.42;
 	vec2 w = vec2(look_cnoise(p * 0.7 + 0.13), look_cnoise(p * 0.7 + 0.61)) - 0.5;
 	return look_cfbm(p + w * 0.06);

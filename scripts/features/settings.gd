@@ -38,6 +38,7 @@ const ACTIONS := [
 	["swing", "Extras", "Rope swing (hold)", "KeyR"], ["charge", "Extras", "Charge jump (hold)", "KeyZ"],
 ]
 const ARROWS := {"forward": KEY_UP, "back": KEY_DOWN, "left": KEY_LEFT, "right": KEY_RIGHT}   # always move as well
+const MobileQuality := preload("res://scripts/life/mobile_quality.gd") # downtown-life
 const DEFAULTS := {
 	"quality": "auto", "showFps": false, "northUp": false, "leaves": "season", "minimap": true,
 	"volume": 0.7, "ambient": 0.6, "tags": true, "chat": true,
@@ -156,7 +157,7 @@ func setup(m: Node) -> void:
 	main = m
 	var sun: DirectionalLight3D = main.sky.sun
 	_sun_orig = {"on": sun.shadow_enabled, "mode": sun.directional_shadow_mode, "dist": sun.directional_shadow_max_distance}
-	_auto_ok = not C.test_run(main) or main._args.has("polish-qa") # polish: profile the adaptive player settings on loopback.
+	_auto_ok = C.is_phone(main) or not C.test_run(main) or main._args.has("polish-qa") # polish + downtown-life: profile the automatic tier on touch and in QA.
 	_build_panel()
 	_fps = C.label("", 12 * main._hud_scale, C.DIM)
 	_fps.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
@@ -191,26 +192,28 @@ func _apply(key: String) -> void:
 			_register_actions()
 
 
+# downtown-life: Auto picks a mobile budget on phones and tablets. Explicit presets keep their resolution.
+func _quality_preset(choice: String) -> Dictionary:
+	if choice == "auto" and C.is_phone(main):
+		return MobileQuality.PRESET
+	return PRESETS.get(choice, PRESETS.high)
+
 func _apply_quality() -> void:
 	var q: String = values.quality
-	var base := q if PRESETS.has(q) else ("low" if C.is_phone(main) else "high") # polish: Auto on touch
-	var p: Dictionary = PRESETS[base]
-	_scale_cap = p.scale
-	# polish: budget the high-DPI 3D buffer separately from crisp touch text.
-	# Limit the initial 3D target to 0.46 megapixels on a Retina canvas.
-	if q == "auto" and OS.has_feature("web") and C.is_phone(main):
-		var pixels := DisplayServer.window_get_size()
-		var area := float(pixels.x) * pixels.y
-		_scale_cap = minf(_scale_cap, sqrt(460800.0 / maxf(1,area)))
+	var p := _quality_preset(q)
+	# polish + downtown-life: on touch, Auto budgets the 3D buffer by screen pixels (MobileQuality.render_scale)
+	# while the HUD stays at native resolution.
+	_scale_cap = _mobile_scale_cap() if q == "auto" and C.is_phone(main) else float(p.scale)
 	if q != _last_quality or _scale > _scale_cap:
 		_scale = _scale_cap        # a new choice starts at full sharpness; Auto then adapts
 	_last_quality = q
 	var vp := main.get_viewport()
 	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
 	vp.scaling_3d_scale = _scale
-	if OS.has_feature("web") and C.is_phone(main):
-		vp.msaa_3d = Viewport.MSAA_DISABLED if q in ["low","auto"] else Viewport.MSAA_2X # polish: avoid multisampled tile resolve.
 	vp.mesh_lod_threshold = p.lod
+	if C.is_phone(main): # downtown-life: the touch HUD remains at native UI scale.
+		vp.msaa_3d = Viewport.MSAA_DISABLED
+		main.player.cam.far = MobileQuality.CAMERA_METRES
 	var sun: DirectionalLight3D = main.sky.sun
 	sun.shadow_enabled = _sun_orig.on and p.shadows > 0
 	if p.shadows == 4:
@@ -225,9 +228,11 @@ func _apply_quality() -> void:
 	_cull_cameras()
 
 
+func _mobile_scale_cap() -> float:
+	return MobileQuality.render_scale(main.get_window().size)
+
 func _quality_chunk(n: Node) -> void:
-	var base: String = values.quality if PRESETS.has(values.quality) else ("low" if C.is_phone(main) else "high") # polish: Auto on touch
-	var p: Dictionary = PRESETS[base]
+	var p := _quality_preset(values.quality)
 	for g in n.find_children("flora_grass*", "MultiMeshInstance3D", true, false):
 		_hide(g, not p.grass)
 	for t in n.find_children("flora_trees_*_far", "MultiMeshInstance3D", true, false):
@@ -289,6 +294,12 @@ func _process(delta: float) -> void:
 			_status.text = net.status_text()
 	if values.showFps:
 		_fps.text = "%d fps · %.1f ms" % [roundi(1000.0 / ms), ms]
+	if values.quality == "auto" and C.is_phone(main):
+		var cap := _mobile_scale_cap()
+		if not is_equal_approx(cap, _scale_cap):
+			_scale_cap = cap
+			_scale = minf(_scale, cap)
+			main.get_viewport().scaling_3d_scale = _scale
 	if values.quality == "auto" and _auto_ok and main._playable_ms >= 0:
 		_slow = _slow + 1 if ms > 21.0 else 0
 		_fast = _fast + 1 if ms < (18.0 if main.streamer.phone else 13.0) else 0

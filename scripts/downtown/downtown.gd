@@ -19,7 +19,7 @@ extends Node
 const MinimapDt := preload("res://scripts/downtown/minimap_dt.gd")
 const Lake := preload("res://scripts/downtown/lake.gd")
 const StreetTraffic := preload("res://scripts/downtown/street_traffic.gd")
-const StreetCrowd := preload("res://scripts/downtown/street_crowd.gd")
+const StreetCrowd := preload("res://scripts/life/streets/square_walkers.gd") # downtown-life: winter path clearance
 const StreetRail := preload("res://scripts/downtown/street_rail.gd")
 const Seasons := preload("res://scripts/downtown/seasons.gd")
 const TreeShadows := preload("res://scripts/downtown/tree_shadows.gd")
@@ -52,7 +52,7 @@ func setup(m: Node) -> void:
 	lake.name = "Lake"
 	add_child(lake)
 	lake.setup(main)
-	if String(main._args.get("dt-tree-shadows", "")) != "off":       # (off: the trees' own full shadows, to compare)
+	if not (main._is_phone() or main._args.has("phone")) and String(main._args.get("dt-tree-shadows", "")) != "off": # downtown-life       # (off: the trees' own full shadows, to compare)
 		var ts := TreeShadows.new()
 		ts.name = "TreeShadows"
 		add_child(ts)

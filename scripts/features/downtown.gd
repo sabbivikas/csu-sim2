@@ -13,3 +13,8 @@ func setup(main: Node) -> void:
 	part.name = "Downtown"
 	add_child(part)
 	part.setup(main)
+	# downtown-life: attach the venue and street activities to the existing downtown feature.
+	var life := preload("res://scripts/life/life.gd").new()
+	life.name = "Life"
+	part.add_child(life)
+	life.setup(main)

@@ -1,0 +1,370 @@
+{
+  "source_date": "2026-12-05",
+  "currency": "USD",
+  "teams": {
+    "browns": {
+      "venue": "browns",
+      "sections": [
+        {
+          "id": "upper_endzone",
+          "label": "Upper endzone",
+          "price_cents": 7000,
+          "min_cents": 7000,
+          "max_cents": 9750,
+          "approximate": true,
+          "source": "https://static.clubs.nfl.com/image/upload/browns/crmz0kfyxn4c4szygdse",
+          "basis": "2026 season member price divided by 10 home dates; range covers published seat categories or rows."
+        },
+        {
+          "id": "upper_sideline",
+          "label": "Upper sideline",
+          "price_cents": 9000,
+          "min_cents": 9000,
+          "max_cents": 12250,
+          "approximate": true,
+          "source": "https://static.clubs.nfl.com/image/upload/browns/crmz0kfyxn4c4szygdse",
+          "basis": "2026 season member price divided by 10 home dates; range covers published seat categories or rows."
+        },
+        {
+          "id": "lower_endzone",
+          "label": "Lower endzone",
+          "price_cents": 14750,
+          "min_cents": 14750,
+          "max_cents": 14750,
+          "approximate": true,
+          "source": "https://static.clubs.nfl.com/image/upload/browns/crmz0kfyxn4c4szygdse",
+          "basis": "2026 season member price divided by 10 home dates; range covers published seat categories or rows."
+        },
+        {
+          "id": "club",
+          "label": "Club level",
+          "price_cents": 23750,
+          "min_cents": 23750,
+          "max_cents": 39750,
+          "approximate": true,
+          "source": "https://static.clubs.nfl.com/image/upload/browns/crmz0kfyxn4c4szygdse",
+          "basis": "2026 season member price divided by 10 home dates; range covers published seat categories or rows."
+        }
+      ],
+      "concessions": [
+        {
+          "id": "hot_dog",
+          "label": "All-beef hot dog",
+          "shape": "sandwich",
+          "price_cents": 792,
+          "approximate": true,
+          "source": "https://huntingtonbankfield.com/food-beverage/",
+          "price_source": "https://www.suitepro.com/resources/Huntington_Bank_Field/Huntington_Bank_Field_Primary_catering_menu_2024-10-17.pdf",
+          "basis": "2024 Browns hospitality menu: all-beef dogs, $95 for about 12 guests. Per-serving estimate."
+        },
+        {
+          "id": "bavarian_pretzel",
+          "label": "Bavarian soft pretzel",
+          "shape": "pastry",
+          "price_cents": 917,
+          "approximate": true,
+          "source": "https://huntingtonbankfield.com/food-beverage/",
+          "price_source": "https://www.suitepro.com/resources/Huntington_Bank_Field/Huntington_Bank_Field_Primary_catering_menu_2024-10-17.pdf",
+          "basis": "2024 Browns hospitality menu: mixed soft pretzels with dip, $110 for about 12 guests. Per-serving estimate."
+        },
+        {
+          "id": "chicken_tenders",
+          "label": "Chicken tenders with fries",
+          "shape": "box",
+          "price_cents": 917,
+          "approximate": true,
+          "source": "https://huntingtonbankfield.com/food-beverage/",
+          "price_source": "https://www.suitepro.com/resources/Huntington_Bank_Field/Huntington_Bank_Field_Primary_catering_menu_2024-10-17.pdf",
+          "basis": "2024 Browns hospitality menu: crispy tenders, $110 for about 12 guests; fries and portion differ. Per-serving estimate."
+        },
+        {
+          "id": "fountain_soda",
+          "label": "Regular fountain soda",
+          "shape": "cup",
+          "price_cents": 383,
+          "approximate": true,
+          "source": "https://huntingtonbankfield.com/food-beverage/",
+          "price_source": "https://www.suitepro.com/resources/Huntington_Bank_Field/Huntington_Bank_Field_Primary_catering_menu_2024-10-17.pdf",
+          "basis": "2024 Browns hospitality menu: 12 oz soft drinks, $23 per six-pack; fountain size and format differ. Per-serving estimate."
+        }
+      ]
+    },
+    "guardians": {
+      "venue": "guardians",
+      "sections": [
+        {
+          "id": "lower_bleachers",
+          "label": "Lower bleachers",
+          "price_cents": 2202,
+          "min_cents": 2202,
+          "max_cents": 2202,
+          "approximate": true,
+          "source": "https://www.mlb.com/guardians/tickets/season-tickets/full-season-plans",
+          "basis": "Published full-season seat total divided by 81 regular-season home games. Used as a simulation estimate across fixtures."
+        },
+        {
+          "id": "upper_box",
+          "label": "Upper box",
+          "price_cents": 2360,
+          "min_cents": 2360,
+          "max_cents": 2360,
+          "approximate": true,
+          "source": "https://www.mlb.com/guardians/tickets/season-tickets/full-season-plans",
+          "basis": "Published full-season seat total divided by 81 regular-season home games. Used as a simulation estimate across fixtures."
+        },
+        {
+          "id": "lower_reserved",
+          "label": "Lower reserved",
+          "price_cents": 3284,
+          "min_cents": 3284,
+          "max_cents": 4785,
+          "approximate": true,
+          "source": "https://www.mlb.com/guardians/tickets/season-tickets/full-season-plans",
+          "basis": "Published full-season seat total divided by 81 regular-season home games. Used as a simulation estimate across fixtures."
+        },
+        {
+          "id": "lower_box",
+          "label": "Lower box",
+          "price_cents": 4564,
+          "min_cents": 4564,
+          "max_cents": 6291,
+          "approximate": true,
+          "source": "https://www.mlb.com/guardians/tickets/season-tickets/full-season-plans",
+          "basis": "Published full-season seat total divided by 81 regular-season home games. Used as a simulation estimate across fixtures."
+        },
+        {
+          "id": "club",
+          "label": "Club midfield or infield",
+          "price_cents": 11202,
+          "min_cents": 11202,
+          "max_cents": 13246,
+          "approximate": true,
+          "source": "https://www.mlb.com/guardians/tickets/season-tickets/full-season-plans",
+          "basis": "Published full-season seat total divided by 81 regular-season home games. Used as a simulation estimate across fixtures."
+        }
+      ],
+      "concessions": [
+        {
+          "id": "hot_dog",
+          "label": "Sugardale hot dog",
+          "shape": "sandwich",
+          "source": "https://www.mlb.com/guardians/ballpark/dining",
+          "price_cents": 767,
+          "approximate": true,
+          "price_source": "https://www.dnmenus2ss.com/progressive-text-menu",
+          "basis": "Progressive Field suite menu: $46 for six all-beef dogs on rolls. Per-dog estimate."
+        },
+        {
+          "id": "dollar_dog",
+          "label": "Dollar Dog Night hot dog",
+          "shape": "sandwich",
+          "price_cents": 100,
+          "approximate": false,
+          "source": "https://statsapi.mlb.com/api/v1/schedule?sportId=1&teamId=114&season=2026&hydrate=game(promotions)",
+          "eligible_game_ids": [
+            "guardians-824433",
+            "guardians-824425",
+            "guardians-824423",
+            "guardians-824417",
+            "guardians-824407",
+            "guardians-824399",
+            "guardians-824396",
+            "guardians-824380"
+          ]
+        },
+        {
+          "id": "thai_fries",
+          "label": "Spicy Thai fries",
+          "shape": "fries",
+          "price_cents": null,
+          "approximate": false,
+          "source": "https://www.mlb.com/press-release/cleveland-guardians-announce-what-s-new-at-progressive-field-for-2026"
+        },
+        {
+          "id": "jackhammer",
+          "label": "Jackhammer sausage",
+          "shape": "sandwich",
+          "price_cents": 767,
+          "approximate": true,
+          "source": "https://www.mlb.com/press-release/cleveland-guardians-announce-what-s-new-at-progressive-field-for-2026",
+          "price_source": "https://www.dnmenus2ss.com/progressive-text-menu",
+          "basis": "Progressive Field suite grilled sausage and rolls: $46 for about six guests. Toppings differ."
+        },
+        {
+          "id": "tallow_popcorn",
+          "label": "Tallow popcorn",
+          "shape": "bag",
+          "price_cents": 550,
+          "approximate": true,
+          "source": "https://www.mlb.com/press-release/cleveland-guardians-announce-what-s-new-at-progressive-field-for-2026",
+          "price_source": "https://www.dnmenus2ss.com/progressive-text-menu",
+          "basis": "Progressive Field suite buttered popcorn bucket: $33 at the six-guest default. Rough per-guest estimate; refill policy, portion and seasoning differ."
+        }
+      ]
+    },
+    "cavaliers": {
+      "venue": "rocket",
+      "sections": [
+        {
+          "id": "loudville",
+          "label": "Loudville corners",
+          "price_cents": 2600,
+          "min_cents": 2600,
+          "max_cents": 2600,
+          "approximate": true,
+          "source": "https://creativemovementcenter.com/wp-content/uploads/2025/10/Cavs-ticket-order-forms-2026.pdf",
+          "basis": "Historical estimate from the January 12, 2026 Cavaliers group order form. Current section-specific public prices unverified."
+        },
+        {
+          "id": "upper_center",
+          "label": "Upper center (222–225)",
+          "price_cents": 3700,
+          "min_cents": 3700,
+          "max_cents": 3700,
+          "approximate": true,
+          "source": "https://creativemovementcenter.com/wp-content/uploads/2025/10/Cavs-ticket-order-forms-2026.pdf",
+          "basis": "Historical estimate from the January 12, 2026 Cavaliers group order form. Current section-specific public prices unverified."
+        },
+        {
+          "id": "lower",
+          "label": "Lower level",
+          "price_cents": 7500,
+          "min_cents": 7500,
+          "max_cents": 7500,
+          "approximate": true,
+          "source": "https://creativemovementcenter.com/wp-content/uploads/2025/10/Cavs-ticket-order-forms-2026.pdf",
+          "basis": "Historical estimate from the January 12, 2026 Cavaliers group order form. Current section-specific public prices unverified."
+        },
+        {
+          "id": "club_adjacent",
+          "label": "Club-adjacent (M123 or M118)",
+          "price_cents": 8900,
+          "min_cents": 8900,
+          "max_cents": 8900,
+          "approximate": true,
+          "source": "https://creativemovementcenter.com/wp-content/uploads/2025/10/Cavs-ticket-order-forms-2026.pdf",
+          "basis": "Historical estimate from the January 12, 2026 Cavaliers group order form. Current section-specific public prices unverified."
+        }
+      ],
+      "concessions": [
+        {
+          "id": "jumbo_hot_dog",
+          "label": "Jumbo hot dog",
+          "shape": "sandwich",
+          "price_cents": 1200,
+          "approximate": true,
+          "source": "https://www.rocketarena.com/concessions/detail/fanfuel-street-level",
+          "price_source": "https://files.rocketarena.com/menus/rmfh/suite-menu.pdf",
+          "basis": "Rocket Arena suite hot dogs: $72 for six servings. Per-guest estimate; stand size can differ."
+        },
+        {
+          "id": "souvenir_popcorn",
+          "label": "Souvenir popcorn",
+          "shape": "bag",
+          "price_cents": 600,
+          "approximate": true,
+          "source": "https://www.rocketarena.com/concessions/detail/fanfuel-street-level",
+          "price_source": "https://files.rocketarena.com/menus/rmfh/suite-menu.pdf",
+          "basis": "Rocket Arena suite popcorn: $36 for six servings. Per-guest estimate; souvenir container value unverified."
+        }
+      ]
+    },
+    "monsters": {
+      "venue": "rocket",
+      "sections": [
+        {
+          "id": "loudville",
+          "label": "Loudville (200 level)",
+          "price_cents": 2125,
+          "min_cents": 2125,
+          "max_cents": 2125,
+          "approximate": true,
+          "source": "https://clevelandmonsters.com/tickets/monsters-family-value-pack",
+          "basis": "Four-seat family package divided by four, including its loaded value. Used as an approximate single-seat benchmark."
+        },
+        {
+          "id": "mezzanine_ends",
+          "label": "Mezzanine ends",
+          "price_cents": 2125,
+          "min_cents": 2125,
+          "max_cents": 3375,
+          "approximate": true,
+          "source": "https://clevelandmonsters.com/tickets/monsters-family-value-pack",
+          "basis": "Four-seat family package divided by four, including its loaded value. Used as an approximate single-seat benchmark."
+        },
+        {
+          "id": "lower_ends",
+          "label": "Lower ends and corners",
+          "price_cents": 5125,
+          "min_cents": 5125,
+          "max_cents": 5125,
+          "approximate": true,
+          "source": "https://clevelandmonsters.com/tickets/monsters-family-value-pack",
+          "basis": "Four-seat family package divided by four, including its loaded value. Used as an approximate single-seat benchmark."
+        }
+      ],
+      "concessions": [
+        {
+          "id": "jumbo_hot_dog",
+          "label": "Jumbo hot dog",
+          "shape": "sandwich",
+          "source": "https://www.rocketarena.com/concessions/detail/fanfuel-street-level",
+          "price_cents": 1200,
+          "approximate": true,
+          "price_source": "https://files.rocketarena.com/menus/rmfh/suite-menu.pdf",
+          "basis": "Rocket Arena suite hot dogs: $72 for six servings. Per-guest estimate; stand size can differ."
+        },
+        {
+          "id": "friday_hot_dog",
+          "label": "1-2-3 Friday hot dog",
+          "shape": "sandwich",
+          "price_cents": 200,
+          "approximate": false,
+          "source": "https://clevelandmonsters.com/schedule",
+          "eligible_game_ids": [
+            "monsters-76432",
+            "monsters-76436",
+            "monsters-76440",
+            "monsters-76561",
+            "monsters-76453",
+            "monsters-76455",
+            "monsters-76468",
+            "monsters-76480",
+            "monsters-76482",
+            "monsters-76497"
+          ]
+        },
+        {
+          "id": "friday_soda",
+          "label": "1-2-3 Friday fountain soda",
+          "shape": "cup",
+          "price_cents": 100,
+          "approximate": false,
+          "source": "https://clevelandmonsters.com/schedule",
+          "eligible_game_ids": [
+            "monsters-76432",
+            "monsters-76436",
+            "monsters-76440",
+            "monsters-76561",
+            "monsters-76453",
+            "monsters-76455",
+            "monsters-76468",
+            "monsters-76480",
+            "monsters-76482",
+            "monsters-76497"
+          ]
+        },
+        {
+          "id": "souvenir_popcorn",
+          "label": "Souvenir popcorn",
+          "shape": "bag",
+          "price_cents": 600,
+          "approximate": true,
+          "source": "https://www.rocketarena.com/concessions/detail/fanfuel-street-level",
+          "price_source": "https://files.rocketarena.com/menus/rmfh/suite-menu.pdf",
+          "basis": "Rocket Arena suite popcorn: $36 for six servings. Per-guest estimate; souvenir container value unverified."
+        }
+      ]
+    }
+  }
+}

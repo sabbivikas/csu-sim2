@@ -82,6 +82,9 @@ static func events_now(life: Dictionary, unix: float) -> Array:
 static func event_level(e: Dictionary, at: Vector2, unix: float) -> float:
 	var r := float(e.r)
 	var near := clampf(1.5 - Vector2(e.x, e.z).distance_to(at) / r, 0.0, 1.0)
+	# downtown-life: one home game can be reached along several streets.
+	for approach in e.get("approaches", []):
+		near = maxf(near, 0.76 * clampf(1.0 - zone_gap(approach, at) / 110.0, 0.0, 1.0))
 	if near <= 0.0:
 		return 0.0
 	var t0 := float(e.start)
