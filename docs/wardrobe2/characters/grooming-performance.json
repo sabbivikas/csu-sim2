@@ -308,6 +308,159 @@
           "screenshotSha256": "0a11b191beff5cb3490746978badb2de4dce35228f0cc7dcd80ec1c9c3fad7f7"
         }
       ]
+    },
+    "independentExport": {
+      "packSha256": "541e13d86d1e55f8619235ba94a089dc7d4c9628c72ec25be07040822a38b651",
+      "chrome": "158.0.8127.108",
+      "cpu": "Apple M4 Pro",
+      "logicalCPUs": 14,
+      "memoryGiB": 48,
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "samples": [
+        {
+          "scene": "lawn",
+          "cpuThrottle": 1,
+          "visiblePeople": 200,
+          "nearPeople": 0,
+          "minimumVisiblePixels": 39,
+          "frameRate": 124.76,
+          "engineOneSecondFPS": [
+            122,
+            124,
+            130,
+            128,
+            127,
+            120,
+            129,
+            124,
+            120,
+            124
+          ],
+          "frameP95ms": 9.7,
+          "frames": 1248,
+          "elapsedMs": 10003.5,
+          "screenshotSha256": "f3a827bca5f6e5e75901f5db71651819609bb90eda62ec17dd4116e77db4a3c3"
+        },
+        {
+          "scene": "lawn",
+          "cpuThrottle": 4,
+          "visiblePeople": 200,
+          "nearPeople": 0,
+          "minimumVisiblePixels": 31,
+          "frameRate": 44.47,
+          "engineOneSecondFPS": [
+            47,
+            45,
+            45,
+            46,
+            44,
+            48,
+            43,
+            41,
+            43,
+            43
+          ],
+          "frameP95ms": 31.3,
+          "frames": 445,
+          "elapsedMs": 10006,
+          "screenshotSha256": "56b1b68fee07cccf7df798b26421260c37ba19c4bffde47d8c5533f07c676d25"
+        },
+        {
+          "scene": "rec",
+          "cpuThrottle": 1,
+          "visiblePeople": 16,
+          "nearPeople": 16,
+          "minimumVisiblePixels": 197,
+          "frameRate": 120.95,
+          "engineOneSecondFPS": [
+            122,
+            120,
+            120,
+            120,
+            123,
+            121,
+            123,
+            121,
+            121,
+            120
+          ],
+          "frameP95ms": 9.6,
+          "frames": 1210,
+          "elapsedMs": 10004.5,
+          "screenshotSha256": "57e5460eb464bf01ac5134e9959fd2efc19ee873e484e088c903366e7b4cc46d"
+        },
+        {
+          "scene": "lawn-mixed",
+          "cpuThrottle": 4,
+          "visiblePeople": 200,
+          "nearPeople": 13,
+          "minimumVisiblePixels": 29,
+          "frameRate": 37.04,
+          "engineOneSecondFPS": [
+            41,
+            35,
+            35,
+            37,
+            38,
+            38,
+            38,
+            38,
+            35,
+            38
+          ],
+          "frameP95ms": 34.8,
+          "frames": 371,
+          "elapsedMs": 10017.3,
+          "screenshotSha256": "c8be921be129557a3542de854cb2a6d46d4a0a763285060b68cb420158be81bd"
+        },
+        {
+          "scene": "viking_marketplace_lunch",
+          "cpuThrottle": 1,
+          "simulationTime": "2026-12-02T12:15",
+          "frameRate": 123.15,
+          "engineOneSecondFPS": [
+            126,
+            124,
+            121,
+            124,
+            126,
+            120,
+            120,
+            120,
+            125,
+            126
+          ],
+          "frameP95ms": 9.7,
+          "frames": 1232,
+          "elapsedMs": 10004,
+          "screenshotSha256": "02962bcff67ef6464d83ee0d332ef4cd192cca4552f5f2aa1bff6584f8a156dd"
+        },
+        {
+          "scene": "viking_marketplace_lunch",
+          "cpuThrottle": 4,
+          "simulationTime": "2026-12-02T12:15",
+          "frameRate": 35.11,
+          "engineOneSecondFPS": [
+            34,
+            33,
+            33,
+            33,
+            34,
+            34,
+            37,
+            38,
+            36,
+            38
+          ],
+          "frameP95ms": 38.9,
+          "frames": 352,
+          "elapsedMs": 10024.8,
+          "screenshotSha256": "0c6a282f35d7b6f0e1541e0a15feaa54042b34794ff35ce00611aad85968b33b"
+        }
+      ]
     }
   }
 }

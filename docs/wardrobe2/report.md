@@ -24,6 +24,8 @@ Foreground Chrome 158 ran at 1280 × 720 on an Apple M4 Pro with 48 GiB. DevTool
 
 The first run overlapped native fit tests. At 4× it measured 28.77 FPS on the distant lawn, 30.78 FPS on the mixed lawn and 32.84 FPS at lunch, with respective one-second lows of 27, 27 and 29. The table shows the same export after the fit workers stopped. Both runs and their screenshot hashes are in the linked data. On the native animation check the 30-person test measured 432 µs per person per frame under concurrent load and 82 µs in the repeat, against a 150 µs limit.
 
+A second local export of the same runtime confirmed the result. At 4×, the 200-person distant lawn averaged 44.47 FPS (one-second low 41), the mixed-distance lawn 37.04 (low 35), and Marketplace lunch 35.11 (low 33). Both lawn captures verified visible pixels for all 200 people.
+
 The 24-entry repository suite passed on the reviewed runtime, including 708 stair crossings and all animation checks. Its near-person timing was 67 µs per frame. Two local Chrome clients connected to the mock relay also agreed on the positions and activities of all 64 named residents at three clock samples. The mesh validator loaded all 115 selections and checked 165,933 weighted vertices. The refreshed archive contains 120 sheets with 18 views each. [Fit sheets](fit-sheets.zip)
 
 ## Previous wardrobe round
