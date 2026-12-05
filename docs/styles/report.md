@@ -14,13 +14,13 @@ Calendar, snow, rain and temperature affect outdoor clothes. A cold look can add
 
 ## Rendering and transfer
 
-The near renderer assembles one skinned body mesh on a 65-joint Mixamo-named hierarchy. Eleven joints carry garment deformation and the existing locomotion, sitting and stair animations. The remaining joints inherit motion. Far crowds batch the same garment recipes at two levels of detail. Tiny accessories use simplified geometry at distance. Each layer can be changed separately. Opaque hems omit hidden trouser and skin geometry, headwear fits over retained hair, and covered objects remain part of the editable look.
+All garments, hair and headwear use the 22 Mixamo joints and inverse bind poses from main commit `81ba39e`. The mesh builder calculates up to four normalized influences per vertex in the same rest frame as the body. Sleeves and mittens follow the arm, wrist and hand. Drapes blend from the waist into the thighs and knees. Low braids and loose hair share the neck and shoulder weights. The bodice, shoulder straps and ID card bend with the upper body. A fitted cap follows the skull. The near crowd mesh packs four influences and the far mesh retains and renormalizes the two largest. The crowd visibility pass decodes the same weights as the game shader.
 
-Both renderers share a four-tile fabric atlas for stripe, plaid, geometric print and scarf weave. The web export streams the garment recipes and atlas together. The measured kit is **29,772 bytes raw, 6,515 bytes gzip and 5,069 bytes Brotli**. The launch pack contains the renderer, catalog and fallback silhouettes. The export listing excludes the external kit and nested build copies. Chrome requested the kit zero times on title and once after tapping **Customize character**. A phone-sized touch test selected Graduation, verified the saved gown and rotated the editor to landscape. This was desktop Chrome emulation.
+Both renderers share a four-tile fabric atlas for stripe, plaid, geometric print and scarf weave. The web export streams the garment recipes and atlas together. The measured kit is **31,633 bytes raw, 6,573 bytes gzip and 5,123 bytes Brotli**. The launch pack contains the renderer, catalog and fallback silhouettes. The export listing excludes the external kit and nested build copies. Chrome requested the kit zero times on title and once after tapping **Customize character**. A phone-sized touch test selected Graduation, verified the saved gown and rotated the editor to landscape. This was desktop Chrome emulation.
 
-## Rig migration status
+## Niqab compatibility
 
-The measurements and fitting sheets below were captured on the pre-migration eleven-deforming-joint build. Reweighting and verification on the main session’s rig are pending. The privacy follow-up adds a closed-face placeholder and recipient capability checks. Local tests exercised the missing and corrupt kit, both body detail levels, an old relay in Chrome, a mask-only observer, and an unmodified observer joining before and after the change. The zone test placed observers across the shard boundary. An unmodified client receives a leave and no covered avatar, because its renderer has no full-face mesh. [Compatibility proposal](protocol.md)
+The built-in opaque placeholder replaces the entire face when the streamed niqab is unavailable. The relay negotiates coverage for each viewer before sending a protected appearance. The Godot and classic browser backports draw the full-face placeholder. For an unmodified viewer with no mask geometry, the relay removes or withholds the covered avatar. The local checks cover corrupt or missing kits, old relay negotiation, near and far meshes, joins, live updates, persistence and observers across a zone boundary. [Compatibility proposal and tested backports](protocol.md)
 
 ## Chrome crowd measurements
 
@@ -28,9 +28,9 @@ Chrome 158.0.8127.108 produced the following results.
 
 | Scene | CPU | People with visible pixels | FPS | Godot FPS range | 95th percentile frame | Fewest verified pixels on one person |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| December lawn | 1× | 200 | 120.1 | 119–121 | 9.8 ms | 38 |
-| December lawn | 4× | 200 | 31.7 | 30–33 | 41.6 ms | 18 |
-| Rec Center | 1× | 16 | 120.0 | 120 | 9.7 ms | 24 |
+| December lawn | 1× | 200 | 120.0 | 119–121 | 9.3 ms | 17 |
+| December lawn | 4× | 200 | 33.4 | 30–35 | 40.9 ms | 13 |
+| Rec Center | 1× | 16 | 120.0 | 120 | 9.2 ms | 5 |
 
 The same local WebGL export, installed Chrome, 1280 × 720 viewport and Apple M4 Pro were used for all runs. Each sample lasts ten seconds after a twelve-second warm-up. FPS is the observed animation-frame rate. Engine samples are Godot's once-per-second values. The throttled run uses Chrome DevTools CPU emulation. After timing and the ordinary screenshot, the fixture renders each person in two complementary ID colours, depth-tested against the campus and other people. A person counts when at least three matching pixels survive in both frames. All 200 are also checked head-to-foot against the camera frustum. The figures describe this staged scene on this machine.
 
@@ -45,15 +45,15 @@ The fit run finished with **zero failures**. It enumerated the following interac
 | Every effective upper garment × cut × bag × lanyard × scarf × neckwear × wristwear × gloves | 41,472 |
 | Every head covering × audio × hearing aids × earrings × nose jewellery × forehead jewellery | 1,152 |
 
-The additional whole-outfit matrix covered every pair of option values on each of four builds, three heights and five poses, for **50,460 posed cases**. Across the checks, 34,028,190 vertex bindings were validated, 652,800 posed hem vertices were examined and 17,430 sightlines were tested against real triangles. These tests caught and drove fixes for trouser intersections beneath a seated sari, a card hidden by a puffer zip or a sari panel, and missing small accessories in the distant mesh.
+The additional whole-outfit matrix covered every pair of option values on each of four builds, three heights and five poses, for **50,460 posed cases**. Across the checks, 34,510,332 vertex bindings were validated, 652,800 posed hem vertices were examined and 17,430 sightlines were tested against real triangles. Each of the 43 streamed recipes also built in isolation at both mesh detail levels. The checks require distinct joint influences for hanging braids, shoulder wraps, sleeve cuffs, mittens and garments spanning the knees. The body skinning suite checked 96 reference outfits at both detail levels in 16 poses and found zero protruding vertices under its 4 mm tolerance.
 
-The checks include the covered hip and knee of the seated sari, the lower face and open eyes of the niqab, the board of a mortarboard layered over other headwear, and the exposed ID card on each upper garment. The fitter checks both mesh levels. Rigidly co-bound parts keep their relative order when posed. The four builds use two underlying mesh topologies and positive whole-body scaling. All three heights preserve the same surface ordering. Standing, walking, running, sitting and walking up stairs use the production animation and skinning path.
+The checks include the covered hip and knee of the seated sari, the lower face and open eyes of the niqab, the board of a mortarboard layered over other headwear, and the exposed ID card on each upper garment. The fitter checks both mesh levels. Rigidly co-bound parts keep their relative order when posed. The Blender automatic-weight comparison covered 7,806 vertices on seven reference bodies. The mean weight difference was 0.087 against the project threshold of 0.15. The four builds use two underlying mesh topologies and positive whole-body scaling. All three heights preserve the same surface ordering. Standing, walking, running, sitting and walking up stairs use the production animation and skinning path.
 
-The pre-change and updated headless suites each passed all 21 entries. The browser save harness passed 84 checks, including old-format appearance and missing data. Tests used repository fixtures. The local relay passed 41 single-shard and 45 zone protocol checks. In each mode, an additional test created an account, sent an outfit and an update to a second peer, checked the game's near and far peer renderers, then recovered the persisted update through a fresh connection to disposable SQLite. Server support and compatibility limits are in the [protocol proposal](protocol.md).
+The repository headless suite passed all 24 entries on the Mixamo build, including the 177-flight stair tour. The browser save harness passed 84 checks, including old-format appearance and missing data. Tests used repository fixtures. The local relay passed 42 single-shard and 46 zone protocol checks. In each mode, an additional test created an account, sent an outfit and an update to a second peer, checked the game's near and far peer renderers, then recovered the persisted update through a fresh connection to disposable SQLite. Server support and compatibility limits are in the [protocol proposal](protocol.md).
 
 ## Screenshots
 
-All captures are under the local, ignored `shots/styles/` directory. The 55 PNG sheets in `sheets/` cover all 22 hair choices, all 12 headwear choices and all 21 presets. Each sheet has 12 views across three builds, heights and skin tones, with standing and seated rows and front and side views. Example files include `sheets/hat-niqab.png`, `sheets/hair-boxbraids.png` and `sheets/outfit-occasion-sari.png`.
+All captures are under the local, ignored `shots/styles/` directory. The 55 PNG sheets in `sheets/` cover all 22 hair choices, all 12 headwear choices and all 21 presets. Each sheet has 12 views across three builds, heights and skin tones, with standing and seated rows and front and side views. Together they contain 660 views. The accompanying `sheets/manifest.json` lists the rendered choices and all 22 skeleton joints. Example files include `sheets/hat-niqab.png`, `sheets/hair-boxbraids.png` and `sheets/outfit-occasion-sari.png`.
 
 | Local file | Scene |
 | --- | --- |
@@ -70,8 +70,8 @@ All captures are under the local, ignored `shots/styles/` directory. The 55 PNG 
 | `export_presets.cfg` | Stream the web kit and include it locally on native exports |
 | `tools/export_web.sh` | Copy and precompress the external kit |
 | `scripts/people/look.gd` | Extend choices, sanitisation, shape keys, winter dress and old saves |
-| `scripts/people/body_mesh.gd` | Attach wardrobe pieces, coverage, dye slots and atlas coordinates |
-| `scripts/people/person.gd` | Install named skeleton and skin, refresh streamed meshes and switch indoor batches |
+| `scripts/people/body_mesh.gd` | Generate weight-blended clothing and the ID card, apply coverage, dye slots and atlas coordinates |
+| `scripts/people/person.gd` | Refresh streamed meshes and switch indoor batches using the shared skeleton and skin |
 | `scripts/people/crowd_mm.gd` | Build contextual looks, refresh batches and encode individual colours |
 | `shaders/people_skin.gdshader` | Sample fabric on the near skinned mesh |
 | `shaders/people_crowd.gdshader` | Decode wardrobe colours and use the same fabric on both crowd mesh levels |
