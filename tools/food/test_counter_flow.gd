@@ -5,6 +5,7 @@ extends SceneTree
 ## Omit --counter-shots to skip PNG output. The popup hit-test uses a rendered window.
 
 const VENUE := "market_0"
+const BREAKFAST := "Blueberry pancake breakfast + entry"
 const ITEM := "Hamburger lunch + entry"
 const Catalog = preload("res://scripts/food/catalog.gd")
 const SHOTS := "res://shots/codex"
@@ -84,6 +85,9 @@ func _run() -> void:
 		if switches.get(setting.get_slice("=", 0)) != setting:
 			_fail("Missing offline switch " + setting)
 			return
+	if switches.get("--time") != "--time=2026-12-04T12:15":
+		_fail("Run at Friday lunch with --time=2026-12-04T12:15 (Cleveland local time).")
+		return
 	if DisplayServer.get_name() == "headless":
 		_fail("This UI test requires a rendered window for popup layout and hit-testing.")
 		return
@@ -114,17 +118,25 @@ func _run() -> void:
 	await _click(food.button)
 	if not await _wait_for(func(): return food.panel.visible, "the food menu to open"):
 		return
+	var breakfast: Button
 	var buy: Button
 	for choice in food.choices.get_children():
-		if choice is Button and choice.text.begins_with(ITEM + " "):
+		if not choice is Button:
+			continue
+		if choice.text.begins_with(BREAKFAST + " "):
+			breakfast = choice
+		elif choice.text.begins_with(ITEM + " "):
 			buy = choice
-			break
-	if not buy or buy.disabled or not buy.text.ends_with(Catalog.dollars(row[1])):
-		_fail("Missing enabled menu item at the catalog price.")
+	if not breakfast or not breakfast.is_visible_in_tree() or not breakfast.disabled:
+		_fail("Expected the pancake breakfast button to be visible and disabled at lunch.")
+		return
+	if not buy or not buy.is_visible_in_tree() or buy.disabled or not buy.text.ends_with(Catalog.dollars(row[1])):
+		_fail("Expected the hamburger lunch button to be visible and enabled at its catalog price.")
 		return
 	if not await _wait_for(func(): return food.panel.get_visible_rect().encloses(buy.get_global_rect()),
 			"the purchase button to fit inside the laid-out popup"):
 		return
+	print("COUNTER PERIOD PASS: pancake breakfast disabled, hamburger lunch enabled at 12:15 Cleveland")
 	if not await _capture("menu"):
 		return
 	await _click(buy)
