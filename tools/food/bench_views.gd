@@ -43,7 +43,8 @@ func _dish_view(venue: String, anchor: Array, preview: Node3D) -> Dictionary:
 	var items := Signatures.items(venue)
 	if items.is_empty():
 		return {}
-	var display := Displays.make(preview, venue, anchor)
+	var period := "lunch" if venue.begins_with("market_") else ""
+	var display := Displays.make(preview, venue, anchor, period)
 	var detail := {}
 	# The headless dummy renderer does not preserve MultiMesh instance transforms. Read the
 	# cached stock positions that Displays.make passed to the real renderer.
