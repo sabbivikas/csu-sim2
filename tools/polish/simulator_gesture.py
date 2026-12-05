@@ -66,7 +66,14 @@ if abs(det) < 100:
     raise RuntimeError("Safari did not receive three distinct calibration taps")
 def raw_point(u,v):
     rx, ry = w*u-ax, h*v-ay
-    return [x+34*(rx*ey-ry*ex)/det, y+34*(dx*ry-dy*rx)/det]
+    screen_x = x+34*(rx*ey-ry*ex)/det
+    screen_y = y+34*(dx*ry-dy*rx)/det
+    if orientation == "Landscape":
+        # AXe taps are oriented; its paired swipes reach the simulator's native
+        # portrait digitizer. XCTest selected landscapeLeft. Translate the
+        # oriented screen position back to that digitizer before the swipe.
+        return [min(calibration["screenSize"])-screen_y, screen_x]
+    return [screen_x, screen_y]
 start = calibration["game"]
 coords = raw_point(.17,.65) + raw_point(.56,.5) + raw_point(.17,.48) + raw_point(.68,.5)
 flags = ["-x", "-y", "--x2", "--y2", "--end-x", "--end-y", "--end-x2", "--end-y2"]

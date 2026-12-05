@@ -30,7 +30,7 @@
         if(events.length>60) events.splice(0,events.length-60);
       },true);
     }
-    setInterval(()=>post({type:'touch',peak,events,game:csuPolish,frame:[innerWidth,innerHeight],visible:document.visibilityState}),220);
+    setInterval(()=>post({type:'touch',peak,events,game:csuPolish,frame:[innerWidth,innerHeight],screenSize:[screen.width,screen.height],visible:document.visibilityState}),220);
     return;
   }
   const views=await (await fetch('/views.json')).json();
