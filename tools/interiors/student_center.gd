@@ -1403,6 +1403,7 @@ func _save() -> Dictionary:
 	root.name = ID
 	root.visible = false
 	K.attach(root)
+	preload("res://tools/polish/bake_hall_batches.gd").attach(root, K.multi, Kit.material()) # polish
 	var loose_names := []
 	for i in loose.size():
 		var b := _loose_body(loose[i][0], loose[i][1], i)

@@ -17,7 +17,7 @@ extends Node
 ##   key_label(id) -> String                    "W", "L Shift"...
 ##   open(status := "") / close() / is_open()
 ## Quality: presets apply 3D resolution scale, sun shadows, grass, far trees and mesh LOD; Auto starts at High
-## (Medium on phones) and lowers / raises the 3D resolution scale by measured frame time, as the old game did with
+## (Low on phones) and lowers / raises the 3D resolution scale by measured frame time, as the old game did with
 ## its pixel cap. Automatic scaling is off in test and bench runs so measurements stay comparable.
 
 signal changed(key: String)
@@ -197,7 +197,7 @@ func _apply_quality() -> void:
 	var p: Dictionary = PRESETS[base]
 	_scale_cap = p.scale
 	# polish: budget the high-DPI 3D buffer separately from crisp touch text.
-	# A 2360 x 1640 iPad starts around 1110 x 770 on Auto.
+	# Limit the initial 3D target to 0.46 megapixels on a Retina canvas.
 	if q == "auto" and OS.has_feature("web") and C.is_phone(main):
 		var pixels := DisplayServer.window_get_size()
 		var area := float(pixels.x) * pixels.y

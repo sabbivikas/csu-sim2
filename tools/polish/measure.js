@@ -49,6 +49,7 @@
     }
     await delay(4000);
     const samples=[], scales=[];
+    const firstDrawn=csuPolish.drawnFrames, firstEngineMs=csuPolish.engineMs;
     const started=performance.now();
     let frameCount=0;
     let lastCallback=started, longestFrame=0;
@@ -77,8 +78,13 @@
     document.removeEventListener("visibilitychange",visibility);
     const elapsedMs=performance.now()-started;
     const avg=1000*frameCount/elapsedMs;
+    longestFrame=Math.max(longestFrame,performance.now()-lastCallback);
+    // The game publishes both counters together. Count rendered engine frames even
+    // if WebKit delays the independent requestAnimationFrame callback.
+    const engineElapsed=csuPolish.engineMs-firstEngineMs;
+    const drawnFps=engineElapsed>0 ? 1000*(csuPolish.drawnFrames-firstDrawn)/engineElapsed : null;
     const stats=window.csuStats || {};
-    await post({name,id,samples,scales,draws:stats.draw_calls,triangles:stats.primitives,processMs:stats.process_ms,physicsMs:stats.physics_ms,renderCpuMs:stats.render_cpu_ms,renderGpuMs:stats.render_gpu_ms,canvas:[document.querySelector("canvas").width,document.querySelector("canvas").height],rafFps:+avg.toFixed(1),buckets,longestFrameMs:Math.round(longestFrame),frameCount,elapsedMs:Math.round(elapsedMs),inside:csuPolish.indoor,near:near(),visible:stayedVisible ? document.visibilityState : "interrupted",viewport:[innerWidth,innerHeight]});
+    await post({name,id,samples,scales,draws:stats.draw_calls,triangles:stats.primitives,processMs:stats.process_ms,physicsMs:stats.physics_ms,renderCpuMs:stats.render_cpu_ms,renderGpuMs:stats.render_gpu_ms,canvas:[document.querySelector("canvas").width,document.querySelector("canvas").height],rafFps:+avg.toFixed(1),drawnFps:drawnFps === null ? null : +drawnFps.toFixed(1),buckets,longestFrameMs:Math.round(longestFrame),frameCount,elapsedMs:Math.round(elapsedMs),inside:csuPolish.indoor,near:near(),visible:stayedVisible ? document.visibilityState : "interrupted",viewport:[innerWidth,innerHeight]});
   }
   await post({type:'done'});
 })();

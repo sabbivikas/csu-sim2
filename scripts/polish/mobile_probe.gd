@@ -55,5 +55,6 @@ func _process(dt: float) -> void:
 		"yaw":player.yaw,"indoor":player.indoor,"frozen":player.frozen,"running":player.run_toggle,
 		"stick":player.stick.length(),"firstPerson":player.first_person,"shoulder":player.shoulder,"touch":touch != null and touch.is_visible_in_tree(),
 		"controls":controls,"buttons":markers,"room":main.interiors.zone_label.text,
+		"drawnFrames":Engine.get_frames_drawn(),"engineMs":Time.get_ticks_msec(),
 		"chunks":main.streamer.loaded.keys(),"placing":target_chunk,"scale":get_viewport().scaling_3d_scale,"fps":Engine.get_frames_per_second()}
 	JavaScriptBridge.eval("window.csuPolish = %s" % JSON.stringify(state),true)
