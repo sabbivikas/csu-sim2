@@ -39,6 +39,8 @@ var _hud: Label
 var _hud_t := 0.0
 var _print_t := 0.0
 var _off := false
+var _warm := []                   # [crowd, id] bodies drawn in front of the camera while loading (_warm_up)
+var _warm_frames := 0
 
 
 func setup(m: Node) -> void:
@@ -124,6 +126,8 @@ func _winter_now() -> bool:
 
 
 func _process(dt: float) -> void:
+	if not _off and _warm_frames >= 0:
+		_warm_up()
 	if _off or main.player == null or main.player.frozen or main.streamer.starting:
 		return
 	var t0 := Time.get_ticks_usec()
@@ -153,6 +157,27 @@ func _process(dt: float) -> void:
 				_print_t = 2.0
 				print("CROWDS ", JSON.stringify(counts()))
 	Prof.add("crowds", Time.get_ticks_usec() - t0)
+
+
+## While the loading screen is up, one body of each crowd stands just in front of the camera for a few frames, so
+## the crowd shader's near and shadow variants compile behind it. Without this they compiled on the first walker to
+## come within lod_distance: one 170 to 250 ms frame (Chrome and desktop, 12:25 class change, 5 Dec 2026).
+func _warm_up() -> void:
+	var cam := get_viewport().get_camera_3d()
+	if _warm.is_empty():
+		if main.streamer.starting and cam:
+			var xf := Transform3D(cam.global_basis, cam.global_position - cam.global_basis.z * 3.0 - Vector3.UP * 1.0)
+			for c in [out_crowd, in_crowd]:
+				_warm.append([c, c.add(CrowdMM.wardrobe_look(0), xf, "walk", 1.4)])
+		elif not main.streamer.starting:
+			_warm_frames = -1        # play began before there was a camera to warm with
+		return
+	_warm_frames += 1
+	if _warm_frames > 4 or not main.streamer.starting:
+		for w in _warm:
+			w[0].remove(w[1])
+		_warm.clear()
+		_warm_frames = -1
 
 
 func _physics_process(_dt: float) -> void:

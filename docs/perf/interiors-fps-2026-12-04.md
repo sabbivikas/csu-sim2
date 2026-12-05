@@ -23,6 +23,30 @@ not the Chrome number. The Chrome number is the one that counts**, and it is wha
   - after: with the stair ramps, the Bombay columns and the other agents' work of the evening.
 - **Download.** The first download is 9.09 MB brotli (8.81 MB before; the rest is the other agents' assets), and the chunks are 16.08 MB. Both are well inside the 25 MB budget.
 
+## Merged main (Chrome, 5 Dec 2026): PRs #2, #3 and #4 together, published as /play 20261205040144
+
+Measured on main 17be985 plus the crowd shader warm-up below, with no other Godot running.
+
+- **Interiors.** All 44 views: none under 58 fps; the lowest was in_CB_SR at 59.1 fps.
+- **Crowd first-sight stall (fixed).** The merged build showed one 167 ms frame in the crowd case (Euclid, 12:25)
+  in every quiet run, against 18.8 ms before the merges.
+  - Cause: PR #3's fabric include made `shaders/people_crowd.gdshader` larger. Its near and shadow variants
+    compiled on the first walker to come within `lod_distance`, about 8 s into play at 12:25. At 12:20 and 14:00
+    someone was already near at load, so the compile happened behind the loading screen.
+  - How it was found: `--nofeature=crowds` removed the stall; npc, food and traffic did not. A native `--framelog`
+    run put the long frame right after the outdoor crowd's first near draw.
+  - Fix: `scripts/features/crowds.gd` `_warm_up()` stands one body per crowd 3 m in front of the camera for four
+    frames while the loading screen is up.
+- **Open item: lunch.** One 84 to 167 ms frame per run, against 18.7 ms before the merges. Average fps holds.
+  Not yet traced.
+
+| Case | Before merges (4 Dec) | Merged, before fix | Merged + warm-up (two runs) |
+|---|---|---|---|
+| outdoors | 60.1 | 60.1 | 60.0 / 59.8, worst 33 ms |
+| crowd | 60.1, worst 18.8 ms | 59.2, worst 167 ms | 60.0 / 60.1, worst 34 / 19 ms |
+| lunch | 60.1, worst 18.7 ms | 59.7, worst 83 ms | 59.2 / 59.7, worst 167 / 84 ms |
+| people200 | 60.0 | 59.9 / 60.0 | 59.9 / 59.9, worst 35 / 33 ms |
+
 ## Final result (Chrome, 4 Dec 2026, 21:40): all 44 views at 60 fps
 
 **Every view averages 60.0 fps; the worst single frame in any view is 18.8 ms; no view is under the 58 fps mark.**
