@@ -1,5 +1,6 @@
 extends SceneTree
-## Export the same food anchors that the runtime reads, in JSON for Chrome.
+## Export runtime food anchors and capture-time stock in JSON for Chrome.
+## Defaults to Wednesday lunch. Override with -- --at-unix=<UTC epoch seconds>.
 const Availability := preload("res://scripts/food/availability.gd")
 const Locations := preload("res://data/food/locations.gd")
 const Signatures := preload("res://scripts/food/signatures.gd")
@@ -15,12 +16,21 @@ func _export_views() -> void:
 	var rows := []
 	# Wednesday 12:15 in Cleveland (EST) is 17:15 UTC.
 	var lunch := Time.get_unix_time_from_datetime_string("2026-12-02T17:15:00")
-	var period := Availability.period_at(lunch)
+	var capture := lunch
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--at-unix="):
+			var value := arg.trim_prefix("--at-unix=")
+			if not value.is_valid_int() or value.to_int() < 0:
+				printerr("--at-unix requires nonnegative UTC epoch seconds")
+				quit(1)
+				return
+			capture = value.to_int()
+	var period := Availability.period_at(capture)
 	var preview := Node3D.new()
 	root.add_child(preview)
 	for venue in Locations.ALL:
 		var anchor: Array = Locations.ALL[venue]
-		var serving := Availability.open_at(venue, lunch)
+		var serving := Availability.open_at(venue, capture)
 		var counter: Vector3 = anchor[0]
 		var outward: Vector3 = anchor[1]
 		# Both food-court floors share the hall chunk. Counters are about a metre above their slab.
@@ -37,7 +47,8 @@ func _export_views() -> void:
 		var target := counter + Vector3.UP * 0.17
 		var player := counter + outward * 2.95
 		rows.append({
-			"venue": venue, "open_at_lunch": serving,
+			"venue": venue, "open_at_lunch": Availability.open_at(venue, lunch),
+			"open_at_capture": serving, "capture_unix": capture,
 			"detail": _dish_view(venue, anchor, preview, period) if serving else {},
 			"menu_pack": Signatures.pack_name(venue) if not Signatures.items(venue).is_empty() else "",
 			"chunk": anchor[2], "streetfront": anchor[3], "floor": floor_y,

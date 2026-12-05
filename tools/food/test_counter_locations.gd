@@ -53,14 +53,17 @@ func _run() -> void:
 			if food.displays.has(venue) or food.nearby == venue:
 				_error(venue, "former counter still offers food service")
 			continue
-		if not await _wait(func(): return is_instance_valid(food.displays.get(venue)), 6):
+		# A streamed interior can construct its counter one tick before showing the floor.
+		if not await _wait(func():
+			var node: Node3D = food.displays.get(venue)
+			return is_instance_valid(node) and node.is_visible_in_tree(), 6):
 			_error(venue, "counter fixture missing at the customer position")
 			continue
 		var display: Node3D = food.displays[venue]
 		var frame := display.get_node_or_null("Frame") as MeshInstance3D
 		var full := display.get_node_or_null("StockedCounter") as MeshInstance3D
 		var stock: Dictionary = display.get_meta("stock", {})
-		if not display.is_visible_in_tree() or frame == null or frame.mesh.get_surface_count() != 1:
+		if frame == null or frame.mesh.get_surface_count() != 1:
 			_error(venue, "counter fixture is missing")
 		if not Availability.open_at(venue):
 			if display.get_meta("serving_period") != "closed" or full != null or not stock.is_empty() \
