@@ -26,6 +26,9 @@ func _export_views() -> void:
 		if venue in ["Subway", "Rascal House Pizza"]:
 			eye = counter + outward * 1.45
 			eye.y = floor_y + 2.22
+		# The deli's customer-side rail crosses the board at standing eye height.
+		if venue == "market_3":
+			eye.y = floor_y + 1.08
 		var target := counter + Vector3.UP * 0.17
 		var player := counter + outward * 2.95
 		rows.append({
@@ -58,6 +61,9 @@ func _dish_view(venue: String, anchor: Array, preview: Node3D) -> Dictionary:
 		var focus: Vector3 = display.to_global(stock[id][0] + bounds.get_center())
 		var distance := clampf(bounds.size.length() * 1.8, 0.47, 1.1)
 		var eye: Vector3 = focus + distance * (Vector3(anchor[1]) + Vector3.UP * 0.62).normalized()
+		if venue.begins_with("market_"):
+			# Frame the serving through the gap beneath the cafeteria sneeze guard.
+			eye.y = minf(eye.y, Vector3(anchor[0]).y + 0.26)
 		detail = {"item": row[0], "model": id, "fov": 29,
 			"camera": [eye.x, eye.y, eye.z, focus.x, focus.y, focus.z]}
 		break

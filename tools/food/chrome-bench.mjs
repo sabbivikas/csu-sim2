@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { arch, cpus, release, platform, totalmem } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const { chromium } = createRequire(import.meta.url)('playwright-core');
@@ -81,12 +81,24 @@ async function hashAsset(path) {
   return createHash('sha256').update(Buffer.from(await response.arrayBuffer())).digest('hex');
 }
 
+// Sample host activity outside the timing window. Keep process names and CPU usage only.
+function hostActivity() {
+  const lines = execFileSync('ps', ['-A', '-o', 'pcpu=,comm='], { encoding: 'utf8' }).trim().split('\n');
+  return lines.map(line => line.trim().match(/^([\d.]+)\s+(.+)$/)).filter(Boolean)
+    .map(([, cpu, name]) => ({ process: basename(name), cpuPercent: Number(cpu) }))
+    .sort((a, b) => b.cpuPercent - a.cpuPercent).slice(0, 6);
+}
+
 async function frameSample(page) {
   return page.evaluate(ms => new Promise((resolve, reject) => {
     const timeout = setTimeout(() => reject(new Error('Chrome frame sample timed out')), ms + 20000);
     const intervals = [];
     const engineSamples = [];
     const engineTimings = [];
+    let stayedForeground = document.visibilityState === 'visible' && document.hasFocus();
+    const lostFocus = () => { stayedForeground = false; };
+    window.addEventListener('blur', lostFocus);
+    document.addEventListener('visibilitychange', lostFocus);
     let start, last, nextEngineSample;
     function frame(t) {
       if (last !== undefined) intervals.push(t - last);
@@ -105,6 +117,8 @@ async function frameSample(page) {
       last = t;
       if (t - start < ms) return requestAnimationFrame(frame);
       clearTimeout(timeout);
+      window.removeEventListener('blur', lostFocus);
+      document.removeEventListener('visibilitychange', lostFocus);
       intervals.sort((a, b) => a - b);
       const stats = window.csuStats;
       resolve({
@@ -115,7 +129,7 @@ async function frameSample(page) {
         worstMs: +intervals.at(-1).toFixed(2),
         over60Budget: intervals.filter(dt => dt > 1000 / 60).length,
         engineMinFps: Math.min(...engineSamples),
-        engineTimings, engineSamples, engineMeanFps: +(engineSamples.reduce((sum, fps) => sum + fps, 0) / engineSamples.length).toFixed(1),
+        stayedForeground, engineTimings, engineSamples, engineMeanFps: +(engineSamples.reduce((sum, fps) => sum + fps, 0) / engineSamples.length).toFixed(1),
         engineFps: stats.fps, draws: stats.draw_calls, primitives: stats.primitives,
         renderer: stats.renderer, online: stats.net?.online, visibility: document.visibilityState,
       });
@@ -132,6 +146,14 @@ async function measure(browser, venue) {
       return url.origin === base.origin ? route.continue() : route.abort();
     });
     await context.routeWebSocket('**/*', socket => socket.close());
+    // These cameras are stationary. Keep stray desktop input from opening the game's menus.
+    await context.addInitScript(() => {
+      const suppress = event => { event.stopImmediatePropagation(); event.preventDefault(); };
+      for (const type of ['keydown', 'keyup', 'keypress', 'pointerdown', 'pointerup', 'mousedown',
+        'mouseup', 'click', 'dblclick', 'wheel', 'touchstart', 'touchend']) {
+        window.addEventListener(type, suppress, { capture: true, passive: false });
+      }
+    });
     const page = await context.newPage();
     const errors = [];
     const profileLines = [];
@@ -182,9 +204,15 @@ async function measure(browser, venue) {
     const measurements = [];
     for (const rate of rates) {
       if (cdp) await cdp.send('Emulation.setCPUThrottlingRate', { rate });
+      await page.bringToFront();
+      await page.waitForFunction(() => document.visibilityState === 'visible' && document.hasFocus());
+      const hostBefore = hostActivity();
       await page.waitForTimeout(settleMs);
       const profileStart = profileLines.length;
       const sample = await frameSample(page);
+      sample.finishedUtc = new Date().toISOString();
+      sample.hostBefore = hostBefore;
+      sample.hostAfter = hostActivity();
       if (profiling) sample.profile = profileLines.slice(profileStart);
       if (errors.length || sample.online !== false || sample.visibility !== 'visible' || sample.draws <= 0 ||
           sample.engineSamples.length !== sampleMs / 1000 || !sample.engineSamples.every(Number.isFinite)) {
