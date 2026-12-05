@@ -12,7 +12,7 @@ class World extends Node:
 	var _hud_scale := 1.0
 	var _hud_layer := CanvasLayer.new()
 	var interiors := {"outdoor_on":true,"inside":false}
-	var streamer := {"starting":false}
+	var streamer := {"starting":false,"phone":true} # main's polish reads streamer.phone in traffic.gd
 	var player := Node3D.new()
 	var mobile := true
 	func _is_phone() -> bool:
