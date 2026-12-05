@@ -19,16 +19,18 @@ static func load_catalog() -> void:
 	if not catalog.is_empty():
 		return
 	var events := {}
+	var presales := {}
 	for g in read_file("schedules").get("games", []):
-		if not Calendar.playable_fixture(g):
-			continue
-		events[g.id] = {"team": g.team, "venue": g.venue, "opens": Calendar.opens(g), "ends": Calendar.ends(g)}
+		if Calendar.playable_fixture(g):
+			events[g.id] = {"team": g.team, "venue": g.venue, "opens": Calendar.opens(g), "ends": Calendar.ends(g)}
+		elif Calendar.dated_presale(g):
+			presales[g.id] = {"team": g.team, "venue": g.venue, "until": Calendar.presale_until(g)}
 	var venues := read_file("venues")
 	for id in venues:
 		var entry: Array = venues[id].entrance
 		venues[id].kiosk = [entry[0], 0, entry[1]]
 		venues[id].concession = CONCESSIONS.get(id, [])
-	catalog = {"events": events, "venues": venues, "teams": read_file("sports_catalog").get("teams", {}),
+	catalog = {"events": events, "presales": presales, "venues": venues, "teams": read_file("sports_catalog").get("teams", {}),
 		"museum": read_file("museum")}
 	fingerprint = JSON.stringify(catalog).sha256_text()
 
@@ -57,7 +59,13 @@ static func rows(venue: String, event_id: String, ticket: bool, now: int) -> Arr
 			return []
 		return museum_rows(now)
 	var g: Dictionary = catalog.events.get(event_id, {})
-	if g.get("venue") != venue or now >= int(g.ends) or (not ticket and now < int(g.opens)):
+	if g.is_empty():
+		g = catalog.presales.get(event_id, {})
+		if not ticket or g.is_empty() or now >= int(g.until):
+			return []
+	elif now >= int(g.ends) or (not ticket and now < int(g.opens)):
+		return []
+	if g.venue != venue:
 		return []
 	var team: Dictionary = catalog.teams.get(g.team, {})
 	if team.get("venue") != venue:

@@ -44,6 +44,7 @@ func setup(game: Node, service: Node) -> void:
 	var column := VBoxContainer.new()
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(column)
+	balance.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(balance)
 	column.add_child(games)
 	games.fit_to_longest_item = false
@@ -86,10 +87,15 @@ func _open(id: String, selling_tickets: bool) -> void:
 		selected_event = "rockhall-" + Shelf.date_at(now)
 	elif ticket:
 		for game in life.upcoming(id, now):
-			if not Shelf.catalog.events.has(game.id):
+			var date_label: String
+			if Shelf.catalog.presales.has(game.id):
+				date_label = "%s · Time TBD" % game.date
+			elif Shelf.catalog.events.has(game.id):
+				var start := int(game.start)
+				date_label = Time.get_datetime_string_from_unix_time(start + Clock.utc_offset_h(start) * 3600, true).left(16) + " ET"
+			else:
 				continue
-			var local := Time.get_datetime_string_from_unix_time(int(game.start) + Clock.utc_offset_h(game.start) * 3600, true)
-			games.add_item("%s ET · %s vs %s" % [local.left(16), str(game.team).capitalize(), game.opponent])
+			games.add_item("%s · %s vs %s" % [date_label, str(game.team).capitalize(), game.opponent])
 			games.set_item_metadata(games.item_count - 1, game.id)
 		if games.item_count > 0:
 			selected_event = games.get_item_metadata(0)
@@ -128,6 +134,8 @@ func _render() -> void:
 		choices.remove_child(child)
 		child.queue_free()
 	balance.text = "%s\n%s  ·  Balance %s" % [Shelf.title(venue), "Tickets" if ticket else "Concessions", _usd(economy.money())]
+	if ticket and Shelf.catalog.presales.has(selected_event):
+		balance.text += "\nSimulated advance ticket · Game-day entry requires a published start time."
 	var now := int(Clock.unix())
 	last_render_minute = now / 60
 	last_compatible = _compatible()
@@ -166,6 +174,15 @@ func _render() -> void:
 		btn.disabled = status != "" or cents == null or int(cents) > economy.money()
 		btn.pressed.connect(_buy.bind(str(row.id)))
 		choices.add_child(btn)
+	if venue == "rockhall" and ticket:
+		var rates: Dictionary = Shelf.catalog.museum.admission
+		var info := Label.new()
+		info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		info.text = ("Museum rates for visitors\n$%d with ID · Eligible Northeast Ohio residents or active college students\n" % int(rates.local_or_student_with_id_usd)
+			+ "$%d with ID · Active or retired military, police or first responders\n" % int(rates.military_or_first_responder_with_id_usd)
+			+ "$%d · Ages 6–12\n" % int(rates.ages_6_to_12_usd)
+			+ "Free · Ages 5 and under, members, or Cleveland city residents through CLE VIP with proof of residency")
+		choices.add_child(info)
 
 func _buy(item: String) -> void:
 	if not _compatible() or not pending.is_empty():

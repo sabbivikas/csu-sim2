@@ -71,6 +71,7 @@ try {
   worker.stderr.on('data',d=>{log+=d;});
   for(let i=0; !log.includes('Ready on') && i<1200; i++) await delay(100);
   assert.ok(log.includes('Ready on'),'Worker startup timed out: '+log);
+  await datedPresale();
   for (const team of ['rockhall',...teams]) {
     await checkout(team);
   }
@@ -195,4 +196,42 @@ async function promotions(team) {
     console.log('PASS promotion',promo.id,event_id,promo.price_cents,'cents, both service boundaries');
     for(const client of clients.splice(0)) client.close();
   }
+}
+
+
+async function datedPresale() {
+  const [event_id, presale] = Object.entries(catalog.data.presales).sort((a,b)=>a[1].until-b[1].until)[0];
+  assert.equal(catalog.data.events[event_id],undefined);
+  const {venue,until} = presale;
+  const {kiosk,concession} = catalog.data.venues[venue];
+  const {sections,concessions} = catalog.data.teams[presale.team];
+  const section = sections.find(row=>Number.isInteger(row.price_cents));
+  const snack = concessions.find(row=>Number.isInteger(row.price_cents) && !row.eligible_game_ids);
+  const order = {venue,event_id,catalog:catalog.version,order_id:'advance',item:section.id};
+  await clockAt(Date.parse('2026-12-05T12:00:00-05:00'));
+  const [c,account] = await connect();
+  sample(c,kiosk);
+  const buy = await act(c,'life.ticket',order);
+  assert.ok(buy.ok,buy.err);
+  assert.equal(buy.st.money,account.st.money-section.price_cents);
+  assert.equal(buy.st.life_tickets[event_id].section,section.id);
+  const duplicate = await act(c,'life.ticket',{...order,order_id:'second'});
+  assert.equal(duplicate.err,'You already have a ticket.');
+  assert.deepEqual(duplicate.st.ledger,buy.st.ledger);
+  await clockAt(until*1000);
+  const [other,newAccount] = await connect();
+  sample(other,kiosk);
+  const stopped = await act(other,'life.ticket',order);
+  assert.equal(stopped.err,'Unavailable for this event.');
+  assert.equal(stopped.st.money,newAccount.st.money);
+  const [inside,back] = await connect({id:account.id,key:account.key},'z-interiors');
+  assert.deepEqual(back.st.life_tickets,buy.st.life_tickets);
+  sample(inside,concession);
+  const closed = await act(inside,'life.concession',{...order,order_id:'food',item:snack.id});
+  assert.equal(closed.err,'Unavailable for this event.');
+  const replay = await act(inside,'life.ticket',order);
+  assert.deepEqual(replay.receipt,buy.receipt);
+  assert.deepEqual(replay.st.ledger,buy.st.ledger);
+  console.log('PASS dated Guardians advance ticket',event_id,section.price_cents,'cents: recover, duplicate, cutoff, concessions closed');
+  for (const client of clients.splice(0)) client.close();
 }

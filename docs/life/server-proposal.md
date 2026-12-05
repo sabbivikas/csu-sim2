@@ -6,6 +6,10 @@ The local proposal adds two actions to the existing account WebSocket. The game 
 
 At a sports entrance, press **Tickets**, choose an upcoming home fixture, then press its section and price. At the Rock Hall entrance, press **Museum tickets** and choose general admission for the current Cleveland date. The panel shows the account balance, the exact simulated charge, and researched price ranges where available. A section marked ≈ has a modeled price. A row without a purchase price is disabled.
 
+For a published 2027 Guardians home date with a start time still to be announced, the kiosk shows the date and **Time TBD**. A simulated advance ticket reserves the selected section under the league fixture ID. If the time is still unknown at Cleveland midnight starting that date, advance sales stop. A subsequent schedule update with a published start uses the same fixture ID and the player's existing section. The gate, crowd and concessions use the timed fixture calendar throughout.
+
+The Rock Hall kiosk also displays the researched discounted rates and eligibility as visitor information. Adult general admission remains its purchase option.
+
 The normal gate reads the issued ticket from the account and checks the active event or museum day. The room uses the stored section ID for access to the seat. Concessions require this event’s ticket and an empty hand. A purchase puts one serving in the existing food inventory. The ordinary Eat or Drink control consumes it.
 
 `main.features.downtown.part.get_node("Life/purchases")` provides `open_kiosk(venue)`, `open_concessions(venue)`, `has_ticket(venue,event_id)`, `ticket_section(venue,event_id)` and read-only `stats()`. Stats include the displayed venue, room, event ID, section, balance in cents, outstanding order, message, and number of confirmed orders in this session. Sports controls use the three modeled concourse counters on the 8 m floor. Street kiosks use the entrances in [venues.json](../../data/life/venues.json).

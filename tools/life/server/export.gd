@@ -12,5 +12,5 @@ func _init() -> void:
 		quit(1)
 		return
 	file.store_string(JSON.stringify({"version": Shelf.version(), "data": Shelf.catalog}))
-	print("Venue checkout catalog: ", Shelf.catalog.events.size(), " games, ", Shelf.version())
+	print("Venue checkout catalog: ", Shelf.catalog.events.size(), " timed games, ", Shelf.catalog.presales.size(), " dated presales, ", Shelf.version())
 	quit()

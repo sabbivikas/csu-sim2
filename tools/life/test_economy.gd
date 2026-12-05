@@ -91,6 +91,8 @@ func run() -> void:
 	check(not shop.has_ticket("rockhall", event), "new account at gate")
 	shop.open_kiosk("rockhall")
 	check(shop.stats().open, "walk-up kiosk opened")
+	check(shop.choices.get_children().any(func(c): return c is Label and "CLE VIP" in c.text and "college students" in c.text), "museum eligibility shown as information")
+	check(shop.choices.get_children().filter(func(c): return c is Button).size()==1, "only adult admission is a purchase control")
 	await buy_first()
 	check(shop.ticket_section("rockhall", event) == "adult", "paid admission unlock")
 	check(wallet.money() == initial-4500, "real savings debited")
@@ -113,6 +115,7 @@ func run() -> void:
 	check(shop.has_ticket("rockhall","rockhall-2027-01-18") and wallet.money()==initial-4500, "free date issues actual admission")
 	shop.panel.hide()
 	await sports()
+	await dated_presale()
 	Clock.set_local("2026-12-05T12:00")
 	main.player.global_position = Vector3(-1660,0,-656)
 	var saved: Dictionary = UI.load_json(Wallet.STORE)
@@ -193,3 +196,44 @@ func sports() -> void:
 				var g: Dictionary = Shelf.catalog.events[id]
 				check(not Shelf.offer(g.venue,id,row.id,false,int(g.opens)).is_empty(), "eligible promotion fixture")
 				check(Shelf.offer(g.venue,id,row.id,false,int(g.ends)).is_empty(), "promotion closes at event end")
+
+func dated_presale() -> void:
+	Clock.set_local("2026-12-05T12:00")
+	const ID := "guardians-853879"
+	var kiosk: Array = Shelf.catalog.venues.guardians.kiosk
+	main.player.global_position = Vector3(kiosk[0], kiosk[1], kiosk[2])
+	shop.open_kiosk("guardians")
+	check(shop.selected_event == ID, "first published Cleveland home date selected in December")
+	check(shop.games.get_item_text(0).begins_with("2027-04-01 · Time TBD"), "untimed game displays published date")
+	check("Simulated advance ticket" in shop.balance.text, "advance ticket explicitly labeled")
+	var published := life.calendar.games.filter(Calendar.dated_presale)
+	check(shop.games.item_count == published.size() and published.size() == 81, "81 announced dates in December kiosk")
+	var before := wallet.money()
+	await buy_first()
+	check(shop.ticket_section("guardians", ID)=="lower_bleachers" and wallet.money()==before-2202, "advance sale and debit")
+	var p := {"catalog":Shelf.version(),"venue":"guardians","event_id":ID,"item":"lower_bleachers","order_id":"another"}
+	wallet.request("life.ticket",p)
+	check(wallet.money()==before-2202, "second intent cannot debit again")
+	shop.panel.hide()
+	attach(true)
+	check(shop.has_ticket("guardians",ID), "saved advance ticket restored")
+
+	var cutoff := int(Shelf.catalog.presales[ID].until)
+	check(cutoff == Time.get_unix_time_from_datetime_string("2027-04-01T04:00:00"), "midnight Cleveland in daylight time")
+	check(not Shelf.offer("guardians",ID,p.item,true,cutoff-1).is_empty(), "last presale second")
+	check(Shelf.offer("guardians",ID,p.item,true,cutoff).is_empty(), "midnight stops sales")
+	check(not life.upcoming("guardians",cutoff).any(func(g): return g.id==ID), "expired date removed from kiosk")
+	check(life.game_at("guardians",cutoff+13*3600).is_empty(), "holding a ticket cannot open the gate on the untimed day")
+	var counter: Array = Shelf.catalog.venues.guardians.concession
+	main.player.global_position = Vector3(counter[0], counter[1], counter[2])
+	Clock.set_local("2027-04-01T13:00")
+	var held := wallet.me().duplicate(true)
+	wallet.request("life.concession", {"catalog":Shelf.version(),"venue":"guardians","event_id":ID,"item":"hot_dog","order_id":"food"})
+	check(wallet.me()==held, "no food or debit at genuine counter while start unknown")
+
+	# Exercise the gate after a later schedule import using the same official fixture ID.
+	var game: Dictionary = published.filter(func(g): return g.id==ID)[0].duplicate(true)
+	game.start = cutoff + 13 * 3600
+	life.calendar.load_schedule([game])
+	var active: Dictionary = life.game_at("guardians", game.start)
+	check(active.get("id")==ID and shop.ticket_section("guardians",active.id)=="lower_bleachers", "published start honors original section")

@@ -24,8 +24,15 @@ function offer(data, ticket, p, at) {
   if (p.venue === 'rockhall') {
     return ticket && p.item === 'adult' && museumOffer(data.museum, p.event_id, at);
   }
-  const g = Object.hasOwn(data.events, p.event_id) && data.events[p.event_id];
-  if (!g || g.venue !== p.venue || at >= g.ends*1000 || (!ticket && at < g.opens*1000)) return;
+  let g = Object.hasOwn(data.events, p.event_id) && data.events[p.event_id];
+  if (g) {
+    if (at >= g.ends*1000 || (!ticket && at < g.opens*1000)) return;
+  } else {
+    if (!ticket || !Object.hasOwn(data.presales ?? {}, p.event_id)) return;
+    g = data.presales[p.event_id];
+    if (at >= g.until*1000) return;
+  }
+  if (g.venue !== p.venue) return;
   const team = data.teams[g.team];
   if (team?.venue !== p.venue) return;
   return team[ticket ? 'sections' : 'concessions'].find(r => r.id === p.item && (!r.eligible_game_ids || r.eligible_game_ids.includes(p.event_id)));

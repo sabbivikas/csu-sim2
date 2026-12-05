@@ -32,8 +32,8 @@ function fixture(money=2000) {
     },
   };
   return {sql, state:()=>sql.prepare("SELECT * FROM players WHERE pid='test'").get(),
-    act:(p=ticket,at=150000,xyz=[2,0,2],action='life.ticket',age=0)=>
-      runLife(db,'test',action,p,()=>xyz && ({x:xyz[0],y:xyz[1],z:xyz[2],at:at-age}),()=>at,catalog)};
+    act:(p=ticket,at=150000,xyz=[2,0,2],action='life.ticket',age=0,menu=catalog)=>
+      runLife(db,'test',action,p,()=>xyz && ({x:xyz[0],y:xyz[1],z:xyz[2],at:at-age}),()=>at,menu)};
 }
 
 test('same request races, different orders race, duplicate after consumption', async()=>{
@@ -94,4 +94,29 @@ test('museum local date, weekly hours, special early closure, free day and summe
     assert.equal(r.ok,expected!==null,stamp);
     assert.equal(r.receipt?.cents??null,expected);
   }
+});
+
+test('published start upgrades the schedule while preserving the original ticket and receipt', async()=>{
+  const f = fixture();
+  const {match} = catalog.data.events;
+  const venue = 'guardians';
+  const event_id = 'guardians-853879';
+  const presale = {version:'before',data:{
+    venues:{[venue]:catalog.data.venues.rocket},
+    teams:{guardians:{...catalog.data.teams.team,venue}},
+    events:{},presales:{[event_id]:{team:'guardians',venue,until:90}},
+  }};
+  const p = {...ticket,venue,event_id,catalog:presale.version};
+  const buy = await f.act(p,89000,[2,0,2],'life.ticket',0,presale);
+  assert.ok(buy.ok,buy.err);
+  const timed = {version:'after',data:{...presale.data,presales:{},
+    events:{[event_id]:{...match,venue,team:'guardians'}}}};
+  const prior = await f.act(p,150000,null,'life.ticket',0,timed);
+  assert.deepEqual(prior.receipt,buy.receipt);
+  const second = await f.act({...p,order_id:'new',catalog:timed.version},150000,[2,0,2],'life.ticket',0,timed);
+  assert.equal(second.error,'You already have a ticket.');
+  const food = await f.act({...p,item:'snack',order_id:'food',catalog:timed.version},150000,[4,8,4],'life.concession',0,timed);
+  assert.ok(food.ok,food.err);
+  assert.equal(f.state().money,250);
+  assert.equal(JSON.parse(f.state().extra).life_tickets[event_id].section,'basic');
 });
