@@ -1,10 +1,10 @@
 {
  "top-hoodie": [
-  3160,
-  508
+  3190,
+  492
  ],
  "top-sweater": [
-  2536,
+  2566,
   300
  ],
  "top-quarterzip": [
@@ -16,19 +16,19 @@
   352
  ],
  "top-puffer": [
-  2606,
+  3108,
   352
  ],
  "top-longpuffer": [
-  3006,
+  3508,
   384
  ],
  "top-jacket": [
-  2788,
+  2818,
   420
  ],
  "top-varsity": [
-  2788,
+  2818,
   420
  ],
  "top-shirt": [
@@ -80,7 +80,7 @@
   264
  ],
  "top-jeogori": [
-  2552,
+  2582,
   316
  ],
  "top-thobe": [
@@ -100,20 +100,20 @@
   360
  ],
  "bottom-trousers": [
-  2120,
-  308
+  2168,
+  300
  ],
  "bottom-baggy": [
-  2120,
-  308
+  2168,
+  300
  ],
  "bottom-wide": [
-  2120,
-  308
+  2168,
+  300
  ],
  "bottom-cargo": [
-  2184,
-  372
+  2392,
+  492
  ],
  "bottom-jogger": [
   2008,
@@ -364,8 +364,8 @@
   144
  ],
  "audio-headphones": [
-  1248,
-  120
+  1944,
+  360
  ],
  "audio-earbuds": [
   984,

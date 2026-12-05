@@ -63,9 +63,7 @@ with ZipFile(out / "fit-sheets.zip", "w", compression=ZIP_STORED) as archive:
         Image.open(path).convert("RGB").save(buf, "WEBP", quality=91, method=4)
         archive.writestr("outfits/" + path.stem + ".webp", buf.getvalue())
 for name in ["lawn-1x", "phone-portrait", "phone-landscape"]:
-    Image.open(src / "web" / (name + ".png")).convert("RGB").save(
-        out / (name + ".webp"), quality=91, method=6
-    )
+    Image.open(src / "web" / (name + ".png")).convert("RGB").save(out / (name + ".webp"), quality=91, method=6)
 
 peers = Image.new("RGB", (1280, 404), "#ede9e1")
 labels = ImageDraw.Draw(peers)
@@ -73,3 +71,20 @@ for i, name in enumerate(("First browser", "Second browser")):
     put(peers, Image.open(src / "peers" / f"view-{i}.png"), (640 * i, 0, 640, 360))
     labels.text((640 * i + 320, 372), name, font=font(19), fill="#223335", anchor="mt")
 peers.save(out / "multiplayer.webp", quality=92, method=6)
+
+details = Image.new("RGB", (1440, 930), "#ede9e1")
+labels = ImageDraw.Draw(details)
+for i, (key, title) in enumerate(
+    [
+        ("top-puffer", "Channel puffer"),
+        ("top-hoodie", "Drop-shoulder hoodie"),
+        ("bottom-cargo", "Bellows cargo"),
+        ("hair-boxbraids", "Box braids"),
+        ("shoes-slides", "Slides with rib socks"),
+        ("audio-headphones", "Padded over-ears"),
+    ]
+):
+    x, y = i % 3 * 480, i // 3 * 465
+    details.paste(Image.open(src / "details" / (key + ".png")).convert("RGB"), (x, y))
+    labels.text((x + 240, y + 432), title, fill="#223335", font=font(20), anchor="mt")
+details.save(out / "construction.webp", quality=92, method=6)

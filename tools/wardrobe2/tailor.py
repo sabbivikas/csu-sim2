@@ -4,6 +4,7 @@ are modelled separately so their materials and deformation zones stay editable.
 """
 
 import math
+from bisect import bisect_right
 from math import sin, cos, pi, exp
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
@@ -41,11 +42,17 @@ class Pattern:
                 b = base + j * cols + (i + 1) % cols
                 self.faces.append((a, a + cols, b + cols, b))
 
-    def loft(self, profile, n=32, steps=16, ripple=0, custom=None):
+    def loft(self, profile, n=32, steps=16, ripple=0, custom=None, even_height=False):
         """Circumference profile of (height, centre x, centre z, width, depth)."""
+
+        heights = [row[0] for row in profile]
 
         def point(u, v):
             level = v * (len(profile) - 1)
+            if even_height:
+                height = heights[0] + (heights[-1] - heights[0]) * v
+                band = min(len(heights) - 2, max(0, bisect_right(heights, height) - 1))
+                level = band + (height - heights[band]) / (heights[band + 1] - heights[band])
             j = min(int(level), len(profile) - 2)
             k = level - j
             y, x, z, w, d = [a + (b - a) * k for a, b in zip(profile[j], profile[j + 1])]
@@ -163,11 +170,9 @@ def top(m, id):
         if id == "jeogori":
             p[1] += 0.035 * (1 - v) * cos(a)
         if puff:
-            b = 0.013 * (sin(v * pi * 7) ** 2)
+            b = 0.021 * (abs(sin(v * pi * (8 if id == "longpuffer" else 5))) ** 0.85)
             p[0] += b * cos(a)
             p[2] += b * sin(a)
-            if v < 0.81 and sin(v * pi * 7) ** 2 < 0.09:
-                m.slot = 3
         if long and p[1] < 0.94:
             p[0] *= 1 + 0.035 * cos(10 * a + 2 * v)
         if id in ("shirt", "flannel", "kurta", "kameez"):
@@ -185,7 +190,7 @@ def top(m, id):
         (1.465, 0, 0.004, 0.18, 0.098),
         (1.485, 0, 0.004, 0.071, 0.068),
     ]
-    m.loft(prof, 40, 21, 0.0045, panel)
+    m.loft(prof, 32 if puff else 40, 33 if puff else 21, 0.0045, panel, even_height=puff)
     surface = BVHTree.FromPolygons([Vector(v) for v in m.points], m.faces)
     for s in (-1, 1):
         arm = 3 if s == 1 else 5
@@ -200,9 +205,19 @@ def top(m, id):
             (1.34, x, 0, 0.073 + loose * 0.4, 0.078),
             (1.415, x * 0.98, 0.002, 0.075, 0.079),
             (1.455, x * 0.93, 0.002, 0.058, 0.064),
-            (1.468, x * 0.89, 0, 0.031, 0.034),
+            (1.459, x * 0.76, 0, 0.015, 0.023),
         ]
-        m.loft(sleeve, 20, 13, 0.0035)
+
+        def sleeve_folds(p, a, v):
+            if puff:
+                fullness = 0.014 * abs(sin(4 * pi * v)) ** 0.8 * sin(pi * v)
+            else:
+                fullness = 0.004 * sin(4 * pi * v + 1.8 * cos(a)) * exp(-5 * v)
+            p[0] += fullness * cos(a)
+            p[2] += fullness * sin(a)
+            return p
+
+        m.loft(sleeve, 20, 16 if puff else 13, 0.0035, sleeve_folds)
         m.part(3, arm, 1)
         m.loft(
             [
@@ -238,14 +253,23 @@ def top(m, id):
     )
     if id in ("hoodie", "sweater", "jacket", "varsity", "jeogori"):
         m.part(3, 1, 1)
+
+        def rib_edge(p, a, v):
+            out = Vector((cos(a), 0, sin(a)))
+            hit = surface.ray_cast(out * 0.5 + Vector((0, max(hem + 0.001, p[1]), 0)), -out, 0.6)[0]
+            if hit is not None:
+                p[0], p[2] = hit.x + 0.003 * out.x, hit.z + 0.003 * out.z
+            return p
+
         m.loft(
             [
                 (hem - 0.004, 0, 0, hip + 0.001, 0.117 + loose),
                 (hem + 0.008, 0, 0, hip + 0.004, 0.118 + loose),
                 (hem + 0.043, 0, 0, hip + 0.003, 0.12 + loose),
             ],
-            30,
+            36,
             3,
+            custom=rib_edge,
         )
     if hood:
         m.part(2, 1, fabric)
@@ -294,7 +318,7 @@ def top(m, id):
                         (s * 0.025, 1.426, -depth),
                     ]
                 )
-    if id in ("hoodie", "fleece", "flannel", "shirt", "jacket", "varsity", "blazer", "coat", "puffer"):
+    if id in ("fleece", "flannel", "shirt", "jacket", "varsity", "blazer", "coat", "puffer"):
         for s in (-1, 1):
             high = id in ("flannel", "shirt", "fleece")
             y = 1.35 if high else max(hem + 0.13, 1.06)
@@ -319,20 +343,19 @@ def top(m, id):
             )
     if id == "hoodie":
         m.part(2, 1, 2)
-        m.patch(
-            [
-                (-0.106, 0.984, -0.115),
-                (-0.114, 1.027, -0.111),
-                (-0.074, 1.104, -0.134),
-                (0.074, 1.104, -0.134),
-                (0.114, 1.027, -0.111),
-                (0.106, 0.984, -0.115),
-            ],
-            0.014,
-        )
+
+        def pouch(u, v):
+            x = (2 * u - 1) * (0.115 - 0.038 * v**1.5)
+            y = 0.989 + 0.116 * v
+            hit = surface.ray_cast(Vector((x, y, -0.5)), Vector((0, 0, 1)), 0.6)[0]
+            z = hit.z if hit is not None else -0.14
+            return (x, y, z - 0.005 - 0.013 * sin(pi * u) * sin(pi * v))
+
+        # Outward facing front panel. Rolled diagonal entry seams follow its sides.
+        m.surface(5, 10, pouch, False)
         for s in (-1, 1):
             m.part(3, 1, 1)
-            m.cord([(s * 0.108, 1.009, -0.126), (s * 0.094, 1.046, -0.142), (s * 0.073, 1.09, -0.15)], 0.0038)
+            m.cord([pouch(0 if s < 0 else 1, k / 6) for k in range(1, 7)], 0.0034)
     if id in ("graphic", "dashiki", "sari", "jeogori", "slip"):
         m.part(8 if id == "graphic" else 3, 1, 5)
         if id == "graphic":  # Original offset lake-wave print.
@@ -480,20 +503,17 @@ def bottom(m, id):
             folds,
         )
         if id in ("trousers", "baggy", "wide", "cargo"):
-            m.part(4, reg, 5)
-            # Patch pocket with an angled entry and a stitched back yoke.
-            m.patch(
-                [
-                    (x - 0.052, 0.883, -0.085),
-                    (x + 0.048, 0.887, -0.087),
-                    (x + 0.046, 0.815, -0.096),
-                    (x - 0.037, 0.793, -0.092),
-                ],
-                0.005,
-            )
-            m.part(13, reg, 5)
+            leg_shell = BVHTree.FromPolygons([Vector(v) for v in m.points], m.faces)
+
+            def sewn(px, py, lift=0.003):
+                hit = leg_shell.ray_cast(Vector((px, py, -0.5)), Vector((0, 0, 1)), 0.65)[0]
+                return px, py, (hit.z if hit is not None else -0.09) - lift
+
+            # Curved front pocket opening stitched into the hip instead of a floating flap.
+            m.part(3, reg, 5)
             m.cord(
-                [(x - 0.052, 0.879, -0.091), (x - 0.014, 0.865, -0.103), (x + 0.039, 0.836, -0.101)], 0.0019
+                [sewn(x + s * (-0.044 + 0.095 * t), 0.875 - 0.062 * t**1.5) for t in [i / 7 for i in range(8)]],
+                0.0024,
             )
             m.part(4, reg, 0)
             m.cord([(x - 0.055, 0.857, 0.088), (x, 0.838, 0.105), (x + 0.054, 0.853, 0.085)], 0.003)
@@ -523,23 +543,23 @@ def bottom(m, id):
         )
         if id == "cargo":
             m.part(4, reg, 5)
-            m.patch(
-                [
-                    (x - 0.053, 0.746, -0.082),
-                    (x + 0.055, 0.752, -0.084),
-                    (x + 0.050, 0.622, -0.09),
-                    (x - 0.052, 0.624, -0.089),
-                ],
-                0.015,
-            )
+
+            def bellows(u, v):
+                return sewn(
+                    x + (u - 0.5) * 0.107,
+                    0.621 + v * 0.131,
+                    0.0035 + 0.015 * sin(pi * u) ** 0.6 * sin(pi * v) ** 0.6,
+                )
+
+            m.surface(5, 8, bellows, False)
             m.part(4, reg, 5)
-            m.patch(
-                [
-                    (x - 0.055, 0.753, -0.093),
-                    (x + 0.056, 0.759, -0.095),
-                    (x + 0.051, 0.72, -0.102),
-                    (x - 0.05, 0.716, -0.104),
-                ]
+            m.surface(
+                4,
+                8,
+                lambda u, v: sewn(
+                    x + (u - 0.5) * 0.110, 0.715 + 0.042 * v + 0.004 * abs(2 * u - 1), 0.007 + 0.009 * (1 - v)
+                ),
+                False,
             )
     m.part(4, 0, cloth)
     m.loft([(0.951, 0, 0, 0.150, 0.111), (0.957, 0, 0, 0.152, 0.112), (0.986, 0, 0, 0.147, 0.107)], 32, 3)
@@ -579,15 +599,22 @@ def footwear(m, id):
                 26,
                 13,
             )
+            sock = BVHTree.FromPolygons([Vector(v) for v in m.points], m.faces)
+
+            def strap(u, v):
+                sx = x + 0.065 * cos(pi * u)
+                sz = -0.124 + 0.068 * v + 0.005 * cos(2 * pi * u)
+                sy = 0.035 + (0.069 + 0.014 * v) * sin(pi * u)
+                hit = sock.ray_cast(Vector((sx, 0.30, sz)), Vector((0, -1, 0)), 0.30)[0]
+                if hit is not None:
+                    sy = max(sy, hit.y + 0.005)
+                return sx, sy, sz
+
             m.part(5, reg, 3)
             m.surface(
                 5 if m.far else 10,
                 8 if m.far else 22,
-                lambda u, v: (
-                    x + 0.063 * cos(pi * u),
-                    0.039 + (0.054 + 0.007 * v) * sin(pi * u),
-                    -0.116 + 0.072 * v + 0.008 * cos(2 * pi * u),
-                ),
+                strap,
                 False,
             )
             continue
@@ -722,9 +749,7 @@ def hair(m, id):
             for k in range(15):
                 theta = -1.15 + 2.92 * k / 14
                 span = math.sqrt(1 - side * side)
-                path.append(
-                    (0.119 * side, 1.66 + 0.141 * span * cos(theta), 0.008 + 0.133 * span * sin(theta))
-                )
+                path.append((0.119 * side, 1.66 + 0.141 * span * cos(theta), 0.008 + 0.133 * span * sin(theta)))
             m.cord(path, lambda v: 0.006 * (1 - 0.40 * v), width=0.0065, sides=6)
     elif braid or (not close and not bun):
         n = (
@@ -735,9 +760,7 @@ def hair(m, id):
         for j in range(n):
             a = -0.39 + (pi + 0.78) * j / (n - 1)
             drape = (
-                0.21 + 0.04 * sin(j * 4.1)
-                if braid
-                else length * (0.68 + 0.32 * sin(a)) + 0.023 * cos(j * 0.84)
+                0.21 + 0.04 * sin(j * 4.1) if braid else length * (0.68 + 0.32 * sin(a)) + 0.023 * cos(j * 0.84)
             )
             if id == "cornrows":
                 drape = 0.06 + 0.02 * sin(a)
@@ -762,11 +785,13 @@ def hair(m, id):
                     if id in ("twists", "wavy", "butterfly")
                     else 0.004 * sin(v * 12 + j)
                 )
+                # Plaits lie on top of the cap from their roots to the nape.
+                clearance = 0.012 if braid else 0.0
                 path.append(
                     (
-                        (0.111 + curl) * sin(t) * cos(a) * (1 + 0.10 * v),
-                        1.66 + 0.122 * cos(t) - drape * max(0, v * 2 - 1),
-                        0.009 + (0.122 + curl) * sin(t) * sin(a),
+                        (0.111 + clearance + curl) * sin(t) * cos(a) * (1 + 0.10 * v),
+                        1.66 + (0.122 + clearance) * cos(t) - drape * max(0, v * 2 - 1),
+                        0.009 + (0.122 + clearance + curl) * sin(t) * sin(a),
                     )
                 )
             m.part(1, 2, 0, 3 if drape > 0.10 else 0)
@@ -779,7 +804,7 @@ def hair(m, id):
                     k = min(int(v * 12), 11)
                     center = Vector(path[k]).lerp(Vector(path[k + 1]), v * 12 - k)
                     angle = TAU * u
-                    radius = 0.0105 * (1 - 0.48 * v) * (1 + 0.24 * cos(strands * angle - v * TAU * 3))
+                    radius = 0.0105 * (1 - 0.48 * v) * (1 + 0.40 * cos(strands * angle - v * TAU * 4))
                     if id == "knotless":
                         radius *= 0.70 + 0.30 * min(1, v * 7)
                     return center + Vector((cos(angle) * radius, 0, sin(angle) * radius))
@@ -866,9 +891,7 @@ def headwear(m, id):
             if id == "headscarf":
                 m.ell(0, 1.605, 0.142, 0.035, 0.023, 0.022, 7, 13)
                 for s in [-1, 1]:
-                    m.cord(
-                        [(0, 1.61, 0.144), (s * 0.025, 1.55, 0.15), (s * 0.032, 1.49, 0.148)], 0.005, 0.019
-                    )
+                    m.cord([(0, 1.61, 0.144), (s * 0.025, 1.55, 0.15), (s * 0.032, 1.49, 0.148)], 0.005, 0.019)
             else:
                 for j in range(3 if id == "hijabwrap" else 1):
                     m.cord(
@@ -1081,6 +1104,22 @@ def accessory(m, group, id):
             )
             if id == "earbuds":
                 m.cord([(s * 0.115, 1.651, -0.001), (s * 0.117, 1.629, -0.003)], 0.004)
+            if id == "headphones":
+                # Outer shells, cushions and fork hardware sit proud of the ear pad.
+                m.part(3, 2, 3)
+                m.ell(s * 0.145, 1.652, 0.002, 0.010, 0.041, 0.032, 6, 15)
+                m.part(7, 2, 4)
+                m.ell(s * 0.151, 1.651, 0.002, 0.007, 0.031, 0.024, 5, 12)
+                for side in (-1, 1):
+                    m.part(3, 2, 4)
+                    m.cord(
+                        [
+                            (s * 0.135, 1.70, 0.008),
+                            (s * 0.145, 1.689, 0.008 + side * 0.018),
+                            (s * 0.146, 1.662, 0.006 + side * 0.030),
+                        ],
+                        0.0036,
+                    )
     elif group == "neckwear":
         if id == "chain":
             for i in range(24 if not m.far else 8):
