@@ -58,7 +58,35 @@ def read_json(path):
         return json.load(handle)
 
 
-def build(folder, labels):
+def contact_sheet(output, models, catalog, records):
+    """Keep the photo and model adjacent, with captions readable at sheet scale."""
+    cell_width, tile = 360, 170
+    columns = min(3, len(models))
+    rows = (len(models) + columns - 1) // columns
+    cell_height = tile + 78
+    header = 32
+    sheet = Image.new("RGB", (columns * cell_width, header + rows * cell_height), PAPER)
+    draw = ImageDraw.Draw(sheet)
+    draw.text((5, 3), "Source photograph (left) and native game model (right)", font=font(17), fill=INK)
+    for i, model in enumerate(models):
+        record = records[model]
+        dish = catalog.get(model, {})
+        x, y = (i % columns) * cell_width + 5, header + (i // columns) * cell_height
+        name = dish.get("name", model)
+        draw.text((x, y + 4), name, font=fit_text(draw, name, 17, cell_width - 12), fill=INK)
+        draw.text((x, y + 26), dish.get("venue", model), font=font(13), fill=INK)
+        with Image.open(output / (model + ".jpg")) as comparison:
+            for j in range(2):
+                left = MARGIN + j * (PANEL + GAP)
+                region = comparison.crop((left, 120, left + PANEL, 120 + PANEL))
+                sheet.paste(region.resize((tile, tile), Image.Resampling.LANCZOS),
+                            (x + j * (tile + 5), y + 48))
+        evidence = record["evidence"]
+        draw.text((x, y + tile + 52), evidence, font=fit_text(draw, evidence, 13, cell_width-12), fill=INK)
+    sheet.save(output / "contact-sheet.jpg", quality=94, subsampling=0)
+
+
+def build(folder, labels, sheet_models):
     photos = (folder / "photos").resolve()
     models = folder / "models"
     output = folder / "comparisons"
@@ -97,7 +125,7 @@ def build(folder, labels):
         has_photo = panel(canvas, photo, (MARGIN, 120), "Source photo unavailable")
         model_path = models / (model + ".png") if dish.get("rendered", bool(dish)) else None
         has_model = panel(canvas, model_path, (right, 120), "Model capture unavailable")
-        evidence = labels.get(model, "Photo mapped to this dish; exact match unverified")
+        evidence = labels.get(model, "Mapped photo · item match unverified")
         if not has_photo:
             evidence = "Missing source photograph" if not filename else "Mapped photograph is missing or unreadable"
         draw.text((MARGIN, PANEL+128), evidence, fill=INK, font=fit_text(draw, evidence, 16, PANEL))
@@ -107,8 +135,17 @@ def build(folder, labels):
                           "evidence": evidence}
         errors += int(not has_model or (bool(filename) and not has_photo))
     (output / "index.json").write_text(json.dumps(records, ensure_ascii=False, indent=2) + "\n")
+    if sheet_models:
+        unknown = set(sheet_models) - records.keys()
+        if unknown:
+            raise ValueError(f"Unknown contact sheet IDs: {sorted(unknown)}")
+        contact_sheet(output, sheet_models, catalog, records)
     paired = sum(r["photo_visible"] and r["model_visible"] for r in records.values())
-    print(f"{len(records)} JPGs, {paired} with both images, {errors} missing expected inputs: {output}")
+    rendered = [r for r in records.values() if r["model_visible"]]
+    representative = sum(r["photo_visible"] and r["evidence"].lower().startswith("representative") for r in rendered)
+    print(f"{len(records)} comparison JPGs. Of {len(rendered)} rendered dishes, {paired} have photos, "
+          f"{len(rendered) - paired} lack photos, and {representative} use references labeled representative.")
+    print(f"{errors} missing expected inputs. Output: {output}")
     return int(not records or errors > 0)
 
 
@@ -116,5 +153,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=ROOT)
     parser.add_argument("--labels", type=Path)
+    parser.add_argument("--sheet", nargs="+", metavar="MODEL", help="Build a contact sheet of these model IDs")
     args = parser.parse_args()
-    raise SystemExit(build(args.root, read_json(args.labels) if args.labels else {}))
+    raise SystemExit(build(args.root, read_json(args.labels) if args.labels else {}, args.sheet))

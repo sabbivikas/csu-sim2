@@ -79,8 +79,14 @@ func _run() -> void:
 	_stage()
 	var index := {}
 	var failures := 0
-	for venue in Catalog.Locations.ALL:
-		var rows := Catalog.items(venue)
+	# An exhibit can have signature recipes before its counter anchor is installed.
+	var venues := []
+	for group in Catalog.Signatures.GROUPS.values():
+		venues.append_array(group)
+	for venue in venues:
+		var rows := Catalog.Signatures.items(venue)
+		if not rows.is_empty() and Catalog.Locations.ALL.has(venue):
+			rows = Catalog.items(venue)
 		if rows.is_empty() and only.is_empty():
 			printerr("Missing menu: ", venue)
 			failures += 1
