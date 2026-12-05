@@ -341,14 +341,53 @@ static func _cafe(id: String, b) -> void:
 		"a_cleveland_bagel": _bagel(b,false)
 		"a_cranberry_wrap": _wrap(b,0xdfbd78,[0xbd7284,0xa43a53,CREAM,LEAF,0xebbaac])
 		"a_veggie_baguette":
-			b.plate(Vector3.ZERO)
+			b.strip(Vector3.ZERO,Vector2(0.152,0.056),0.002,0,0xf5e7cd)
+			# Both halves keep the same bias cut. The smaller end rings round only the heels.
+			var profile := PackedVector2Array([Vector2(-1,0),Vector2(1,0),Vector2(1,0.30),
+					Vector2(0.7,0.81),Vector2(0.23,1),Vector2(-0.32,0.98),Vector2(-0.79,0.72)])
+			var crust := Color.hex(0xd1934fff).srgb_to_linear()
+			var crown := Color.hex(0xe2ac63ff).srgb_to_linear()
+			var crumb := Color.hex(0xf0d39aff).srgb_to_linear()
 			for half in [-1,1]:
-				var p := Vector3(half*0.049,0.013,half*0.012)
-				_oval(b,p,0.047,0.035,[[0.91,0,CRUST],[1,0.010,0xd7a45e],
-						[1.12,0.018,LEAF],[1.04,0.023,ONION],[0.98,0.028,TOMATO],
-						[0.94,0.034,0xacc070],[1.02,0.038,CREAM],[0.97,0.046,0xe6b873],
-						[0.66,0.056,CRUST]],0xe3ad64,9,-0.20)
-				b.strip(p+Vector3.UP*0.056,Vector2(0.003,0.016),0.001,0.56,0xffda91)
+				var center := Vector3(half*0.073,0.002,-half*0.018)
+				for lid in [false,true]:
+					var base_y := 0.030 if lid else 0.0
+					var height := 0.028 if lid else 0.010
+					var previous := PackedVector3Array()
+					for station in 4:
+						var t: float = [0.0,0.10,0.24,1.0][station if half < 0 else 3-station]
+						var scale := minf(1.0,0.48+t*2.6)
+						var ring := PackedVector3Array()
+						for section in profile:
+							var z := section.x*0.031*scale
+							var x: float = half*(0.067-0.134*t)-0.47*z*t
+							ring.append(center+Vector3(x,base_y+section.y*height*scale,z-(0.009 if lid else 0.0)))
+						for k in ring.size():
+							var n := (k+1)%ring.size()
+							if station > 0:
+								var tint := crown if k in [3,4] else crust
+								b.triangle(previous[k],previous[n],ring[n],tint)
+								b.triangle(previous[k],ring[n],ring[k],tint)
+						if station in [0,3]:
+							for k in range(1,ring.size()-1):
+								var tint := crumb if t==1.0 else crust
+								if station==0: b.triangle(ring[0],ring[k+1],ring[k],tint)
+								else: b.triangle(ring[0],ring[k],ring[k+1],tint)
+						previous=ring
+				for i in 3:
+					var p := center+Vector3((i-1)*0.036,0.009,0.011)
+					_piece(b,p,0.033,0.027,0.009,[LEAF,0x91b845,LEAF][i],5,i*0.7)
+					_oval(b,p+Vector3(0,0.010,0.010),0.026,0.019,
+							[[1,0,TOMATO],[1,0.005,TOMATO]],0xe36c45,6)
+				_oval(b,center+Vector3(0.009,0.024,0.018),0.027,0.019,
+						[[1,0,0x5e843d],[1,0.005,0x78a147]],0xc7dd82,8)
+				b.strip(center+Vector3(-0.028,0.023,0.027),Vector2(0.023,0.003),0.007,0.34,ONION)
+				b.strip(center+Vector3(0.028,0.027,0.023),Vector2(0.024,0.003),0.009,-0.30,0x87ae35)
+				_flecks(b,center+Vector3(0,0.032,0.027),Vector2(0.030,0.010),Vector2(0.008,0.001),8,[CREAM,0xd7d68e])
+				_flecks(b,center+Vector3(0,0.058,-0.010),Vector2(0.034,0.004),Vector2(0.002,0.001),5,[0xbf894b,0xf2cd8e])
+				# Shallow diagonal scores across the exposed length of the upper crust.
+				for x in [-0.024,0.018]:
+					b.strip(center+Vector3(x,0.058,-0.009),Vector2(0.002,0.009),0.001,-0.65,0xbb823f)
 		"a_cafe_mocha":
 			_oval(b,Vector3.ZERO,0.036,0.036,[[1,0,0xcac5af],[1,0.005,0xe2d7b8],
 					[0.30,0.013,0xd0c5aa],[0.53,0.033,0xc0ad8d],[0.87,0.039,0xae8d65],
