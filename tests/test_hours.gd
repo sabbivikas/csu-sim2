@@ -37,6 +37,11 @@ func _init() -> void:
 	check("Innerlink 23:59 open", st("innerlink", "2026-12-03T23:59") == "open")
 	check("Innerlink 00:30 closed", st("innerlink", "2026-12-04T00:30") == "closed")
 	check("Innerlink 06:00 open", st("innerlink", "2026-12-04T06:00") == "open")
+	# The Student Center's Euclid Ave. entrance is an Innerlink access point (S1, viewed 4 Dec 2026): a Viking Card
+	# opens it until midnight, after the building's own 10 pm close (owner, bug 4: "until midnight").
+	check("SC building closed Fri 23:55", st("student_center", "2026-12-04T23:55") != "open")
+	check("SC Euclid door (innerlink) open Fri 23:55", h.is_open("innerlink", at("2026-12-04T23:55"), true))
+	check("SC Euclid door (innerlink) shut Sat 00:05", not h.is_open("innerlink", at("2026-12-05T00:05"), true))
 	# Berkman, as the old hard-coded rule.
 	check("BH Sun 15:59 open", st("berkman", "2026-12-06T15:59") == "open")
 	check("BH Sun 16:00 closed", st("berkman", "2026-12-06T16:00") == "closed")
