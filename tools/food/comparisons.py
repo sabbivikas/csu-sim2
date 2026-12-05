@@ -3,7 +3,8 @@
 
 Run after signature_gallery.gd with python3 tools/food/comparisons.py (requires Pillow).
 Local review-labels.json supplies captions. Each current photos/<group>-labels.json takes precedence.
-Optional --labels JSON overrides those captions by model ID, e.g. "Partial: side only".
+Reviewed supplements under photos/extras*/ supply map.json and labels.json for the same IDs.
+Optional --labels JSON overrides the captions by model ID, e.g. "Partial: side only".
 Unreviewed mappings are identified as such. The source images are never modified or cropped.
 """
 import argparse
@@ -163,6 +164,13 @@ def build(folder, labels, sheet_models, venue_sheets=False):
             if model in references:
                 raise ValueError(f"Duplicate photo mapping for {model}")
             references[model] = filename
+    for supplement in sorted(photos.glob("extras*/map.json")):
+        mapped = read_json(supplement)
+        reviewed = read_json(supplement.with_name("labels.json"))
+        if mapped.keys() != reviewed.keys():
+            raise ValueError(f"Reference and evidence IDs differ in {supplement.parent}")
+        references.update(mapped)
+        captions.update(reviewed)
     captions.update(labels)
     records = {}
     errors = 0
