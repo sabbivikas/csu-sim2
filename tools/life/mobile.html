@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Downtown life simulator check</title>
+<style>html,body,iframe{width:100%;height:100%;margin:0;border:0;background:#111;display:block}</style>
+<iframe title="Downtown Cleveland" allow="autoplay; fullscreen" allowfullscreen></iframe>
+<script type="module">
+const args = new URLSearchParams(location.search);
+const device = args.get('device'); args.delete('device');
+args.set('server','off'); args.set('notitle',''); args.set('life-inspect','');
+const frame = document.querySelector('iframe'); frame.src = '/index.html?' + args;
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+const result = {device,query:String(args),userAgent:navigator.userAgent,touchPoints:navigator.maxTouchPoints};
+try {
+  const deadline = performance.now()+120000;
+  while(!frame.contentWindow.csuPlayableAt && performance.now()<deadline) await sleep(250);
+  const game=frame.contentWindow;
+  if(!game.csuPlayableAt) throw new Error('Game did not report playable');
+  await sleep(4500);
+  game.csuLifeRequest=true;
+  for(let i=0;i<80 && game.csuLifeRequest;i++) await sleep(100);
+  if(!game.csuLife || game.csuLifeRequest) throw new Error('Missing venue inspection');
+  result.viewport=[game.innerWidth,game.innerHeight]; result.playableMs=game.csuPlayableAt;
+  result.player=game.csuLife.player; result.clock=game.csuLife.clock; result.components=game.csuLife.components;
+  result.controls=game.csuLife.controls.filter(c=>c.text);
+  result.frames=await new Promise(resolve=>{
+    let first; const gaps=[]; let prev;
+    function tick(t){if(first===undefined) first=t;else gaps.push(t-prev);prev=t;
+      if(t-first<8000) game.requestAnimationFrame(tick);
+      else {const sorted=[...gaps].sort((a,b)=>a-b);resolve({count:gaps.length,fps:gaps.length*1000/(t-first),p95ms:sorted[Math.floor(sorted.length*.95)]});}}
+    game.requestAnimationFrame(tick);
+  });
+  result.drawCalls=game.csuStats.draw_calls;
+} catch(e){result.error=String(e)}
+await fetch('/capture',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(result)});
+</script></html>

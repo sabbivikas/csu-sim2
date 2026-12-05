@@ -12,7 +12,8 @@ func _process(delta: float) -> void:
 		return
 	var p: Vector3 = life.main.player.global_position
 	var viewport := get_viewport().get_visible_rect().size
-	var state := {"player": [p.x, p.y, p.z], "yaw": life.main.player.yaw, "clock": int(Clock.unix()),
+	var state := {"player": [p.x, p.y, p.z], "frame": Engine.get_frames_drawn(), "ticks_us": Time.get_ticks_usec(),
+		"yaw": life.main.player.yaw, "clock": int(Clock.unix()),
 		"viewport": [viewport.x, viewport.y], "controls": [], "labels": [], "components": {}}
 	for component in life.get_children():
 		if component.has_method("stats"):
