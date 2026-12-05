@@ -1183,6 +1183,89 @@ def accessory(m, group, id):
             )
 
 
+def sculpt_facial_hair(m, id):
+    # Cross sections are drafted on a 100 mm cylinder. The runtime
+    # replaces its radius with the selected face, retaining the relief.
+    span, height, depth, drop = {
+        "pencil": (.33, .0036, .0024, .0050),
+        "moustache": (.37, .0067, .0048, .0075),
+        "chevron": (.40, .0081, .0054, .0110),
+        "goatee": (.32, .0048, .0038, .0065),
+    }[id]
+
+    def polar(angle, y, relief):
+        radius = .100 + relief
+        return sin(angle) * radius, y, -cos(angle) * radius
+
+    def lock(u, v, angle, y, relief, width, thickness):
+        # A short tapered bundle. Curved ribs break up the silhouette
+        # while the shared hair dye supplies the colour of every strand.
+        phi = TAU * u
+        taper = .025 + .975 * sin(pi * v) ** .68
+        return polar(angle + width * taper * cos(phi), y, relief + thickness * taper * sin(phi))
+
+    for side in (-1, 1):
+
+        def lobe(u, v):
+            phi = side * TAU * u
+            taper = .025 + .975 * sin(pi * v) ** .55
+            angle = side * (.002 + span * v)
+            y = 1.5998 + .0022 * sin(pi * v) - drop * v ** 1.4
+            return polar(angle, y + .84 * height * taper * cos(phi),
+                         .0008 + .73 * depth * taper * (1 + sin(phi)))
+
+        m.surface(12, 10, lobe)
+        count = 2 if m.far else 12
+        for i in range(count):
+            t = (i + .48) / count
+            envelope = sin(pi * t) ** .58
+
+            def whiskers(u, v):
+                angle = side * (.002 + span * t + (.018 + .052 * t) * v)
+                center = 1.6004 + .0022 * sin(pi * t) - drop * t ** 1.4
+                y = center + height * envelope * (.67 - (1.70 + .14 * sin(21 * i)) * v)
+                relief = .0011 + depth * envelope * (.55 + 1.15 * sin(pi * v))
+                return lock(u, v, angle, y, relief, .7 * span / count,
+                            .0013 * envelope)
+
+            m.surface(4, 4, whiskers)
+
+    if id == "goatee":
+        def chin(u, v):
+            phi = -TAU * u
+            taper = .018 + .982 * sin(pi * v) ** .61
+            width = .29 - .17 * v + .046 * sin(TAU * v)
+            angle = width * taper * cos(phi)
+            y = 1.542 + .031 * v + .006 * (angle / .24) ** 2
+            return polar(angle, y, .0004 + .0027 * taper * (1 + sin(phi)))
+
+        m.surface(12, 14, chin)
+        # The two tapered wings follow the jaw up beside the mouth. Leave
+        # clear skin under the lower lip on either side of the middle tuft.
+        for side in (-1, 1):
+            def wing(u, v):
+                angle = side * (.295 + .022 * sin(pi * v) - .18 * v ** 1.4)
+                y = 1.588 - .038 * v
+                relief = .0012 + .0030 * sin(pi * v)
+                width = .024 + .063 * v
+                return lock(u, v, angle, y, relief, width, .0028)
+
+            m.surface(12, 10, wing)
+        count = 3 if m.far else 15
+        for i in range(count):
+            t = 2 * (i + .5) / count - 1
+
+            def chin_locks(u, v):
+                angle = t * (.16 + .11 * sin(pi * v) - .065 * v)
+                top = 1.574 - .014 * abs(t) ** .8
+                end = 1.540 + .012 * t * t + .0018 * sin(13 * i)
+                y = top + (end - top) * v
+                relief = .0011 + .0054 * sin(pi * v) ** .72
+                return lock(u, v, angle, y, relief, .43 / count, .0016)
+
+            m.surface(5, 5, chin_locks)
+
+
 def detail(m, g, id):
     if g == "gloves":
         for s in (-1, 1):
@@ -1305,18 +1388,21 @@ def detail(m, g, id):
             m.ell(-0.253, 0.924, 0, 0.009, 0.018, 0.017, 6, 14)
     else:
         m.part(1, 2)
-        if id in ("pencil", "moustache", "chevron", "beard", "fullbeard", "goatee"):
+        if id in ("pencil", "moustache", "chevron", "goatee"):
+            sculpt_facial_hair(m, id)
+            return
+        if id in ("beard", "fullbeard"):
             for side in (-1, 1):
                 def moustache(u, v):
                     a = TAU*u
-                    width = .033 if id != "pencil" else .028
-                    thickness = (.003 if id == "pencil" else .007) * (.18+.82*sin(pi*v)**.65)
+                    width = .033
+                    thickness = .007 * (.18+.82*sin(pi*v)**.65)
                     return (side*(.001+width*v), 1.605-.006*v*v+thickness*cos(a),
                             -.112+.011*v*v+thickness*.62*sin(a))
                 m.surface(10, 10, moustache)
-        if id not in ("pencil", "moustache", "chevron"):
+        if id in ("beard", "fullbeard", "stubble"):
             def jaw(u, v):
-                a = (u-.5)*(1.00 if id == "goatee" else 3.18)
+                a = (u-.5)*3.18
                 cheek = abs(sin(a))
                 upper = 1.574 + .060*cheek**2
                 lower = 1.539 + .050*cheek**2

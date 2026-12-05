@@ -62,7 +62,7 @@ void vertex() {
 	int prop = slot_prop / 64;
 	int slot = slot_prop - prop * 64;
 	hair_weight = float(slot == 1);
-	skin_weight = slot == 0 ? 1.0 : 0.0;
+	skin_weight = (slot == 0 || slot >= 44) ? 1.0 : 0.0;
 	// Blinks are in local pose space, staggered by the stable placement and eye palette.
 	if (detail >= 2 && abs(VERTEX.y - 1.653) < 0.027 && VERTEX.z < -0.04) {
 		float seed = abs(MODEL_MATRIX[3].x * 0.37 + MODEL_MATRIX[3].z * 0.61);
@@ -111,7 +111,10 @@ void vertex() {
 	int top = b / 128, shoes = (b / 16) - (b / 128) * 8, hat = (b / 2) - (b / 16) * 8;
 	vec3 c = fixed_pal[min(slot, 15)];
 	styles_tile = (slot >= 39 ? 0.0 : float(clamp(slot - 24, 0, 4)));
-	if (slot >= 44) c = mix(skin_pal[skin], hair_pal[hair], float(slot-43)*.039); // wardrobe2 stubble
+	if (slot >= 44) {
+		vec3 dye = w2_custom ? w2_hairColor : hair_pal[hair];
+		c = skin_pal[skin] * mix(vec3(1.0), vec3(.72) + .20 * dye, float(slot - 43) / 12.0);
+	}
 	else if (slot == 43) c = mix(hair_pal[hair],vec3(.66,.42,.17),.66); // wardrobe2
 	else if (slot >= 39) c = mix(skin_pal[skin],hair_pal[hair],.25+.225*float(slot-39));
 	else if (slot == 37) c = mix(skin_pal[skin], vec3(0.402, 0.082, 0.110), 0.55);
@@ -140,7 +143,8 @@ void vertex() {
 		else if (slot == 6) c = w2_hatColor;
 		else if (slot == 24) c = w2_inner;
 	}
-	v_col = c * UV2.x; // wardrobe2
+	// wardrobe2: fitted facial hair carries fractional coverage at the soft perimeter.
+	v_col = (slot == 1 && detail == 1) ? mix(s, .80 * c, UV2.x) : c * UV2.x;
 	LOOK_VERTEX
 }
 
