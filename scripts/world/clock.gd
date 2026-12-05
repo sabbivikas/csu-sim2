@@ -35,13 +35,22 @@ static func unix() -> float:
 	return Time.get_unix_time_from_system() + _offset_s
 
 
+# codex/food: every schedule in a busy dining scene shares the same two yearly DST transitions.
+static var _utc_year := -1
+static var _year_start := 0.0
+static var _year_end := 0.0
+static var _dst_start := 0.0
+static var _dst_end := 0.0
+
 ## Hours to add to UTC for Cleveland: -4 in US daylight time (2nd Sunday of March 2 am to 1st Sunday of November 2 am), else -5.
 static func utc_offset_h(unix_utc: float) -> int:
-	var d := Time.get_datetime_dict_from_unix_time(int(unix_utc))
-	var y: int = d.year
-	var start := _nth_sunday_utc(y, 3, 2) + 7 * 3600       # 2 am EST = 07:00 UTC
-	var end := _nth_sunday_utc(y, 11, 1) + 6 * 3600        # 2 am EDT = 06:00 UTC
-	return -4 if unix_utc >= start and unix_utc < end else -5
+	if _utc_year == -1 or unix_utc < _year_start or unix_utc >= _year_end:
+		_utc_year = Time.get_datetime_dict_from_unix_time(floori(unix_utc)).year
+		_year_start = Time.get_unix_time_from_datetime_dict({"year": _utc_year, "month": 1, "day": 1})
+		_year_end = Time.get_unix_time_from_datetime_dict({"year": _utc_year + 1, "month": 1, "day": 1})
+		_dst_start = _nth_sunday_utc(_utc_year, 3, 2) + 7 * 3600
+		_dst_end = _nth_sunday_utc(_utc_year, 11, 1) + 6 * 3600
+	return -4 if unix_utc >= _dst_start and unix_utc < _dst_end else -5
 
 
 static func _nth_sunday_utc(year: int, month: int, n: int) -> float:

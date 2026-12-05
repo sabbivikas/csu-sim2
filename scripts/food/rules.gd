@@ -1,6 +1,6 @@
 extends RefCounted
 ## Offline economy domain. Prices always come from the catalog.
-const Barrio = preload("res://scripts/food/barrio.gd")
+const Availability = preload("res://scripts/food/availability.gd")
 const Catalog = preload("res://scripts/food/catalog.gd")
 
 static func apply(world: Dictionary, pid: String, action: String, params: Dictionary, now: int, _data: Dictionary) -> Dictionary:
@@ -13,8 +13,10 @@ static func apply(world: Dictionary, pid: String, action: String, params: Dictio
 		var item := Catalog.lookup(venue,str(params.get("item", "")))
 		if not player.get("meal", {}).is_empty():
 			error = "Finish your meal first."
-		elif venue == Barrio.VENUE and not Barrio.open_at(now):
-			error = "Barrio has no current service."
+		elif not Availability.operating(venue):
+			error = "%s has no current service." % venue
+		elif not Availability.serves(venue, str(params.get("item", "")), now):
+			error = "The counter is closed or this meal is outside its serving period."
 		elif item.is_empty():
 			error = "Item unavailable."
 		elif player.money < item[1]:
