@@ -136,6 +136,7 @@ func _cull_trees() -> void:
 			if _trees.is_empty():
 				return
 			continue
+		if not e[0].is_visible_in_tree(): continue # polish: a hidden window-view tree needs no buffer upload.
 		if e[5].distance_squared_to(f) < 4.0:
 			continue
 		e[5] = f
@@ -275,6 +276,7 @@ static func _identity_buffer(n: int) -> PackedFloat32Array:
 
 func _plan(p: Vector3) -> void:
 	var want := []
+	var mobile_room := phone and not starting and (not outdoor_visible or outdoor_limit > 0)
 	for c in manifest.chunks:
 		if c.kind in skip_kinds:
 			continue
@@ -286,8 +288,14 @@ func _plan(p: Vector3) -> void:
 		var d := Vector2(c.cx - p.x, c.cz - p.z).length() - float(c.r)
 		if c.kind == "far":            # the far city (whole map, buildings only): always wanted, after what is near
 			d = load_radius - 1.0
-		if d < r:
+		# polish: while inside, prefetch the streets around the exit, then resume the
+		# full radius outside. Keep already loaded tiles until their normal unload radius.
+		var request_radius := minf(r, 110.0) if mobile_room and c.kind in ["tile","landmark"] else r
+		if d < request_radius:
 			want.append([d, c])
+		elif mobile_room and OS.has_feature("web") and _pending.get(c.id) == "load":
+			# A mounted pack has no request in flight. It can be instantiated on demand later.
+			_pending.erase(c.id)
 		elif d > r + 100.0 and loaded.has(c.id):
 			loaded[c.id].queue_free()
 			loaded.erase(c.id)

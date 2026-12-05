@@ -48,20 +48,37 @@
       continue;
     }
     await delay(4000);
-    const frames=[], samples=[], scales=[];
-    let previous=performance.now();
+    const samples=[], scales=[];
+    const started=performance.now();
+    let frameCount=0;
+    let lastCallback=started, longestFrame=0;
+    const buckets=[];
     let active=true;
     let stayedVisible=document.visibilityState === "visible";
     const visibility=()=>{if(document.hidden)stayedVisible=false;};
     document.addEventListener("visibilitychange",visibility);
-    const raf=now=>{frames.push(now-previous);previous=now;if(active)requestAnimationFrame(raf);};
+    const raf=()=>{
+      if (!active) return;
+      const time=performance.now();
+      longestFrame=Math.max(longestFrame,time-lastCallback);
+      lastCallback=time;
+      frameCount++;
+      requestAnimationFrame(raf);
+    };
     requestAnimationFrame(raf);
-    for(let i=0;i<4;i++){await delay(1050);samples.push(csuPolish.fps);scales.push(csuPolish.scale);}
+    for(let i=0;i<4;i++){
+      const tick=performance.now(), prior=frameCount;
+      await delay(1050);
+      samples.push(csuPolish.fps);
+      scales.push(csuPolish.scale);
+      buckets.push(Math.round(1000*(frameCount-prior)/(performance.now()-tick)));
+    }
     active=false;
     document.removeEventListener("visibilitychange",visibility);
-    const avg=frames.length?1000*frames.length/frames.reduce((a,b)=>a+b,0):0;
+    const elapsedMs=performance.now()-started;
+    const avg=1000*frameCount/elapsedMs;
     const stats=window.csuStats || {};
-    await post({name,id,samples,scales,draws:stats.draw_calls,triangles:stats.primitives,processMs:stats.process_ms,physicsMs:stats.physics_ms,renderCpuMs:stats.render_cpu_ms,renderGpuMs:stats.render_gpu_ms,canvas:[document.querySelector("canvas").width,document.querySelector("canvas").height],rafFps:+avg.toFixed(1),inside:csuPolish.indoor,near:near(),visible:stayedVisible ? document.visibilityState : "interrupted",viewport:[innerWidth,innerHeight]});
+    await post({name,id,samples,scales,draws:stats.draw_calls,triangles:stats.primitives,processMs:stats.process_ms,physicsMs:stats.physics_ms,renderCpuMs:stats.render_cpu_ms,renderGpuMs:stats.render_gpu_ms,canvas:[document.querySelector("canvas").width,document.querySelector("canvas").height],rafFps:+avg.toFixed(1),buckets,longestFrameMs:Math.round(longestFrame),frameCount,elapsedMs:Math.round(elapsedMs),inside:csuPolish.indoor,near:near(),visible:stayedVisible ? document.visibilityState : "interrupted",viewport:[innerWidth,innerHeight]});
   }
   await post({type:'done'});
 })();

@@ -19,6 +19,7 @@ func _initialize() -> void:
 	var batches := {}
 	for child in scene.get_children():
 		if not child is MultiMeshInstance3D or not child.name.begins_with("Kit_"): continue
+		if child.has_meta("polish_batched"): child.remove_meta("polish_batched")
 		var mm: MultiMesh = child.multimesh
 		if mm.mesh.get_surface_count() != 1 or mm.use_colors or mm.use_custom_data: continue
 		if mm.mesh.surface_get_material(0) != preload("res://world/materials/interior_kit.tres"): continue
@@ -32,6 +33,11 @@ func _initialize() -> void:
 				builder.set_material(mm.mesh.surface_get_material(0))
 				batches[cell] = builder
 			batches[cell].append_from(mm.mesh, 0, transform)
+	if batches.is_empty():
+		push_error("No eligible hall furniture found.")
+		scene.free()
+		quit(1)
+		return
 	for cell in batches:
 		var builder: SurfaceTool = batches[cell]
 		builder.index()

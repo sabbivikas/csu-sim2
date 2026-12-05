@@ -23,7 +23,7 @@ for device, source in zip(("phone", "ipad"), sys.argv[1:3]):
     devices[device] = rows
 
 fields = ["fps_1","fps_2","fps_3","fps_4","raf_fps","render_scale","draw_calls",
-          "primitives","viewport_css","visibility","inside","at_view"]
+          "primitives","viewport_css","visibility","inside","at_view","canvas_pixels","estimated_3d_pixels"]
 with Path(sys.argv[3]).open("w", newline="") as output:
     writer = csv.writer(output, lineterminator="\n")
     writer.writerow(["view","interior"] + [d+"_"+field for d in devices for field in fields])
@@ -33,6 +33,9 @@ with Path(sys.argv[3]).open("w", newline="") as output:
             r = rows[view["name"]]
             row += [*r["samples"],r["rafFps"],round(r["scales"][-1],4),r["draws"],r["triangles"],
                     "x".join(map(str,r["viewport"])),r["visible"],r["inside"],r["near"]]
+            # Older recordings predate drawable telemetry. Keep their missing sizes blank.
+            canvas = r.get("canvas", [])
+            row += ["x".join(map(str,canvas)), "x".join(str(round(px*r["scales"][-1])) for px in canvas)]
         writer.writerow(row)
 for device, rows in devices.items():
     samples = [fps for row in rows.values() for fps in row["samples"]]

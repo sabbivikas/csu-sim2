@@ -36,6 +36,24 @@ func _check() -> void:
 	if world._outdoor_vis(landmark) or not world._outdoor_vis({"kind":"far"}): errors += 1
 	interiors._set_outdoor(true)
 	if not world._outdoor_vis(landmark) or world.outdoor_limit != 0: errors += 1
+	# Loading indoor views must still prefetch the actual exit and restore the normal outdoor radius.
+	world.starting = false
+	world.load_radius = 400
+	var street := {"id":"near_exit","kind":"tile","cx":50,"cz":0,"r":5}
+	var distant := {"id":"other_street","kind":"tile","cx":300,"cz":0,"r":5}
+	world.manifest = {"chunks":[street,distant]}
+	interiors._set_outdoor(true,true,Vector3.ZERO)
+	world._plan(Vector3.ZERO)
+	if world._queue != [street]: errors += 1
+	var cached := Node3D.new()
+	world.add_child(cached)
+	world.loaded[distant.id] = cached
+	world._plan(Vector3.ZERO)
+	if not world.loaded.has(distant.id) or cached.is_queued_for_deletion(): errors += 1
+	world.loaded.erase(distant.id)
+	interiors._set_outdoor(true)
+	world._plan(Vector3.ZERO)
+	if world._queue != [street,distant]: errors += 1
 	interiors.free()
 	world.free()
 	# A newly streamed street tile must also restore the detail it showed before entry.
