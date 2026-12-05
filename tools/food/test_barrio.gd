@@ -64,4 +64,3 @@ func _run() -> void:
 			return
 	print("BARRIO PASS: streamed F1 exhibit, ",labels.size()," disabled menu choices, direct food.buy rejected, balance/ledger/held state preserved")
 	quit(0)
-

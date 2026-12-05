@@ -462,4 +462,3 @@ static func _chips_and_dip(b, id: String) -> void:
 		b.shell(p,b.circle(12,0.033),[[0.69,0,PAPER],[1,0.027,0xd5c6ac],[0.93,0.028,PAPER]],0x85a44a)
 		for i in 6:
 			_piece(b,p+_spot(i,6,0.023,0.027),0.008,0.008,[0x94ab52,0x738b3f][i%2],5)
-

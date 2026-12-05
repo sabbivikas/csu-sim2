@@ -73,4 +73,3 @@ static func _sign(parent: Node3D, words: String, at: Vector3, scale_m: float, co
 	sign.modulate=color
 	sign.position=at
 	parent.add_child(sign)
-
