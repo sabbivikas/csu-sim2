@@ -13,9 +13,10 @@ func _initialize() -> void:
 			return
 		for lod in 2:
 			var mesh := Meshes.raw(look, lod)
+			var regions: PackedInt32Array = mesh.region if mesh.has("region") else mesh.ba
 			var count := 0
 			for i in mesh.pos.size():
-				if mesh.ba[i] == Anim.HEAD:
+				if regions[i] == Anim.HEAD:
 					count += 1
 					if mesh.slot[i] != Meshes.SLOT_HAT:
 						quit(1)

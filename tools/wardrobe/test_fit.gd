@@ -178,7 +178,6 @@ func wire() -> void:
 		check(Look.clean(Protocol.wire_look(look)) == Look.clean(look), "profile round trip " + label)
 
 
-
 func check_crown(mesh: Dictionary, look: Dictionary) -> void:
 	var board_slot := Meshes.SLOT_HAT if look.hat == "gradcap" else Meshes.SLOT_DARK
 	var board := -INF
@@ -488,9 +487,35 @@ func recipes() -> void:
 			var mesh := builder.result()
 			check(mesh.pos.size() > 0 and mesh.idx.size() >= 3, "empty recipe " + key)
 			verify_geometry(mesh)
+			check_recipe_joints(mesh, key)
 			for pose in poses:
 				for i in mesh.pos.size():
 					check(deform(mesh, i, pose).is_finite(), "posed recipe " + key)
 			total += 1
 	check(total == 86, "all 43 kit pieces at both LODs")
 	print("Streamed recipes built at both detail levels: ", total)
+
+## Catch a rigidly reattached piece even when all its weights are valid and normalized.
+func check_recipe_joints(mesh: Dictionary, key: String) -> void:
+	var used := {}
+	for i in mesh.bw.size():
+		if mesh.bw[i] > 0.005:
+			used[mesh.bi[i]] = true
+	var required: Array
+	match key.get_slice("/", 0):
+		"top", "bag", "neckwear":
+			required = [Rig.SPINE2]
+		"bottom":
+			required = [Rig.L_UPLEG, Rig.R_UPLEG, Rig.L_LEG, Rig.R_LEG]
+		"gloves":
+			required = [Rig.L_HAND, Rig.R_HAND, Rig.L_FOREARM, Rig.R_FOREARM]
+		"wrist":
+			required = [Rig.L_HAND, Rig.L_FOREARM]
+		_:
+			required = [Rig.HEAD]
+	if key in ["hair/boxbraids", "hair/twists", "hat/niqab", "hat/hijabwrap", "hat/sporthijab"]:
+		required.append_array([Rig.NECK, Rig.SPINE2])
+	if key in ["top/sari", "top/gown", "top/thobe", "top/aodai"]:
+		required.append_array([Rig.L_LEG, Rig.R_LEG])
+	for joint in required:
+		check(used.has(joint), key + " must deform with " + Rig.BONES[joint])

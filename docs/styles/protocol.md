@@ -20,7 +20,7 @@ A new client waits for relay acknowledgement before publishing a protected look 
 
 ### Backports for placeholder-only clients
 
-The [Godot patch](../../tools/wardrobe/compat/godot.patch) targets `csu-sim-godot` revision `7b9131e`. The [classic browser patch](../../tools/wardrobe/compat/classic.patch) targets `csu-sim` revision `135ea282`. Apply the corresponding file with `git apply` in a copy of that revision. Each viewer negotiates version 1 and constructs an opaque head without the original face. A protected local look stays offline on these viewer-only backports.
+The [Godot patch](../../tools/wardrobe/compat/godot.patch) was applied and tested against `csu-sim-godot` revisions `7b9131e` and `81ba39e`. The [classic browser patch](../../tools/wardrobe/compat/classic.patch) targets `csu-sim` revision `135ea282`. Apply the corresponding file with `git apply` in a copy of that revision. Each viewer negotiates version 1 and constructs an opaque head without the original face. A protected local look stays offline on these viewer-only backports.
 
 The [Godot check](../../tools/wardrobe/compat/test_godot.gd) inspects near and far mesh vertices. The [classic check](../../tools/wardrobe/compat/test_classic.mjs) switches a character into and out of the placeholder before and after loading the actual campus character GLB. Run them from the styles checkout against patched copies of the respective sources.
 
