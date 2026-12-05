@@ -9,6 +9,7 @@ root = Path.cwd()
 sys.path.insert(0, str(root / "tools/wardrobe2"))
 from styles import INVENTORY
 from blender_material import Materials, frame_library
+from kit_source import levels as kit_levels
 from tailor import Pattern, top, bottom, footwear, hair, headwear, accessory, detail
 
 out = root / "assets/wardrobe2"
@@ -109,17 +110,21 @@ def packed(fmt, vals):
     return array(fmt, vals).tobytes()
 
 
-for group, items in INVENTORY.items():
+adapted = {p.stem[4:]: INVENTORY["hair"][p.stem[4:]] + " · adapted" for p in sorted(out.glob("kit-*.wmesh"))}
+for group, items in {**INVENTORY, "kit": adapted}.items():
     coll = bpy.data.collections.new(group.title())
     bpy.context.scene.collection.children.link(coll)
     for id, title in items.items():
         key = group + "-" + id
+        source_levels = kit_levels(out / (key + ".wmesh")) if group == "kit" else None
         payload = b""
         stats[key] = []
         for lod in range(2):
             m = Pattern(bool(lod))
             m.family = group
-            if group in ("top", "bottom", "shoes", "hat", "hair"):
+            if source_levels is not None:
+                m = source_levels[lod]
+            elif group in ("top", "bottom", "shoes", "hat", "hair"):
                 {"top": top, "bottom": bottom, "shoes": footwear, "hat": headwear, "hair": hair}[group](m, id)
             elif group in ("bag", "audio", "neckwear", "hatclip") or (group, id) == ("wrist", "rings"):
                 accessory(m, group, id)
