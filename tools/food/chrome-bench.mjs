@@ -17,6 +17,9 @@ const label = process.argv[3] ?? 'food';
 if (!/^[a-z0-9][a-z0-9_-]*$/.test(label)) throw new Error('Invalid run directory name');
 const options = process.argv.slice(4);
 const paired = options.includes('--paired');
+const evening = options.includes('--evening');
+const time = evening ? '2026-12-02T18:00' : '2026-12-02T12:15';
+const captureUnix = Date.parse(time + ':00-05:00') / 1000;
 const outputRoot = join(root, paired ? 'shots/codex/food' : 'shots/codex');
 const output = join(outputRoot, label);
 
@@ -25,30 +28,40 @@ async function loadAnchors() {
   if (process.env.FOOD_BENCH_ANCHORS) {
     return JSON.parse(await readFile(process.env.FOOD_BENCH_ANCHORS, 'utf8'));
   }
-  const lines = execFileSync('godot', ['--headless', '--path', root, '--script', 'res://tools/food/bench_views.gd'],
+  const args = ['--headless', '--path', root, '--script', 'res://tools/food/bench_views.gd'];
+  if (evening) args.push('--', '--at-unix=' + captureUnix);
+  const lines = execFileSync('godot', args,
     { encoding: 'utf8' }).split('\n');
   const line = lines.find(line => line.startsWith('BENCH_VIEWS '));
   if (!line) throw new Error('Godot did not return the food counter anchors');
   return JSON.parse(line.slice('BENCH_VIEWS '.length));
 }
 const anchors = await loadAnchors();
-const closedPacks = new Set(anchors.filter(anchor => anchor.open_at_lunch === false).map(anchor => anchor.menu_pack));
+if (anchors.some(anchor => (evening || anchor.capture_unix !== undefined) && anchor.capture_unix !== captureUnix)) {
+  throw new Error('The availability metadata and Chrome capture clocks differ.');
+}
+function openAtCapture(anchor) {
+  if (typeof anchor.open_at_capture === 'boolean') return anchor.open_at_capture;
+  if (evening) throw new Error('Evening capture needs availability for 18:00 Cleveland time');
+  return anchor.open_at_lunch;
+}
+const closedPacks = new Set(anchors.filter(anchor => openAtCapture(anchor) === false).map(anchor => anchor.menu_pack));
 const titles = { starbucks: 'Starbucks', chick_fil_a: 'Chick-fil-A', viking_express: 'Viking Express' };
 const cases = anchors.map(anchor => {
   const { venue, camera, chunk, floor, streetfront, spawn } = anchor;
   const station = /^market_(\d+)$/.exec(venue);
   const name = station ? 'Viking Marketplace station ' + (Number(station[1]) + 1) : titles[venue] ?? venue;
   const id = venue.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/_$/, '');
-  const view = { id, name, camera, chunk, floor, streetfront, spawn, openAtLunch: anchor.open_at_lunch };
+  const view = { id, name, camera, chunk, floor, streetfront, spawn, openAtLunch: anchor.open_at_lunch, openAtCapture: openAtCapture(anchor) };
   // Closed counters are room-only views. Keep the camera and let the game decide what to stream.
-  if (view.openAtLunch === false) return { ...view, roomMenus: [], closedMenuPack: anchor.menu_pack };
+  if (view.openAtCapture === false) return { ...view, roomMenus: [], closedMenuPack: anchor.menu_pack };
   return { ...view, detail: anchor.detail, menuPack: anchor.menu_pack };
 });
 function roomMenus(ids) {
   return ids.flatMap(id => {
     const counter = cases.find(view => view.id === id);
     if (!counter) throw new Error('Unknown counter in dining room: ' + id);
-    return counter.openAtLunch === false ? [] : [counter.menuPack];
+    return counter.openAtCapture === false ? [] : [counter.menuPack];
   });
 }
 // Two wider views also capture the diners, seating and serving area at lunch.
@@ -68,7 +81,7 @@ const disable = options.find(option => option.startsWith('--disable='))?.slice('
 if (disable && (!profiling || !/^[a-z_]+(,[a-z_]+)*$/.test(disable))) {
   throw new Error('Use --disable=feature with --profile for diagnostic runs');
 }
-const selection = options.filter(option => !['--quick', '--paired', '--profile'].includes(option) &&
+const selection = options.filter(option => !['--quick', '--paired', '--profile', '--evening'].includes(option) &&
   !option.startsWith('--disable='));
 // A lower supplemental camera reads the deli menu beneath the station's horizontal glass rail.
 if (selection.includes('market_3_menu')) {
@@ -77,13 +90,17 @@ if (selection.includes('market_3_menu')) {
   camera[1] = deli.floor + 1.08;
   cases.push({ ...deli, id: 'market_3_menu', name: deli.name + ' (menu detail)', camera });
 }
-const selected = cases.filter(c => !selection.length || selection.includes(c.id));
+const selected = cases.filter(c => {
+  if (selection.length) return selection.includes(c.id);
+  if (evening) return c.openAtLunch === false && c.openAtCapture === true;
+  return true;
+});
+if (!selected.length) throw new Error('No views match the requested capture time and selection');
 if (selection.some(id => !cases.some(c => c.id === id))) throw new Error('Unknown venue in selection');
 if (paired && selected.some(c => c.roomMenus ? !c.roomMenus.every(Boolean) : !c.menuPack)) {
   throw new Error('A counter is missing its signature menu. Use anchors from the final signature export.');
 }
 const viewport = { width: 1280, height: 720 };
-const time = '2026-12-02T12:15';
 const settleMs = quick ? 6000 : 12000;
 const sampleMs = quick ? 6000 : 10000;
 async function hashAsset(path) {
@@ -178,7 +195,7 @@ async function measure(browser, venue) {
     page.on('pageerror', error => errors.push(error.message));
     page.on('console', message => {
       if (profiling && /^(PROF |FRAMES |HITCH )/.test(message.text())) profileLines.push(message.text());
-      if (/SCRIPT ERROR|Parse Error|Failed loading resource/.test(message.text())) errors.push(message.text());
+      if (/SCRIPT ERROR|Parse Error|Failed loading resource|Invalid assignment of property|Invalid call\./i.test(message.text())) errors.push(message.text());
     });
     const { camera, floor, chunk } = venue;
     const [x, z] = venue.spawn ?? [camera[0], camera[2]];
@@ -272,7 +289,7 @@ try {
   const run = {
     startedUtc: new Date().toISOString(), chrome: browser.version(), cpu: cpus()[0].model,
     arch: arch(), logicalCpus: cpus().length, ramGiB: Math.round(totalmem() / 2 ** 30),
-    os: platform() + ' ' + release(), time, viewport, settleMs, sampleMs,
+    os: platform() + ' ' + release(), time, captureUnix, viewport, settleMs, sampleMs,
     indexPckSha256: await hashAsset('index.pck'), requested: selected.map(c => c.id), cases: [], errors: [],
     cpuRates: paired ? [1, 4] : [1], profiling, disabledFeatures: disable ?? '', availabilityFailures: [], complete: false,
   };
