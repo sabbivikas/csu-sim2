@@ -19,10 +19,13 @@ var swipe_meal := {}
 var timer := 0.0
 var bite_time := 0.0
 var bite_pose := ""
+var bite_shape := ""
+var swipe_cents := 1100
 var previous_mouse := Input.MOUSE_MODE_VISIBLE
 var carried: MeshInstance3D
 var carried_kind := ""
 var restaurant_hours := {}
+var marketplace_periods := {}
 
 func setup(m: Node) -> void:
 	main = m
@@ -105,7 +108,7 @@ func _update_prop(held: Dictionary) -> void:
 		avatar.person.add_child(carried)
 		carried_kind = ""
 	var kind := str(held.get("shape",""))
-	if bite_time > 0 and kind == "": kind = carried_kind
+	if bite_time > 0 and kind == "": kind = bite_shape
 	carried.visible = kind != ""
 	if kind != carried_kind and kind != "":
 		carried.mesh = Props.mesh(kind)
@@ -134,6 +137,13 @@ func _read_hours() -> void:
 	var hours = main.features.get("hours")
 	var jobs = main.features.get("jobs")
 	if not hours or not jobs: return
+	swipe_cents = int(jobs.J.get("costs", {}).get("swipe_cents", swipe_cents))
+	var periods: Dictionary = hours.place("viking_marketplace").get("meals", {})
+	for days in periods:
+		for day in hours._day_range(days):
+			marketplace_periods[day] = {}
+			for period in periods[days]:
+				marketplace_periods[day][period] = hours._parse_spec(periods[days][period]).r
 	for job in jobs.J.get("jobs", []):
 		if not job.campus and job.has("open"):
 			restaurant_hours[job.place] = hours._parse_week(job.open)
@@ -155,10 +165,26 @@ func _open(venue: String) -> bool:
 		minutes += 1440
 	return false
 
+# Pickup orders follow the counter's hours. Door-rate meals follow the Cleveland meal schedule.
+func _serving(venue: String, item_name: String) -> bool:
+	if not venue.begins_with("market_") or not item_name.ends_with("entry"):
+		return true
+	var clock := Clock.local_dict()
+	var minutes := int(clock.hour) * 60 + int(clock.minute)
+	var schedule: Dictionary = marketplace_periods.get(int(clock.weekday), {})
+	for period in schedule:
+		if not item_name.to_lower().contains(period): continue
+		for span in schedule[period]:
+			if minutes >= span.x and minutes < span.y: return true
+	return false
+
 func _interact() -> void:
 	if pending != "" or bite_time > 0: return
 	if not meal().is_empty():
 		var food := meal()
+		bite_shape = food.shape
+		if bite_shape in ["bag", "box", "bowl", "chaat", "plate", "salad"]:
+			bite_shape = "pizza" if str(food.name).to_lower().contains("pizza") else "bite"
 		bite_pose = "drink" if food.shape in ["drink","coffee","cup"] else "eat"
 		if swipe_meal.is_empty():
 			pending = "food.eat"
@@ -179,10 +205,10 @@ func _interact() -> void:
 	for row in Catalog.items(browsing):
 		var pick := Button.new()
 		var included: bool = swipe and str(row[0]).ends_with("entry")
-		var price := "Meal swipe · $11.00" if included else ("≈ " if row[3] else "") + Catalog.dollars(row[1])
+		var price := "Meal swipe · " + Catalog.dollars(swipe_cents) if included else ("≈ " if row[3] else "") + Catalog.dollars(row[1])
 		pick.text = "%s   %s" % [row[0],price]
 		pick.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		pick.disabled = not _open(browsing) or economy.mode == "" or (economy.mode == "online" and not included)
+		pick.disabled = not _open(browsing) or not _serving(browsing, row[0]) or economy.mode == "" or (economy.mode == "online" and not included)
 		pick.pressed.connect(_buy.bind(browsing,row,included))
 		choices.add_child(pick)
 	var note := Label.new()
@@ -203,7 +229,7 @@ func _interact() -> void:
 	panel.popup_centered(Vector2i(minf(420,size.x-24),minf(320,size.y-32)))
 
 func _buy(venue: String, row: Array, swipe: bool) -> void:
-	if pending != "" or venue != nearby or not _open(venue) or not meal().is_empty(): return
+	if pending != "" or venue != nearby or not _open(venue) or not _serving(venue, row[0]) or not meal().is_empty(): return
 	panel.hide()
 	ordered = {"venue":venue,"name":row[0],"shape":row[2]}
 	pending = "jobs.buy_food" if swipe else "food.buy"
