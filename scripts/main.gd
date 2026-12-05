@@ -44,8 +44,11 @@ func _ready() -> void:
 	_args = _parse_args()
 	# polish: use CSS points on mobile. A square base follows the short side
 	# in either orientation, keeping the same control scale after rotation.
-	if OS.has_feature("web") and (_is_phone() or _args.has("phone")):
-		var short_side := maxi(320, int(JavaScriptBridge.eval("Math.min(innerWidth, innerHeight)", true)))
+	if _is_phone():
+		var pixels := DisplayServer.window_get_size()
+		var short_side := mini(pixels.x, pixels.y)
+		if OS.has_feature("web"):
+			short_side = maxi(320, int(JavaScriptBridge.eval("Math.min(innerWidth, innerHeight)", true)))
 		get_window().content_scale_size = Vector2i(short_side, short_side)
 	Prof.on = _args.has("prof")
 	Clock.init_from_args(OS.get_cmdline_user_args())
@@ -235,7 +238,7 @@ func _is_phone() -> bool:
 	# polish: iPad Safari can request the desktop site and identify as a Mac.
 	if OS.has_feature("web") and _touch_web == -1:
 		_touch_web = int(bool(JavaScriptBridge.eval("navigator.maxTouchPoints > 1 && navigator.platform === 'MacIntel'", true)))
-	return _touch_web == 1 or OS.has_feature("web_ios") or OS.has_feature("web_android") or OS.has_feature("mobile")
+	return _args.has("touch") or _args.has("phone") or _touch_web == 1 or OS.has_feature("web_ios") or OS.has_feature("web_android") or OS.has_feature("mobile")
 
 
 ## Dynamic sun shadows: off in Safari/WebKit, where Godot 4.7.2's Compatibility renderer draws the whole
@@ -280,7 +283,7 @@ func _build_hud() -> void:
 	# about a third of a point: scale the text up to stay readable.
 	var vp := get_viewport().get_visible_rect().size
 	var portrait := vp.y > vp.x
-	var scale := 2.6 if portrait and not (OS.has_feature("web") and (_is_phone() or _args.has("phone"))) else 1.0 # polish
+	var scale := 2.6 if portrait and not _is_phone() else 1.0 # polish
 	_hud_scale = scale
 	hud_stats = _label(layer, 12, Vector2(12, 8), 14 * scale)
 	hud_place = _label(layer, 0, Vector2(12, 8), 18 * scale)

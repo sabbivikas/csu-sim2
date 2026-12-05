@@ -32,6 +32,9 @@ var streamer: Node3D
 var player: CharacterBody3D
 var ground: Node3D               # main.gd's ground plane, hidden with the outdoor world
 var sun: DirectionalLight3D
+signal window_view_changed(near: bool) # polish: tell streamed scenery when the mobile view changes.
+
+var entry_hint: Label # polish: screen-space hint, never attached to a sign.
 var prompt: Button
 var zone_label: Label
 var lift_bar: HBoxContainer
@@ -70,6 +73,18 @@ func setup(s: Node3D, p: CharacterBody3D, layer: CanvasLayer, scale: float) -> v
 	prompt.position.y -= 110 * scale
 	prompt.pressed.connect(_use)
 	layer.add_child(prompt)
+	entry_hint = Label.new()
+	entry_hint.text = "Walk in"
+	entry_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	entry_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	entry_hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	entry_hint.offset_left = -48 * scale
+	entry_hint.offset_right = 48 * scale
+	entry_hint.offset_top = -76 * scale
+	entry_hint.offset_bottom = -48 * scale
+	entry_hint.add_theme_constant_override("outline_size", 4)
+	entry_hint.hide()
+	layer.add_child(entry_hint)
 	lift_bar = HBoxContainer.new()
 	lift_bar.visible = false
 	lift_bar.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
@@ -192,6 +207,7 @@ func _tick() -> void:
 		if cam and Engine.get_process_frames() % 6 == 0:
 			_portals(cam.global_position, true)
 	if player == null or player.frozen:
+		entry_hint.hide()
 		return
 	if Engine.get_process_frames() % 3 != 0:
 		return
@@ -203,9 +219,12 @@ func _tick() -> void:
 	var near_d := INF
 	_closed = false
 	var closed_at := {}
+	var by_open_door := false # polish
 	for n in _interiors():
 		for e in n.get_meta("entrances", []):
 			var at: Vector3 = e.at
+			if not inside and preload("res://scripts/polish/entrances.gd").approaching(p, e):
+				by_open_door = true
 			near_d = minf(near_d, Vector2(at.x - p.x, at.z - p.z).length())
 			if not inside and Geometry2D.is_point_in_polygon(q, _grow(e.near)) and not _open(e):
 				_closed = true
@@ -221,7 +240,15 @@ func _tick() -> void:
 	# Where we are: the zone decides whether the outdoor world is drawn.
 	var zone := _zone(p) if inside else {}
 	if inside and not zone.is_empty():
-		_set_outdoor(bool(zone.get("open", false)), true, p, not str(zone.get("hours", "")).begins_with("food:")) # polish: keep the street view inside dining rooms.
+		var street_visible := bool(zone.get("open", false))
+		if street_visible and streamer.phone and zone.has("polish_window_bounds") and cam:
+			# polish: reject scenery only if the entire glazed wall is outside the camera frustum.
+			var pane: AABB = zone.polish_window_bounds
+			for plane in cam.get_frustum():
+				if plane.is_point_over(pane.get_support(-plane.normal)):
+					street_visible = false
+					break
+		_set_outdoor(street_visible, true, p)
 	elif not inside:
 		_set_outdoor(true)
 	if not show_all:
@@ -251,6 +278,7 @@ func _tick() -> void:
 		prompt.text = "E · Call the elevator" if _lift.target != _lift_floor or _lift.at == _lift_floor else "Elevator coming…"
 	else:
 		prompt.visible = false
+	entry_hint.visible = by_open_door and not inside and not prompt.visible
 	lift_bar.visible = _lift != null and _lift_floor < 0
 	if lift_bar.visible:
 		for i in lift_bar.get_child_count():
@@ -310,22 +338,23 @@ func set_inside(into: bool) -> void:
 ## Hide or show the outdoor world: streamed outdoor chunks, the ground plane, sun shadows.
 ## Open zones (near = true): the outdoors is seen through glass, so only the near city is drawn and the sun casts no
 ## shadows; that keeps the Student Center atrium and the garage decks at 60 fps in Chrome.
-func _set_outdoor(on: bool, near := false, at := Vector3.ZERO, allow_backdrop := true) -> void:
+func _set_outdoor(on: bool, near := false, at := Vector3.ZERO) -> void:
 	near = near and on
-	var backdrop: bool = near and streamer.phone and allow_backdrop
+	var backdrop: bool = near and streamer.phone
 	var backdrop_changed: bool = streamer.mobile_landmark_backdrop != backdrop
 	streamer.mobile_landmark_backdrop = backdrop
 	if not backdrop_changed and on == outdoor_on and near == outdoor_near and (not near or at.distance_to(_near_at) < 20.0):
 		return
 	var shadows_were := outdoor_on and not outdoor_near
 	if streamer.phone and near != outdoor_near: # polish: restore street detail on exiting the windowed interior.
+		window_view_changed.emit(near)
 		for id in streamer.loaded:
 			if String(id).begins_with("t_"):
 				preload("res://scripts/polish/window_detail.gd").update(streamer.loaded[id], near)
 	outdoor_on = on
 	outdoor_near = near
 	_near_at = at
-	var draw_distance := 66.0 if streamer.phone else OPEN_ZONE_DRAW # polish: near city remains visible through open sides.
+	var draw_distance := 32.0 if streamer.phone else OPEN_ZONE_DRAW # polish: near city remains visible through open sides.
 	streamer.set_outdoor(on, draw_distance if near else 0.0, at)
 	if ground:
 		ground.visible = on

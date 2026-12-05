@@ -25,17 +25,15 @@ func _check() -> void:
 	var fronts := 0
 	var expected_fronts := 0
 	var errors := 0
-	# Public dining rooms retain their street-facing landmarks. Other open rooms
-	# may use the lower-detail skyline, and walking outdoors restores the scene.
+	# The simplified campus supplies the skyline through windows. Restore outdoor
+	# landmarks immediately when the player returns to the street.
 	var world := preload("res://scripts/world/streamer.gd").new()
 	var interiors := preload("res://scripts/world/interiors.gd").new()
 	interiors.streamer = world
 	world.phone = true
 	var landmark := {"kind":"landmark","cx":0.0,"cz":0.0,"r":1.0}
-	interiors._set_outdoor(true, true, Vector3.ZERO, true)
+	interiors._set_outdoor(true, true, Vector3.ZERO)
 	if world._outdoor_vis(landmark) or not world._outdoor_vis({"kind":"far"}): errors += 1
-	interiors._set_outdoor(true, true, Vector3.ZERO, false)
-	if not world._outdoor_vis(landmark): errors += 1
 	interiors._set_outdoor(true)
 	if not world._outdoor_vis(landmark) or world.outdoor_limit != 0: errors += 1
 	interiors.free()
@@ -79,6 +77,11 @@ func _check() -> void:
 			var portal: Vector4 = e.portal
 			var normal := Vector3(portal.z, 0, portal.w).normalized()
 			if not trim.basis.z.is_equal_approx(normal) or trim.position.distance_to(Vector3(portal.x, e.at.y - 0.05, portal.y)) > 0.01:
+				errors += 1
+			for label in trim.find_children("*", "Label3D", true, false):
+				if label.text == "Entrance": errors += 1
+			var foot := trim.position + Vector3.UP * 0.05
+			if not Entrances.approaching(foot + normal * 2.5, e) or Entrances.approaching(foot + normal * 3, e) or Entrances.approaching(foot + Vector3.UP * 3, e) or Entrances.approaching(foot - normal, e):
 				errors += 1
 			count += 1
 			if id.begins_with("in_R_"):

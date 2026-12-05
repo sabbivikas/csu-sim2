@@ -337,8 +337,15 @@ func _process(delta: float) -> void:
 				JSON.stringify(counts()), _parked_shown, _parked_n, JSON.stringify(sim.stats), JSON.stringify(riders.stats if riders != null else {})])
 
 
+# polish: through a window only nearby vehicles need a detailed 3D model.
+func _view_radius_squared(radius: float) -> float:
+	if main.streamer.phone and main.interiors.inside:
+		radius = minf(radius, 42.0)
+	return radius * radius
+
+
 func _draw(cp: Vector3) -> void:
-	var d2 := draw * draw
+	var d2 := _view_radius_squared(draw)
 	for k in _mmi.size():
 		if _kind_count[k] == 0:
 			continue
@@ -373,7 +380,7 @@ func _draw_parked(cp: Vector3) -> void:
 	var h: float = sim.hour
 	var f: float = 1.0 if h >= 9 and h < 17 else (0.7 if h >= 7 and h < 9 else (0.62 + 0.25 * sim.show if h >= 17 and h < 22 else 0.3))
 	_parked_shown = ceili(_parked_n * f)
-	var d2 := park_draw * park_draw
+	var d2 := _view_radius_squared(park_draw)
 	for k in 2:
 		var b: PackedFloat32Array = _park_buf[k]
 		_park_buf[k] = PackedFloat32Array()

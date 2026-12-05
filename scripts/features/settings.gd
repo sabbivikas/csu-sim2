@@ -193,7 +193,7 @@ func _apply(key: String) -> void:
 
 func _apply_quality() -> void:
 	var q: String = values.quality
-	var base := q if PRESETS.has(q) else ("medium" if C.is_phone(main) else "high")
+	var base := q if PRESETS.has(q) else ("low" if C.is_phone(main) else "high") # polish: Auto on touch
 	var p: Dictionary = PRESETS[base]
 	_scale_cap = p.scale
 	# polish: budget the high-DPI 3D buffer separately from crisp touch text.
@@ -201,7 +201,7 @@ func _apply_quality() -> void:
 	if q == "auto" and OS.has_feature("web") and C.is_phone(main):
 		var pixels := DisplayServer.window_get_size()
 		var area := float(pixels.x) * pixels.y
-		_scale_cap = minf(_scale_cap, sqrt(860000.0 / maxf(1,area)))
+		_scale_cap = minf(_scale_cap, sqrt(460800.0 / maxf(1,area)))
 	if q != _last_quality or _scale > _scale_cap:
 		_scale = _scale_cap        # a new choice starts at full sharpness; Auto then adapts
 	_last_quality = q
@@ -226,7 +226,7 @@ func _apply_quality() -> void:
 
 
 func _quality_chunk(n: Node) -> void:
-	var base: String = values.quality if PRESETS.has(values.quality) else ("medium" if C.is_phone(main) else "high")
+	var base: String = values.quality if PRESETS.has(values.quality) else ("low" if C.is_phone(main) else "high") # polish: Auto on touch
 	var p: Dictionary = PRESETS[base]
 	for g in n.find_children("flora_grass*", "MultiMeshInstance3D", true, false):
 		_hide(g, not p.grass)

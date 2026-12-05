@@ -51,7 +51,7 @@ func _process(dt: float) -> void:
 		for key in ["view","run","jump","use"]:
 			var center: Vector2 = touch.button_rect(key).get_center() / vp
 			markers[key] = [center.x, center.y]
-	var state := {"xy":[player.position.x,player.position.z],"height":player.position.y,
+	var state := {"entryHint":main.interiors.entry_hint.is_visible_in_tree(),"xy":[player.position.x,player.position.z],"height":player.position.y,
 		"yaw":player.yaw,"indoor":player.indoor,"frozen":player.frozen,"running":player.run_toggle,
 		"stick":player.stick.length(),"firstPerson":player.first_person,"shoulder":player.shoulder,"touch":touch != null and touch.is_visible_in_tree(),
 		"controls":controls,"buttons":markers,"room":main.interiors.zone_label.text,

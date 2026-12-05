@@ -42,18 +42,26 @@
     await delay(300);
     const near=()=>Math.hypot(csuPolish.xy[0]-at[0],csuPolish.xy[1]-at[2])<2;
     const placed=await until(()=>!csuPolish.placing && csuPolish.chunks.includes(chunk) && near() && csuPolish.indoor,20000);
-    if(!placed) {await post({name,error:'placement',inside:csuPolish.indoor});continue;}
+    if(!placed) {
+      await post({name,error:'placement',inside:csuPolish.indoor,at:csuPolish.xy,
+        loaded:csuPolish.chunks.includes(chunk),placing:csuPolish.placing,visible:document.visibilityState});
+      continue;
+    }
     await delay(4000);
     const frames=[], samples=[], scales=[];
     let previous=performance.now();
     let active=true;
+    let stayedVisible=document.visibilityState === "visible";
+    const visibility=()=>{if(document.hidden)stayedVisible=false;};
+    document.addEventListener("visibilitychange",visibility);
     const raf=now=>{frames.push(now-previous);previous=now;if(active)requestAnimationFrame(raf);};
     requestAnimationFrame(raf);
     for(let i=0;i<4;i++){await delay(1050);samples.push(csuPolish.fps);scales.push(csuPolish.scale);}
     active=false;
+    document.removeEventListener("visibilitychange",visibility);
     const avg=frames.length?1000*frames.length/frames.reduce((a,b)=>a+b,0):0;
     const stats=window.csuStats || {};
-    await post({name,id,samples,scales,draws:stats.draw_calls,triangles:stats.primitives,processMs:stats.process_ms,physicsMs:stats.physics_ms,rafFps:+avg.toFixed(1),inside:csuPolish.indoor,near:near(),visible:document.visibilityState,viewport:[innerWidth,innerHeight]});
+    await post({name,id,samples,scales,draws:stats.draw_calls,triangles:stats.primitives,processMs:stats.process_ms,physicsMs:stats.physics_ms,renderCpuMs:stats.render_cpu_ms,renderGpuMs:stats.render_gpu_ms,canvas:[document.querySelector("canvas").width,document.querySelector("canvas").height],rafFps:+avg.toFixed(1),inside:csuPolish.indoor,near:near(),visible:stayedVisible ? document.visibilityState : "interrupted",viewport:[innerWidth,innerHeight]});
   }
   await post({type:'done'});
 })();

@@ -7,6 +7,8 @@ var _front_material := ShaderMaterial.new()
 
 func setup(main: Node) -> void:
 	_streamer = main.streamer
+	if _streamer.phone and "interiors" in main:
+		main.interiors.window_view_changed.connect(_window_crowd.bind(main))
 	_box = BoxMesh.new()
 	var paint := StandardMaterial3D.new()
 	paint.vertex_color_use_as_albedo = true
@@ -16,6 +18,17 @@ func setup(main: Node) -> void:
 	_streamer.chunk_loaded.connect(_loaded)
 	for id in _streamer.loaded:
 		_loaded(id)
+
+func _window_crowd(active: bool, main: Node) -> void:
+	var crowds = main.features.get("crowds")
+	if not crowds or not crowds.out_crowd: return
+	var street = crowds.out_crowd
+	if active and not street.has_meta("polish_street_distance"):
+		street.set_meta("polish_street_distance", street.view_distance)
+		street.view_distance = minf(34.0, street.view_distance)
+	elif not active and street.has_meta("polish_street_distance"):
+		street.view_distance = street.get_meta("polish_street_distance")
+		street.remove_meta("polish_street_distance")
 
 func _loaded(id: String) -> void:
 	if id.begins_with("t_"):
@@ -28,6 +41,26 @@ func _loaded(id: String) -> void:
 	if not id.begins_with("in_"):
 		return
 	var chunk: Node3D = _streamer.loaded[id]
+	if _streamer.phone and id != "in_LOFTS_1900":
+		var batches := chunk.get_node_or_null("PolishRoomProps")
+		if batches:
+			for child in chunk.get_children():
+				if child.has_meta("polish_batched"): child.hide()
+			batches.show()
+		for clock in chunk.find_children("*", "Node3D", true, false):
+			if clock.get_script() == preload("res://scripts/world/kit_clock.gd"):
+				for hand in clock.get_children():
+					if hand is MeshInstance3D: hand.visibility_range_end = 9.0
+		for label: Label3D in chunk.find_children("*","Label3D",true,false):
+			var distance := clampf(label.pixel_size * label.font_size * 80.0, 5.5, 16.0)
+			if label.visibility_range_end == 0 or label.visibility_range_end > distance:
+				label.visibility_range_end = distance
+		for light: Light3D in chunk.find_children("*","Light3D",true,false):
+			if light is DirectionalLight3D: continue
+			light.distance_fade_enabled = true
+			light.distance_fade_begin = 6.0
+			light.distance_fade_length = 3.0
+			light.shadow_enabled = false
 	var entries: Array = chunk.get_meta("entrances", [])
 	for i in entries.size():
 		var e: Dictionary = entries[i]
@@ -84,6 +117,12 @@ func _fit(door: Node3D, e: Dictionary, id: String) -> void:
 		var sign := _lettering(door, "STUDENT CENTER", 0.0032, 23)
 		sign.position = Vector3(0, height + 0.25, 0.22)
 		sign.modulate = Color("#363634")
+	# A brass door glyph sits on the jamb at handle height, below the sign fascia.
+	var jamb := Vector3(half + 0.042, 1.12, 0.19)
+	parts.append([jamb, Vector3(0.14, 0.21, 0.018), metal.darkened(0.44)])
+	for side in [-1, 1]:
+		parts.append([jamb + Vector3(side * 0.041, 0, 0.012), Vector3(0.014, 0.14, 0.012), Color("#e4d5a6")])
+	parts.append([jamb + Vector3(0, 0.066, 0.012), Vector3(0.093, 0.014, 0.012), Color("#e4d5a6")])
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true
@@ -99,12 +138,6 @@ func _fit(door: Node3D, e: Dictionary, id: String) -> void:
 	trim.visibility_range_end = 40.0
 	trim.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	door.add_child(trim)
-	# This near-only wayfinding label identifies the simulation interaction separately from building signage.
-	var marker := _lettering(door, "Entrance", 0.0045, 5.5)
-	marker.position = Vector3(0, height - 0.35, 0.35)
-	marker.outline_size = 7
-	marker.double_sided = false
-
 func _lettering(parent: Node3D, words: String, pixel: float, max_distance: float) -> Label3D:
 	var label := Label3D.new()
 	label.text = words
@@ -132,6 +165,11 @@ func _storefront(chunk: Node3D, e: Dictionary, id: String) -> void:
 	var normal: Vector4 = e.portal
 	e["polish_front"] = Vector4(centre.x, centre.y, normal.z, normal.w)
 	e["polish_front_y"] = Vector3(e.at.y - 0.05, minf(zones[0].y1 - 0.72, e.at.y + 2.78), a.distance_to(b) * 0.5 - 0.07)
+	# The glazed frontage is the only outward view in these rectangular rooms.
+	if floor_poly.size() == 4:
+		var pane := AABB(Vector3(a.x, e.at.y - 0.25, a.y), Vector3.ZERO)
+		pane = pane.expand(Vector3(b.x, zones[0].y1 + 0.5, b.y)).grow(0.9)
+		zones[0]["polish_window_bounds"] = pane
 	if id == "in_R_vikingpub" and floor_poly.size() == 4:
 		# polish: the host landmark's plinth runs through the public house at table height.
 		# Extend the existing exterior cut to the back wall, keeping its street edge in place.
@@ -164,3 +202,20 @@ static func show_neighbors(candidates: Array, primary: Dictionary) -> void:
 		slot += 1
 		if slot == 2:
 			return
+
+static func approaching(position: Vector3, entry: Dictionary) -> bool:
+	var portal: Vector4 = entry.portal
+	var offset := position - Vector3(portal.x, entry.at.y, portal.y)
+	return offset.length_squared() <= 2.8 * 2.8 and absf(offset.y) < 1.1 and offset.dot(Vector3(portal.z, 0, portal.w)) >= -0.1
+
+static func position_hint(hint: Label, touch: Control) -> void:
+	var viewport := hint.get_viewport_rect().size
+	var left := viewport.x * 0.5 + hint.offset_left
+	var right := viewport.x * 0.5 + hint.offset_right
+	var bottom := viewport.y - 48.0
+	for id in ["jump","run","emote","view","use","swing","charge"]:
+		var target: Rect2 = touch.button_rect(id)
+		if target.has_area() and left <= target.end.x and right >= target.position.x:
+			bottom = minf(bottom, target.position.y - 8)
+	hint.offset_bottom = bottom - viewport.y
+	hint.offset_top = hint.offset_bottom - hint.get_line_height() - 4

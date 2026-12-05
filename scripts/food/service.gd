@@ -82,7 +82,9 @@ func _process(dt: float) -> void:
 		var chunk: String = a[2]
 		var parent: Node3D = main if chunk == "" else main.streamer.loaded.get(chunk)
 		var exists := is_instance_valid(displays.get(venue))
-		if parent == null or distance > 42.0:
+		# polish: from upper floors the distant counter models sit behind opaque slabs.
+		var range_limit := 24.0 if main.streamer.phone and main.interiors.inside else 42.0
+		if parent == null or distance > range_limit:
 			if exists:
 				displays[venue].queue_free()
 			if displays.has(venue):

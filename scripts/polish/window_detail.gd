@@ -1,6 +1,6 @@
 extends RefCounted
 ## polish: omit small outdoor props behind the glass in mobile open interiors.
-## Streets, shells, signs on buildings and the skyline keep their regular geometry.
+## Retain street surfaces, building fronts and the skyline through the windows.
 ## Retain the tile's original visibility flags when restoring the street view.
 static func update(tile: Node, simplify: bool) -> void:
 	if tile.get_meta("polish_window_detail", false) == simplify:
@@ -12,7 +12,9 @@ static func update(tile: Node, simplify: bool) -> void:
 			if not child is GeometryInstance3D or not child.visible:
 				continue
 			var n := String(child.name)
-			if (n.begins_with("flora_trees_") and n.ends_with("_near")) or n.begins_with("furniture_") or n in ["LampPools", "streets_paint"]:
+			# Keep the opaque walls, skybridges and street surfaces.
+			# Small street writing and signal housings are indistinct through glass.
+			if child is Label3D or n.begins_with("furniture_") or n.begins_with("transit_") or n.begins_with("streets_signal") or n.begins_with("flora_") or n in ["LampPools", "Lamps", "streets_paint", "skybridges_inner"]:
 				hidden.append(child)
 				child.hide()
 		tile.set_meta("polish_hidden_detail", hidden)

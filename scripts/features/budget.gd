@@ -88,9 +88,14 @@ func _l(text: String, size := 14.0, col := C.INK) -> Label:
 func _line(what: String, amount: String, note := "") -> void:
 	var r := HBoxContainer.new()
 	var a := C.label(what, 14 * main._hud_scale)
+	a.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART # polish: retain the amount column on phone.
 	a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	r.add_child(a)
 	var b := C.label(amount, 14 * main._hud_scale)
+	if C.is_phone(main): # polish
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	r.add_child(b)
 	_box.add_child(r)
 	if note != "":
@@ -161,11 +166,12 @@ func _render() -> void:
 		_line("Next shift: %s %s" % [job.place, Rules.slot_text(u.slot)], "$%s" % Rules.usd(int(u.slot.hours) * int(job.wage_cents)) + (" + tips" if bool(job.get("tipped", false)) else ""),
 			"now" if bool(u.open) else "in " + _span(int(u.occ) - now))
 	_l("Food plan", 16, C.ACCENT)
-	var r := HBoxContainer.new()
+	var r: Container = VBoxContainer.new() if C.is_phone(main) else HBoxContainer.new() # polish
 	r.add_theme_constant_override("separation", int(8 * main._hud_scale))
 	for k in costs.get("food_plans", {}):
 		var b := Button.new()
 		b.text = "%s ($%s/wk)" % [costs.food_plans[k].label, Rules.usd(int(costs.food_plans[k].cents_week))]
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if C.is_phone(main) else TextServer.AUTOWRAP_OFF # polish
 		b.toggle_mode = true
 		b.button_pressed = k == plan
 		b.focus_mode = Control.FOCUS_NONE
@@ -174,6 +180,7 @@ func _render() -> void:
 	_box.add_child(r)
 	var meal := Button.new()
 	meal.text = "Buy one meal at the Viking Marketplace door ($%s)" % Rules.usd(int(costs.get("swipe_cents", 1100)))
+	meal.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART # polish
 	meal.focus_mode = Control.FOCUS_NONE
 	meal.pressed.connect(_req.bind("jobs.buy_food", {"kind": "swipe"}))
 	_box.add_child(meal)

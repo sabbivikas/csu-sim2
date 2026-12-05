@@ -45,12 +45,6 @@ func _install() -> void:
 			if action is BaseButton:
 				action.custom_minimum_size.y = maxf(action.custom_minimum_size.y, 44 * main._hud_scale)
 				action.pressed.connect(_close)
-	var school = main.features.get("school")
-	if school and school.ui:
-		var classes: Button = school.ui.mini
-		classes.reparent(actions,false)
-		classes.custom_minimum_size.y = 44 * main._hud_scale
-		classes.pressed.connect(_close)
 	var food = main.features.get("food")
 	if food and food.economy:
 		# Contextual order/eat stays one tap away while the campus menu is shut.
@@ -62,6 +56,7 @@ func _install() -> void:
 		panel.move_to_front()
 		preload("res://scripts/ui/common.gd").hold(main,"polish_menu",true))
 	get_viewport().size_changed.connect(_fit)
+	main.interiors.entry_hint.visibility_changed.connect(_fit_hint)
 	preload("res://scripts/ui/common.gd").modal(main,panel)
 
 func _fit() -> void:
@@ -69,6 +64,12 @@ func _fit() -> void:
 	var s: float = main._hud_scale
 	panel.size = Vector2(minf(vp.x - 16, 360 * s), minf(vp.y - 16, 425 * s))
 	panel.position = (vp - panel.size) * 0.5
+	_fit_hint.call_deferred()
+
+func _fit_hint() -> void:
+	var touch = main.features.player_extras.touch
+	if main.interiors.entry_hint.visible and touch:
+		preload("res://scripts/polish/entrances.gd").position_hint(main.interiors.entry_hint, touch)
 
 func _close() -> void:
 	if not panel.visible: return

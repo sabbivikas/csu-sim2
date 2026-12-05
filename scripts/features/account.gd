@@ -167,7 +167,9 @@ func _panel(title: String) -> Array:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", int(10 * s))
 	pc.add_child(box)
-	box.add_child(C.label(title, 20 * s))
+	var heading := C.label(title, 20 * s)
+	heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART # polish
+	box.add_child(heading)
 	return [shade, box]
 
 
@@ -195,6 +197,7 @@ func _show_code() -> void:
 	p.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(p)
 	_code_label = C.label(_pretty(str(_acct.code)), 30 * s)
+	_code_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART # polish: wrap at hyphens.
 	_code_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_code_label.add_theme_font_override("font", _mono())
 	box.add_child(_code_label)

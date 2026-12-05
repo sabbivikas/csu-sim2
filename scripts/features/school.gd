@@ -717,6 +717,7 @@ func _render() -> void:
 		v.head = "Classes"
 		v.body = "Loading the Fall 2026 timetable…"
 	elif not _lease_ok():
+		v["housing_locked"] = true # polish: compact mobile housing hint
 		v.head = "Classes · find housing first"
 		v.body = "Classes open once you have signed a lease: CSU housing (Residence Life, Euclid Commons room 198) or an off-campus apartment."
 		v.mini = "Classes" if preload("res://scripts/ui/common.gd").is_phone(main) else "Classes · find housing first · J"

@@ -76,6 +76,9 @@ func worker(venue: String, kitchen: bool) -> Worker:
 		"top":"polo","topColor":0xddd3c2 if kitchen else 0x425854,"pants":0x292b2c,
 		"hat":"cap","hatColor":0x383c3c,"pattern":0,"textile":"plain","indoorCoat":false},true)
 	w.person.indoor = true
+	var game := get_tree().current_scene
+	if game and game.has_method("_is_phone") and game._is_phone():
+		w.person.lod_distance = 4.5
 	w.position = Vector3(-0.9 if kitchen else 0.52, 0, -0.65)
 	w.rotation.y = PI
 	w.home = w.position
@@ -166,6 +169,7 @@ class Worker extends Guest:
 
 	func _process(dt: float) -> void:
 		super(dt)
+		if _pending_time > 0: return # polish: apply hand poses only when the base pose advances.
 		if not is_visible_in_tree() or person._far_id != 0 or person.speed > 0 or task == "register": return
 		# Layer short work gestures on the shared Mixamo standing/holding pose.
 		var angle := sin(elapsed * 4)

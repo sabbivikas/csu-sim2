@@ -77,6 +77,16 @@ func setup(m: Node) -> void:
 	caption.add_theme_constant_override("outline_size", int(6 * sc))
 	caption.visible = false
 	layer.add_child(caption)
+	if C.is_phone(main): # polish: keep ceremony text within both phone orientations.
+		var fit := func():
+			var w: float = main.get_viewport().get_visible_rect().size.x - 24.0
+			bar.offset_left = -minf(520 * sc, w) * 0.5
+			bar.offset_right = -bar.offset_left
+			caption.offset_left = -minf(880 * sc, w) * 0.5
+			caption.offset_right = -caption.offset_left
+			info.custom_minimum_size.x = minf(300 * sc, w)
+		main.get_viewport().size_changed.connect(fit)
+		fit.call()
 	if m._args.has("graduation-enter"):
 		_enter_when_ready.call_deferred()
 
