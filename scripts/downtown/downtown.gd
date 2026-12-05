@@ -1,0 +1,17 @@
+extends Node
+## The downtown and lakefront extension at run time. The map itself is baked into streamed tiles
+## (tools/downtown/build_downtown.gd); this node only does what a baked tile cannot.
+##   - The distant skyline blocks (world/setting.scn "Skyline": 15 downtown towers as plain boxes, drawn when the map
+##     ended at the campus edge) are hidden: every one of them is now a real building in the downtown tiles, and its
+##     far copy (dt_far_city) is always loaded.
+
+var main: Node
+
+
+func setup(m: Node) -> void:
+	main = m
+	for n in main.get_children():
+		if n.name == "Setting":
+			var sky := n.get_node_or_null("Skyline")
+			if sky:
+				sky.visible = false

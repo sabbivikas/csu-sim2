@@ -1,0 +1,429 @@
+extends "res://tools/build_world.gd"
+## The downtown and lakefront bake: Public Square, Tower City, the Gateway district and the Lake Erie shore, west and
+## north of the campus map. Run after the campus bake (it uses the campus bake's shared materials and meshes):
+##     python3 tools/downtown/build_data.py          # data/downtown/*.json from the OSM extract
+##     godot --headless --path . --script res://tools/downtown/build_downtown.gd
+##
+## Same pipeline as campus (this script extends tools/build_world.gd): OSM footprints with their heights, streets,
+## paths, areas and trees baked into 200 m tiles that stream by distance, plus one always-loaded far copy of the
+## buildings. Writes only its own files:
+##   world/chunks/dt_<i>_<j>.scn       one tile (collision included: walls, roofs, ground, solid props)
+##   world/chunks/dt_far_city.scn      the far copy of every downtown building
+##   world/chunks/dt_lm_<name>.scn     landmark models (tools/downtown/landmarks/*.gd)
+##   world/manifest_parts/downtown.json   the chunk list and the named buildings (scripts/world/manifest.gd merges it)
+## The campus tiles (t_*) are never touched. A tile key the campus map also uses (its west and north edge) gets a
+## second chunk, dt_<i>_<j>, with only what the campus map does not have.
+##
+## Differences from the campus builder, all for downtown's towers:
+##   - OSM building parts (Simple 3D Buildings) are drawn: a part may start above the ground ("y0"), and every part
+##     of one building shares that building's wall family and tint.
+##   - roof:shape pyramidal / hipped / dome / onion with roof:height.
+##   - areas: plazas, piers, breakwaters, rail beds.
+
+const DT := "res://data/downtown"
+const DT_MODULES := ["streets", "dt_lamps", "dt_flora"]      # tools/outdoor/streets.gd, tools/downtown/outdoor/*.gd
+const LandmarkList := "res://tools/downtown/landmarks/index.json"
+const LM := preload("res://tools/downtown/landmarks/lm.gd")
+
+var parent := {}          # OSM id -> {"h": tallest part, "n": name}
+var chunks_out := []
+var skip_ids := {}        # OSM ids a landmark model replaces (index.json "replaces")
+var box := Rect2()
+
+
+func _bake() -> void:
+	var t0 := Time.get_ticks_msec()
+	parent = {}
+	chunks_out = []
+	skip_ids = {}
+	world = JSON.parse_string(FileAccess.get_file_as_string(DT + "/world.json"))
+	for f in DirAccess.get_files_at(OUT + "/chunks"):
+		if f.begins_with("dt_"):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(OUT + "/chunks/" + f))
+	for n in ["facade", "area", "road", "walk", "facade_far"]:
+		mats[n] = load("%s/materials/%s.res" % [OUT, n])
+		assert(mats[n] != null, "run the campus bake first: missing world/materials/%s.res" % n)
+	labels = _json_or_empty(DT + "/building_labels.json")
+	osm_tags = _json_or_empty(DT + "/osm_building_tags.json")
+	height_refs = _json_or_empty(DT + "/height_refs.json")
+	STYLE_OVERRIDES = {}
+	var refs: Dictionary = _json_or_empty(DT + "/building_refs.json")
+	for id in refs:
+		var r: Dictionary = refs[id]
+		if WALLS.has(r.get("style", "")):
+			STYLE_OVERRIDES[int(id)] = [r.style, (Color(String(r.tone)).to_rgba32() >> 8) if String(r.get("tone", "")).begins_with("#") else -1]
+	# Landmark models (tools/downtown/landmarks/<name>.gd, listed in index.json): each is one streamed chunk, and the
+	# OSM buildings it replaces stay only in the far city, switching by the landmark chunk's circle.
+	mats["glass"] = load("%s/materials/skybridges_glass.tres" % OUT)
+	var lm_index: Dictionary = _json_or_empty(LandmarkList)
+	var n_lm := 0
+	for name in lm_index:
+		var script_path := "res://tools/downtown/landmarks/%s.gd" % name
+		if String(name).begins_with("_") or not FileAccess.file_exists(script_path):
+			continue
+		var t1 := Time.get_ticks_msec()
+		var lm = LM.new(self, name)
+		load(script_path).new().build(lm)
+		var cir := _save_dt_landmark(lm)
+		for id in lm_index[name].get("replaces", []):
+			skip_ids[int(id)] = cir
+		n_lm += 1
+		print("landmark %s: %d ms" % [name, Time.get_ticks_msec() - t1])
+	# The box this bake owns: every tile in it gets ground to stand on, built on or not.
+	var bb: Array = world.bbox
+	var sw := Geo.to_world(bb[0], bb[1], Geo.Unit.LATLON)
+	var ne := Geo.to_world(bb[2], bb[3], Geo.Unit.LATLON)
+	box = Rect2(sw.x, ne.z, ne.x - sw.x, sw.z - ne.z)
+
+	far = _new_arrays(true)
+	for b in world.buildings:
+		var pid := int(b.get("of", b.id))
+		if not parent.has(pid):
+			parent[pid] = {"h": 0.0, "n": ""}
+		var hr: Dictionary = height_refs.get(str(int(b.id)), {})      # a sourced height where OSM has none
+		parent[pid].h = maxf(parent[pid].h, float(hr.get("h", b.h)))
+	for n in world.names:
+		if parent.has(int(n.id)):
+			parent[int(n.id)].n = n.n
+	var n_b := 0
+	for b in world.buildings:
+		# A building a landmark model replaces (tools/downtown/landmarks/index.json) keeps only its far-city copy,
+		# which the facade shader shows beyond the landmark chunk's own radius (kind 1, look_far_switch_lm).
+		var replaced: bool = skip_ids.has(int(b.id)) or skip_ids.has(int(b.get("of", -1)))
+		for part in _parts(b):
+			_add_dt_building(part, replaced)
+		n_b += 1
+	for r in world.roads:
+		_add_dt_road(r)
+	for a in world.areas:
+		_add_dt_area(a)
+	for r in world.rails:
+		_add_rail(r)
+
+	outdoor = Outdoor.new(world)
+	outdoor.streets = _json_or_empty(DT + "/streets.json")
+	outdoor.places = {}
+	for m in DT_MODULES:
+		var t1 := Time.get_ticks_msec()
+		var path := "res://tools/downtown/outdoor/%s.gd" % m
+		if not FileAccess.file_exists(path):
+			path = "res://tools/outdoor/%s.gd" % m
+		var mod = load(path).new()
+		if m == "streets":
+			mod.REACH = 1.0e9          # the campus module, without its 760 m limit
+		mod.build(outdoor)
+		print("outdoor %s: %d ms" % [m, Time.get_ticks_msec() - t1])
+	for key in outdoor.tile_keys():
+		_tile_at(Vector3((key.x + 0.5) * TILE, 0, (key.y + 0.5) * TILE))
+	for ix in range(floori(box.position.x / TILE), floori((box.end.x - 0.01) / TILE) + 1):
+		for iz in range(floori(box.position.y / TILE), floori((box.end.y - 0.01) / TILE) + 1):
+			var c := Vector2((ix + 0.5) * TILE, (iz + 0.5) * TILE)
+			if not _campus_owns(c):
+				_tile_at(Vector3(c.x, 0, c.y))
+
+	var n_tiles := 0
+	for key in tiles:
+		_save_tile(key, tiles[key])
+		n_tiles += 1
+	_save_dt_far()
+	var names := []
+	for n in world.names:
+		var ring := Geo.ring2d(n.r)
+		var c := Vector2.ZERO
+		for p in ring:
+			c += p
+		c /= ring.size()
+		names.append({"n": n.n, "x": snappedf(c.x, 0.1), "z": snappedf(c.y, 0.1), "campus": 0,
+			"ring": Array(ring).map(func(p): return [snappedf(p.x, 0.1), snappedf(p.y, 0.1)])})
+	# Chunks other downtown bakes add (landmarks, the lake): keep their entries.
+	var part_path := OUT + "/manifest_parts/downtown.json"
+	var old: Dictionary = _json_or_empty(part_path)
+	for c in old.get("chunks", []):
+		if String(c.get("by", "")) != "" and FileAccess.file_exists(String(c.path)):
+			chunks_out.append(c)
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT + "/manifest_parts"))
+	var f := FileAccess.open(part_path, FileAccess.WRITE)
+	f.store_string(JSON.stringify({"chunks": chunks_out, "names": names}, "\t"))
+	f.close()
+	print("downtown: %d buildings into %d tiles, %d names, in %d ms" % [n_b, n_tiles, names.size(), Time.get_ticks_msec() - t0])
+	quit()
+
+
+## The campus map's own box: tiles wholly inside it already have ground from the campus bake.
+func _campus_owns(c: Vector2) -> bool:
+	var cb: Array = world.campus_bbox
+	var sw := Geo.to_world(cb[0], cb[1], Geo.Unit.LATLON)
+	var ne := Geo.to_world(cb[2], cb[3], Geo.Unit.LATLON)
+	return c.x - TILE * 0.5 >= sw.x and c.x + TILE * 0.5 <= ne.x and c.y - TILE * 0.5 >= ne.z and c.y + TILE * 0.5 <= sw.z
+
+
+func _tags(id) -> Dictionary:
+	return osm_tags.get(str(int(id)), {})
+
+
+## One building or building part: walls from y0 (0 unless a part starts higher) to its eaves, and its roof.
+func _add_dt_building(b: Dictionary, far_only := false) -> void:
+	var ring := Geo.ring2d(b.r)
+	if ring.size() < 3:
+		return
+	var h: float = b.h
+	var y0: float = float(b.get("y0", 0.0))
+	var t := _tags(b.id)
+	var shape := String(t.get("roof:shape", "flat"))
+	if shape in ["pyramidal", "onion", "cone"]:
+		shape = "hipped" if shape != "onion" else "dome"
+	var rh := float(String(t.get("roof:height", "-1")))
+	if shape in ["dome", "hipped"] and rh > 0.0:
+		h = maxf(y0 + 0.5, h - rh)             # OSM height is to the top of the roof
+	var c := Vector2.ZERO
+	for p in ring:
+		c += p
+	c /= ring.size()
+	var tile := _tile_at(Vector3(c.x, 0, c.y))
+	var inside_sign := 1.0
+	var e0 := ring[1] - ring[0]
+	var probe := (ring[0] + ring[1]) * 0.5 + Vector2(e0.y, -e0.x).normalized() * 0.05
+	if Geometry2D.is_point_in_polygon(probe, ring):
+		inside_sign = -1.0
+	# Style: the whole building's (every part of a tower in one family and tint), then the part's own colour tags.
+	var pid := int(b.get("of", b.id))
+	var sb := {"id": pid, "h": parent[pid].h if parent.has(pid) else h, "n": parent[pid].n if parent.has(pid) else b.get("n", ""), "c": 0}
+	var st := _wall_style(sb)
+	if t.has("building:colour"):
+		st.wall = Color.from_string(String(t["building:colour"]), st.wall)
+	if t.has("roof:colour"):
+		st.roof = Color.from_string(String(t["roof:colour"]), st.roof)
+	_sw = Vector4(c.x, c.y, 0.0, 0.0)
+	if far_only:
+		var cir: Vector3 = skip_ids.get(int(b.id), skip_ids.get(int(b.get("of", -1)), Vector3(c.x, c.y, 0.0)))
+		_sw = Vector4(cir.x, cir.y, cir.z, 1.0)
+	var dst: Dictionary = _new_arrays(true) if far_only else tile.walls
+	var solid: PackedVector3Array = PackedVector3Array()
+	var start: int = dst.v.size()
+	var wall_col := Color(st.wall.r, st.wall.g, st.wall.b, 1.0)
+	var roof_col := Color(st.roof.r, st.roof.g, st.roof.b, 0.0)
+	var lab := _label(pid)
+	var uv2 := Vector2(st.id + 100.0 * lab, h)
+	var roof_uv2 := Vector2(0.1 * (lab + 1.0), h)
+	var fh: float = h / maxf(1.0, roundf(h / st.floor_h)) if st.floor_h > 0.0 else 0.0
+	for i in ring.size():
+		var p0 := ring[i]
+		var p1 := ring[(i + 1) % ring.size()]
+		var d := p1 - p0
+		var len := d.length()
+		if len < 0.01:
+			continue
+		var n2 := Vector2(d.y, -d.x).normalized() * inside_sign
+		var n := Vector3(n2.x, 0, n2.y)
+		var a := Vector3(p0.x, y0, p0.y)
+		var bb := Vector3(p1.x, y0, p1.y)
+		var a2 := Vector3(p0.x, h, p0.y)
+		var b2 := Vector3(p1.x, h, p1.y)
+		solid.append_array([a, bb, b2, a, b2, a2])
+		var bay: float = len / maxf(1.0, roundf(len / st.bay)) if st.bay > 0.0 else 1.0
+		var g: float = 0.0 if len < 2.2 else st.glass
+		var cu := Vector4(fh if g > 0.0 else 0.0, bay, g, st.tone)
+		_tri(dst, a, bb, b2, n, wall_col, Vector2(0, y0), Vector2(len, y0), Vector2(len, h), uv2, cu)
+		_tri(dst, a, b2, a2, n, wall_col, Vector2(0, y0), Vector2(len, h), Vector2(0, h), uv2, cu)
+	var idx := Geometry2D.triangulate_polygon(ring)
+	for i in range(0, idx.size(), 3):
+		var a := Vector3(ring[idx[i]].x, h, ring[idx[i]].y)
+		var bb := Vector3(ring[idx[i + 1]].x, h, ring[idx[i + 1]].y)
+		var cc := Vector3(ring[idx[i + 2]].x, h, ring[idx[i + 2]].y)
+		solid.append_array([a, bb, cc])
+		if not (shape in ["dome", "hipped"]):
+			_tri(dst, a, bb, cc, Vector3.UP, roof_col, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, roof_uv2)
+		if y0 > 0.3:                         # the underside of a part that starts above the ground
+			var d0 := Vector3(0, h - y0, 0)
+			_tri(dst, a - d0, bb - d0, cc - d0, Vector3.DOWN, wall_col, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, roof_uv2)
+			solid.append_array([a - d0, bb - d0, cc - d0])
+	if shape in ["dome", "hipped"]:
+		_shaped_roof(dst, ring, c, h, shape, rh, roof_col, roof_uv2)
+	if not far_only:
+		tile.collide.append_array(solid)
+	for k in ["v", "n", "c", "uv", "uv2"]:      # the same triangles again in the far city
+		far[k].append_array(dst[k].slice(start))
+	far.cu.append_array(dst.cu.slice(start * 4))
+	far.sw.append_array(dst.sw.slice(start * 4))
+
+
+const PIER := Color("#b4ad9d")
+const ROCK := Color("#8a8780")
+const BALLAST := Color("#7d786e")
+
+
+func _add_dt_road(r: Dictionary) -> void:
+	if not r.has("pier"):
+		_add_road(r)
+		return
+	# A pier or breakwater mapped as a line: a strip of deck or rock in the area layer.
+	var pts: Array = r.p
+	var w: float = r.w
+	var col: Color = PIER if r.pier == "pier" else ROCK
+	for i in range(0, pts.size() - 2, 2):
+		var a := Geo.to_world(pts[i], pts[i + 1])
+		var b := Geo.to_world(pts[i + 2], pts[i + 3])
+		if a.distance_to(b) < 0.01:
+			continue
+		var dir := (b - a).normalized()
+		var side := Vector3(-dir.z, 0, dir.x) * (w * 0.5)
+		var ext := dir * (w * 0.5)
+		var tile := _tile_at((a + b) * 0.5)
+		_tri(tile.area, a - ext - side, b + ext - side, b + ext + side, Vector3.UP, col)
+		_tri(tile.area, a - ext - side, b + ext + side, a - ext + side, Vector3.UP, col)
+
+
+func _add_dt_area(a: Dictionary) -> void:
+	if a.k in ["grass", "wood", "pitch", "parking", "water", "sand"]:
+		_add_area(a)
+		return
+	var ring := Geo.ring2d(a.r)
+	if ring.size() < 3:
+		return
+	var col: Color = {"plaza": Palette.PAVING, "pier": PIER, "rock": ROCK, "rail": BALLAST}.get(a.k, Palette.PAVING)
+	var idx := Geometry2D.triangulate_polygon(ring)
+	if idx.is_empty():
+		return
+	var c := Vector2.ZERO
+	for p in ring:
+		c += p
+	c /= ring.size()
+	var tile := _tile_at(Vector3(c.x, 0, c.y))
+	for i in range(0, idx.size(), 3):
+		var p0 := ring[idx[i]]
+		var p1 := ring[idx[i + 1]]
+		var p2 := ring[idx[i + 2]]
+		_tri(tile.area, Vector3(p0.x, 0, p0.y), Vector3(p1.x, 0, p1.y), Vector3(p2.x, 0, p2.y), Vector3.UP, col)
+
+
+## A track at ground level: a strip of ballast (tunnels are not drawn). Rails and trains come with the transit stage.
+func _add_rail(r: Dictionary) -> void:
+	if r.has("tu"):
+		return
+	var pts: Array = r.p
+	for i in range(0, pts.size() - 2, 2):
+		var a := Geo.to_world(pts[i], pts[i + 1])
+		var b := Geo.to_world(pts[i + 2], pts[i + 3])
+		if a.distance_to(b) < 0.01 or not box.grow(40.0).has_point(Vector2((a.x + b.x) * 0.5, (a.z + b.z) * 0.5)):
+			continue
+		var dir := (b - a).normalized()
+		var side := Vector3(-dir.z, 0, dir.x) * 1.7
+		var tile := _tile_at((a + b) * 0.5)
+		_tri(tile.area, a - side, b - side, b + side, Vector3.UP, BALLAST)
+		_tri(tile.area, a - side, b + side, a + side, Vector3.UP, BALLAST)
+
+
+func _save_tile(key: Vector2i, t: Dictionary) -> void:
+	var root := Node3D.new()
+	root.name = "dt_%d_%d" % [key.x, key.y]
+	var aabb := AABB()
+	var first := true
+	for part in [["Buildings", t.walls, "facade"], ["Areas", t.area, "area"], ["Walks", t.walk, "walk"], ["Roads", t.road, "road"]]:
+		var m := _mesh(part[1], mats[part[2]])
+		if m == null:
+			continue
+		var mi := MeshInstance3D.new()
+		mi.name = part[0]
+		mi.mesh = m
+		if part[0] != "Buildings":
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(mi)
+		aabb = m.get_aabb() if first else aabb.merge(m.get_aabb())
+		first = false
+	var ob := outdoor.emit(key, root)
+	if ob.size != Vector3.ZERO:
+		aabb = ob if first else aabb.merge(ob)
+		first = false
+	# Collision, complete here (tools/bake_collision.gd handles only the campus tiles): walls and roofs, the tile's
+	# square of ground, and what the prop builders marked solid.
+	var faces: PackedVector3Array = t.collide
+	var x0 := key.x * TILE
+	var z0 := key.y * TILE
+	var ga := Vector3(x0, 0, z0)
+	var gb := Vector3(x0 + TILE, 0, z0)
+	var gc := Vector3(x0 + TILE, 0, z0 + TILE)
+	var gd := Vector3(x0, 0, z0 + TILE)
+	faces.append_array([ga, gb, gc, ga, gc, gd])
+	root.add_child(_body("Collision", faces))
+	_add_solids(root)
+	root.set_meta("collision_pass", true)
+	_own(root, root)
+	var ps := PackedScene.new()
+	ps.pack(root)
+	var path := "%s/chunks/%s.scn" % [OUT, root.name]
+	ResourceSaver.save(ps, path, ResourceSaver.FLAG_COMPRESS)
+	chunks_out.append({"id": root.name, "path": path, "kind": "tile", "cx": (key.x + 0.5) * TILE, "cz": (key.y + 0.5) * TILE,
+		"r": TILE * 0.7072, "top": aabb.end.y if not first else 0.0})
+	root.free()
+
+
+## What the prop builders marked solid (mesh meta "solid"), as one static body under root.
+func _add_solids(root: Node3D) -> void:
+	var solids := PackedVector3Array()
+	for n in root.get_children():
+		if n is MeshInstance3D and n.mesh and n.mesh.has_meta("solid"):
+			for p in n.mesh.get_meta("solid"):
+				solids.append(n.transform * p)
+			if n.mesh.resource_path == "":
+				n.mesh.remove_meta("solid")
+		elif n is MultiMeshInstance3D and n.multimesh and n.multimesh.mesh and n.multimesh.mesh.has_meta("solid"):
+			var sol: PackedVector3Array = n.multimesh.mesh.get_meta("solid")
+			for i in n.multimesh.instance_count:
+				var ix: Transform3D = n.transform * n.multimesh.get_instance_transform(i)
+				for p in sol:
+					solids.append(ix * p)
+	if not solids.is_empty():
+		root.add_child(_body("Solids", solids))
+
+
+## One landmark as its own chunk (kind "landmark": the streamer loads it from further away). Returns its circle.
+func _save_dt_landmark(lm) -> Vector3:
+	var root := Node3D.new()
+	root.name = "dt_lm_" + String(lm.name)
+	var cir: Vector3 = lm.bounds_circle()
+	var aabb: AABB = lm.emit(root, mats)
+	if not lm.collide.is_empty():
+		root.add_child(_body("Collision", lm.collide))
+	_add_solids(root)
+	root.set_meta("collision_pass", true)
+	_own(root, root)
+	var ps := PackedScene.new()
+	ps.pack(root)
+	var path := "%s/chunks/%s.scn" % [OUT, root.name]
+	ResourceSaver.save(ps, path, ResourceSaver.FLAG_COMPRESS)
+	chunks_out.append({"id": root.name, "path": path, "kind": "landmark", "cx": cir.x, "cz": cir.y, "r": cir.z, "top": aabb.end.y})
+	root.free()
+	return cir
+
+
+func _body(name: String, faces: PackedVector3Array) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.name = name
+	body.collision_layer = 1
+	body.collision_mask = 0
+	var cs := CollisionShape3D.new()
+	var shape := ConcavePolygonShape3D.new()
+	shape.set_faces(faces)
+	shape.backface_collision = true
+	cs.shape = shape
+	body.add_child(cs)
+	return body
+
+
+func _save_dt_far() -> void:
+	var root := Node3D.new()
+	root.name = "dt_far_city"
+	var mi := MeshInstance3D.new()
+	mi.name = "Buildings"
+	mi.mesh = _mesh(far, mats["facade_far"])
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.custom_aabb = mi.mesh.get_aabb()
+	root.add_child(mi)
+	_own(root, root)
+	var ps := PackedScene.new()
+	ps.pack(root)
+	var path := "%s/chunks/%s.scn" % [OUT, root.name]
+	ResourceSaver.save(ps, path, ResourceSaver.FLAG_COMPRESS)
+	chunks_out.append({"id": root.name, "path": path, "kind": "far", "cx": 0.0, "cz": 0.0, "r": 0.0, "top": mi.mesh.get_aabb().end.y})
+	print("downtown far city: %d triangles" % (far.v.size() / 3))
+	root.free()

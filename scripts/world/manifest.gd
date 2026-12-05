@@ -19,4 +19,5 @@ static func load_all() -> Dictionary:
 			if not ids.has(c.id):
 				ids[c.id] = true
 				m.chunks.append(c)
+		m.names.append_array(part.get("names", []))      # downtown: named buildings outside the campus map
 	return m

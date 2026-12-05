@@ -12,7 +12,7 @@ extends RefCounted
 ## Bus-stop geometry belongs to tools/outdoor/transit.gd. streets.js draws no street name signs.
 const PropKit := preload("res://tools/outdoor/prop_kit.gd")
 
-const REACH := 760.0                 # metres from the campus centre that get street detail
+var REACH := 760.0                   # metres from the campus centre that get street detail (downtown: a var, its bake lifts the limit)
 const CYCLE := 46.0                  # seconds: main road green 20, yellow 3, all red 1.5, cross street green 15.5, yellow 3, all red 3
 const CURBED := ["primary", "secondary", "tertiary", "residential", "unclassified", "living_street"]
 const LINED := ["primary", "secondary", "tertiary"]

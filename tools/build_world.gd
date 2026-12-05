@@ -39,6 +39,10 @@ var manifest := {"tile": TILE, "chunks": [], "names": [], "spawn": []}
 
 
 func _init() -> void:
+	_bake()      # downtown: tools/downtown/build_downtown.gd extends this script and bakes its own tiles instead
+
+
+func _bake() -> void:
 	var t0 := Time.get_ticks_msec()
 	world = JSON.parse_string(FileAccess.get_file_as_string("res://data/world.json"))
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT + "/chunks"))

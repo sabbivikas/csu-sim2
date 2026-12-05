@@ -1,0 +1,17 @@
+[
+ {"name": "euclid_seam", "at": [-1040, 268], "look": [-1542, 315], "note": "Euclid Avenue where the campus map ends and downtown begins"},
+ {"name": "playhouse_square", "at": [-470, 168], "look": [-1542, 315], "note": "Euclid at East 14th, looking west down the corridor"},
+ {"name": "euclid_e9", "at": [-1201, 299], "look": [-1542, 315], "note": "Euclid at East 9th, the tower canyon"},
+ {"name": "east_4th", "at": [-1250, 350], "look": [-1235, 520], "note": "East 4th Street from Euclid, looking south"},
+ {"name": "public_square", "at": [-1541, 314], "look": [-1576, 453], "note": "middle of Public Square, facing Terminal Tower"},
+ {"name": "public_square_north", "at": [-1541, 340], "look": [-1555, 160], "note": "Public Square facing Key Tower and 200 Public Square side"},
+ {"name": "tower_city", "at": [-1557, 438], "look": [-1576, 520], "note": "Tower City front doors"},
+ {"name": "gateway", "at": [-1129, 487], "look": [-930, 620], "note": "Prospect and Huron towards the ballpark and arena"},
+ {"name": "mall", "at": [-1522, -65], "look": [-1560, -600], "note": "the Mall, looking north to the lake"},
+ {"name": "e9_lakefront", "at": [-1424, -406], "look": [-1700, -625], "note": "East 9th above the Shoreway, towards the harbour"},
+ {"name": "rock_hall", "at": [-1640, -560], "look": [-1700, -640], "note": "Rock Hall plaza"},
+ {"name": "harbor", "at": [-1698, -816], "look": [-1800, -700], "note": "North Coast Harbor walk"},
+ {"name": "voinovich", "at": [-1640, -880], "look": [-1576, 453], "note": "Voinovich Park looking back at the skyline"},
+ {"name": "stadium", "at": [-1895, -343], "look": [-2024, -388], "note": "stadium east side"},
+ {"name": "warehouse", "at": [-1900, 150], "look": [-1542, 315], "note": "West 6th, Warehouse District"}
+]
