@@ -49,25 +49,17 @@ subprocess.run(["xcrun", "simctl", "openurl", device, url], check=True)
 sample = wait_for(lambda s: s.get("visible") == "visible" and
                   ((s["frame"][0] > s["frame"][1]) == (orientation == "Landscape")), 140)
 w, h = sample["frame"]
-# AXe can report a portrait digitizer while Safari is landscape. Three known
-# taps determine the transform, including rotation and the browser chrome.
+# Simulator taps already use the current orientation. One observed tap locates
+# the web content within Safari's bars and safe-area insets.
 x, y = int(min(w * .31, 265)), int(min(h * .55, 245))
-raw = [(x,y),(x+34,y),(x,y+34)]
-observed = []
-for px, py in raw:
-    previous = len(read()["events"])
-    axe(["tap", "-x", px, "-y", py]).check_returncode()
-    calibration = wait_for(lambda s: len(s.get("events",[])) > previous and s["events"][-1][0] == "touchend")
-    observed.append(calibration["events"][-1][1:])
-(ax,ay),(bx,by),(cx,cy) = observed
-dx, dy, ex, ey = bx-ax, by-ay, cx-ax, cy-ay
-det = dx*ey-dy*ex
-if abs(det) < 100:
-    raise RuntimeError("Safari did not receive three distinct calibration taps")
+previous = len(sample["events"])
+axe(["tap", "-x", x, "-y", y]).check_returncode()
+calibration = wait_for(lambda s: len(s.get("events",[])) > previous and s["events"][-1][0] == "touchend")
+_, client_x, client_y = calibration["events"][-1]
+w, h = calibration["frame"]
 def raw_point(u,v):
-    rx, ry = w*u-ax, h*v-ay
-    screen_x = x+34*(rx*ey-ry*ex)/det
-    screen_y = y+34*(dx*ry-dy*rx)/det
+    screen_x = x - client_x + w*u
+    screen_y = y - client_y + h*v
     if orientation == "Landscape":
         # AXe taps are oriented; its paired swipes reach the simulator's native
         # portrait digitizer. XCTest selected landscapeLeft. Translate the
@@ -81,17 +73,29 @@ args = ["gesture", "two-finger-swipe"]
 for flag, value in zip(flags, coords):
     args.extend([flag, round(value)])
 method = "AXe two-finger swipe"
-if axe([*args, "--duration", 1]).returncode:
+# On the phone the simulator can acknowledge a landscape paired swipe while
+# delivering only one contact. XCTest can target the actual WebKit canvas.
+phone_landscape = orientation == "Landscape" and min(calibration["screenSize"]) < 600
+if phone_landscape or axe([*args, "--duration", 1]).returncode:
     if orientation != "Landscape":
         raise RuntimeError("Simulator refused the paired swipe")
     method = "XCTest game canvas pinch and rotate"
     xctest("TwoFingerLandscape")
-time.sleep(1)
-end = read()
+# A simulator can deliver the HTTP telemetry for the final release after the
+# input driver returns. Wait for both new ends and the engine's released state.
+previous_ends = sum(event[0] == "touchend" for event in calibration["events"])
+def both_released(sample):
+    ends = sum(event[0] == "touchend" for event in sample.get("events", []))
+    return (sample.get("peak",0) >= 2 and ends >= previous_ends + 2
+            and sample["game"]["stick"] == 0)
+try:
+    end = wait_for(both_released, 10)
+except RuntimeError:
+    end = read()
 game = end["game"]
 distance = math.dist(start["xy"], game["xy"])
 yaw = abs(math.remainder(game["yaw"] - start["yaw"], math.tau))
-released = game["stick"] == 0
+released = both_released(end)
 passed = end["peak"] >= 2 and distance > .10 and yaw > .02 and released
 print(json.dumps(dict(device=name, orientation=orientation, viewport=[w,h], method=method,
                       peak=end["peak"], movement=round(distance,3), yaw=round(yaw,3),
