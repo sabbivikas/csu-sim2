@@ -135,6 +135,9 @@ func _init() -> void:
 	_next_variant = _rng.randf_range(7.0, 16.0)
 	if _rng.randf() < 0.12:
 		_walk_clip = "catwalk"
+	_arm_swing = _rng.randf_range(0.82, 1.22)
+	_gait_roll = _rng.randf_range(0.65, 1.25)
+	_gait_bob = _rng.randf_range(0.75, 1.2)
 	_visual = Node3D.new()
 	_visual.name = "Visual"
 	add_child(_visual)
@@ -501,6 +504,9 @@ var _yaw_rate := 0.0
 var _dyaw := 0.0                 # radians turned this frame
 var _prev_speed := 0.0
 var _walk_clip := "walk"         # a few NPCs walk the catwalk walk
+var _arm_swing := 1.0            # individual upper-body variation; stride and foot contacts stay clip-driven
+var _gait_roll := 1.0
+var _gait_bob := 1.0
 var _stand_t := 0.0              # seconds standing still (speed under 0.05)
 var _start_d := -1.0             # metres into start_walk (-1 = not starting)
 var _start_w := 0.0
@@ -1050,6 +1056,26 @@ func _emote_layer(dt: float) -> void:
 func _additive(legs: String) -> void:
 	if legs != "auto":
 		return
+	# The captured clips already carry the main swing. Add only a small counter-rotation
+	# and weight transfer, varied per person, and let the existing foot lock run after it.
+	# This avoids changing clip stride metadata or reintroducing foot slide.
+	# Authored starts and stops own their foot placement. Fade this layer out as either
+	# transition takes over so its pelvis offset cannot compound the transition's IK.
+	var moving := smoothstep(0.15, 0.9, speed) * (1.0 - maxf(_start_w, _stop_w))
+	if moving > 0.0 and anim not in ["carry_tray", "phone"]:
+		var phase := _cyc * TAU
+		var swing := sin(phase) * moving * (0.038 if speed > 4.0 else 0.072) * _arm_swing
+		if _walk_clip == "catwalk":
+			swing *= 0.65
+		_rot_x(Rig.L_ARM, swing)
+		_rot_x(Rig.R_ARM, -swing)
+		_rot_x(Rig.L_FOREARM, -absf(swing) * 0.18)
+		_rot_x(Rig.R_FOREARM, -absf(swing) * 0.18)
+		var transfer := sin(phase) * moving * 0.014 * _gait_roll
+		_rot_z(Rig.SPINE, transfer * 0.45)
+		_rot_z(Rig.SPINE1, transfer * 0.55)
+		Clips.set_q(_out, Rig.HIPS, Clips.q(_out, Rig.HIPS) * Quaternion(Vector3.BACK, -transfer * 0.45))
+		Clips.set_off(_out, Clips.off(_out) + Vector3(0, cos(phase * 2.0) * 0.0035 * moving * _gait_bob, 0))
 	if _land > 0.0:
 		# Landing squash (hand-made): down fast (0.07 s), knees bent, leaning in, arms forward and out for
 		# balance, then a slower rise with a little stretch at the end.

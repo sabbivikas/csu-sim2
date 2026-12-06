@@ -355,7 +355,7 @@ func _cache_row(p: Dictionary) -> void:
 	p.brow = row
 	if p.em < 0:
 		p.row = row                # while emoting, row stays -1 - the emote's index (see _process)
-	p.stride = row in [1, 2, 5] or p.anim == "ride"
+	p.stride = Anim.BAKED[row] in ["walk", "run", "carry_tray_walk", "ride", "skate"]
 	var g: String = Anim.ANIMS.get(Anim.BAKED[row].trim_suffix("_walk"), ["", ""])[1]
 	p.prop = maxi(BodyMesh.PROPS.find(Anim.PROP.get(g, "x")), 0)
 

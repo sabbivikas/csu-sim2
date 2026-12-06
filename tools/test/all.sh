@@ -36,6 +36,7 @@ tour stairs tools/test/stair_test.gd stairs       # every staircase up and down 
 gd jobs_flow scripts/jobs/test_flow.gd
 gd economy_semester tools/test/economy_semester_test.gd
 gd people tools/people/test_people.gd
+gd npc_social tools/npc/test_social.gd
 gd skin tools/people/test_skin.gd
 gd player tools/player/test_player.gd
 gd anim tools/anim/test_anim.gd

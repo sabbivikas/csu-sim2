@@ -111,9 +111,10 @@ void vertex() {
 	int top = b / 128, shoes = (b / 16) - (b / 128) * 8, hat = (b / 2) - (b / 16) * 8;
 	vec3 c = fixed_pal[min(slot, 15)];
 	styles_tile = (slot >= 39 ? 0.0 : float(clamp(slot - 24, 0, 4)));
+	// PR #8's fitted soft stubble: a subtle hair-colour shadow, including custom dye.
 	if (slot >= 44) {
 		vec3 dye = w2_custom ? w2_hairColor : hair_pal[hair];
-		c = skin_pal[skin] * mix(vec3(1.0), vec3(.72) + .20 * dye, float(slot - 43) / 12.0);
+		c = skin_pal[skin] * mix(vec3(1.0), vec3(.69) + .20 * dye, float(slot - 43) / 10.0);
 	}
 	else if (slot == 43) c = mix(hair_pal[hair],vec3(.66,.42,.17),.66); // wardrobe2
 	else if (slot >= 39) c = mix(skin_pal[skin],hair_pal[hair],.25+.225*float(slot-39));
@@ -136,6 +137,7 @@ void vertex() {
 	else if (slot == 12) c = eye_pal[eye];
 	if (w2_custom) {
 		if (slot == 1) c = w2_hairColor;
+		else if (slot >= 39 && slot <= 41) c = mix(skin_pal[skin], w2_hairColor, .25+.225*float(slot-39));
 		else if (slot == 2 || (slot >= 25 && slot <= 27)) c = w2_topColor;
 		else if (slot == 3) c = .5*w2_topColor;
 		else if (slot == 4) c = w2_pants;

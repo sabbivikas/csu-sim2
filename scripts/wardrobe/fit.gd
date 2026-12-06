@@ -50,6 +50,19 @@ static func finish_hair(b, start: int, look: Dictionary) -> void:
 			"curly", "coily":
 				var rate := 92.0 if texture == "curly" else 153.0
 				p += b.nrm[i] * (0.005 + 0.005 * sin(p.y * rate + p.x * rate) * cos(p.z * rate))
+		# Short curls need an outline of neighbouring locks, not a uniformly inflated cap.
+		# These broad, shallow lobes sit under the fine strand noise above; alternating
+		# their height and depth opens small valleys without changing the source mesh,
+		# its palette slots, or any saved haircut identifier.
+		if look.hair in ["curly", "coily", "afro", "taper", "crop", "tips"] and p.y > 1.57:
+			var angle := atan2(p.z + 0.006, p.x)
+			var locks := sin(angle * 9.0 + p.y * 23.0)
+			var cross := sin(angle * 5.0 - p.y * 37.0 + p.x * 31.0)
+			var amplitude := 0.007 if look.hair in ["afro", "coily"] else 0.010
+			p += b.nrm[i] * amplitude * (locks * 0.72 + cross * 0.28)
+			p.y += crown * amplitude * 0.65 * sin(angle * 7.0 + 0.8)
+			# A slightly off-centre crown keeps the top from reading as a helmet.
+			p.x += crown * 0.0035 * sin(p.z * 46.0 + p.y * 17.0)
 		# Keep fitted caps seated without deleting braids or hair below the brim.
 		if fitted and p.y > 1.688:
 			p.x = clampf(p.x, -0.106, 0.106)

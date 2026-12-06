@@ -224,10 +224,13 @@ func _skaters() -> void:
 class FakeCrowd extends Node3D:
 	var xf := {}
 	var speed := {}
+	var anim := {}
 	func set_xform(id: int, x: Transform3D) -> void:
 		xf[id] = x
 	func set_speed(id: int, v: float) -> void:
 		speed[id] = v
+	func set_anim(id: int, a: String) -> void:
+		anim[id] = a
 
 
 class FakePool extends Node:
@@ -274,9 +277,9 @@ func _skater_pool() -> void:
 	var on_ice := true
 	for i in sk.n:
 		var o: Vector3 = pool.crowd.xf[sk._id[i]].origin
-		if not Rink.inside(Vector2(o.x, o.z), -1.45) or not is_equal_approx(o.y, Skaters.ICE_Y) or float(pool.crowd.speed[sk._id[i]]) > 1.5:
+		if not Rink.inside(Vector2(o.x, o.z), -1.45) or not is_equal_approx(o.y, Skaters.ICE_Y) or float(pool.crowd.speed[sk._id[i]]) > 5.0 or pool.crowd.anim[sk._id[i]] != "skate":
 			on_ice = false
-	ok(on_ice, "skater pool: each is written to the shared crowd on the ice (y %.3f), with a walking stride" % Skaters.ICE_Y)
+	ok(on_ice, "skater pool: each is written to the shared crowd on the ice (y %.3f), with the skating cycle at real speed" % Skaters.ICE_Y)
 	run.call(6.0, 0.5)
 	ok(sk.want == 7 and sk.n == 14, "skater pool: at half the frame-rate cap 7 are wanted; nobody leaves while watched (%d on the ice)" % sk.n)
 	towards.call(here, away)
@@ -284,7 +287,10 @@ func _skater_pool() -> void:
 	ok(sk.n == 7, "skater pool: ... and 7 leave when the camera looks away (%d left)" % sk.n)
 	Clock.set_local("2026-12-07T19:30")
 	run.call(6.0, 1.0)
-	ok(sk.want == 0 and sk.n == 0 and ranks_back.call(), "skater pool: a Monday: nobody wanted, everyone a walker again with its own rank")
+	var walking_again := true
+	for a in pool.crowd.anim.values():
+		walking_again = walking_again and a == "walk"
+	ok(sk.want == 0 and sk.n == 0 and ranks_back.call() and walking_again, "skater pool: a Monday: nobody wanted, everyone a walker again with its own rank and walk animation")
 	var parked := true
 	for w in pool.walkers:
 		if w.rank > 150.0 / 170.0 and (pool.crowd.xf.has(w.id) and pool.crowd.xf[w.id].origin.x < 1e5 or w.on):
