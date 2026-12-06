@@ -32,6 +32,7 @@ var _timer := 0.0
 var _motion := 0.0
 var _saved := {}
 var _avatar_meshes := []
+var _seated_peers := {}
 
 func setup(m: Node, service: Node) -> void:
 	main = m
@@ -138,11 +139,52 @@ func _process(dt: float) -> void:
 			_leave()
 			_update_prompt()
 			return
+		_sync_seats()
 		var g: Dictionary = life.game_at(admitted,int(Clock.unix()))
 		if g.get("id","") != event_id or not life.has_ticket(admitted,event_id):
 			_leave()
 			_feedback("Gate closed • returned to the plaza")
 	_update_prompt()
+
+# Network avatars already use the campus layer. Add the existing bowl layer
+# only for peers at our section's seats. Restore it when either player leaves.
+func _seat_frame() -> Transform3D:
+	var bay: Dictionary = arena.sections[section]
+	return Transform3D(arena.global_basis * bay.facing, arena.to_global(bay.seat))
+
+func _free_seat() -> Transform3D:
+	var base := _seat_frame()
+	var net = main.features.get("net")
+	if net:
+		for offset in [0,1,-1,2,-2,3,-3,4,-4]:
+			var trial := base.translated_local(Vector3.RIGHT * float(offset) * Bowl.Seating.PITCH)
+			if not net.peers.values().any(func(p): return p.seen and p.pos.distance_to(trial.origin)<0.44):
+				return trial
+	return base
+
+func _sync_seats() -> void:
+	var net = main.features.get("net")
+	if not net: return
+	var current := {}
+	if arena and in_section:
+		var base := _seat_frame().affine_inverse()
+		for id in net.peers:
+			var p: Dictionary = net.peers[id]
+			var local: Vector3 = base * p.pos
+			if p.node and absf(local.x)<2.6 and absf(local.y)<0.45 and absf(local.z)<0.45:
+				current[id] = true
+				if not _seated_peers.has(id):
+					p.venue_seated = not arena.sections[section].standing
+					for mesh: VisualInstance3D in p.node.find_children("*","VisualInstance3D",true,false):
+						if mesh.layers & 1: mesh.layers |= Bowl.LAYER
+	for id in _seated_peers:
+		if current.has(id) or not net.peers.has(id): continue
+		var p: Dictionary = net.peers[id]
+		p.venue_seated = false
+		if p.node:
+			for mesh: VisualInstance3D in p.node.find_children("*","VisualInstance3D",true,false):
+				mesh.layers &= ~Bowl.LAYER
+	_seated_peers = current
 
 func _nearest_gate() -> String:
 	var at: Vector3 = main.player.global_position
@@ -276,8 +318,9 @@ func _activate() -> void:
 			if arena.sections[section].standing:
 				_feedback("Standing-room view")
 			else:
-				var chair := Transform3D(arena.global_basis*arena.sections[section].facing,arena.to_global(arena.sections[section].seat))
+				var chair := _free_seat()
 				main.player.seat(chair)
+			if main.features.has("story"): main.features.story.check_in(event_id)
 		"return":
 			in_section = false
 			_place(arena.to_global(arena.sections[section].gate+Vector3.BACK),arena.rotation.y)
@@ -299,7 +342,7 @@ func _enter_gate() -> void:
 	life.purchases.open_gate_wallet(id,g.id,"Gate attendant")
 
 func _scan(id: String, eid: String) -> void:
-	if not life.purchases.screening.consume(id, eid): return
+	if not life.purchases.screening or not life.purchases.screening.consume(id, eid): return
 	if arena or _nearest_gate() != id:
 		_feedback("Please show this pass at the matching stadium gate.")
 		return
@@ -354,6 +397,7 @@ func _place(pos: Vector3, yaw: float) -> void:
 func _leave(restore_position := true) -> void:
 	if not arena: return
 	in_section = false
+	_sync_seats()
 	main.player.collision_mask = _saved.mask
 	main.player.arm.collision_mask = _saved.arm
 	main.player.cam.cull_mask = _saved.cam

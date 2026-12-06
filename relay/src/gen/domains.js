@@ -3,5 +3,6 @@ import * as core from '../rules/core.js';
 import * as housing from '../rules/housing.js';
 import * as jobs from '../rules/jobs.js';
 import * as school from '../rules/school.js';
-export const domains = { core, housing, jobs, school };
+import * as social from '../rules/social.js';
+export const domains = { core, housing, jobs, school, social };
 export const kinds = {"housing":"real","jobs":"real","school":"real"};

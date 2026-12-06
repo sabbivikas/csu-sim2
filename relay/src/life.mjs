@@ -6,7 +6,7 @@ const reject = error => ({ok:false, error});
 const local = new Intl.DateTimeFormat('en-US', {timeZone:'America/New_York', year:'numeric',
   month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hourCycle:'h23'});
 
-function museumOffer(museum, eventId, at) {
+export function museumOffer(museum, eventId, at) {
   const d = Object.fromEntries(local.formatToParts(at).map(p => [p.type,p.value]));
   const date = [d.year,d.month,d.day].join('-');
   if (eventId !== 'rockhall-' + date) return;
@@ -74,7 +74,7 @@ export async function runLife(db, pid, action, p, position, clock, catalog) {
         return reject('Unavailable through this channel.');
       if (!near(position(),venue.box_offices[office_id].point,3,now)) return reject('Walk to the service point.');
     } else {
-      if (office_id !== '' || (!sportsTicket && channel !== 'counter')) return reject('Unavailable through this channel.');
+      if (office_id !== '' || (!sportsTicket && channel !== 'counter' && !(ticket && channel === 'phone'))) return reject('Unavailable through this channel.');
       if (channel !== 'phone' && !near(position(),ticket ? venue.kiosk : venue.concession,ticket ? 2.2 : 3,now))
         return reject('Walk to the service point.');
     }

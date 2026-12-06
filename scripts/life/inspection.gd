@@ -34,7 +34,7 @@ func _collect_controls(node: Node, origin: Vector2, state: Dictionary) -> void:
 		return
 	if node is Button and not node.disabled:
 		var box: Rect2 = node.get_global_rect()
-		state.controls.append({"text": node.text, "x": origin.x + box.get_center().x, "y": origin.y + box.get_center().y})
+		state.controls.append({"text": node.text if node.text!="" else node.accessibility_name, "x": origin.x + box.get_center().x, "y": origin.y + box.get_center().y})
 	elif node is Label and not node.text.is_empty():
 		state.labels.append(node.text)
 	for child in node.get_children():

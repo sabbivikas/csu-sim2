@@ -99,7 +99,7 @@ export class Loader {
     await this.players([pid]);
     const me = this.world.players[pid];
     if (!me) return false;
-    const a = refs(me, newAcc());
+    const a = refs({lease:me.lease, housing:me.housing}, newAcc());
     if (me.lease) a.units.add(me.lease);
     const buildings = new Set(), names = new Set(), codes = new Set();
     for (const [, params] of steps) {
@@ -109,6 +109,7 @@ export class Loader {
       if (typeof params?.code === 'string' && params.code) codes.add(params.code.slice(0, 32));
       for (const k of ['unit', 'unit_id', 'uid']) if (typeof params?.[k] === 'string') buildings.add(buildingOf(params[k], null));
     }
+    await this.players(a.players);
     await this.units(a.units); await this.groups(a.groups, codes); await this.unitsOf(buildings);
     if (names.size) await this.playersByName(names);
     const b = newAcc();
@@ -225,15 +226,21 @@ export function stateOf(world, pid) {
   const units = {}, groups = {};
   for (const [id, u] of Object.entries(world.units || {})) if (id === p.lease || JSON.stringify(u).includes(`"${pid}"`)) units[id] = u;
   for (const [id, g] of Object.entries(world.groups || {})) if (JSON.stringify(g).includes(`"${pid}"`) || p.housing?.group === id || p.housing?.gid === id) groups[id] = g;
-  return { ...p, units, groups, food_catalog: FOOD_CATALOG_VERSION, life_catalog: LIFE.version };
+  const rent = {};
+  for (const id of units[p.lease]?.occupants ?? []) {
+    const mate = world.players[id];
+    if (mate?.lease === p.lease) rent[id] = {name:mate.name, owed:mate.housing.owed, next_due:mate.housing.next_due};
+  }
+  return { ...p, rent, units, groups, food_catalog: FOOD_CATALOG_VERSION, life_catalog: LIFE.version };
 }
 export async function loadState(db, pid) {
   const L = new Loader(db);
   await L.players([pid]);
   const me = L.world.players[pid];
   if (!me) return null;
-  const a = refs(me, newAcc());
+  const a = refs({lease:me.lease, housing:me.housing}, newAcc());
   if (me.lease) a.units.add(me.lease);
   await L.units(a.units); await L.groups(a.groups);
+  await L.players(L.world.units[me.lease]?.occupants ?? []);
   return stateOf(L.world, pid);
 }

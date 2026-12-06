@@ -9,6 +9,7 @@ const Rules := preload("res://scripts/econ/jobs_rules.gd")
 const College := preload("res://scripts/world/college.gd")
 const HOUSING_RULES := "res://scripts/econ/housing_rules.gd"
 
+var handheld := false
 var main: Node
 var econ: Node
 var J := {}
@@ -50,7 +51,7 @@ func setup(m: Node) -> void:
 
 
 func _on_changed(_st: Dictionary) -> void:
-	if _panel.visible:
+	if _panel.visible or handheld:
 		_render()
 
 
@@ -64,9 +65,12 @@ func me() -> Dictionary:
 
 
 func toggle() -> void:
+	if handheld:
+		main.features.smartphone.open_app("Bank")
+		return
 	_panel.visible = not _panel.visible
 	C.hold(main, "budget", _panel.visible)
-	if _panel.visible:
+	if _panel.visible or handheld:
 		_render()
 
 
@@ -138,6 +142,10 @@ func _render() -> void:
 		var due := int(h.get("next_due", 0))
 		_line("Rent (your share, each college month)", ("$" + Rules.usd(rent)) if rent >= 0 else "see Housing",
 			("next due in %s" % _span(due - now)) if due > now else ("owed now: $%s" % Rules.usd(int(h.get("owed", 0))) if int(h.get("owed", 0)) > 0 else ""))
+		if h.get("prepaid",0)>0:
+			_line("Prepaid toward the 1st", "$" + Rules.usd(int(h.prepaid)))
+		if int(h.get("owed",0))>0:
+			_line("Unpaid rent", "$" + Rules.usd(int(h.owed)))
 	var plan := str(js.get("food_plan", "groceries"))
 	var pd: Dictionary = costs.get("food_plans", {}).get(plan, {})
 	var ra: bool = js.get("list", {}).has("ra")

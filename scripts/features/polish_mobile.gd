@@ -17,7 +17,7 @@ func _install() -> void:
 	original = main.get_meta("ui_column", null)
 	if not original: return
 	button = Button.new()
-	button.text = "Campus menu"
+	button.text = "Phone" if main.features.has("smartphone") else "Campus menu"
 	button.theme = original.theme
 	button.custom_minimum_size = Vector2(78,44) * main._hud_scale
 	button.size_flags_horizontal = Control.SIZE_SHRINK_END
@@ -50,14 +50,19 @@ func _install() -> void:
 		# Contextual order/eat stays one tap away while the campus menu is shut.
 		food.button.reparent(original,false)
 		food.button.custom_minimum_size.y = 44 * main._hud_scale
-	button.pressed.connect(func():
-		_fit()
-		panel.show()
-		panel.move_to_front()
-		preload("res://scripts/ui/common.gd").hold(main,"polish_menu",true))
+	if main.features.has("smartphone"):
+		button.pressed.connect(main.features.smartphone.toggle)
+	else:
+		button.pressed.connect(open_menu)
 	get_viewport().size_changed.connect(_fit)
 	main.interiors.entry_hint.visibility_changed.connect(_fit_hint)
 	preload("res://scripts/ui/common.gd").modal(main,panel)
+
+func open_menu() -> void:
+	_fit()
+	panel.show()
+	panel.move_to_front()
+	preload("res://scripts/ui/common.gd").hold(main,"polish_menu",true)
 
 func _fit() -> void:
 	var vp := get_viewport().get_visible_rect().size

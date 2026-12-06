@@ -66,8 +66,8 @@ func _init() -> void:
 				_do("gBEN", "housing.move_out", {})
 		if evicted_at == 0 and w.players.gCY.housing.status == "evicted":
 			evicted_at = now
-	_check("Cy was evicted (never paid), %d h after the first due date" % ((evicted_at - (int(data.college.epoch_utc) + 3600 + k.month)) / 3600), evicted_at > 0 and w.players.gCY.lease == "")
-	_check("Cy's eviction came after the 2-day grace and the late fee (3 days after rent fell due)", evicted_at - (int(data.college.epoch_utc) + 3600 + k.month) >= 3 * 86400)
+	_check("Cy was evicted (never paid), %d h after the first due date" % ((evicted_at - (int(data.college.epoch_utc) + k.month)) / 3600), evicted_at > 0 and w.players.gCY.lease == "")
+	_check("Cy's eviction came after the 2-day grace and the late fee (3 days after rent fell due)", evicted_at - (int(data.college.epoch_utc) + k.month) >= 3 * 86400)
 	_check("Ana renewed: still leased after the semester", w.players.gANA.lease == uid and int(w.players.gANA.housing.lease_end) == end + k.sem)
 	_check("Ben moved out in the last month with the deposit back", w.players.gBEN.lease == "" and w.players.gBEN.housing.status == "moved_out")
 	_check("Dee's lease ended with the semester", w.players.gDEE.lease == "" and w.players.gDEE.housing.status == "ended")

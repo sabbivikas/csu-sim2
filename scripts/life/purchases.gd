@@ -10,33 +10,35 @@ const Shelf = preload("res://scripts/life/commerce/catalog.gd")
 const Journal = preload("res://scripts/life/commerce/journal.gd")
 const TRANSIENT := ["timeout", "offline", "server busy", "busy, try again", "slow down", "no account"]
 
+var handheld := false
 var main: Node
 var life: Node
 var economy: Node
 var phone := Button.new()
-var heading := Label.new()
-var greeting := Label.new()
-var screening := preload("res://scripts/life/sports/gate_screening.gd").new()
-var nav := Button.new()
-var scroll := ScrollContainer.new()
+var heading: Label
+var greeting: Label
+const Screening := preload("res://scripts/life/sports/gate_screening.gd")
+var screening: Screening
+var nav: Button
+var scroll: ScrollContainer
 var screen := ""
 var channel := "counter"
 var seller := {}
 var receipt_shown := false
 var active_order := ""
 var display_scale := 1.0
-var close := Button.new()
-var surface := PanelContainer.new()
-var body := HBoxContainer.new()
-var context_scroll := ScrollContainer.new()
-var context := VBoxContainer.new()
-var column := VBoxContainer.new()
-var layout := VBoxContainer.new()
+var close: Button
+var surface: PanelContainer
+var body: HBoxContainer
+var context_scroll: ScrollContainer
+var context: VBoxContainer
+var column: VBoxContainer
+var layout: VBoxContainer
 var panel := ColorRect.new()
-var choices := VBoxContainer.new()
-var games := OptionButton.new()
-var balance := Label.new()
-var notice := Label.new()
+var choices: VBoxContainer
+var games: OptionButton
+var balance: Label
+var notice: Label
 var venue := ""
 var ticket := true
 var selected_event := ""
@@ -66,13 +68,32 @@ func setup(game: Node, service: Node) -> void:
 	panel.visibility_changed.connect(_visibility_changed)
 	panel.resized.connect(_fit_panel)
 	panel.gui_input.connect(_backdrop_input)
-	panel.add_child(surface)
 	phone.text = "Phone"
-	phone.tooltip_text = "Open ticket wallet (P)"
+	phone.tooltip_text = "Open campus phone (P)"
 	phone.custom_minimum_size = Vector2(75, 54) * float(main._hud_scale)
 	phone.size_flags_horizontal = Control.SIZE_SHRINK_END
 	UI.add_to_column(main, phone, 6)
 	phone.pressed.connect(open_phone)
+
+func prepare_controls() -> void:
+	if surface: return
+	screening = Screening.new()
+	heading = Label.new()
+	greeting = Label.new()
+	nav = Button.new()
+	scroll = ScrollContainer.new()
+	close = Button.new()
+	surface = PanelContainer.new()
+	body = HBoxContainer.new()
+	context_scroll = ScrollContainer.new()
+	context = VBoxContainer.new()
+	column = VBoxContainer.new()
+	layout = VBoxContainer.new()
+	choices = VBoxContainer.new()
+	games = OptionButton.new()
+	balance = Label.new()
+	notice = Label.new()
+	panel.add_child(surface)
 	surface.add_child(layout)
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	layout.add_child(body)
@@ -135,12 +156,16 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			open_phone()
 
 func open_phone() -> void:
+	if main.features.has("smartphone"):
+		main.features.smartphone.toggle()
+		return
 	if panel.visible or main.player.frozen:
 		return
 	_phone_home()
 	_show()
 
 func _phone_home() -> void:
+	prepare_controls()
 	screen = "wallet"
 	venue = ""
 	selected_event = ""
@@ -153,6 +178,7 @@ func _phone_home() -> void:
 	scroll.scroll_vertical = 0
 
 func open_gate_wallet(id: String, event: String, seller_name := "") -> void:
+	prepare_controls()
 	if panel.visible or id == "rockhall":
 		return
 	screen = "gate"
@@ -198,6 +224,7 @@ func _browse(id: String) -> void:
 	_open(id, true, {}, true)
 
 func _open(id: String, selling_tickets: bool, context: Dictionary, from_phone := false) -> void:
+	prepare_controls()
 	if not economy or (panel.visible and not (from_phone and screen == "wallet")):
 		return
 	var origin := "phone" if from_phone else str(context.get("channel", "counter"))
@@ -237,7 +264,7 @@ func _open(id: String, selling_tickets: bool, context: Dictionary, from_phone :=
 	notice.text = ""
 	_render()
 	scroll.scroll_vertical = 0
-	if not panel.visible:
+	if not panel.visible and not handheld:
 		_show()
 
 func _show() -> void:
@@ -306,7 +333,7 @@ static func _usd(cents: int) -> String:
 	return "$%d.%02d" % [cents / 100, cents % 100]
 
 func _state_changed(_state: Dictionary) -> void:
-	if panel.visible:
+	if panel.visible or handheld:
 		_render()
 
 func _compatible() -> bool:
@@ -368,6 +395,11 @@ func _wallet() -> void:
 		else:
 			_line("You need a ticket for this home game.")
 		return
+	var story = main.features.get("story")
+	if story:
+		_line(story.hud.text)
+		for tab in [["Messages","messages"],["Friends","friends"],["Rent split","rent"],["Graduation","graduation"]]:
+			_choice(tab[0],story.open.bind(tab[1]))
 	var count := 0
 	var held: Dictionary = economy.me().get("life_tickets", {})
 	for event_id in held:
@@ -393,13 +425,16 @@ func _render() -> void:
 	notice.visible = notice.text != ""
 	greeting.visible = true
 	screening.visible = screen == "gate"
+	if screen in ["messages","friends","chat","goal","rent","graduation"]:
+		main.features.story.render(self)
+		return
 	if screen != "sale":
 		_wallet()
 		return
 	balance.visible = true
 	if channel == "phone":
 		heading.text = "Mobile tickets"
-		greeting.text = "Choose a home game and section."
+		greeting.text = "Student admission for today." if venue=="rockhall" else "Choose a home game and section."
 	else:
 		heading.text = str(seller.get("seller", ""))
 		if heading.text == "":
@@ -508,7 +543,7 @@ func _process(dt: float) -> void:
 	if timer > 0.0:
 		return
 	timer = 0.25
-	if panel.visible and (int(Clock.unix()) / 60 != last_render_minute or _compatible() != last_compatible):
+	if (panel.visible or handheld) and (int(Clock.unix()) / 60 != last_render_minute or _compatible() != last_compatible):
 		_render()
 	if not economy or not economy.online() or economy.net.acct_id == "" or not pending.is_empty():
 		return
@@ -536,14 +571,14 @@ func _result(action: String, ok: bool, err: String, _state: Dictionary) -> void:
 		if not ok and err in TRANSIENT:
 			next_try = Time.get_ticks_msec() + retry_delay
 			retry_delay = mini(30000, retry_delay * 2)
-			notice.text = "Checking your order…"
+			if notice: notice.text = "Checking your order…"
 			return
 		journal.complete(order.params.order_id)
 		retry_delay = 1000
 		next_try = 0
 	if ok:
 		completed += 1
-	if active_order == order.params.order_id and panel.visible:
+	if active_order == order.params.order_id and (panel.visible or handheld):
 		if ok:
 			receipt_shown = true
 			var item: Dictionary = _state.get("life_tickets", {}).get(order.params.event_id, {}) if action == "life.ticket" else _state.get("meal", {})
@@ -559,14 +594,15 @@ func _result(action: String, ok: bool, err: String, _state: Dictionary) -> void:
 				seller_handoff.emit(venue, order.params.event_id, order.params.item, order.params.order_id)
 		else:
 			notice.text = err
-	if panel.visible:
+	if panel.visible or handheld:
 		_render()
 
 func stats() -> Dictionary:
+	var shown := panel.visible or handheld
 	var gate_step := ""
 	if screen == "gate" and panel.visible:
 		gate_step = "awaiting_ticket" if screening.progress == 1.0 else "bag_check"
-	return {"screen": screen if panel.visible else "", "screening": gate_step, "channel": channel, "venue": venue if panel.visible else "", "room": ("kiosk" if ticket else "concessions") if panel.visible else "",
-		"open": panel.visible, "event_id": selected_event, "section": ticket_section(venue, selected_event),
+	return {"screen": screen if shown else "", "screening": gate_step, "channel": channel, "venue": venue if shown else "", "room": ("kiosk" if ticket else "concessions") if shown else "",
+		"open": shown, "event_id": selected_event, "section": ticket_section(venue, selected_event),
 		"balance_cents": economy.money() if economy else 0, "pending": not pending.is_empty() or not journal.entry.is_empty(),
-		"completed": completed, "message": notice.text, "mode": economy.mode if economy else ""}
+		"completed": completed, "message": notice.text if notice else "", "mode": economy.mode if economy else ""}

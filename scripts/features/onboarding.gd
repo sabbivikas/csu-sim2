@@ -62,7 +62,7 @@ func _process(dt: float) -> void:
 	if me.is_empty():
 		return
 	var leased := str(me.get("lease", "")) != ""
-	_chip.visible = not leased
+	_chip.visible = not leased and not main.features.has("story")
 	if not leased:
 		if _step != "find" and not _shown_find:
 			_step = "find"
@@ -99,7 +99,7 @@ func _fill(title: String, text: String, buttons: Array) -> void:
 
 func _show_find() -> void:
 	_fill("Welcome to Cleveland State",
-		"You start with $5,000. Find housing first: classes and jobs open once you have signed a lease. CSU halls (Fenn Tower, Euclid Commons, The Edge, The Langston): Residence Life, Euclid Commons room 198, 2450 Euclid Ave. Off-campus apartments: the building's front desk. You pay a deposit and the first month when you sign; rent is due every 4 real days (one college month). While you are enrolled in good standing, CSU financial aid is paid every college month.",
+		"You start with $5,000. Find housing first: classes and jobs open once you have signed a lease. CSU halls (Fenn Tower, Euclid Commons, The Edge, The Langston): Residence Life, Euclid Commons room 198, 2450 Euclid Ave. Off-campus apartments: the building's front desk. You pay a deposit and the first month when you sign; new leases bill on the 1st of each college month (every 4 real days). While you are enrolled in good standing, CSU financial aid is paid every college month.",
 		[["See the listings", _open_listings], ["Later", func(): _panel.visible = false]])
 
 

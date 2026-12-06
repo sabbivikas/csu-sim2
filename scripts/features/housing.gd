@@ -22,6 +22,7 @@ const Rules := preload("res://scripts/econ/housing_rules.gd")
 const NEAR_OFFICE := 6.0
 const NEAR_DOOR := 9.0
 
+var handheld := false
 var main: Node
 var econ: Node
 var data := {}                   # data/housing.json
@@ -142,6 +143,9 @@ func open_listings(building := "") -> void:
 
 
 func close() -> void:
+	if handheld:
+		main.features.smartphone.open_app("Housing")
+		return
 	_panel.visible = false
 
 
@@ -160,7 +164,7 @@ func _on_state(st: Dictionary) -> void:
 	if hl != _had_lease:
 		_had_lease = hl
 		lease_changed.emit(hl)
-	if _panel.visible:
+	if _panel.visible or handheld:
 		_render()
 
 
@@ -169,7 +173,7 @@ func _on_result(action: String, ok: bool, error: String, st: Dictionary) -> void
 		return
 	_st = st if not st.is_empty() else _st
 	if action == "housing.listings":
-		if _panel.visible:
+		if _panel.visible or handheld:
 			_render()
 		return
 	_msg = ("Done." if action != "housing.sign" else "Signed. The keys are yours.") if ok else "Could not do that: " + error
@@ -328,7 +332,7 @@ func _req(action: String, params := {}) -> void:
 
 
 func _render() -> void:
-	if not _panel.visible:
+	if not _panel.visible and not handheld:
 		return
 	_clear()
 	var top := _row()

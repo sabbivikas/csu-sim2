@@ -11,7 +11,7 @@
 //   {t:'hop', url} and reconnects there; shards exchange the players within 185 m of each other's zones (RPC feed,
 //   5 a second while there is someone on both sides) so people near borders still see each other.
 import { DurableObject } from 'cloudflare:workers';
-import { cleanLook, cleanName, cleanText, cleanEmote, num, Bucket, Windows } from './util.js';
+import { cleanLook, cleanName, cleanEmote, num, Bucket, Windows } from './util.js';
 import { zoneOf, layout, shards, shardDist, SPAWN, NEAR, FAR, FAR_OUT } from './zones.js';
 import { createGuest, resume, recover, saveProfile } from './accounts.js';
 import { runLife } from './life.mjs';
@@ -21,11 +21,14 @@ import { runActions, stateOf, loadState, withSecret } from './econ.js';
 import { domains } from './gen/domains.js';
 import { ClevelandWeather, weatherStore } from './weather.js';
 import { appearance, covered } from "../../data/wardrobe/relay.mjs"; // styles
+import { reportMessage } from './chat_report.js';
+import { leaderboard } from './story_board.js';
+import VENUES from '../../data/life/venues.json' with { type: 'json' };
 import DATA from './gen/data.js';
 
 const TICK_MS = 100, S_MIN_MS = 190, SETTLE_MS = 3000, IDLE_TICKS = 30, CHUNK = 40, MAX_FRAME = 4096;
 const TICK_EVERY_S = 60, SWEEP_MS = 5 * 60 * 1000, GHOST_MS = 1200, DEPART_MS = 2500;
-const ACT_RE = /^(core|housing|jobs|school)\.[a-z0-9_]{1,40}$/;
+const ACT_RE = /^(core|housing|jobs|school|social)\.[a-z0-9_]{1,40}$/;
 const send = (ws, msg) => { try { ws.send(typeof msg === 'string' ? msg : JSON.stringify(msg)); return true; } catch { return false; } };
 const J = (s, d) => { try { return JSON.parse(s); } catch { return d; } };
 const dist2 = (a, b) => Math.hypot(a[1] - b[1], a[3] - b[3]);
@@ -36,6 +39,7 @@ export class Shard extends DurableObject {
     this.env = env;
     this.weatherSource = new ClevelandWeather(ctx.storage);
     this.foodClock = Date.now;
+    this.collegeClock = Date.now;
     this.mode = env.SHARDS === 'zones' ? 'zones' : 'one';
     this.maxClients = +env.MAX_CLIENTS || 600;
     this.data = withSecret(DATA, env);  // the rules' data plus the server-only exam secret (EXAM_SECRET), if set
@@ -246,16 +250,28 @@ export class Shard extends DurableObject {
       }
     }
   }
-  onChat(c, m) {
-    if (!c.joined || typeof m.text !== 'string') return;
-    const text = cleanText(m.text);
-    if (!text || !c.chat.take()) return;
-    this.stats.chats++;
-    const msg = { t: 'chat', id: c.cid, name: c.name, text };
-    this.chatLocal(msg);
-    if (this.mode === 'zones') for (const s of shards(this.mode)) if (s !== this.name) this.stub(s).chat(this.name, msg).catch(() => {});
+  onChat(c) {
+    this.out(c.ws, {t:'ev', kind:'social', text:'Open Messages and choose a friend.'});
   }
-  chatLocal(msg) { const t = JSON.stringify(msg); for (const o of this.conns.values()) this.out(o.ws, t); }
+
+  presence(ids) {
+    const result = {};
+    for (const c of this.conns.values()) {
+      if (c.joined && !c.hopping && ids.includes(c.pid)) result[c.pid] = c.zone || 'campus';
+    }
+    return result;
+  }
+
+  friendLocations(ids) {
+    return Object.fromEntries(Object.entries(this.positions()).filter(([id])=>ids.includes(id)).map(([id,p])=>[id,{x:Math.round(p.x),z:Math.round(p.z)}]));
+  }
+  positions() {
+    const positions = {};
+    for (const c of this.conns.values()) {
+      if (!c.hopping && c.pid && c.foodPosition) positions[c.pid] = c.foodPosition;
+    }
+    return positions;
+  }
   onEmote(c, m) {
     const e = cleanEmote(m.e);
     if (!c.joined || !e || !c.st || !c.emote.take()) return;
@@ -274,7 +290,7 @@ export class Shard extends DurableObject {
     if (c.pid) return this.out(c.ws, { t: 'err', e: 'already signed in' });
     if (c.acctP) return;
     if (++c.acctTries > 6) return this.out(c.ws, { t: 'err', e: 'slow down' });
-    const now = Math.floor(Date.now() / 1000);
+    const now = Math.floor(this.collegeClock() / 1000);
     c.acctP = (async () => {
       try {
         if (m.id || m.key) {
@@ -294,7 +310,7 @@ export class Shard extends DurableObject {
   onRecover(c, m) {
     if (c.acctP) return;
     if (++c.recTries > 5 || this.ipFail.count(c.ip) >= 30) return this.out(c.ws, { t: 'err', e: 'slow down' });
-    const now = Math.floor(Date.now() / 1000);
+    const now = Math.floor(this.collegeClock() / 1000);
     c.acctP = (async () => {
       try {
         const r = await recover(this.env.DB, m.code, now);
@@ -357,13 +373,35 @@ export class Shard extends DurableObject {
     this.stats.acts++;
     return this.enqueue(async () => {
       if (!this.conns.has(c.ws) || c.pid !== pid) return;
-      if (Math.floor(Date.now() / 1000) - c.lastTick >= TICK_EVERY_S) await this.runTicks(c, false);
-      const now = Math.floor(Date.now() / 1000);
+      if (Math.floor(this.collegeClock() / 1000) - c.lastTick >= TICK_EVERY_S) await this.runTicks(c, false);
+      const now = Math.floor(this.collegeClock() / 1000);
       let r;
       try {
+        if (a === 'social.report') {
+          const result = await reportMessage(this.env.DB, pid, p.to, now);
+          if (c.pid === pid) this.out(c.ws,{t:'res',rid,ok:result.ok,err:result.error ?? ''});
+          return;
+        }
+        if (a === 'social.refresh' || a === 'social.board') {
+          const st = await loadState(this.env.DB, pid);
+          const ids = Object.keys(st.social?.friends ?? {});
+          st.presence = this.presence(ids);
+          st.locations = this.friendLocations(ids);
+          if (ids.length && this.mode === 'zones') {
+            for (const shard of shards(this.mode)) if (shard !== this.name) {
+              Object.assign(st.presence, await this.stub(shard).presence(ids));
+              Object.assign(st.locations, await this.stub(shard).friendLocations(ids));
+            }
+          }
+          if (a === 'social.board') st.board = await leaderboard(this.env.DB, Math.max(1, Math.trunc(Number(p.sem)) || 1));
+          if (c.pid === pid) this.out(c.ws, {t:'res',rid,ok:true,st});
+          return;
+        }
+        const together = ['social.study','social.visit','social.outing','jobs.shift_start','school.graduate'].includes(a);
+        const rulesData = together ? {...this.data, positions:this.positions(), venues:VENUES, life:LIFE.data, visitTime:this.foodClock()} : this.data;
         r = life ? await runLife(this.env.DB, pid, a, p, () => c.pid === pid && !c.hopping && this.conns.has(c.ws) ? c.foodPosition : null, this.foodClock, LIFE) : food
           ? await runFood(this.env.DB, pid, a, p, () => c.pid === pid && !c.hopping ? c.foodPosition : null, this.foodClock)
-          : await runActions(this.env.DB, pid, [[a, p]], now, this.data, domains);
+          : await runActions(this.env.DB, pid, [[a, p]], now, rulesData, domains);
       }
       catch (e) { this.stats.errors++; r = { ok: false, error: 'server busy', events: [], changed: [] }; }
       if (r.ok) this.stats.actsOk++;
@@ -379,7 +417,7 @@ export class Shard extends DurableObject {
   }
   // housing.tick, jobs.tick, school.tick for one player (soft: a refused tick changes nothing). Returns their st.
   async runTicks(c, quiet) {
-    c.lastTick = Math.floor(Date.now() / 1000);
+    c.lastTick = Math.floor(this.collegeClock() / 1000);
     this.stats.ticksRun++;
     try {
       const r = await runActions(this.env.DB, c.pid, [['housing.tick', {}, { soft: true }], ['jobs.tick', {}, { soft: true }], ['school.tick', {}, { soft: true }]], c.lastTick, this.data, domains);
@@ -402,14 +440,24 @@ export class Shard extends DurableObject {
       if (o) this.out(o.ws, msg); else offline.push([to, msg]);
     }
     if (offline.length) {
-      const now = Math.floor(Date.now() / 1000);
+      const now = Math.floor(this.collegeClock() / 1000);
       try { await this.env.DB.batch(offline.slice(0, 20).map(([to, m]) => this.env.DB.prepare('INSERT INTO inbox (pid, at, kind, text) VALUES (?, ?, ?, ?)').bind(to, now, m.kind, m.text))); }
       catch { this.stats.errors++; }
     }
-    for (const pid of r.changed || []) {
-      if (pid === actor) continue;
-      const o = online.get(pid);
-      if (o) { const st = await loadState(this.env.DB, pid).catch(() => null); if (st) this.out(o.ws, { t: 'st', st }); }
+    const changed = (r.changed || []).filter(id => id !== actor);
+    if (!changed.length) return;
+    await this.refreshPlayers(changed);
+    const elsewhere = changed.filter(id => !online.has(id));
+    if (this.mode === 'zones' && elsewhere.length) {
+      await Promise.allSettled(shards(this.mode).filter(s => s !== this.name).map(s => this.stub(s).refreshPlayers(elsewhere)));
+    }
+  }
+  async refreshPlayers(ids) {
+    for (const c of this.conns.values()) {
+      const pid = c.pid;
+      if (!ids.includes(pid)) continue;
+      const st = await loadState(this.env.DB,pid).catch(() => null);
+      if (st && c.pid === pid) this.out(c.ws,{t:'st',st});
     }
   }
   async deliverInbox(c) {
@@ -423,7 +471,7 @@ export class Shard extends DurableObject {
     try { if ((await this.ctx.storage.getAlarm()) == null) await this.ctx.storage.setAlarm(Date.now() + SWEEP_MS); } catch { }
   }
   async alarm() {
-    const now = Math.floor(Date.now() / 1000);
+    const now = Math.floor(this.collegeClock() / 1000);
     let any = false;
     for (const c of this.conns.values()) {
       if (!c.pid) continue;
@@ -569,5 +617,5 @@ export class Shard extends DurableObject {
     const myEmotes = this.emotesOut; this.emotesOut = [];
     return { ent: back, emotes: myEmotes };
   }
-  async chat(from, msg) { this.chatLocal(msg); }
+
 }

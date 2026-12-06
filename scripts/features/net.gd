@@ -282,18 +282,17 @@ func stats() -> Dictionary:
 ## Send a chat line (also what the chat box calls).
 func say(text: String) -> void:
 	var t := Protocol.clean_text(text)
-	if t != "" and online():
-		relay.send(Protocol.chat(t))
+	if t != "" and online() and main.features.has("story"):
+		main.features.story.open("friends")
 
 
 func open_chat() -> bool:
 	if not online() or not _show_chat or chat.typing():
 		return false
-	_mouse_was = Input.mouse_mode
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	C.hold(main, "chat", true)
-	chat.open_input()
-	return true
+	if main.features.has("story"):
+		main.features.story.open("friends")
+		return true
+	return false
 
 
 func _open_typed(text: String) -> void:
@@ -581,15 +580,7 @@ func _on_message(m: Dictionary) -> void:
 				if s.size() > SNAPS:
 					s.pop_front()
 		"chat":
-			var id := int(m.get("id", 0))
-			var text := String(m.get("text", ""))
-			var mine := id == me_id
-			chat.line("You" if mine else String(m.get("name", "")), text, mine)
-			if _log:
-				print("net: chat from %s: %s" % [m.get("name", ""), text])
-			if peers.has(id):
-				peers[id].say = text
-				peers[id].say_until = _clock + SAY_SECS
+			return # Public chat frames from older relays never enter the private inbox.
 		"acct":
 			acct_ok = true
 			acct_id = str(m.get("id", ""))
@@ -775,7 +766,9 @@ func _update_peers(dt: float) -> void:
 		var spd := AvatarF.snap_speed(s)
 		p.spd = lerpf(p.spd, spd, 1.0 - exp(-6.0 * dt))
 		var anim := "idle"
-		if p.riding:
+		if p.get("venue_seated",false):
+			anim = "sit"
+		elif p.riding:
 			anim = "ride"
 		elif absf(vy) > 1.5:
 			anim = "jump"

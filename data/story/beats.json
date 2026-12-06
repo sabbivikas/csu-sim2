@@ -1,0 +1,791 @@
+[
+  {
+    "id": "welcome",
+    "chapter": "Where do I even sleep?",
+    "when": {
+      "term_min": 1,
+      "term_max": 1,
+      "unhoused": 1
+    },
+    "sender": "Apartment 301",
+    "text": "See the Lofts door? Wave up at the third floor. We waved at the wrong person twice, so please wave enthusiastically.",
+    "choices": [
+      {
+        "label": "Browse leases",
+        "action": "housing"
+      },
+      {
+        "label": "Find player roommates",
+        "action": "friends"
+      }
+    ]
+  },
+  {
+    "id": "lease",
+    "chapter": "Where do I even sleep?",
+    "when": {
+      "term_min": 1,
+      "term_max": 1,
+      "unhoused": 1
+    },
+    "sender": "Residence Life",
+    "text": "Come to Euclid Commons, room 198, for a campus lease. Off-campus desks keep their own keys."
+  },
+  {
+    "id": "group",
+    "chapter": "Where do I even sleep?",
+    "when": {
+      "term_min": 1,
+      "term_max": 1,
+      "unhoused": 1
+    },
+    "sender": "Apartment 301",
+    "text": "Want to live with your crew? Make a housing group before anyone signs. The first signature is a group project."
+  },
+  {
+    "id": "keys",
+    "chapter": "Where do I even sleep?",
+    "when": {
+      "term_min": 1,
+      "term_max": 1,
+      "leased": 1
+    },
+    "sender": "Apartment 301",
+    "text": "Keys! Put them somewhere memorable. Our memorable place was in the fridge behind the limes."
+  },
+  {
+    "id": "welcome_job",
+    "chapter": "Where do I even sleep?",
+    "when": {
+      "term_min": 1,
+      "term_max": 1,
+      "leased": 1,
+      "nojob": 1
+    },
+    "sender": "Apartment 301",
+    "text": "Try the Student Center info desk. You can get paid for answering the question you just asked."
+  },
+  {
+    "id": "first_job",
+    "chapter": "Where do I even sleep?",
+    "when": {
+      "term_min": 1,
+      "term_max": 1,
+      "job": 1
+    },
+    "sender": "Shift manager",
+    "text": "You're on the roster. Check Jobs for your shift. We've written your name in pen. Big day for stationery.",
+    "choices": [
+      {
+        "label": "Check my shifts",
+        "action": "jobs"
+      }
+    ]
+  },
+  {
+    "id": "major",
+    "chapter": "Where do I even sleep?",
+    "when": {
+      "term_min": 1,
+      "term_max": 1,
+      "leased": 1,
+      "unenrolled": 1
+    },
+    "sender": "Academic advising",
+    "text": "Open Classes, pick a program, then a subject. Your timetable comes with rooms, which beats following a confident stranger."
+  },
+  {
+    "id": "enrolled",
+    "chapter": "Where do I even sleep?",
+    "when": {
+      "term_min": 1,
+      "term_max": 1,
+      "enrolled": 1
+    },
+    "sender": "Apartment 301",
+    "text": "Screenshot your timetable if you like. One of us attended chemistry for a week on the strength of a nice seat.",
+    "choices": [
+      {
+        "label": "See my timetable",
+        "action": "school"
+      }
+    ]
+  },
+  {
+    "id": "breakfast",
+    "chapter": "Where do I even sleep?",
+    "when": {
+      "term_min": 1,
+      "term_max": 1,
+      "leased": 1,
+      "morning": 1
+    },
+    "sender": "Apartment 301",
+    "text": "Breakfast tip from our kitchen: label your leftovers. Three boxes marked “mine” taught us nothing."
+  },
+  {
+    "id": "class",
+    "chapter": "Where do I even sleep?",
+    "when": {
+      "term_min": 1,
+      "term_max": 1,
+      "attended": 1
+    },
+    "sender": "Academic advising",
+    "text": "First class attended. Hang on to that room number. The second class has a suspiciously familiar address."
+  },
+  {
+    "id": "lateclass",
+    "chapter": "Where do I even sleep?",
+    "when": {
+      "term_min": 1,
+      "term_max": 1,
+      "missed": 1
+    },
+    "sender": "Academic advising",
+    "text": "Missed one? Check the next meeting and come early. Nobody needs a dramatic entrance twice."
+  },
+  {
+    "id": "meal",
+    "chapter": "Where do I even sleep?",
+    "when": {
+      "term_min": 1,
+      "term_max": 1,
+      "meal": 1
+    },
+    "sender": "Apartment 301",
+    "text": "A proper meal! Please tell the kitchen committee. It's seven people and one saucepan."
+  },
+  {
+    "id": "lunch",
+    "chapter": "Where do I even sleep?",
+    "when": {
+      "term_min": 1,
+      "term_max": 1,
+      "enrolled": 1,
+      "lunch": 1
+    },
+    "sender": "Apartment 301",
+    "text": "Lunch between classes counts as time management. We will defend this thesis over chaat."
+  },
+  {
+    "id": "shift",
+    "chapter": "Where do I even sleep?",
+    "when": {
+      "term_min": 1,
+      "term_max": 1,
+      "onshift": 1
+    },
+    "sender": "Shift manager",
+    "text": "Welcome to the shift. Take one task at a time. The sandwiches can sense panic."
+  },
+  {
+    "id": "paycheck",
+    "chapter": "Where do I even sleep?",
+    "when": {
+      "term_min": 1,
+      "term_max": 1,
+      "earned": 1
+    },
+    "sender": "Apartment 301",
+    "text": "First paycheck! Before the ceremonial fries, open Budget and see what the rent will eat."
+  },
+  {
+    "id": "peer",
+    "chapter": "Where do I even sleep?",
+    "when": {
+      "term_min": 1,
+      "term_max": 1,
+      "friend": 1
+    },
+    "sender": "Apartment 301",
+    "text": "You found another student! We can lend advice from 301. For actual company, text them."
+  },
+  {
+    "id": "library",
+    "chapter": "Where do I even sleep?",
+    "when": {
+      "term_min": 1,
+      "term_max": 1,
+      "place": "library"
+    },
+    "sender": "Library desk",
+    "text": "Inside voices also apply to victory speeches after finding an outlet."
+  },
+  {
+    "id": "study",
+    "chapter": "Where do I even sleep?",
+    "when": {
+      "term_min": 1,
+      "term_max": 1,
+      "studied": 1
+    },
+    "sender": "Academic advising",
+    "text": "Explaining it to someone else counts. Especially the bit where you both had to look it up."
+  },
+  {
+    "id": "quiz",
+    "chapter": "Where do I even sleep?",
+    "when": {
+      "term_min": 1,
+      "term_max": 1,
+      "exam": 1
+    },
+    "sender": "Academic advising",
+    "text": "First paper handed in. Unclench the pencil hand. It has other hobbies."
+  },
+  {
+    "id": "shift_warning",
+    "chapter": "Where do I even sleep?",
+    "when": {
+      "term_min": 1,
+      "term_max": 1,
+      "warning": 1
+    },
+    "sender": "Shift manager",
+    "text": "Missed the shift? Check the next slot in Jobs. The apron and I are both rooting for you."
+  },
+  {
+    "id": "cash",
+    "chapter": "Where do I even sleep?",
+    "when": {
+      "term_min": 1,
+      "term_max": 1,
+      "low": 1
+    },
+    "sender": "Apartment 301",
+    "text": "Low balance meeting at the stove. Bring rice. If you have lentils you've been promoted to co-chair."
+  },
+  {
+    "id": "rent",
+    "chapter": "Where do I even sleep?",
+    "when": {
+      "term_min": 1,
+      "term_max": 1,
+      "owed": 1
+    },
+    "sender": "Residence Life",
+    "text": "Your share is due. Check Budget before buying seats. The apartment already comes with excellent seating."
+  },
+  {
+    "id": "night",
+    "chapter": "Where do I even sleep?",
+    "when": {
+      "term_min": 1,
+      "term_max": 1,
+      "leased": 1,
+      "night": 1
+    },
+    "sender": "Apartment 301",
+    "text": "Last one home checks the door. Second-last one puts the kettle on. Extremely competitive league."
+  },
+  {
+    "id": "browns",
+    "chapter": "Where do I even sleep?",
+    "when": {
+      "term_min": 1,
+      "term_max": 1,
+      "browns": 1
+    },
+    "sender": "Apartment 301",
+    "text": "Your first Browns ticket! Agree on a section before everybody buys “the good one.”",
+    "choices": [
+      {
+        "label": "Open ticket wallet",
+        "action": "tickets"
+      }
+    ]
+  },
+  {
+    "id": "out",
+    "chapter": "Where do I even sleep?",
+    "when": {
+      "term_min": 1,
+      "term_max": 1,
+      "outing": 1
+    },
+    "sender": "Apartment 301",
+    "text": "Same game, same section. Now settle the important question: who remembers where you came in?"
+  },
+  {
+    "id": "term_end",
+    "chapter": "Where do I even sleep?",
+    "when": {
+      "term_min": 1,
+      "term_max": 1,
+      "week": 14,
+      "enrolled": 1
+    },
+    "sender": "Academic advising",
+    "text": "Finals are coming. Put the room beside the exam time. Future You gets lost when tired."
+  },
+  {
+    "id": "spring",
+    "chapter": "Survive midterms",
+    "when": {
+      "term_min": 2,
+      "term_max": 2,
+      "leased": 1
+    },
+    "sender": "Apartment 301",
+    "text": "Second term. We rearranged the living room. The chair is back where it started, but wiser."
+  },
+  {
+    "id": "spring_class",
+    "chapter": "Survive midterms",
+    "when": {
+      "term_min": 2,
+      "term_max": 2,
+      "enrolled": 1
+    },
+    "sender": "Academic advising",
+    "text": "New timetable, new rooms. Check before you walk to last term's favorite chair."
+  },
+  {
+    "id": "quiz_week",
+    "chapter": "Survive midterms",
+    "when": {
+      "term_min": 2,
+      "term_max": 2,
+      "week": 3
+    },
+    "sender": "Academic advising",
+    "text": "Quiz week. Bring your course code to a library study session with a classmate."
+  },
+  {
+    "id": "plan",
+    "chapter": "Survive midterms",
+    "when": {
+      "term_min": 2,
+      "term_max": 2,
+      "low": 1
+    },
+    "sender": "Apartment 301",
+    "text": "Rice for a week, day one: tadka. Day two: fried rice. Day three: invite the neighbor with the beans."
+  },
+  {
+    "id": "fee",
+    "chapter": "Survive midterms",
+    "when": {
+      "term_min": 2,
+      "term_max": 2,
+      "latefee": 1
+    },
+    "sender": "Residence Life",
+    "text": "Late fee posted. Pay your balance in Housing. A rough month still has a next month.",
+    "choices": [
+      {
+        "label": "Check my share",
+        "action": "rent"
+      }
+    ]
+  },
+  {
+    "id": "mid",
+    "chapter": "Survive midterms",
+    "when": {
+      "term_min": 2,
+      "term_max": 2,
+      "week": 7
+    },
+    "sender": "Apartment 301",
+    "text": "Midterm review at the library. Pack a pencil and one question you were too shy to ask."
+  },
+  {
+    "id": "mid_done",
+    "chapter": "Survive midterms",
+    "when": {
+      "term_min": 2,
+      "term_max": 2,
+      "exam": 1
+    },
+    "sender": "Apartment 301",
+    "text": "A submitted exam is our favorite kind of exam. Tea?"
+  },
+  {
+    "id": "spring_work",
+    "chapter": "Survive midterms",
+    "when": {
+      "term_min": 2,
+      "term_max": 2,
+      "earned": 1
+    },
+    "sender": "Shift manager",
+    "text": "Payday. Save a little for books. Sadly the publishers do not accept sandwiches."
+  },
+  {
+    "id": "rain",
+    "chapter": "Survive midterms",
+    "when": {
+      "term_min": 2,
+      "term_max": 2,
+      "place": "library"
+    },
+    "sender": "Library desk",
+    "text": "Our weather forecast is seventy percent studying with a chance of finding a quiet table."
+  },
+  {
+    "id": "spring_final",
+    "chapter": "Survive midterms",
+    "when": {
+      "term_min": 2,
+      "term_max": 2,
+      "week": 14
+    },
+    "sender": "Academic advising",
+    "text": "Finals count. So does sleep. Your timetable has room numbers for one of those things."
+  },
+  {
+    "id": "soph",
+    "chapter": "Level up",
+    "when": {
+      "term_min": 3,
+      "term_max": 4,
+      "leased": 1
+    },
+    "sender": "Apartment 301",
+    "text": "You know the shortcuts now. If someone asks directions, try to remember the building's actual name."
+  },
+  {
+    "id": "desk",
+    "chapter": "Level up",
+    "when": {
+      "term_min": 3,
+      "term_max": 4,
+      "job": 1
+    },
+    "sender": "Library desk",
+    "text": "Looking for a change of shift? Browse the library job. Knowing the shelves has cash value."
+  },
+  {
+    "id": "tasc",
+    "chapter": "Level up",
+    "when": {
+      "term_min": 3,
+      "term_max": 4,
+      "enrolled": 1,
+      "good_grades": 1
+    },
+    "sender": "Academic advising",
+    "text": "Check the TASC tutor requirements in Jobs. All those explanations at the library could find a second audience."
+  },
+  {
+    "id": "tour",
+    "chapter": "Level up",
+    "when": {
+      "term_min": 3,
+      "term_max": 4,
+      "attended": 1
+    },
+    "sender": "Admissions",
+    "text": "Consider a tour shift. “That building with the windows” is a solid first draft."
+  },
+  {
+    "id": "cavs",
+    "chapter": "Level up",
+    "when": {
+      "term_min": 3,
+      "term_max": 4,
+      "rocket": 1
+    },
+    "sender": "Apartment 301",
+    "text": "Cavs seats! Text your section to your crew. “Near the basketball” has failed us before."
+  },
+  {
+    "id": "guards",
+    "chapter": "Level up",
+    "when": {
+      "term_min": 3,
+      "term_max": 4,
+      "guardians": 1
+    },
+    "sender": "Apartment 301",
+    "text": "Guardians game plan: tickets, same section, then settle mustard versus more mustard."
+  },
+  {
+    "id": "rock",
+    "chapter": "Level up",
+    "when": {
+      "term_min": 3,
+      "term_max": 4,
+      "rockhall": 1
+    },
+    "sender": "Apartment 301",
+    "text": "Student admission to the Rock Hall leaves a little in the encore budget."
+  },
+  {
+    "id": "museum",
+    "chapter": "Level up",
+    "when": {
+      "term_min": 3,
+      "term_max": 4,
+      "place": "rockhall"
+    },
+    "sender": "Museum staff",
+    "text": "Our student rate is at admissions. Your imaginary band's first tour stop can start here."
+  },
+  {
+    "id": "soph_rent",
+    "chapter": "Level up",
+    "when": {
+      "term_min": 3,
+      "term_max": 4,
+      "owed": 1
+    },
+    "sender": "Apartment 301",
+    "text": "Rent check. Look at the names and balances before the group chat turns into detective school."
+  },
+  {
+    "id": "soph_final",
+    "chapter": "Level up",
+    "when": {
+      "term_min": 3,
+      "term_max": 4,
+      "week": 14
+    },
+    "sender": "Academic advising",
+    "text": "Two years in, the syllabus still has the last word. Check your finals."
+  },
+  {
+    "id": "junior",
+    "chapter": "Run the place",
+    "when": {
+      "term_min": 5,
+      "term_max": 6,
+      "leased": 1
+    },
+    "sender": "Residence Life",
+    "text": "Look up the RA role. Housing credit has a lovely ring to it at the first of the month."
+  },
+  {
+    "id": "ra",
+    "chapter": "Run the place",
+    "when": {
+      "term_min": 5,
+      "term_max": 6,
+      "ra": 1
+    },
+    "sender": "Residence Life",
+    "text": "Welcome to rounds. The housing credit lands through payroll. The door questions start immediately."
+  },
+  {
+    "id": "tree",
+    "chapter": "Run the place",
+    "when": {
+      "term_min": 5,
+      "term_max": 6,
+      "december": 1
+    },
+    "sender": "Apartment 301",
+    "text": "December at Public Square! Meet your crew by the tree. One group photo with everyone's eyes open is ambitious."
+  },
+  {
+    "id": "crew",
+    "chapter": "Run the place",
+    "when": {
+      "term_min": 5,
+      "term_max": 6,
+      "friend": 1
+    },
+    "sender": "Apartment 301",
+    "text": "Text a time AND a place. Seven “here” messages once covered four city blocks."
+  },
+  {
+    "id": "tutor",
+    "chapter": "Run the place",
+    "when": {
+      "term_min": 5,
+      "term_max": 6,
+      "studied": 1
+    },
+    "sender": "Library desk",
+    "text": "If a study session ends with both of you understanding it, that counts as a successful meeting."
+  },
+  {
+    "id": "junior_work",
+    "chapter": "Run the place",
+    "when": {
+      "term_min": 5,
+      "term_max": 6,
+      "onshift": 1
+    },
+    "sender": "Shift manager",
+    "text": "You know the drill. Teach somebody the tricky task before the lunch rush teaches it louder."
+  },
+  {
+    "id": "junior_low",
+    "chapter": "Run the place",
+    "when": {
+      "term_min": 5,
+      "term_max": 6,
+      "low": 1
+    },
+    "sender": "Apartment 301",
+    "text": "We still have the rice spreadsheet. Cell B4 is just a drawing of a lime."
+  },
+  {
+    "id": "junior_mid",
+    "chapter": "Run the place",
+    "when": {
+      "term_min": 5,
+      "term_max": 6,
+      "week": 8
+    },
+    "sender": "Academic advising",
+    "text": "Midterms again. Go to the course room with the questions fresh and the group chat muted."
+  },
+  {
+    "id": "junior_end",
+    "chapter": "Run the place",
+    "when": {
+      "term_min": 5,
+      "term_max": 6,
+      "week": 14
+    },
+    "sender": "Apartment 301",
+    "text": "One more finals season. Our kitchen timer is available for revision or noodles. Please specify."
+  },
+  {
+    "id": "senior",
+    "chapter": "The finish line",
+    "when": {
+      "term_min": 7,
+      "term_max": 1000,
+      "leased": 1
+    },
+    "sender": "Apartment 301",
+    "text": "Last lap. Keep the class schedule on the fridge. There is room next to the ancient mustard.",
+    "choices": [
+      {
+        "label": "Review my progress",
+        "action": "graduation"
+      }
+    ]
+  },
+  {
+    "id": "audit",
+    "chapter": "The finish line",
+    "when": {
+      "term_min": 7,
+      "term_max": 1000,
+      "enrolled": 1
+    },
+    "sender": "Academic advising",
+    "text": "Check credits and GPA before commencement. A cap is easier to fit than a surprise course."
+  },
+  {
+    "id": "senior_work",
+    "chapter": "The finish line",
+    "when": {
+      "term_min": 7,
+      "term_max": 1000,
+      "earned": 1
+    },
+    "sender": "Shift manager",
+    "text": "Check total earnings. Every early shift is in there, including the one you did on pure toast."
+  },
+  {
+    "id": "senior_study",
+    "chapter": "The finish line",
+    "when": {
+      "term_min": 7,
+      "term_max": 1000,
+      "friend": 1
+    },
+    "sender": "Apartment 301",
+    "text": "Same library table for the last review? Someone should write down the good memories and the formulas."
+  },
+  {
+    "id": "senior_low",
+    "chapter": "The finish line",
+    "when": {
+      "term_min": 7,
+      "term_max": 1000,
+      "low": 1
+    },
+    "sender": "Apartment 301",
+    "text": "Graduation budget: cap, gown, bus fare. The victory dance is still free."
+  },
+  {
+    "id": "senior_mid",
+    "chapter": "The finish line",
+    "when": {
+      "term_min": 7,
+      "term_max": 1000,
+      "week": 8
+    },
+    "sender": "Academic advising",
+    "text": "Last midterm stretch. Write down which final goes with which room while you still remember."
+  },
+  {
+    "id": "finals",
+    "chapter": "The finish line",
+    "when": {
+      "term_min": 7,
+      "term_max": 1000,
+      "week": 14
+    },
+    "sender": "Academic advising",
+    "text": "Finals first, then the Wolstein Center. Bring your crew to the same ceremony."
+  },
+  {
+    "id": "stage",
+    "chapter": "The finish line",
+    "when": {
+      "term_min": 7,
+      "term_max": 1000,
+      "walked": 1
+    },
+    "sender": "Apartment 301",
+    "text": "They called your name. All seven of us in 301 claim to have heard it first."
+  },
+  {
+    "id": "degree",
+    "chapter": "The finish line",
+    "when": {
+      "term_min": 7,
+      "term_max": 1000,
+      "degree": 1
+    },
+    "sender": "Academic advising",
+    "text": "Degree posted. Open Graduation for your GPA, paychecks and the people who made the walks shorter."
+  },
+  {
+    "id": "recovery_grades",
+    "chapter": "Office hours",
+    "sender": "Academic advising",
+    "when": {
+      "term_min": 1,
+      "term_max": 1000,
+      "probation": 1
+    },
+    "text": "Rough semester? Re-enroll in a course you didn't pass. Take the seat by the outlet this time.",
+    "choices": [
+      {
+        "label": "Open Classes",
+        "action": "school"
+      }
+    ]
+  },
+  {
+    "id": "recovery_rent",
+    "chapter": "Kitchen table budget",
+    "sender": "Apartment 301",
+    "when": {
+      "term_min": 1,
+      "term_max": 1000,
+      "latefee": 1
+    },
+    "text": "We moved the concert jar behind the rent jar. Check your balance, then pick up a shift if you need one.",
+    "choices": [
+      {
+        "label": "See what I owe",
+        "action": "rent"
+      },
+      {
+        "label": "Look up my shifts",
+        "action": "jobs"
+      }
+    ]
+  }
+]

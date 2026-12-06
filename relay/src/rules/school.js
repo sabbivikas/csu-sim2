@@ -499,10 +499,12 @@ function exam_(sch, c, params, now, data, ev, pid, paper) {
   let pct = 0;
   const late = now - num(op.at ?? 0) > LIMIT_S[kindOf(exam)];
   if (!late) pct = scoreExam(e, answers);
+  const studied = !late && sch.study?.[code]?.[0] === sch.sem && sch.study[code][1] === exam;
+  const right = roundHalfAway(pct * e.key.length / 100);
+  if (studied) pct = Math.min(100,pct + 3);
   r.ex[exam] = pct;
   sch.open = {};
-  const right = roundHalfAway(pct * e.key.length / 100);
-  ev.push({ to: pid, kind: 'school', text: late ? `${NAME[exam]} ${code}: time was up, 0%.` : `${NAME[exam]} ${code}: ${right} of ${e.key.length} right, ${pct}%.` });
+  ev.push({ to: pid, kind: 'school', text: late ? `${NAME[exam]} ${code}: time was up, 0%.` : `${NAME[exam]} ${code}: ${right} of ${e.key.length} right, ${pct}%${studied ? " (study bonus)" : ""}.` });
   return '';
 }
 
@@ -519,6 +521,9 @@ function graduate(p, sch, c, ev, pid) {
   return '';
 }
 
+export function needs(world,pid,action) {
+  return {players: action === 'school.graduate' ? Object.keys(world.players[pid].social?.friends ?? {}) : []};
+}
 export function apply(world0, pid, action, params, now, data) {
   const ev = [];
   if (!world0.players?.[pid]) return { ok: false, error: 'no such player', world: world0, events: [] };
@@ -536,7 +541,18 @@ export function apply(world0, pid, action, params, now, data) {
     case 'school.homework': err = homework(sch, c, params); break;
     case 'school.exam': err = exam_(sch, c, params, now, data, ev, pid, false); break;
     case 'school.paper': err = exam_(sch, c, params, now, data, ev, pid, true); break;
-    case 'school.graduate': err = graduate(p, sch, c, ev, pid); break;
+    case 'school.graduate':
+      err = graduate(p, sch, c, ev, pid);
+      if (!err && data.positions?.[pid]) {
+        const pos = data.positions[pid];
+        for (const id of Object.keys(p.social?.friends ?? {})) {
+          const peer = world.players[id], near = data.positions[id];
+          if (peer?.school?.walked === c.semester && near && Math.hypot(pos.x+152.5,pos.z-361)<100 && Math.hypot(pos.x-near.x,pos.z-near.z)<30) {
+            for (const grad of [p,peer]) grad.social.ceremony = c.semester;
+          }
+        }
+      }
+      break;
     default: err = 'unknown action';
   }
   if (err !== '') return { ok: false, error: err, world: world0, events: [] };

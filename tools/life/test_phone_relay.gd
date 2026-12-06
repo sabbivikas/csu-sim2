@@ -70,7 +70,11 @@ func buy() -> bool:
 	if not await refused("life.ticket", {"cents":1}, "Unsupported order field."): return false
 	if not await refused("life.ticket", {"channel":"counter"}, "Unavailable through this channel."): return false
 	shop.phone.pressed.emit()
-	var venue := control("Rocket Arena")
+	var phone = main.features.smartphone
+	phone.tiles[phone.APPS.find("Tickets")].pressed.emit()
+	var venue: Button
+	for b in phone.choices.get_children():
+		if b is Button and b.text.begins_with("Rocket Arena"): venue=b
 	if not check(venue != null, "phone venue list"): return false
 	venue.pressed.emit()
 	if not check(shop.selected_event == EVENT and shop.channel == "phone", "published presale"): return false
@@ -85,7 +89,7 @@ func buy() -> bool:
 	if not check(shop.ticket_section("rocket", EVENT) == SECTION and "$26.00" in shop.notice.text, "issued section and receipt"): return false
 	await picture("02-receipt")
 	print("PASS native offsite purchase ", roundi(distance), " m from Rocket ticket office · ", EVENT, " · ", money, " -> ", wallet.money(), " cents · one ledger debit")
-	shop.panel.hide()
+	phone.close()
 	move_to_gate("rocket")
 	await create_timer(0.4).timeout
 	arenas.use.pressed.emit()
@@ -96,10 +100,12 @@ func buy() -> bool:
 func scan() -> bool:
 	if not check(shop.ticket_section("rocket", EVENT) == SECTION, "server ticket survived app restart"): return false
 	shop.phone.pressed.emit()
-	var labels: Array[Node] = shop.choices.find_children("*", "Label", true, false)
+	var phone = main.features.smartphone
+	phone.tiles[phone.APPS.find("Tickets")].pressed.emit()
+	var labels: Array[Node] = phone.choices.find_children("*", "Label", true, false)
 	if not check(labels.any(func(l): return "Loudville" in l.text), "wallet shows purchased section"): return false
 	await picture("03-wallet")
-	shop.panel.hide()
+	phone.close()
 	var snacks: Array = shop.Shelf.rows("rocket", EVENT, false, int(Clock.unix()))
 	var snack: String = snacks.filter(func(row): return row.get("price_cents") != null)[0].id
 	if not await refused("life.concession", {"item":snack}, "Unavailable through this channel."): return false
