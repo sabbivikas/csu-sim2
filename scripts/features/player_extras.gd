@@ -200,6 +200,8 @@ func _process(dt: float) -> void:
 		anim = main.features.food.pose(anim)
 	if player.phone_raised and anim in ["idle","walk","run"]:
 		anim = "phone"
+	if player.phone_raised and anim in ["sit","sit_read","sit_talk","sit_write"]:
+		anim = "sit_phone"
 	person.set_speed(spd)
 	if anim != person.anim:
 		person.play(anim, 0.12 if anim == "jump" else 0.2)

@@ -66,6 +66,7 @@ func facts(st: Dictionary, now: float, pos: Vector2) -> Dictionary:
 func next_beat(f: Dictionary, seen: Array) -> Dictionary:
 	for beat in beats:
 		var w: Dictionary = beat.when
+		if (f.degree or f.walked) and not (w.has("degree") or w.has("walked")): continue
 		if beat.id in seen or f.term < w.term_min or f.term > w.term_max: continue
 		var match_all := true
 		for key in w:
@@ -82,53 +83,70 @@ func next_beat(f: Dictionary, seen: Array) -> Dictionary:
 func goal(text: String, place: String) -> Dictionary:
 	return {"text":text, "place":place, "pin":pins[place]}
 
-func next_goal(main: Node, st: Dictionary, f: Dictionary, now: float) -> Dictionary:
-	if f.degree: return goal("See your graduation summary", "Wolstein Center")
-	if not f.leased: return goal("Sign a lease at the desk", "1900 Euclid Lofts")
-	if f.walked and not f.degree: return goal("You walked! View your ceremony summary", "Wolstein Center")
-	if f.owed and st.money >= st.housing.owed: return goal("Pay your rent share in Housing", "Residence Life")
-	if not f.job: return goal("Find your next shift" if f.earned else "Apply for your first shift", "Student Center Info Desk")
-	if not f.enrolled: return goal("Choose a program in Classes", "Berkman Hall")
+## Ordered by what a player can still do. The HUD and the expanded agenda share this list.
+func goals(main: Node, st: Dictionary, f: Dictionary, now: float) -> Array[Dictionary]:
+	var agenda: Array[Dictionary] = []
+	if f.degree:
+		agenda.append(goal("Graduated! See your graduation summary", "Wolstein Center"))
+		return agenda
+	if f.walked:
+		agenda.append(goal("You walked! View your ceremony summary", "Wolstein Center"))
+		return agenda
+	if not f.leased:
+		agenda.append(goal("Sign a lease at the desk", "1900 Euclid Lofts"))
+		return agenda
+
 	var jobs = main.features.jobs
 	var school = main.features.school
-	if f.onshift:
-		var j := Jobs.find_job(jobs.J, st.jobs.shift.job)
-		return goal("Finish your shift", j.place)
-	if f.owed and not f.earned:
-		var workplace := Jobs.find_job(jobs.J,st.jobs.list.keys()[0])
-		return goal("Pick up a shift toward rent",workplace.place)
 	var n: Dictionary = school._now()
-	var cls = school.model.next_up(n.h,n.dow,n.date) if school.ready_ else null
-	var upcoming := Jobs.upcoming(st,jobs.data,int(now))
-	var shift: Dictionary = upcoming.front() if not upcoming.is_empty() else {}
-	if not shift.is_empty() and (shift.open or (College.at(shift.occ).dow == College.at(now).dow and shift.occ-now < College.day_s() and (cls == null or College.at(shift.occ).hour < cls.start))):
-		var j := Jobs.find_job(jobs.J,shift.job)
-		return goal("Shift %s at %s" % [College.at(shift.occ).day, Model.clock(College.at(shift.occ).hour)], j.place)
-	if main.features.graduation.eligible() and n.week==15 and n.dow==6 and n.h>=12 and n.h<16:
-		return goal("Commencement today · meet your crew", "Wolstein Center")
-	if cls != null and cls.start-n.h<2 and pins.has(cls.building):
-		return goal("%s at %s · %s" % [cls.code,Model.clock(cls.start),cls.room],cls.building)
-	for exam in school.exams_due():
-		var name: String = school.model.building_of(exam[2].room)
-		if pins.has(name): return goal("Take %s · %s" % [exam[0],exam[2].room],name)
-	if main.features.graduation.eligible() and n.week==15: return goal("Commencement · Saturday 12:30", "Wolstein Center")
+	if f.onshift:
+		agenda.append(goal("Finish your shift", Jobs.find_job(jobs.J, st.jobs.shift.job).place))
+	var ceremony: bool = main.features.graduation.eligible() and n.week == 15
+	if ceremony and n.dow == 6 and n.h >= 12 and n.h < 16:
+		agenda.append(goal("Commencement today · meet your crew", "Wolstein Center"))
+		ceremony = false
+
+	var timed: Array = []
+	var cls = school.model.next_up(n.h,n.dow,n.date) if f.enrolled and school.ready_ else null
+	if cls != null and pins.has(cls.building):
+		timed.append([cls.start - n.h, goal("Class %s · %s at %s" % [cls.code, cls.room, Model.clock(cls.start)], cls.building)])
+	var shifts := Jobs.upcoming(st,jobs.data,int(now)) if f.job and not f.onshift else []
+	if not shifts.is_empty():
+		var shift: Dictionary = shifts.front()
+		var slot := College.at(shift.occ)
+		timed.append([(shift.occ - now) / College.hour_s(), goal("Shift %s at %s" % [slot.day, Model.clock(slot.hour)], Jobs.find_job(jobs.J,shift.job).place)])
+	timed.sort_custom(func(a,b): return a[0] < b[0])
+	for item in timed:
+		if item[0] <= 2: agenda.append(item[1])
+	if f.owed and st.money >= st.housing.owed:
+		agenda.append(goal("Pay your rent share in Housing", "Residence Life"))
+	if f.enrolled:
+		for exam in school.exams_due():
+			var name: String = school.model.building_of(exam[2].room)
+			if pins.has(name): agenda.append(goal("Take %s · %s" % [exam[0],exam[2].room],name))
+	if ceremony: agenda.append(goal("Commencement · Saturday 12:30", "Wolstein Center"))
+	if not f.job:
+		agenda.append(goal("Find your next shift" if f.earned else "Apply for your first shift", "Student Center Info Desk"))
+	if not f.enrolled: agenda.append(goal("Choose a program in Classes", "Berkman Hall"))
 	if f.lunch and not f.meal and float(st.get("last_meal_at",0)) < now-College.hour_s()*4:
 		for id in ["chick_fil_a","Bombay Chaat","Subway","Rascal House Pizza"]:
 			if Serving.open_at(id,int(now)) and st.money>=Food.items(id)[0][1]:
-				return goal("Meet for lunch at the counter", Food.title(id))
-	if not f.earned and shift.is_empty():
-		var first := Jobs.find_job(jobs.J,st.jobs.list.keys()[0])
-		return goal("Work a drop-in shift for your first paycheck",first.place)
-	if cls != null and pins.has(cls.building):
-		return goal("Next class %s · %s" % [Model.clock(cls.start),cls.room],cls.building)
-	if f.term>=5 and f.december and f.night: return goal("Meet your crew at the tree", "Public Square tree")
+				agenda.append(goal("Meet for lunch at the counter", Food.title(id)))
+				break
+	if f.job and not f.onshift and shifts.is_empty() and not f.earned:
+		var job := Jobs.find_job(jobs.J,st.jobs.list.keys()[0])
+		agenda.append(goal("Pick up a shift toward rent" if f.owed else "Work a drop-in shift for your first paycheck",job.place))
+	for item in timed:
+		if item[0] > 2: agenda.append(item[1])
+	if f.term>=5 and f.december and f.night: agenda.append(goal("Meet your crew at the tree", "Public Square tree"))
 	var life = main.features.downtown.get_node_or_null("Downtown/Life")
 	if life:
 		for id in ["browns","rocket","guardians"]:
-			if not life.game_at(id,int(now)).is_empty(): return goal("Game time · check Phone tickets",venues[id].name)
+			if not life.game_at(id,int(now)).is_empty(): agenda.append(goal("Game time · check Phone tickets",venues[id].name))
 	if f.morning or f.night:
 		var home: Dictionary = main.features.housing.home()
 		if not home.is_empty():
 			var at: Vector3 = home.at
-			return {"text":"Head home · "+str(home.name),"place":str(home.name),"pin":Vector2(at.x,at.z)}
-	return goal("Meet a classmate to study", "Michael Schwartz Library")
+			agenda.append({"text":"Head home","place":str(home.name),"pin":Vector2(at.x,at.z)})
+	if agenda.is_empty(): agenda.append(goal("Meet a classmate to study", "Michael Schwartz Library"))
+	return agenda

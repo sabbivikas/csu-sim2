@@ -17,7 +17,7 @@ import { createGuest, resume, recover, saveProfile } from './accounts.js';
 import { runLife } from './life.mjs';
 import LIFE from './gen/life.json' with { type: 'json' };
 import { runFood } from './food.js';
-import { runActions, stateOf, loadState, withSecret } from './econ.js';
+import { runActions, stateOf, loadState, withSecret, Loader } from './econ.js';
 import { domains } from './gen/domains.js';
 import { ClevelandWeather, weatherStore } from './weather.js';
 import { appearance, covered } from "../../data/wardrobe/relay.mjs"; // styles
@@ -70,7 +70,7 @@ export class Shard extends DurableObject {
       zone: a.zone || '', pid: a.pid || '', godot: !!a.godot, num: a.num || 0, ip: a.ip || '', host: a.host || '', hopOK: !!a.pid,
       cover: a.cover || 0, coveredProfile: !!a.coveredProfile, profileWrite: Promise.resolve(), known: new Set(), knownList: a.known || [], forced: new Set(), chg: false, lastMove: 0, lastS: 0, lastTick: a.lt || 0,
       phase: (a.cid || 0) % 15, needInterest: true, hopping: false, acctTries: 0, recTries: 0, acctP: null,
-      all: new Bucket(30, 60), chat: new Bucket(1, 1), look_: new Bucket(2, 2), emote: new Bucket(1, 3), act: new Bucket(4, 8), prof: new Bucket(0.5, 2), drops: 0,
+      all: new Bucket(30, 60), chat: new Bucket(1, 1), typing: new Bucket(0.5, 2), look_: new Bucket(2, 2), emote: new Bucket(1, 3), act: new Bucket(4, 8), prof: new Bucket(0.5, 2), drops: 0,
     };
     this.conns.set(ws, c); this.byId.set(c.cid, c);
     return c;
@@ -150,6 +150,7 @@ export class Shard extends DurableObject {
       case 'hello': return this.onHello(c, m);
       case 'look': return this.onLook(c, m);
       case 'chat': return this.onChat(c, m);
+      case 'typing': return this.onTyping(c, m);
       case 'emote': return this.onEmote(c, m);
       case 'acct': return this.onAcct(c, m);
       case 'recover': return this.onRecover(c, m);
@@ -252,6 +253,44 @@ export class Shard extends DurableObject {
   }
   onChat(c) {
     this.out(c.ws, {t:'ev', kind:'social', text:'Open Messages and choose a friend.'});
+  }
+
+  // Ephemeral hints carry no draft text. Derive recipients from accepted friendships
+  // and the current lease, just as for messages. Never enqueue these in an inbox.
+  async onTyping(c, m) {
+    if (!c.joined || !c.pid || c.hopping || !c.typing.take()) return;
+    const pid = c.pid;
+    const group = m.group === true;
+    if (!group && (typeof m.to !== 'string' || m.to.length > 64 || m.to === pid)) return;
+    const loader = new Loader(this.env.DB);
+    await loader.players([pid]);
+    const sender = loader.world.players[pid];
+    if (!sender?.social) return;
+    let ids = [m.to];
+    if (group) {
+      if (!sender.lease) return;
+      await loader.units([sender.lease]);
+      ids = loader.world.units[sender.lease]?.occupants ?? [];
+    }
+    ids = ids.filter(id => id !== pid && Object.hasOwn(sender.social.friends, id) && !sender.social.blocked.includes(id));
+    if (!ids.length) return;
+    await loader.players(ids);
+    ids = ids.filter(id => {
+      const peer = loader.world.players[id];
+      return peer?.social && Object.hasOwn(peer.social.friends, pid) && !peer.social.blocked.includes(pid) &&
+        (!group || peer.lease === sender.lease);
+    });
+    if (!ids.length || c.pid !== pid || c.hopping || !this.conns.has(c.ws)) return;
+    const event = {t:'typing', from:pid, group:group ? sender.lease : ''};
+    this.deliverTyping(ids, event);
+    if (this.mode === 'zones') await Promise.allSettled(shards(this.mode)
+      .filter(name => name !== this.name).map(name => this.stub(name).deliverTyping(ids, event)));
+  }
+
+  deliverTyping(ids, event) {
+    for (const peer of this.conns.values()) {
+      if (peer.joined && !peer.hopping && ids.includes(peer.pid)) this.out(peer.ws, event);
+    }
   }
 
   presence(ids) {

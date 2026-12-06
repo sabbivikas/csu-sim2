@@ -19,7 +19,10 @@ export function apply(world, pid, action, q, now, data) {
   if (action === 'social.seen') {
     if (!ids.has(q.id)) return fail('Unknown story beat');
     me.story ??= [];
-    if (!me.story.includes(q.id)) me.story.push(q.id);
+    if (!me.story.includes(q.id)) {
+      me.story.push(q.id);
+      (s.story_dates ??= {})[q.id] = now;
+    }
     return ok;
   }
   if (action === 'social.ranking') {

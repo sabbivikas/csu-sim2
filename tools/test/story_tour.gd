@@ -38,6 +38,8 @@ func test_handset(phone: Node) -> void:
 	await key(KEY_P)
 	await key(KEY_P,false)
 	check(phone.active() and phone.app=="Home" and not main.player.frozen,"P raises the phone while free to move")
+	check(phone.tiles.size()==12,"All twelve apps on the home screen")
+	check(not main.features.story.hud.visible, "Raised handset owns the goal line")
 	await shot("phone/home")
 	var player = main.player
 	var a: Vector3 = player.global_position
@@ -131,6 +133,9 @@ func test_handset(phone: Node) -> void:
 	phone._preview()
 	await get_tree().create_timer(0.5).timeout
 	check(main.features.avatar.person.anim=="phone","Existing hand-held texting pose")
+	var person = main.features.avatar.person
+	var hand: Vector3 = (person.Rig.skin_matrices(person._out)[person.Rig.R_HAND] as Transform3D) * Vector3(0.209,0.86,-0.01)
+	check(hand.y > 1.0 and hand.z < -0.15, "Handset stays raised in front of the torso")
 	await shot("phone/holding-phone")
 	phone._end_preview()
 	await key(KEY_ESCAPE)
@@ -142,6 +147,54 @@ func test_handset(phone: Node) -> void:
 		launcher.pressed.emit()
 		check(phone.active() and phone.app=="Home","Touch launcher opens handset")
 		phone.close()
+
+func test_appearance(phone: Node) -> void:
+	phone.open_app("Home")
+	var dock_row: Node = phone.dock.get_child(0)
+	check(dock_row.get_child_count()==4,"Four dock shortcuts")
+	dock_row.get_child(1).pressed.emit()
+	check(phone.app=="Map","Dock opens map")
+	await key(KEY_ESCAPE)
+	await key(KEY_ESCAPE,false)
+	check(phone.app=="Home","Back returns from app to launcher")
+	var st: Dictionary = main.features.economy.me()
+	var story = main.features.story
+	var peer: String = st.social.friends.keys()[0]
+	story.open("group")
+	await shot("phone/roommate-chat")
+	story._person(peer)
+	await shot("phone/friend-chat")
+	main.features.net.friend_typing.emit(peer,"")
+	check(phone.typing_hint.visible and "typing" in phone.typing_hint.text,"Private typing indicator")
+	var press := InputEventScreenTouch.new()
+	press.index = 7
+	press.position = phone.panel.get_global_rect().end-Vector2(50,15)
+	press.pressed = true
+	get_viewport().push_input(press,true)
+	press.position -= Vector2(0,90)
+	press.pressed = false
+	get_viewport().push_input(press,true)
+	check(phone.app=="Home","Swipe up from the handset bottom goes home")
+	for i in [1,2,3,0]:
+		phone.open_app("Settings")
+		for btn in phone.choices.get_children():
+			if btn is Button and btn.text.begins_with("Wallpaper"):
+				btn.pressed.emit()
+				break
+		check(phone.app=="Wallpaper" and phone.choices.get_child_count()==4,"Four wallpapers in Settings")
+		phone.choices.get_child(i).pressed.emit()
+		check(phone.app=="Home" and phone.paper==i,"Apply wallpaper "+str(i))
+		if i!=0: await shot("phone/wallpaper-"+str(i))
+	for expected in [true,false]:
+		phone.open_app("Settings")
+		for btn in phone.choices.get_children():
+			if btn is Button and btn.text.begins_with("Appearance"):
+				btn.pressed.emit()
+				break
+		check(phone.dark==expected,"Switch handset appearance")
+		phone.open_app("Bank")
+		if expected: await shot("phone/bank-dark")
+	phone.close()
 
 func run() -> void:
 	while main._playable_ms < 0: await get_tree().process_frame
@@ -172,7 +225,20 @@ func run() -> void:
 		story.refresh()
 		check(not story.current.is_empty() and story.current.pin.is_finite() and story.current.place!="","Unmapped goal after "+r.label)
 		check(story.loop.pins.has(story.current.place) or story.current.place==main.features.housing.home().get("name",""),"Missing real destination "+str(story.current))
-		if r.label=="housing.sign": check(story.current.text.contains("shift"),"Lease should unlock the job goal")
+		if r.label=="housing.sign":
+			check(story.current.text.contains("shift"),"Lease should unlock the job goal")
+			check(story.agenda.size() > 1,"Other goals remain in the agenda")
+			story.open("goal")
+			await shot("expanded-agenda")
+			var secondary: Dictionary = story.agenda[1]
+			var action := false
+			for button in phone.choices.get_children():
+				if button is Button and button.text.begins_with(secondary.text):
+					button.pressed.emit()
+					action = phone.app == "Map" and phone.pin.pin == secondary.pin
+					break
+			check(action, "Secondary goal opens its map pin")
+			phone.close()
 		if r.label=="school.graduate": check(story.current.text.contains("walked"),"Ceremony should unlock the summary")
 		match r.label:
 			"arrival":
@@ -190,8 +256,24 @@ func run() -> void:
 				story.open("rent")
 				await shot("rent-split")
 				await test_handset(phone)
+				await test_appearance(phone)
 			"graduation":
 				story.open("graduation")
 				await shot("graduation")
+	# Graduates can give up their lease after walking or after their degree posts.
+	for checkpoint in ["school.graduate","graduation"]:
+		var r: Dictionary = records.filter(func(row): return row.label==checkpoint)[0]
+		var alum: Dictionary = r.st.duplicate(true)
+		alum.lease = ""
+		phone.close()
+		econ._set_state(alum)
+		story.refresh()
+		check(story.agenda.size()==1 and story.current.place=="Wolstein Center", "Graduate without housing: "+checkpoint)
+		check("summary" in story.hud.text and not "housing" in story.hud.text.to_lower(), "Graduate HUD: "+checkpoint)
+		main.features.school._render()
+		check(not "housing first" in main.features.school.ui.mini.text.to_lower(), "Graduate school shortcut: "+checkpoint)
+		if checkpoint=="graduation":
+			phone._dismiss(phone.notice)
+			await shot("alumni-hud")
 	print("STORY TOUR: ",records.size()," local relay checkpoints, ",errors," errors")
 	get_tree().quit(1 if errors else 0)

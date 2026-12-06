@@ -8,6 +8,7 @@ var econ: Node
 var loop := Loop.new()
 var hud := Button.new()
 var current := {}
+var agenda: Array[Dictionary] = []
 var mobile := false
 var web_goal: RefCounted
 var selected := ""
@@ -27,20 +28,21 @@ func setup(m: Node) -> void:
 	econ = main.features.economy
 	mobile = C.is_phone(main)
 	loop.setup(main)
-	hud.text = "Sign a lease at the desk · 1900 Euclid Lofts"
+	hud.text = "Today’s goals"
+	hud.hide()
 	hud.tooltip_text = "Open today's goal"
 	hud.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	hud.theme = C.theme(main._hud_scale)
 	hud.custom_minimum_size = Vector2(0,36) * float(main._hud_scale)
 	hud.pressed.connect(open.bind("goal"))
 	main._hud_layer.add_child(hud)
-	hud.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	hud.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	hud.anchor_left = 0.25
 	hud.anchor_right = 0.75
 	hud.offset_left = 0
 	hud.offset_right = 0
-	hud.offset_top = -92
-	hud.offset_bottom = -54
+	hud.offset_top = 8
+	hud.offset_bottom = 46
 	if mobile:
 		if OS.has_feature("web"):
 			web_goal = preload("res://scripts/story/web_goal.gd").new()
@@ -50,13 +52,17 @@ func setup(m: Node) -> void:
 				main._hud_layer.visibility_changed.connect(sync_web_goal)
 				sync_web_goal.call_deferred()
 			else: web_goal = null
-		hud.flat = true
+		var capsule := C.panel_box(1,14)
+		capsule.bg_color = Color("#10232de8")
+		capsule.set_border_width_all(1)
+		hud.add_theme_stylebox_override("normal",capsule)
 		hud.add_theme_color_override("font_color",Color.WHITE)
 		hud.add_theme_color_override("font_outline_color",Color.BLACK)
 		hud.add_theme_constant_override("outline_size",2)
 		get_viewport().size_changed.connect(_fit_goal)
-		_fit_goal()
+		_fit_goal.call_deferred()
 	econ.result.connect(_result)
+	econ.changed.connect(func(_st): refresh(), CONNECT_DEFERRED)
 	econ.event.connect(func(kind,text):
 		if kind=="school" and text.begins_with("Degree conferred"):
 			pending_graduation = true
@@ -77,10 +83,19 @@ func _fit_goal() -> void:
 	hud.offset_top = 0
 	hud.offset_bottom = 44 * main._hud_scale
 	if web_goal: web_goal.fit(portrait)
+	var ui = main.features.get("ui")
+	if ui and ui._banner:
+		ui._banner.anchor_top = hud.anchor_top
+		ui._banner.anchor_bottom = hud.anchor_top
+		ui._banner.offset_top = hud.offset_bottom + 10
+		ui._banner.offset_bottom = ui._banner.offset_top + 36
 
 func sync_web_goal() -> void:
-	if web_goal:
-		web_goal.element.hidden = not main._hud_layer.visible or C.held(main) or main._playable_ms<0 or (main.features.has("smartphone") and main.features.smartphone.active())
+	var smart = main.features.get("smartphone")
+	var show_goal: bool = not current.is_empty() and main._hud_layer.visible and not C.held(main) and main._playable_ms >= 0
+	if smart and (smart.active() or is_instance_valid(smart.notice)): show_goal = false
+	hud.visible = show_goal and web_goal == null
+	if web_goal: web_goal.element.hidden = not show_goal
 
 func _exit_tree() -> void:
 	if web_goal: web_goal.remove()
@@ -128,8 +143,11 @@ func refresh() -> void:
 		selected = ""
 		board_sem = 0
 		next_text = 0
-	if st.is_empty() or main._playable_ms < 0: return
-	sync_web_goal()
+	if st.is_empty() or main._playable_ms < 0:
+		current.clear()
+		agenda.clear()
+		sync_web_goal()
+		return
 	if pending_graduation and not main.player.frozen and phone():
 		pending_graduation = false
 		open("graduation")
@@ -138,12 +156,13 @@ func refresh() -> void:
 	var f := loop.facts(st,now,Vector2(pos.x,pos.z))
 	var smart = main.features.get("smartphone")
 	if smart and smart.active(): smart._status()
-	if smart and f.enrolled and not main.features.school.exams_due().is_empty():
+	if smart and f.enrolled and not f.walked and not f.degree and not main.features.school.exams_due().is_empty():
 		var k := "exam-%d-%d" % [f.term,f.week]
 		if not smart.alerts.has(k):
 			smart.alerts[k] = true
 			smart.notify("School","Exam available this week · check your courses")
-	var g := loop.next_goal(main,st,f,now)
+	agenda = loop.goals(main,st,f,now)
+	var g := agenda[0]
 	if g != current:
 		current = g
 		hud.text = "%s · %s" % [g.text,g.place]
@@ -152,6 +171,7 @@ func refresh() -> void:
 		var map = main.features.minimap
 		map._overlay.queue_redraw()
 		map._full.queue_redraw()
+	sync_web_goal()
 	if not woke and not C.test_run(main):
 		woke = true
 		var home: Dictionary = main.features.housing.home()
@@ -228,12 +248,20 @@ func _person(id: String) -> void:
 	selected = id
 	open("chat")
 
+func _message(p: Node, sender: String, body: String, when: int, outgoing := false) -> void:
+	if p.has_method("bubble"):
+		p.bubble(sender,body,when,outgoing)
+	else:
+		p._line("%s · %s" % [sender,body])
+
 func _entry(p: Node, hint: String, key: String) -> LineEdit:
 	var edit := LineEdit.new()
 	edit.placeholder_text = hint
 	edit.max_length = 140
 	edit.text = drafts.get(key,"")
-	edit.text_changed.connect(func(value): drafts[key] = value)
+	edit.text_changed.connect(func(value):
+		drafts[key] = value
+		if value!="" and p.has_method("send_typing") and p.screen in ["chat","group"]: p.send_typing())
 	p.choices.add_child(edit)
 	return edit
 
@@ -257,15 +285,18 @@ func render(p: Node) -> void:
 						break
 			if current.get("place","")=="1900 Euclid Lofts" and st.get("lease","")=="":
 				p._choice("Browse leases",_choice.bind("housing",p))
-			elif current.text.contains("Choose a program"):
+			elif str(current.get("text","")).contains("Choose a program"):
 				p._choice("Open Classes",_choice.bind("school",p))
-			elif current.text.contains("shift"):
+			elif str(current.get("text","")).contains("shift"):
 				p._choice("See Jobs",_choice.bind("jobs",p))
-			elif current.text.contains("summary"):
+			elif str(current.get("text","")).contains("summary"):
 				p._choice("See graduation",open.bind("graduation"))
-			p._choice("Show on map",func():
-				if main.features.has("smartphone"): main.features.smartphone._pin(current.place)
-				else: p.panel.hide(); main.features.minimap.open_full(true))
+			if not current.is_empty():
+				p._choice("Show on map",_pin_goal.bind(current,p))
+			if agenda.size() > 1:
+				p._line("Also on your agenda")
+				for item in agenda.slice(1):
+					p._choice("%s · %s" % [item.text,item.place],_pin_goal.bind(item,p))
 			p._choice("Messages from campus",open.bind("messages"))
 			p._choice("Check rent",open.bind("rent"))
 		"messages":
@@ -281,7 +312,7 @@ func render(p: Node) -> void:
 			for id in seen:
 				for b in loop.beats:
 					if b.id == id:
-						p._line("%s  ·  %s\n%s" % [b.sender,b.chapter,b.text])
+						_message(p,b.sender,b.text,int(s.get("story_dates",{}).get(id,0)))
 						if id == seen.front():
 							for choice in b.get("choices",[]):
 								p._choice(choice.label,_choice.bind(choice.action,p))
@@ -304,7 +335,7 @@ func render(p: Node) -> void:
 			if friends.is_empty(): p._line("Your friends list is empty.")
 		"chat":
 			for msg in s.get("mail",[]):
-				if msg.peer == selected and not msg.has("group"): p._line("%s   %s" % ["You" if msg.out else friends.get(selected,"Player"),msg.text])
+				if msg.peer == selected and not msg.has("group"): _message(p,"You" if msg.out else friends.get(selected,"Player"),msg.text,int(msg.at),msg.out)
 			var edit := _entry(p,"Write a message",selected)
 			p._choice("Send",func(): _act("social.message",{"to":selected,"text":edit.text}))
 			for reply in ["Omw","Library?","Rent paid ✅","Want to hang out?"]:
@@ -324,13 +355,22 @@ func render(p: Node) -> void:
 		"group":
 			p._line("Only friends on your shared lease receive these messages.")
 			for msg in s.get("mail",[]):
-				if msg.has("group") and msg.group==st.get("lease",""): p._line("%s · %s" % ["You" if msg.out else friends.get(msg.peer,"Roommate"),msg.text])
+				if msg.has("group") and msg.group==st.get("lease",""): _message(p,"You" if msg.out else friends.get(msg.peer,"Roommate"),msg.text,int(msg.at),msg.out)
 			if st.get("lease","")!="":
 				var edit := _entry(p,"Message your roommates","group")
 				p._choice("Send to roommates",func(): _act("social.group_message",{"text":edit.text}))
 				for reply in ["Omw","Library?","Rent paid ✅"]: p._choice(reply,_act.bind("social.group_message",{"text":reply}))
 		"rent": _rent(p,st)
 		"graduation": _graduation(p,st)
+
+func _pin_goal(item: Dictionary, p: Node) -> void:
+	if main.features.has("smartphone"):
+		var smart = main.features.smartphone
+		smart.pin = {"place":item.place,"pin":item.pin}
+		smart.open_app("Map")
+	else:
+		p.panel.hide()
+		main.features.minimap.open_full(true)
 
 func _rent(p: Node, st: Dictionary) -> void:
 	var h: Dictionary = st.get("housing",{})

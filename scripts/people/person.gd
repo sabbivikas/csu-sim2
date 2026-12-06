@@ -536,7 +536,7 @@ const UPPER := Rig.UPPER
 const CLIP_GESTURE := {"": "idle", "phone": "text", "talk": "talk", "lean_wall": "lean"}
 ## Standing gestures whose arms come from a clip laid over the legs (Box Idle holds the tray at the waist).
 ## Props placed in a clip's pose (BodyMesh.prop_mesh) when that clip plays them.
-const PROP_CLIP := {"tray": "tray", "laptop": "typing"}
+const PROP_CLIP := {"tray": "tray", "laptop": "typing", "phone": "walk_text"}
 const ARMS_CLIP := {"tray": "tray"}
 ## Seated gestures with their own clip (the rest: Seated Idle with anim.gd's arms holding the prop).
 const SIT_CLIP := {"": "sit", "talk": "sit_talk", "type": "typing", "write": "writing", "raise": "ask"}
@@ -660,8 +660,6 @@ func _clip_layer(legs: String, g: String, dt: float) -> void:
 				Clips.blend_bones(_qp, _tb, ARMS_HEAD, 1.0)
 			elif not CLIP_GESTURE.has(g) or not Clips.has(CLIP_GESTURE[g]):
 				Clips.blend_bones(_qp, _procedural_pose(), ARMS_HEAD, 1.0)
-			elif g == "phone" and speed > 0.3 and not Clips.has("walk_text"):
-				Clips.blend_bones(_qp, _procedural_pose(), ARMS_HEAD, 1.0)
 			_transitions(g, dt)
 			_sit_layer(dt)
 			_land_layer(dt)
@@ -687,6 +685,15 @@ func _clip_layer(legs: String, g: String, dt: float) -> void:
 				_qp = _procedural_pose().duplicate()
 		_:
 			_qp = _procedural_pose().duplicate()
+
+	# The standing text clip pockets the device on each loop. Keep the handset raised
+	# for the entire interaction, while the existing locomotion still drives the legs.
+	if g == "phone" and legs in ["auto", "sit"]:
+		if Clips.has("walk_text"):
+			_sample_cycle("walk_text", _tb)
+			Clips.blend_bones(_qp, _tb, ARMS_HEAD, 1.0)
+		else:
+			Clips.blend_bones(_qp, _procedural_pose(), ARMS_HEAD, 1.0)
 
 
 ## Locomotion by ground speed: Standing Idle, Standard Walk on level ground (keyboard walk 1.4 m/s),

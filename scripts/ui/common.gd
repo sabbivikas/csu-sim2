@@ -114,7 +114,7 @@ static func hold(main: Node, who: String, on: bool) -> void:
 		holds.erase(who)
 	main.set_meta("ui_holds", holds)
 	var story = main.features.get("story")
-	if story and story.web_goal: story.sync_web_goal()
+	if story and story.main: story.sync_web_goal()
 	if main.player == null:
 		return
 	if not holds.is_empty():

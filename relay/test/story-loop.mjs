@@ -62,6 +62,10 @@ try {
     await act(i, 'social.request', { name: names[j] });
     await act(j, 'social.accept', { to: ids[i] });
   }
+  const pulse = clients[0].wait(m => m.t === 'typing' && m.from === ids[1]);
+  clients[1].send({t:'typing',to:ids[0]});
+  assert.equal((await pulse).group, '');
+  assert.equal(clients[2].msgs.filter(m => m.t === 'typing').length, 0);
   await act(1, 'social.message', { to: ids[0], text: 'Library?' });
   const social = await act(0, 'social.refresh');
   assert.equal(Object.keys(social.social.friends).length, 2);
@@ -191,7 +195,11 @@ try {
   assert.equal((await act(0, 'core.state')).social.mail.at(-1).text, '•••');
   await act(0, 'social.report', { to: ids[1] });
   await act(0, 'social.block', { to: ids[1] });
+  const pulsesBefore = clients[0].msgs.filter(m => m.t === 'typing').length;
+  clients[1].send({t:'typing',to:ids[0]});
   await act(1, 'social.message', { to: ids[0], text: 'after block' }, false);
+  await new Promise(resolve => setTimeout(resolve, 150));
+  assert.equal(clients[0].msgs.filter(m => m.t === 'typing').length, pulsesBefore);
   if (process.argv[3]) {
     mkdirSync(process.argv[3], { recursive: true });
     writeFileSync(process.argv[3] + '/states.json', JSON.stringify(snapshots));

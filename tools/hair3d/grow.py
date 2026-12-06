@@ -343,9 +343,9 @@ def golden(count, t_max, t_min=0.0, jitter=0.0, seed=1):
 CURL = {
     # vol: outer height over the skull, top: extra crown height, clumps: (count, length, radius),
     # puffs: rounded coil masses (count, size), cards: crossed coil cards at the outline
-    "afro": dict(vol=0.066, top=0.010, clumps=(0, 0, 0), puffs=(57, 0.024), cards=46, edge=(0.98, 1.62, 2.12), card_len=0.034),
+    "afro": dict(vol=0.066, top=0.010, clumps=(0, 0, 0), puffs=(80, 0.031), cards=46, edge=(0.98, 1.62, 2.12), card_len=0.034),
     "coily": dict(vol=0.032, top=0.010, clumps=(0, 0, 0), puffs=(54, 0.0150), cards=34, edge=(1.00, 1.56, 2.04), card_len=0.026),
-    "curly": dict(vol=0.024, top=0.008, clumps=(37, 0.052, 0.0088), puffs=(0, 0), cards=16, edge=(0.98, 1.60, 2.12), card_len=0.030),
+    "curly": dict(vol=0.024, top=0.008, clumps=(65, 0.047, 0.0115), puffs=(0, 0), cards=16, edge=(0.98, 1.60, 2.12), card_len=0.030),
     "tips": dict(vol=0.018, top=0.012, clumps=(0, 0, 0), puffs=(40, 0.0125), cards=26, edge=(1.00, 1.50, 1.98), card_len=0.024),
     "taper": dict(vol=0.016, top=0.012, clumps=(0, 0, 0), puffs=(36, 0.0120), cards=26, edge=(1.00, 1.55, 2.02), card_len=0.022),
     "crop": dict(vol=0.012, top=0.008, clumps=(0, 0, 0), puffs=(0, 0), cards=0, edge=(1.02, 1.50, 1.98), card_len=0.030),
@@ -407,6 +407,21 @@ def curls(m, id):
     edge = hairline(*c["edge"], ear_notch=0.10)
     taper = id in ("taper", "tips", "crop")
 
+    full = id in ("curly", "afro")
+    if full:
+        # Match the broad temple and lower nape of the original cuts.
+        rim, fringe = (2.10, 0.71) if id == "afro" else (1.98, 0.63)
+        def edge(p):
+            return rim - fringe * max(0.0, -sin(p))
+
+    def roots(count, jitter, seed):
+        points = golden(count if full else count * 2, region, 0.0, jitter, seed)
+        if full:
+            # Equal solid-angle spacing all the way down to each azimuth's rim.
+            return [(math.acos(1 - (k + 0.5) / count * (1 - cos(edge(p) - 0.07))), p)
+                    for k, (_, p) in enumerate(points)]
+        return points
+
     def top_weight(t, p):
         # Tapered cuts keep their length on top and close in at the sides and nape.
         if taper:
@@ -415,11 +430,19 @@ def curls(m, id):
         return 1 - 0.28 * smooth(1.0, 2.0, t) * (1 - 0.5 * back)
 
     def height(t, p):
+        if full:
+            extra = 0.045 if id == "afro" else 0.030
+            radii = (0.111 + extra, 0.132 + extra, 0.110 + extra)
+            radius = 1 / sqrt(sum((d / r) ** 2 for d, r in zip(direction(t, p), radii)))
+            lobes = sin(13 * t + 2 * cos(5 * p)) * sin(6 * p) * sin(t)
+            return radius + 0.005 * lobes - scalp(t, p)
         h = c["vol"] * top_weight(t, p) + c["top"] * (1 - smooth(0.0, 0.9, t))
         return max(h, 0.003) if taper else h
 
     def volume(t, p, v):
         # The base sits inside the curl masses and slopes to a soft, uneven hairline.
+        if full:
+            return height(t, p) * (1 - 0.88 * smooth(0.89, 1.0, v))
         fall = 1 - smooth(0.70, 1.0, v) * 0.95
         ragged = 1 + 0.25 * sin(p * 9 + 2 * sin(p * 4))
         return max(0.0, height(t, p) * 0.62 * fall * ragged)
@@ -432,7 +455,7 @@ def curls(m, id):
         return False
 
     rows, cols = (7, 18) if far else ((10, 28) if id == "curly" else (12, 32))
-    shell(m, edge, volume, rows, cols, fade_rows=1 if far else 3, side_fade=side_fade if taper else None, tip_slot=tip)
+    shell(m, edge, volume, rows, cols, fade_rows=0 if full else (1 if far else 3), side_fade=side_fade if taper else None, tip_slot=tip)
     tips_slot = (lambda v: SLOT_TIP if v > 0.5 else SLOT_HAIR) if id == "tips" else None
 
     if id == "crop":
@@ -443,29 +466,29 @@ def curls(m, id):
     count, size = c["puffs"]
     if count:
         n = 16 if far else count
-        for k, (t, p) in enumerate(golden(n * 2, region, 0.0, 0.18, 5 + len(id))):
+        for k, (t, p) in enumerate(roots(n, 0.18, 5 + len(id))):
             if n <= 0:
                 break
             e = edge(p)
             if t > e - 0.06:
                 continue
             n -= 1
-            h = height(t, p) * (1 - 0.55 * smooth(e - 0.35, e, t))
+            h = volume(t, p, t/e) if full else height(t, p) * (1 - 0.55 * smooth(e - 0.35, e, t))
             scale = (1.25 if far else 1.0) * (0.8 + 0.4 * hash1(k * 3))
-            centre = on_head(t, p, 0.0012 + max(0.004, h - size * 0.55 * scale))
+            centre = on_head(t, p, 0.0012 + max(0.004, h - size * (0.12 if full else 0.55) * scale))
             puff(m, centre, sub(centre, CENTER), size * scale * (0.75 + 0.25 * h / max(c["vol"], 1e-3)), k, far, tips_slot)
     # Ringlets: C-shaped clumps lying along the head, falling and curling back under.
     count, length, radius = c["clumps"]
     if count:
         n = 18 if far else count
-        for k, (t, p) in enumerate(golden(n * 2, region, 0.0, 0.2, 13)):
+        for k, (t, p) in enumerate(roots(n, 0.2, 13)):
             if n <= 0:
                 break
             e = edge(p)
             if t > e - 0.05:
                 continue
             n -= 1
-            root = on_head(t, p, 0.0012 + height(t, p) * 0.55)
+            root = on_head(t, p, volume(t, p, t/e) - 0.002 if full else 0.0012 + height(t, p) * 0.55)
             out = norm(sub(root, CENTER))
             gravity = (0.0, -1.0, 0.0)
             down = sub(gravity, mul(out, dot(gravity, out)))
@@ -480,7 +503,7 @@ def curls(m, id):
         for k in range(5 if far else 9):
             p = -pi / 2 + (k / (4 if far else 8) - 0.5) * 2.0
             t = edge(p) - 0.10
-            root = on_head(t, p, 0.0012 + height(t, p) * 0.5)
+            root = on_head(t, p, volume(t, p, t/edge(p)) - 0.003)
             out = norm(sub(root, CENTER))
             down = norm(sub((0.0, -1.0, -0.15), mul(out, dot((0.0, -1.0, -0.15), out))))
             clump(m, root, down, out, 0.034 * (0.8 + 0.4 * hash1(k * 3)), 0.0075 * (1.3 if far else 1.0), k + 50,
@@ -493,7 +516,7 @@ def curls(m, id):
         if t > e - (0.16 if taper else 0.08):
             continue
         h = height(t, p)
-        root = on_head(t, p, 0.0012 + h * 0.6)
+        root = on_head(t, p, volume(t, p, t/e) - 0.006 if full else 0.0012 + h * 0.6)
         out = norm(sub(root, CENTER))
         near_edge = smooth(e - 0.40, e - 0.05, t)
         axis = norm(add(out, (0.0, -0.35, 0.0)))

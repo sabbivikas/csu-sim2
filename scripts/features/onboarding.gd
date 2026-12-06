@@ -61,6 +61,12 @@ func _process(dt: float) -> void:
 	var me: Dictionary = econ.me()
 	if me.is_empty():
 		return
+	var school: Dictionary = me.get("school", {})
+	if int(school.get("walked", 0)) > 0 or not school.get("degrees", []).is_empty():
+		_chip.hide()
+		_panel.hide()
+		_step = "done"
+		return
 	var leased := str(me.get("lease", "")) != ""
 	_chip.visible = not leased and not main.features.has("story")
 	if not leased:
