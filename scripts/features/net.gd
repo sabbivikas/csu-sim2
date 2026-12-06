@@ -776,7 +776,7 @@ func _update_peers(dt: float) -> void:
 		p.spd = lerpf(p.spd, spd, 1.0 - exp(-6.0 * dt))
 		var anim := "idle"
 		if p.riding:
-			anim = "sit"
+			anim = "ride"
 		elif absf(vy) > 1.5:
 			anim = "jump"
 		else:
@@ -790,10 +790,8 @@ func _update_peers(dt: float) -> void:
 					node.stop_emote()
 		if anim != "":
 			node.play(anim, 0.12 if anim == "jump" else 0.2)
-		node.set_speed(0.0 if p.riding else p.spd)
+		node.set_speed(p.spd)
 		var xf := Transform3D(Basis(Vector3.UP, p.h), pos)
-		if p.riding:
-			xf.origin += Vector3(0, RIDE_LIFT, 0) + xf.basis * Vector3(0, 0, 0.22)
 		node.global_transform = xf
 		node.indoor = inside
 		if p.riding:
@@ -843,8 +841,7 @@ func _rank_full() -> void:
 		list[i].node.lod_distance = list[i].lod0 if i < _full_max else 0.0
 
 
-## Riders near the camera: the pedalling pose (scripts/player/body.gd numbers) over person.gd's "sit", applied
-## after person.gd has posed the skeleton (process_priority 100). Far riders keep the crowd's "sit".
+## Near riders use a fitted post-animation pose. Distant riders sample its baked cycle.
 class _RidePoser extends Node:
 	var net: Node
 	var _near := 0
@@ -864,8 +861,5 @@ class _RidePoser extends Node:
 			if p.body == null:
 				p.body = Body.new()
 			p.pedal = fmod(p.pedal + p.moved * 2.2, TAU)
-			var s := sin(p.pedal)
-			var c := cos(p.pedal)
-			p.body._set_pose(1.15 + 0.42 * s, 1.5 + 0.5 * c, 1.15 - 0.42 * s, 1.5 - 0.5 * c, 1.05, 1.05, -0.25, 0.42, 0.1)
-			p.body._blend(node.skeleton, p.ride_w)
+			p.body.ride(node.skeleton, node._visual.scale, p.pedal, p.ride_w)
 		net._near = near

@@ -18,6 +18,8 @@ extends CharacterBody3D
 
 const Bike := preload("res://scripts/player/bike.gd")
 
+const TELEPORT_SPEED := 16.0
+const TELEPORT_STEP := 1.5
 const WALK := 2.3
 const SPRINT := 6.5
 const BIKE := 7.0
@@ -76,6 +78,10 @@ var held := {}                  # action -> bool: touch buttons and tests hold k
 var run_toggle := false         # the touch Run button
 var touch_ui := false           # scripts/player/touch.gd has the touch screen
 var sit_anim := ""              # "sit" / "sit_floor" while seated (seat() / stand())
+var ground_speed := 0.0
+var _physics_step := Vector3.ZERO
+var _step_end := Vector3.INF
+var _camera_height := CAM_TARGET
 var dist_moved := 0.0           # metres over the ground this physics frame
 var cam_hides_body := false     # first person, or the camera pressed right up to the head
 var air_jump_used := false
@@ -418,6 +424,11 @@ func _end_swing(landed: bool) -> void:
 # ---- the frame ------------------------------------------------------------------------------------------------
 
 func _physics_process(dt: float) -> void:
+	ground_speed = 0.0
+	dist_moved = 0.0
+	_physics_step = Vector3.ZERO
+	_pivot.position.x = 0.0
+	_pivot.position.z = 0.0
 	if frozen:
 		_camera(dt)
 		return
@@ -441,7 +452,6 @@ func _physics_process(dt: float) -> void:
 			stand()
 		else:
 			velocity = Vector3.ZERO
-			dist_moved = 0.0
 			_camera(dt)
 			return
 	_toy_cool = maxf(0.0, _toy_cool - dt)
@@ -475,6 +485,11 @@ func _physics_process(dt: float) -> void:
 	dist_moved = Vector2(global_position.x - prev.x, global_position.z - prev.z).length()
 	if dist_moved > 3.0:                         # placed by a tour or an elevator, not moved
 		dist_moved = 0.0
+	_step_end = global_position
+	_physics_step = global_position - prev
+	ground_speed = move_speed(_physics_step, dt)
+	if _physics_step.length() > TELEPORT_STEP or (dist_moved > 0.0 and ground_speed == 0.0):
+		_physics_step = Vector3.ZERO
 	if not indoor and is_on_floor() and toy == "":
 		_last_out = global_position
 	if riding:
@@ -785,10 +800,37 @@ func _camera(dt: float) -> void:
 	var fov := _base_fov + (minf(7.0, (speed - 5.0) * 1.2) if speed > 5.0 else 0.0)     # widen a little at speed
 	if absf(fov - cam.fov) > 0.05:
 		cam.fov += (fov - cam.fov) * minf(1.0, dt * 5.0)
+	_camera_height = _pivot.position.y
 	cam_hides_body = first_person or (arm.spring_length > 0.0 and arm.get_hit_length() < 0.7)
 	if bike:
 		bike.visible = riding or not indoor
 		bike.place(bike_pos, bike_heading, riding, dist_moved if riding else 0.0)
+
+
+## Ground speed of the player's body from one physics step, 0 for a teleport (tours, elevators, respawns): a jump
+## faster than TELEPORT_SPEED or longer than TELEPORT_STEP in one frame. Above the fastest real move (player.gd
+## BIKE_SPRINT 11 m/s; on foot SPRINT 6.5) with margin, so a sprint plays the sprint (it used to cut off at 6 m/s,
+## below SPRINT, and a sprinting body showed idle).
+static func move_speed(step: Vector3, dt: float) -> float:
+	var d := Vector2(step.x, step.z).length()
+	var spd := d / maxf(dt, 1e-4)
+	if spd > TELEPORT_SPEED or step.length() > TELEPORT_STEP:
+		return 0.0
+	return spd
+
+
+## Draw the body, boom and bike at the same point between completed physics ticks.
+func render_offset() -> Vector3:
+	if global_position != _step_end or frozen:
+		return Vector3.ZERO
+	return _physics_step * (Engine.get_physics_interpolation_fraction() - 1.0)
+
+
+func _process(_dt: float) -> void:
+	var offset := render_offset()
+	_pivot.position = Vector3.UP * _camera_height + offset
+	if riding:
+		bike.global_position = bike_pos + offset
 
 
 ## For the prompt and the touch Use button: [action, words] for what E / jump / R would do now.

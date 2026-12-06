@@ -5,7 +5,7 @@ cd "$(dirname $0)/../.."
 T=${TIMEOUT:-600}
 fails=0; out=$(mktemp -d)
 gd() {  # name, script
-  gtimeout $T godot --headless --path . --script res://$2 > $out/$1.log 2>&1; local rc=$?
+  gtimeout $T godot --headless --path . --script res://$2 "${@:3}" > $out/$1.log 2>&1; local rc=$?
   local errs=$(grep -cE "SCRIPT ERROR|Parse Error" $out/$1.log)
   if [ $rc -ne 0 ] || [ $errs -gt 0 ]; then fails=$((fails+1)); echo "FAIL $1 (exit $rc, $errs script errors): $(grep -E 'FAIL|ERROR' $out/$1.log | head -3 | tr '\n' ' ')"
   else echo "ok   $1: $(grep -E 'RESULT|checks|FAILS|fails:|passed|PASS.*of|TEST|FURNITURE CHECK' $out/$1.log | tail -1)"; fi
@@ -39,6 +39,7 @@ gd people tools/people/test_people.gd
 gd skin tools/people/test_skin.gd
 gd player tools/player/test_player.gd
 gd anim tools/anim/test_anim.gd
+gd movement tools/movement/posture_test.gd --fixed-fps 120
 js relay_unit sh -c "cd relay && npm run -s test:unit"
 js housing_rules_js node tools/test/housing_rules.mjs
 js school_rules_js node tools/test/school_rules_test.mjs

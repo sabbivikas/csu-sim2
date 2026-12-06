@@ -64,7 +64,7 @@ const SEAT := {
 ## "floor" sitting on the ground, "air" a jump.
 const ANIMS := {
 	"idle": ["auto", ""], "stretch": ["auto", "stretch"], "crossed": ["auto", "crossed"], "pockets": ["auto", "pockets"], "weight_shift": ["auto", "weight_shift"], "walk": ["auto", ""], "run": ["auto", ""], "jump": ["air", ""],
-	"sit": ["sit", ""], "sit_eat": ["sit", "eat"], "sit_drink": ["sit", "drink"], "sit_type": ["sit", "type"],
+	"ride": ["sit", ""], "sit": ["sit", ""], "sit_eat": ["sit", "eat"], "sit_drink": ["sit", "drink"], "sit_type": ["sit", "type"],
 	"sit_write": ["sit", "write"], "sit_read": ["sit", "read"], "sit_phone": ["sit", "phone"], "sit_talk": ["sit", "talk"],
 	"sit_raise": ["sit", "raise"],
 	"sit_floor": ["floor", ""], "carry_tray": ["auto", "tray"], "queue_idle": ["auto", "queue"], "wave": ["auto", "wave"],
@@ -82,7 +82,7 @@ const EMOTES := {"wave": [2.6, false], "dance1": [8.0, true], "dance2": [8.0, tr
 ## The crowd's baked animations (crowd_mm.gd): row = index here. Walk and run loop over the stride phase;
 ## the others loop over a 4-second idle cycle.
 const BAKED := ["idle", "walk", "run", "sit", "sit_eat", "carry_tray_walk", "carry_tray", "queue_idle", "wave",
-	"talk", "phone", "sit_phone", "sit_floor", "jump", "sit_read", "sit_type", "sit_write", "sit_raise", "sit_talk", "sleep", "crossed", "pockets", "weight_shift", "laugh", "stretch"]
+	"talk", "phone", "sit_phone", "sit_floor", "jump", "sit_read", "sit_type", "sit_write", "sit_raise", "sit_talk", "sleep", "crossed", "pockets", "weight_shift", "laugh", "stretch", "ride"]
 ## Radians of stride phase per metre from the motion-capture clips once loaded ([walk, run]; clips.gd sets them).
 static var clip_stride := [0.0, 0.0]
 

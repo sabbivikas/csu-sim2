@@ -64,6 +64,8 @@ var look: Dictionary = {}
 var anim := "idle"
 var speed := 0.0
 
+signal posed(dt: float)
+
 var skeleton: Skeleton3D
 var _visual: Node3D
 const ClothMotion := preload("res://scripts/wardrobe2/motion.gd")
@@ -171,8 +173,13 @@ func play(a: String, blend_time := 0.2) -> void:
 		return
 	var was: String = Anim.ANIMS[anim][0]
 	var now: String = Anim.ANIMS[a][0]
-	for i in _out.size():
-		_from[i] = _out[i]
+	# Walk, run and idle share one continuously sampled locomotion blend.
+	if Anim.ANIMS[anim] == Anim.ANIMS[a]:
+		anim = a
+		return
+	# Restart a fade from its current clip pose. The rendered pose already has
+	# ground correction and additive motion, which will be applied again below.
+	Clips.blend(_from, _qp, smoothstep(0.0, 1.0, _blend), _from)
 	if was == "air" and now != "air":
 		_land = 1.0
 		_land_k = clampf(-_vy_air / 6.0, 0.35, 1.0)    # harder landings squash further
@@ -356,6 +363,7 @@ func _process(dt: float) -> void:
 	elif _far_id != 0:
 		_set_far(false)
 	_apply(dt)
+	posed.emit(dt)
 	_expression.step(_mesh, dt, anim, _emote, has_meta("food_in_hand") or Anim.PROP.has(Anim.ANIMS[anim][1])) # wardrobe2
 	if cam and is_visible_in_tree() and (always_near or _dist < 10.0) and _mesh.mesh and _mesh.mesh.get_meta("wardrobe2_flexible",false): # wardrobe2
 		if not _cloth_motion:

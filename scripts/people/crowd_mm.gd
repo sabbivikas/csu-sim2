@@ -355,7 +355,7 @@ func _cache_row(p: Dictionary) -> void:
 	p.brow = row
 	if p.em < 0:
 		p.row = row                # while emoting, row stays -1 - the emote's index (see _process)
-	p.stride = row in [1, 2, 5]
+	p.stride = row in [1, 2, 5] or p.anim == "ride"
 	var g: String = Anim.ANIMS.get(Anim.BAKED[row].trim_suffix("_walk"), ["", ""])[1]
 	p.prop = maxi(BodyMesh.PROPS.find(Anim.PROP.get(g, "x")), 0)
 
@@ -472,7 +472,8 @@ func _advance_pose(p: Dictionary) -> void:
 	if elapsed > 0.0:
 		var speed: float = p.speed
 		if speed != 0.0:
-			p.phase = fmod(p.phase + speed * elapsed * Anim.stride_rate(speed), TAU)
+			var rate := 2.2 if p.anim == "ride" else Anim.stride_rate(speed)
+			p.phase = fmod(p.phase + speed * elapsed * rate, TAU)
 		p.t = fmod(p.t + elapsed, Anim.LOOP)
 		p.last_pose = _clock
 

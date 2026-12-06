@@ -27,7 +27,6 @@ var winter := false
 var editor: Control
 var _player: CharacterBody3D
 var _heading := 0.0
-var _last_pos := Vector3.ZERO
 var _test: Array = []          # [{node or crowd id, path...}] for the test walkers
 var _crowd: Node3D
 var _winter_check := 0.0
@@ -57,7 +56,6 @@ func setup(m: Node) -> void:
 		Person.max_near = 4
 	_player.add_child(person)
 	_heading = _player.yaw
-	_last_pos = _player.global_position
 	var a: Dictionary = m._args
 	if a.has("styles-study"): # styles: explicit QA scene only
 		var study := preload("res://scripts/wardrobe/crowd_study.gd").new()
@@ -169,10 +167,9 @@ func _process(dt: float) -> void:
 				if t.has("node"):
 					t.node.winter = w
 	# The player's body: walk / run / idle / jump from how it moves; it turns to face where it is going.
-	var pos := _player.global_position
-	var v := (pos - _last_pos) / maxf(dt, 1e-4)
-	var spd := move_speed(pos - _last_pos, dt)
-	_last_pos = pos
+	person.position = _player.render_offset()
+	var spd: float = _player.ground_speed
+	var v := _player.get_real_velocity()
 	var flat := Vector2(v.x, v.z)
 	person.set_speed(spd)
 	if not _player.is_on_floor() and absf(v.y) > 0.5 and not _player.frozen:
@@ -187,20 +184,11 @@ func _process(dt: float) -> void:
 	_move_test(dt)
 
 
-## Ground speed of the player's body from one frame's move, 0 for a teleport (tours, elevators, respawns): a jump
-## faster than TELEPORT_SPEED or longer than TELEPORT_STEP in one frame. Above the fastest real move (player.gd
-## BIKE_SPRINT 11 m/s; on foot SPRINT 6.5) with margin, so a sprint plays the sprint (it used to cut off at 6 m/s,
-## below SPRINT, and a sprinting body showed idle).
-const TELEPORT_SPEED := 16.0
-const TELEPORT_STEP := 1.5
+const PlayerMotion := preload("res://scripts/player.gd")
 
 
 static func move_speed(step: Vector3, dt: float) -> float:
-	var d := Vector2(step.x, step.z).length()
-	var spd := d / maxf(dt, 1e-4)
-	if spd > TELEPORT_SPEED or step.length() > TELEPORT_STEP:
-		return 0.0
-	return spd
+	return PlayerMotion.move_speed(step, dt)
 
 
 ## Another player's ground speed over their snapshot buffer (scripts/features/net.gd: [time, x, y, z, ...], oldest
@@ -216,7 +204,7 @@ static func snap_speed(snaps: Array) -> float:
 		if dt <= 0.0:
 			continue
 		var step := Vector3(b[1] - a[1], b[2] - a[2], b[3] - a[3])
-		if step.length() / dt > TELEPORT_SPEED:
+		if step.length() / dt > PlayerMotion.TELEPORT_SPEED:
 			continue
 		dist += Vector2(step.x, step.z).length()
 		time += dt
