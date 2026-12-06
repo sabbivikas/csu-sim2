@@ -7,7 +7,8 @@
 // then 8 s of requestAnimationFrame: average fps, p95 frame time, worst frame; draw calls, objects and primitives
 // from the game's own stats (window.csuStats: RenderingServer monitors), the most seen in that time. One Chrome
 // window 1280x720, background throttling off; the page's cache stays on between views (as a player's would).
-// ONLY=name,name runs those views. Exit 1 if any view averages under 58 fps.
+// ONLY=name,name runs those views. CPU4=1 adds a sample at 4x CPU throttle. Exit 1 if any view averages under 58 fps
+// (or under 30 at 4x).
 import { spawn } from 'node:child_process';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -60,7 +61,7 @@ for (const v of views) {
   let playable = null;
   for (let i = 0; i < 240 && playable == null; i++) { await sleep(250); playable = await js('window.csuPlayableAt ?? null'); }
   await sleep(6000);
-  const r = await js(`new Promise((res) => {
+  const sample = () => js(`new Promise((res) => {
     const d = []; let last = performance.now(); const t0 = last; let dc = 0, ob = 0, pr = 0, inside = null;
     const f = (t) => { d.push(t - last); last = t;
       const s = window.csuStats; if (s) { dc = Math.max(dc, s.draw_calls || 0); ob = Math.max(ob, s.objects || 0); pr = Math.max(pr, s.primitives || 0); }
@@ -69,9 +70,18 @@ for (const v of views) {
         res({ fps: +(1000 * d.length / sum).toFixed(1), avg_ms: +(sum / d.length).toFixed(2), p95_ms: +s2[Math.floor(s2.length * 0.95)].toFixed(1),
           worst_ms: +s2[s2.length - 1].toFixed(1), draw_calls: dc, objects: ob, primitives: pr }); } };
     requestAnimationFrame(f); })`);
-  const row = { name: v.name, id: v.id, playable_s: playable == null ? null : +(playable / 1000).toFixed(1), ...r };
+  const r = await sample();
+  let r4 = null;
+  if (process.env.CPU4) {              // CPU4=1: a second sample with DevTools' 4x CPU throttle (pass mark 30 fps)
+    await send('Emulation.setCPUThrottlingRate', { rate: 4 });
+    await sleep(3000);
+    r4 = await sample();
+    await send('Emulation.setCPUThrottlingRate', { rate: 1 });
+  }
+  const row = { name: v.name, id: v.id, playable_s: playable == null ? null : +(playable / 1000).toFixed(1), ...r,
+    ...(r4 ? { fps4: r4.fps, p95_ms4: r4.p95_ms } : {}) };
   rows.push(row);
-  if (!r || r.fps < 58) bad++;
+  if (!r || r.fps < 58 || (process.env.CPU4 && (!r4 || r4.fps < 30))) bad++;
   console.log(JSON.stringify(row));
   if (SHOTS) {
     const shot = await send('Page.captureScreenshot', { format: 'jpeg', quality: 70 });
@@ -79,6 +89,6 @@ for (const v of views) {
   }
 }
 if (OUTF) writeFileSync(OUTF, JSON.stringify(rows, null, 1));
-console.log(`INTERIORS FPS: ${rows.length} views, ${bad} under 58 fps`);
+console.log(`INTERIORS FPS: ${rows.length} views, ${bad} under 58 fps${process.env.CPU4 ? ' or 30 at 4x' : ''}`);
 chrome.kill();
 process.exit(bad ? 1 : 0);

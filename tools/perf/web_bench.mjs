@@ -9,6 +9,7 @@
 //   crowd    the spawn on Euclid at 12:25 pm (class change, the biggest outdoor crowd)
 //   lunch    the Viking Marketplace at 12:15 pm (seated diners and queues), from the Student Center floor 2
 // Chrome runs windowed at 1280x720 with background throttling off, so a covered window still draws.
+// CASES=name,name runs those cases; CPU4=1 adds a 10 s sample at 4x CPU throttle to each frame-rate case.
 import { spawn } from 'node:child_process';
 import { rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -76,9 +77,16 @@ async function run(c) {
     out.bytes_to_playable_mb = +(bytes / 1e6).toFixed(2);
     if (c.fps !== false) {
       await sleep(6000);
-      out.fps = await js(`new Promise((res) => { let n = 0, worst = 0, last = performance.now(); const t0 = last;
+      const sample = () => js(`new Promise((res) => { let n = 0, worst = 0, last = performance.now(); const t0 = last;
         const f = (t) => { n++; worst = Math.max(worst, t - last); last = t; if (t - t0 < 10000) requestAnimationFrame(f);
           else res({ fps: +(n / ((t - t0) / 1000)).toFixed(1), worst_ms: +worst.toFixed(1) }); }; requestAnimationFrame(f); })`);
+      out.fps = await sample();
+      if (process.env.CPU4) {          // CPU4=1: a second 10 s sample with DevTools' 4x CPU throttle
+        await send('Emulation.setCPUThrottlingRate', { rate: 4 });
+        await sleep(3000);
+        out.fps4 = await sample();
+        await send('Emulation.setCPUThrottlingRate', { rate: 1 });
+      }
       const shot = await send('Page.captureScreenshot', { format: 'jpeg', quality: 80 });
       if (OUTF) writeFileSync(OUTF.replace(/\.json$/, '') + '_' + c.name + '.jpg', Buffer.from(shot.data, 'base64'));
     }

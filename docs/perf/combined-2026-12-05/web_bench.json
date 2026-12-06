@@ -1,0 +1,106 @@
+[
+ {
+  "name": "cold20",
+  "playable_s": 25.68,
+  "first_frame_s": 7.99,
+  "bytes_to_playable_mb": 15.75,
+  "wall_s": 26.6
+ },
+ {
+  "name": "cold20_notitle",
+  "playable_s": 14.29,
+  "first_frame_s": 7.65,
+  "bytes_to_playable_mb": 15.11,
+  "wall_s": 15.1
+ },
+ {
+  "name": "outdoors",
+  "playable_s": 7.68,
+  "first_frame_s": 3.68,
+  "bytes_to_playable_mb": 17.48,
+  "fps": {
+   "fps": 44,
+   "worst_ms": 2100
+  },
+  "fps4": {
+   "fps": 35.2,
+   "worst_ms": 83
+  },
+  "wall_s": 39.1
+ },
+ {
+  "name": "indoors",
+  "playable_s": 8.37,
+  "first_frame_s": 3.83,
+  "bytes_to_playable_mb": 17.85,
+  "fps": {
+   "fps": 59.8,
+   "worst_ms": 67.7
+  },
+  "fps4": {
+   "fps": 35.1,
+   "worst_ms": 150
+  },
+  "wall_s": 42.3
+ },
+ {
+  "name": "crowd",
+  "playable_s": 7.7,
+  "first_frame_s": 3.71,
+  "bytes_to_playable_mb": 17.48,
+  "fps": {
+   "fps": 50,
+   "worst_ms": 83.6
+  },
+  "fps4": {
+   "fps": 32.6,
+   "worst_ms": 116.7
+  },
+  "wall_s": 39.4
+ },
+ {
+  "name": "lunch",
+  "playable_s": 8.92,
+  "first_frame_s": 4.28,
+  "bytes_to_playable_mb": 19.34,
+  "fps": {
+   "fps": 20.4,
+   "worst_ms": 3783.7
+  },
+  "fps4": {
+   "fps": 13.5,
+   "worst_ms": 816.7
+  },
+  "wall_s": 47.2
+ },
+ {
+  "name": "people200",
+  "playable_s": 11.24,
+  "first_frame_s": 4.71,
+  "bytes_to_playable_mb": 17.57,
+  "fps": {
+   "fps": 50.5,
+   "worst_ms": 50.8
+  },
+  "fps4": {
+   "fps": 22,
+   "worst_ms": 249.9
+  },
+  "wall_s": 47.5
+ },
+ {
+  "name": "now",
+  "playable_s": 8.76,
+  "first_frame_s": 4.45,
+  "bytes_to_playable_mb": 17.48,
+  "fps": {
+   "fps": 55.9,
+   "worst_ms": 333.3
+  },
+  "fps4": {
+   "fps": 35.8,
+   "worst_ms": 66.1
+  },
+  "wall_s": 40.1
+ }
+]

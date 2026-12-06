@@ -1,9 +1,11 @@
 #!/bin/sh
 # Bake the world, export the web build, pack the streamed chunks, precompress, and print the sizes.
-#   tools/export_web.sh
+#   tools/export_web.sh            rebake everything (rewrites world/chunks), then export
+#   NOBAKE=1 tools/export_web.sh   export the committed world/chunks as they are (what the tests ran on)
 set -e
 cd "$(dirname "$0")/.."
 godot --headless --path . --import >/dev/null 2>&1 || true
+if [ -z "$NOBAKE" ]; then
 python3 tools/innerlink_route.py >/dev/null
 godot --headless --path . --script res://tools/build_world.gd
 # build_world.gd empties world/chunks, so every interior bake runs after it. class_buildings first: it writes the
@@ -13,6 +15,11 @@ godot --headless --path . --script res://tools/build_interiors.gd
 for t in student_center library garages lofts housing_buildings wolstein restaurants; do godot --headless --path . --script res://tools/interiors/$t.gd; done
 # Last bake step: solids, glass, shells per interior, ground, door gates (one collision world, owner 3 Dec 2026).
 godot --headless --path . --script res://tools/bake_collision.gd
+# Downtown and the lakefront (tools/downtown): their own tiles, after the campus bake that empties world/chunks.
+python3 tools/downtown/build_data.py >/dev/null
+tools/downtown/bake.sh
+tools/downtown/bake_lake.sh
+fi
 mkdir -p build/web && rm -rf build/web/chunks
 godot --headless --path . --export-release "Web" build/web/index.html
 mkdir -p build/web/data && cp data/courses.json build/web/data/courses.json   # fetched after play starts (school)
