@@ -1059,7 +1059,9 @@ func _additive(legs: String) -> void:
 	# The captured clips already carry the main swing. Add only a small counter-rotation
 	# and weight transfer, varied per person, and let the existing foot lock run after it.
 	# This avoids changing clip stride metadata or reintroducing foot slide.
-	var moving := smoothstep(0.15, 0.9, speed)
+	# Authored starts and stops own their foot placement. Fade this layer out as either
+	# transition takes over so its pelvis offset cannot compound the transition's IK.
+	var moving := smoothstep(0.15, 0.9, speed) * (1.0 - maxf(_start_w, _stop_w))
 	if moving > 0.0 and anim not in ["carry_tray", "phone"]:
 		var phase := _cyc * TAU
 		var swing := sin(phase) * moving * (0.038 if speed > 4.0 else 0.072) * _arm_swing
