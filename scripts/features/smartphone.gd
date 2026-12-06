@@ -273,7 +273,7 @@ func _fit() -> void:
 		if height is float and height>0: visible_size = vp*(height/vp.y)
 	display_factor = vp.y/maxf(visible_size.y,1)
 	panel.scale = Vector2.ONE*display_factor
-	var bottom := 15.0 if visible_size.aspect()>1 else minf(220,visible_size.y*0.28)
+	var bottom := 15.0 if visible_size.aspect()>1 else minf(144,visible_size.y*0.20)
 	var height := minf(625,visible_size.y-bottom-15)
 	var width := minf(345,maxf(238,height*0.62))
 	panel.size = Vector2(minf(width,visible_size.x-24),height)

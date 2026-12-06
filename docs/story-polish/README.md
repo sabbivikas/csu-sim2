@@ -4,7 +4,7 @@ The Before captures use the combined hair and story merge on `ec6d0a0`. The Afte
 
 | Phone | Before and after |
 | --- | --- |
-| Home | [Launcher](comparison-home.webp) · [Full game view](phone-home.webp) |
+| Home | [Launcher](comparison-home.webp) · [Full game view](phone-home.webp) · [Portrait Safari in iPhone Simulator](iphone-portrait.webp) |
 | Holding the handset | [Grip detail](phone-grip.webp) · [Full game view](phone-holding-phone.webp) |
 | Messages | [Inbox](comparison-messages.webp) · [Friend and roommate conversations](conversations.webp) |
 | Bank | [Balance and split rent](comparison-bank.webp) · [Light and dark](bank-modes.webp) |
