@@ -113,7 +113,7 @@ void vertex() {
 	styles_tile = (slot >= 39 ? 0.0 : float(clamp(slot - 24, 0, 4)));
 	if (slot >= 44) {
 		vec3 dye = w2_custom ? w2_hairColor : hair_pal[hair];
-		c = skin_pal[skin] * mix(vec3(1.0), vec3(.72) + .20 * dye, float(slot - 43) / 12.0);
+		c = mix(skin_pal[skin], dye * .5 + skin_pal[skin] * .22 + vec3(.004, .006, .010) + vec3(.010, .012, .017) * clamp(1.0 - dot(skin_pal[skin], vec3(.2126, .7152, .0722)) / .12, 0.0, 1.0), .85 * sqrt(float(slot - 43) / 12.0)); // hair3d: match BodyMesh.palette
 	}
 	else if (slot == 43) c = mix(hair_pal[hair],vec3(.66,.42,.17),.66); // wardrobe2
 	else if (slot >= 39) c = mix(skin_pal[skin],hair_pal[hair],.25+.225*float(slot-39));

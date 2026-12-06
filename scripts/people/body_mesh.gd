@@ -100,11 +100,15 @@ static func palette(look: Dictionary) -> PackedColorArray:
 		p[29+i] = Look.rgb(Look.OPTIONS.hatColor[i])
 	for i in N_SLOTS:
 		p[i] = p[i].srgb_to_linear()
-	# wardrobe2: short hair filters the reflected skin colour. Even pale dyes cast a shadow.
-	var hair := p[SLOT_HAIR]
-	var tint := Color(.72 + .20 * hair.r, .72 + .20 * hair.g, .72 + .20 * hair.b)
+	# hair3d: stubble is a shadow of hair over skin, strong enough to read at game distance
+	# on every skin tone. Pale and custom dyes still darken the skin they cover.
+	var hair_l := p[SLOT_HAIR]
+	var skin_l := p[SLOT_SKIN]
+	# A cool, matte cast keeps it readable on the darkest skin where pure darkening vanishes.
+	var deep := clampf(1.0 - skin_l.get_luminance() / .12, 0.0, 1.0)
+	var shadow := Color(hair_l.r * .5 + skin_l.r * .22 + .004 + .010 * deep, hair_l.g * .5 + skin_l.g * .22 + .006 + .012 * deep, hair_l.b * .5 + skin_l.b * .22 + .010 + .017 * deep)
 	for band in 12:
-		p[44 + band] = p[SLOT_SKIN] * Color.WHITE.lerp(tint, (band + 1) / 12.0)
+		p[44 + band] = skin_l.lerp(shadow, .85 * sqrt((band + 1) / 12.0))
 	return p
 
 
@@ -138,8 +142,11 @@ static func _skinned(r: Dictionary, pal: PackedColorArray, animate := false) -> 
 			var shade: float = r.face_shade[i] / 160.0
 			col[i] = Color(col[i].r * shade, col[i].g * shade, col[i].b * shade, 1.0)
 		var skin_surface: bool = r.slot[i] == SLOT_SKIN or r.slot[i] >= 44
-		var tile := 0 if r.slot[i] >= 39 else clampi(r.slot[i] - 24, 0, 4)
-		fabric[i] = Vector2(tile, -1.0 if skin_surface else (-2.0 if r.slot[i] == SLOT_HAIR else r.fabric[i]))
+		var tile: float = 0.0 if r.slot[i] >= 39 else clampi(r.slot[i] - 24, 0, 4)
+		if r.slot[i] >= 44:
+			tile = -(r.slot[i] - 43) / 12.0 # hair3d: stubble coverage for the shader's fine grain
+		var strands: float = -r.fabric[i] if r.fabric[i] < 0 and r.fabric[i] > -16 else 0.0 # hair3d
+		fabric[i] = Vector2(tile, -1.0 if skin_surface else (-2.0 - strands if r.slot[i] == SLOT_HAIR else maxf(r.fabric[i], 0.0)))
 		if r.fabric[i] <= -16:
 			var uv_code := -int(r.fabric[i]) - 16
 			fabric[i] = Vector2(8.0 + (uv_code % 16)/15.0, (uv_code / 16)/14.0)
@@ -259,6 +266,8 @@ static func _body(b: Builder, l: Dictionary) -> void:
 		b.modeled["facialHair-stubble"] = true
 	elif not masked and l.facialHair != "none" and l.hat != "niqab" and not Clothing.append(b,l,"facialHair"): # styles
 		_facial_hair(b, l)
+	if not masked and l.facialHair in ["beard", "fullbeard"] and l.hat != "niqab":
+		HeadDetail.stubble(b) # hair3d: the cheeks above a beard carry a shadow of growth
 	if not masked and l.glasses != "none" and not Clothing.append(b,l,"glasses"):
 		var first := b.pos.size() # styles
 		_glasses(b, l)

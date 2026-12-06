@@ -144,8 +144,10 @@ static func stubble(b) -> void:
 		var y: float = 1.54+(p.y-1.54)/b.face_length
 		var cheek := smoothstep(.022,.094,absf(p.x))
 		var front := 1.0-smoothstep(-.043,.008,p.z)
-		var lip := (1.0-smoothstep(.022,.040,absf(p.x)))*smoothstep(1.568,1.579,y)
-		var cover := front*(1.0-lip)*smoothstep(1.51,1.546,y)*(1.0-smoothstep(1.566+.059*cheek,1.582+.059*cheek,y))
+		# hair3d: lips span y 1.572..1.595; the upper lip up to the nose is stubble too.
+		var upper := 1.0-smoothstep(.024,.044,absf(p.x))
+		var top := lerpf(1.566+.059*cheek, 1.603, upper)
+		var cover := front*smoothstep(1.51,1.538,y)*(1.0-smoothstep(top,top+.012,y))
 		if cover>.04:
 			b.slot[i] = 44+clampi(roundi(cover*11.0),0,11)
 
