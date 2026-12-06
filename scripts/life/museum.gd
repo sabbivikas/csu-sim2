@@ -136,6 +136,7 @@ func _activate() -> void:
 			_scanned_event = _event
 			_lobby.open_gate()
 			_last = "scanned"
+			if main.features.has("story"): main.features.story.check_in(_event)
 		"enter":
 			_return = main.player.global_position
 			if main.player.riding:

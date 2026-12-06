@@ -1,4 +1,4 @@
--- D1 "csu-game" schema (overnight build, 4 Dec 2026). Includes migrations through 0003_life_receipts.sql.
+-- D1 "csu-game" schema (overnight build, 4 Dec 2026). Includes migrations through 0004_chat_reports.sql.
 -- Money is integer cents. Times are unix seconds (UTC). JSON columns hold each domain's sub-dictionary.
 CREATE TABLE IF NOT EXISTS players (
   num       INTEGER PRIMARY KEY AUTOINCREMENT,   -- the numeric id other players see in join / snap
@@ -86,3 +86,13 @@ CREATE TABLE IF NOT EXISTS life_receipts (
   receipt TEXT NOT NULL,
   PRIMARY KEY (pid, order_id)
 ) WITHOUT ROWID;
+
+-- Moderators can review delivered messages even after a player blocks the sender.
+CREATE TABLE IF NOT EXISTS chat_reports (
+  reporter TEXT NOT NULL,
+  sender TEXT NOT NULL,
+  sent_at INTEGER NOT NULL,
+  reported_at INTEGER NOT NULL,
+  delivered_text TEXT NOT NULL,
+  PRIMARY KEY (reporter, sender, sent_at)
+);

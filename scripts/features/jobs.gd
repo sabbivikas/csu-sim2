@@ -27,6 +27,7 @@ const NEAR := 22.0
 const NEAR_Y := 3.5
 const TICK := 0.5
 
+var handheld := false
 var main: Node
 var econ: Node
 var data := {}                   # {college, jobs}
@@ -129,7 +130,7 @@ func _req(action: String, params := {}) -> void:
 
 func _on_state(st: Dictionary) -> void:
 	_st = st
-	if _panel.visible:
+	if _panel.visible or handheld:
 		_render()
 
 
@@ -156,12 +157,15 @@ func _on_result(action: String, ok: bool, error: String, st: Dictionary) -> void
 			shift_done.emit(str(last.get("job", "")), last)
 			_toast("Paid $%s for the shift%s." % [Rules.usd(int(last.get("total", 0))),
 				(" (tips $%s)" % Rules.usd(int(last.tips))) if int(last.get("tips", 0)) > 0 else ""])
-	if _panel.visible:
+	if _panel.visible or handheld:
 		_render()
 
 
 func _toast(t: String) -> void:
 	_msg = t
+	if main.features.has("smartphone") and "shift" in t.to_lower():
+		main.features.smartphone.notify("Jobs",t)
+		return
 	var ui = main.features.get("ui")
 	if ui and ui.has_method("show_banner"):
 		ui.show_banner(t, 4.0)
@@ -206,7 +210,7 @@ static func _retired_counter(job: Dictionary) -> bool:
 
 
 func _update_prompt() -> void:
-	if task != null or _near.is_empty() or C.held(main):
+	if task != null or _near.is_empty() or C.held(main) or main.player.phone_raised:
 		_prompt.visible = false
 		return
 	var id := str(_near.id)
@@ -330,6 +334,9 @@ func open_panel() -> void:
 
 
 func close_panel() -> void:
+	if handheld:
+		main.features.smartphone.open_app("Jobs")
+		return
 	_panel.visible = false
 	_apply_job = ""
 	C.hold(main, "jobs_panel", false)

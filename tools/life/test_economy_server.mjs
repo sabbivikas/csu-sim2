@@ -118,7 +118,7 @@ async function checkout(team) {
   sample(c,gate);
   assert.equal((await act(c,'life.ticket',{...order,catalog:'old'})).ok,false);
   if (!sport) {
-    for (const unsupported of [{item:'adult'}, {channel:'phone'}]) {
+    for (const unsupported of [{item:'adult'}, {channel:'assisted_mobile'}]) {
       assert.equal((await act(c,'life.ticket',{...order,...unsupported})).ok,false);
     }
   }

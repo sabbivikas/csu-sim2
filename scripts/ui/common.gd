@@ -107,10 +107,14 @@ static func save_json(key: String, value: Variant) -> void:
 static func hold(main: Node, who: String, on: bool) -> void:
 	var holds: Dictionary = main.get_meta("ui_holds", {})
 	if on:
+		var handset = main.features.get("smartphone")
+		if handset and handset.active(): handset.close()
 		holds[who] = true
 	else:
 		holds.erase(who)
 	main.set_meta("ui_holds", holds)
+	var story = main.features.get("story")
+	if story and story.web_goal: story.sync_web_goal()
 	if main.player == null:
 		return
 	if not holds.is_empty():

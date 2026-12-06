@@ -29,11 +29,8 @@ async function main() {
   const e = sn.p.find((x) => x[0] === wa.id);
   ok(e.length === 7 && e[1] === BX && e[3] === BZ && e[4] === 0.5 && e[5] === 0 && e[6] === 1.4, 'snap [id,x,y,z,h,r,v] exactly as sent', JSON.stringify(e));
   A.send({ t: 'chat', text: 'hello campus ' + tag + '\u0007' });
-  const ch = await B.wait((m) => m.t === 'chat' && m.id === wa.id);
-  ok(ch.name === 'Test A ' + tag && ch.text === 'hello campus ' + tag, 'chat {id, name, text}, control chars cleaned');
-  A.send({ t: 'chat', text: 'second' }); A.send({ t: 'chat', text: 'third' });
-  await sleep(600);
-  ok(!B.msgs.some((m) => m.t === 'chat' && (m.text === 'second' || m.text === 'third')), 'chat at most 1 a second');
+  await sleep(300);
+  ok(!B.msgs.some(m => m.t === 'chat'), 'legacy public messages stay private');
   A.send({ t: 'look', look: { ...LOOK, top: 'coat', name: 'Test A2 ' + tag } });
   const lk = await B.wait((m) => m.t === 'look' && m.id === wa.id);
   ok(lk.look.top === 'coat' && lk.name === 'Test A2 ' + tag, 'look {id, name, look}');

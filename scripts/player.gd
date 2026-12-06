@@ -54,6 +54,8 @@ const DEFAULT_KEYS := {"forward": KEY_W, "back": KEY_S, "left": KEY_A, "right": 
 ## The Extras toggles (old settings.js names), all off by default as in the old game.
 const EXTRAS := ["doubleJump", "glider", "swing", "wallRun", "ledgeGrab", "chargeJump"]
 
+var phone_raised := false
+var selfie_camera := false
 var yaw := 0.0
 var pitch := -0.25
 var _cam_y := 0.0               # the camera's smoothed height (world y of the feet it follows)
@@ -216,11 +218,12 @@ func is_held(action: String) -> bool:
 
 
 func _axis(action: String, alt: int) -> float:
+	if phone_raised and get_viewport().gui_get_focus_owner() is LineEdit: return 0.0
 	return 1.0 if (is_held(action) or Input.is_physical_key_pressed(alt)) else 0.0
 
 
 func _unhandled_input(e: InputEvent) -> void:
-	if e is InputEventMouseButton and e.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and not DisplayServer.is_touchscreen_available() and not touch_ui:
+	if e is InputEventMouseButton and e.pressed and not phone_raised and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and not DisplayServer.is_touchscreen_available() and not touch_ui:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	elif e is InputEventKey and e.pressed and e.keycode == KEY_ESCAPE:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -775,6 +778,7 @@ func _camera(dt: float) -> void:
 	else:
 		_pivot.position.y = CAM_TARGET + lag
 		var want := (CAM_DIST_BIKE if riding else CAM_DIST) + (0.9 if _portrait else 0.0)
+		if selfie_camera: want = 1.5
 		if indoor:
 			want = minf(want, CAM_DIST_INDOOR)
 		_cam_dist += (want - _cam_dist) * minf(1.0, dt * 4.0)
@@ -786,6 +790,7 @@ func _camera(dt: float) -> void:
 			arm.spring_length = minf(arm.spring_length, previous + 1.8 * dt)
 		# Over the shoulder, but never from inside a wall: shorten the offset to what is clear.
 		var sh := SHOULDER * shoulder * (0.7 if indoor else 1.0)
+		if selfie_camera: sh = 0.0
 		var c := _pivot.global_position
 		var side := _pivot.global_basis.x.normalized()
 		var hit := _cast(c, c + side * (sh + signf(sh) * 0.3))

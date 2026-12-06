@@ -296,11 +296,16 @@ static func _catch_up(world: Dictionary, p: Dictionary, now: int, data: Dictiona
 		var what: int = best[1]
 		var name := unit_label(data, p.lease)
 		if what == 0:
-			var s := share_of(t, _occupants(world, p.lease), p.id)
+			var share := share_of(t, _occupants(world, p.lease), p.id)
+			var s := maxi(0, share - int(h.get("prepaid",0)))
+			# Honor the already-promised due date of a legacy lease. Its next bill
+			# falls on the first, with a credit for the shortened interval.
+			var elapsed := posmod(at-int(k.epoch),int(k.month))
+			h.prepaid = _month_credit(share,elapsed,k)
 			if h.owed == 0:
 				h.owed_since = at
 			h.owed += s
-			h.next_due += k.month
+			h.next_due += k.month - elapsed
 			h.status = "late" if h.late_fee > 0 else "due"
 			if int(p.get("money", 0)) >= h.owed:      # paid automatically when the money is there (review 4 Dec 2026, finding 10)
 				var paid: int = h.owed
@@ -335,7 +340,7 @@ static func _catch_up(world: Dictionary, p: Dictionary, now: int, data: Dictiona
 	var name := unit_label(data, p.lease)
 	if h.owed == 0 and h.next_due < h.lease_end and now >= h.next_due - _rint(data, "remind_before_s", 86400) and h.reminded != h.next_due:
 		h.reminded = h.next_due
-		_ev(events, p.id, "Reminder: rent for %s (%s) is due in less than a day. It is paid automatically if you have the money then." % [name, money(share_of(t, _occupants(world, p.lease), p.id))])
+		_ev(events, p.id, "Reminder: rent for %s (%s) is due in less than a day. It is paid automatically if you have the money then." % [name, money(maxi(0,share_of(t, _occupants(world, p.lease), p.id) - int(h.get("prepaid",0))))])
 	if now >= h.lease_end - _rint(data, "lease_end_remind_s", 172800) and h.end_reminded != h.lease_end:
 		h.end_reminded = h.lease_end
 		_ev(events, p.id, "Your lease at %s ends with the semester in less than 2 days. Renew it or move out." % name)
@@ -428,8 +433,10 @@ static func _sign(world: Dictionary, pid: String, params: Dictionary, now: int, 
 		_charge(q, dep, "deposit " + name, now)
 		_charge(q, s, "rent " + name, now)
 		var h := H(q)
+		var elapsed := posmod(now - int(k.epoch), int(k.month))
+		h.prepaid = _month_credit(s,elapsed,k)
 		h.merge({"status": "leased", "unit": uid, "building": t.building, "type": t.id, "signed": now, "lease_end": end,
-			"next_due": now + k.month, "owed": 0, "owed_since": 0, "late_fee": 0, "deposit": dep, "reminded": 0,
+			"next_due": now + k.month - elapsed, "owed": 0, "owed_since": 0, "late_fee": 0, "deposit": dep, "reminded": 0,
 			"end_reminded": 0, "group": ""}, true)
 		h["invites"] = []
 		q["lease"] = uid
@@ -671,3 +678,7 @@ static func apply(world: Dictionary, pid: String, action: String, params: Dictio
 		return _res(false, err, world, [])
 	_sync_until(world, data)
 	return _res(true, "", world, events)
+
+static func _month_credit(share: int, elapsed: int, k: Dictionary) -> int:
+	var days := floori(float(elapsed * 7) / k.week)
+	return floori(float(share * days) / (7.0 * k.month / k.week))

@@ -170,7 +170,7 @@
     ],
     "players.p1.housing.status": "leased",
     "players.p1.housing.lease_end": 1797656400,
-    "players.p1.housing.next_due": 1796792400,
+    "players.p1.housing.next_due": 1796706000,
     "players.p1.housing.deposit": 20000,
     "players.p1.ledger.0.1": -20000,
     "players.p1.ledger.1.1": -104475
@@ -714,7 +714,7 @@
    "ok": true,
    "paths": {
     "players.p1.housing.lease_end": 1798952400,
-    "players.p1.housing.next_due": 1797829200
+    "players.p1.housing.next_due": 1797742800
    }
   }
  },
@@ -2217,7 +2217,8 @@
     "players.p1.housing.owed": 104475,
     "players.p1.housing.status": "due",
     "players.p1.housing.owed_since": 1796792400,
-    "players.p1.housing.next_due": 1797138000
+    "players.p1.housing.prepaid": 26118,
+    "players.p1.housing.next_due": 1797051600
    }
   }
  },
@@ -2280,7 +2281,8 @@
     "players.p1.housing.status": "leased",
     "players.p1.housing.owed_since": 0,
     "players.p1.housing.late_fee": 0,
-    "players.p1.housing.next_due": 1797138000,
+    "players.p1.housing.prepaid": 26118,
+    "players.p1.housing.next_due": 1797051600,
     "players.p1.ledger.0.1": -104475,
     "players.p1.ledger.0.0": 1796792400
    }
@@ -2458,13 +2460,14 @@
   "expect": {
    "ok": true,
    "money": {
-    "p1": 95525
+    "p1": 17168
    },
    "paths": {
     "players.p1.lease": "fenn:double:201",
     "players.p1.housing.status": "leased",
     "players.p1.housing.owed": 0,
-    "players.p1.housing.late_fee": 0
+    "players.p1.housing.late_fee": 0,
+    "players.p1.ledger.1.1": -78357
    }
   }
  },
@@ -4369,7 +4372,7 @@
    "ok": true,
    "paths": {
     "players.p1.lease": "fenn:double:201",
-    "units.fenn:double:201.until.p1": 1797051600
+    "units.fenn:double:201.until.p1": 1796965200
    }
   }
  },

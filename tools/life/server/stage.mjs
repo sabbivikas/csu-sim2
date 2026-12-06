@@ -12,6 +12,9 @@ export function stage() {
   const dir = join(base,'relay');
   mkdirSync(join(base,'data/wardrobe'),{recursive:true});
   cpSync(join(root,'data/wardrobe/relay.mjs'),join(base,'data/wardrobe/relay.mjs'));
+  mkdirSync(join(base,'data/life'),{recursive:true});
+  cpSync(join(root,'data/life/venues.json'),join(base,'data/life/venues.json'));
+  cpSync(join(root,'data/story'),join(base,'data/story'),{recursive:true});
   // main's food.js reads the dining rooms from the world manifest
   mkdirSync(join(base,'world/manifest_parts'),{recursive:true});
   cpSync(join(root,'world/manifest_parts/polish_restaurants.json'),join(base,'world/manifest_parts/polish_restaurants.json'));

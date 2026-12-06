@@ -88,6 +88,7 @@ export async function runFood(db, pid, action, p, getPosition, clock = Date.now)
       if (!meal || !Object.keys(meal).length) return fail('no meal to eat');
       if (p.serving_id !== undefined && p.serving_id !== meal.serving_id) return fail('serving has changed');
       delete extra.meal;
+      extra.last_meal_at = at;
     }
     const receipt = { order_id: p.order_id, action, catalog: p.catalog, at, cents, meal };
     try {

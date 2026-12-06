@@ -11,6 +11,9 @@ const int = (v) => Math.trunc(Number(v) || 0);
 const clampi = (v, a, b) => Math.min(Math.max(v, a), b);
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
+export function needs(world, pid, action) {
+  return {players: action === 'jobs.shift_start' ? Object.keys(world.players[pid].social?.friends ?? {}) : []};
+}
 export function apply(world, pid, action, params, now, data) {
   const players = world.players || {};
   if (!has(players, pid)) return fail(world, 'no such player');
@@ -23,7 +26,19 @@ export function apply(world, pid, action, params, now, data) {
   let err = '';
   switch (action) {
     case 'jobs.apply': err = applyJob(p, pid, params, now, J, t, ev); break;
-    case 'jobs.shift_start': err = shiftStart(p, pid, params, now, J, t, ev); break;
+    case 'jobs.shift_start':
+      err = shiftStart(p, pid, params, now, J, t, ev);
+      if (!err && data.positions?.[pid]) {
+        const pos = data.positions[pid], at = findJob(J, p.jobs.shift.job).at;
+        for (const id of Object.keys(p.social?.friends ?? {})) {
+          const mate = world.players[id]?.jobs?.shift, other = data.positions[id];
+          if (mate?.job === p.jobs.shift.job && other && Math.hypot(pos.x-at[0],pos.z-at[2]) < 25 &&
+              Math.hypot(pos.x-other.x,pos.y-other.y,pos.z-other.z) < 10) {
+            mate.team = true; p.jobs.shift.team = true;
+          }
+        }
+      }
+      break;
     case 'jobs.shift_end': err = shiftEnd(p, pid, params, now, J, t, ev); break;
     case 'jobs.quit': err = quit(p, pid, params, now, t, ev); break;
     case 'jobs.set_food': {
@@ -303,8 +318,10 @@ function shiftEnd(p, pid, params, now, J, t, ev) {
   const errors = clampi(int(params.errors ?? 0), 0, 1000);
   const pct = clampi(Math.floor((100 * (done - 0.5 * errors)) / Math.max(target, 1)), 0, 100);
   const pay = shiftPay(job, R, int(sh.hours), pct, true);
+  if (sh.team && done > 0) pay.total += Math.floor(pay.wage * 0.05);
   close(p, J, now, pay, pct);
   let txt = `Shift done at ${job.place ?? ''}: $${usd(pay.total)}`;
+  if (sh.team && done > 0) txt += ' (includes 5% team bonus)';
   if (job.tipped) txt += ` (wage $${usd(pay.wage)}, tips $${usd(pay.tips)}${pay.makeup > 0 ? `, make-up $${usd(pay.makeup)}` : ''})`;
   ev.push({ to: pid, kind: 'jobs', text: txt });
   return '';

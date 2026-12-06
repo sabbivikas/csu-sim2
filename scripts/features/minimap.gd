@@ -293,6 +293,10 @@ func _draw_overlay() -> void:
 	var a := 0.0 if _north_up else _yaw
 	var ca := cos(a)
 	var sa := sin(a)
+	var story = main.features.get("story")
+	if story and not story.current.is_empty() and (not story.mobile or (main.features.has("smartphone") and not main.features.smartphone.pin.is_empty())):
+		var direction: Vector2 = ((main.features.smartphone.pin.get("pin",story.current.pin) if main.features.has("smartphone") else story.current.pin) - _pos).rotated(a) * R / VIEW
+		_overlay.draw_circle(ctr + direction.limit_length(R-8), 5, Color.CYAN)
 	var housing = main.features.get("housing") # polish
 	if housing and housing.map_home.is_finite():
 		var home: Vector3 = housing.map_home
@@ -331,6 +335,10 @@ func _draw_full() -> void:
 	if texture == null:
 		return
 	var span := 620.0
+	var story = main.features.get("story")
+	if story and not story.current.is_empty():
+		var pin: Vector2 = main.features.smartphone.pin.get("pin",story.current.pin) if main.features.has("smartphone") else story.current.pin
+		span = maxf(span, maxf(absf(pin.x-30),absf(pin.y-120))+90)
 	var cx := 30.0
 	var cz := 120.0
 	var k := minf(sz.x, sz.y) / (2.0 * span)          # screen px per metre
@@ -348,6 +356,11 @@ func _draw_full() -> void:
 	if run and run.has_method("markers"):
 		for m in run.markers():
 			_full.draw_circle(to.call(m), 7.0 * main._hud_scale, C.ACCENT)
+	if story and not story.current.is_empty():
+		var target: Vector2 = to.call(main.features.smartphone.pin.get("pin",story.current.pin) if main.features.has("smartphone") else story.current.pin)
+		_full.draw_circle(target,7,Color.CYAN)
+		_full.draw_string_outline(font,target+Vector2(10,-8),"Goal",HORIZONTAL_ALIGNMENT_LEFT,-1,16,4,Color.BLACK)
+		_full.draw_string(font,target+Vector2(10,-8),"Goal",HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color.WHITE)
 	var me: Vector2 = to.call(_pos)
 	_full.draw_circle(me, 7.0 * main._hud_scale, Color(0, 0, 0, 0.6))
 	_full.draw_circle(me, 6.0 * main._hud_scale, Color("#ffd24a"))

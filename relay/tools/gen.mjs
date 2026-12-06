@@ -33,7 +33,8 @@ for (const d of ['housing', 'jobs', 'school']) {
   used[d] = real ? 'real' : 'stub';
   lines.push(`import * as ${d} from '../rules/${real ? '' : 'stubs/'}${d}.js';`);
 }
-lines.push('export const domains = { core, housing, jobs, school };');
+lines.push("import * as social from '../rules/social.js';");
+lines.push('export const domains = { core, housing, jobs, school, social };');
 lines.push(`export const kinds = ${JSON.stringify(used)};`);
 put(join(out, 'domains.js'), lines.join('\n') + '\n');
 console.log(`gen: data ${Math.round(text.length / 1024)} KB (exams: ${Object.keys(data.exams).length} files), rules ${JSON.stringify(used)}`);

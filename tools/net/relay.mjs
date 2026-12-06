@@ -79,12 +79,7 @@ function onMessage(c, text) {
     c.lastState = now;
     c.state = [c.id, +num(m.x, -3000, 3000).toFixed(2), +num(m.y, 0, 50).toFixed(2), +num(m.z, -3000, 3000).toFixed(2),
       +num(m.h, -10, 10).toFixed(2), m.r ? 1 : 0, +num(m.v, 0, 20).toFixed(1)];
-  } else if (m.t === 'chat' && c.joined) {
-    if (now - c.lastChat < 1000 || typeof m.text !== 'string') return;
-    const clean = m.text.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, CHAT_LEN);
-    if (!clean) return;
-    c.lastChat = now;
-    broadcast({ t: 'chat', id: c.id, name: c.name, text: clean });
+
   }
 }
 

@@ -8,6 +8,7 @@ extends Control
 const BTN_BG := Color(1, 1, 1, 0.12)
 const GREEN := Color(0.0, 0.40, 0.28, 0.88)     # the old game's rgba(0,103,71,.85)
 
+var handheld := false
 var school: Node                 # scripts/features/school.gd
 var scale_ := 1.0
 var panel: PanelContainer
@@ -207,8 +208,8 @@ func show_view(v: Dictionary) -> void:
 	if sig == _sig:
 		return
 	_sig = sig
-	panel.visible = not v.hidden
-	mini.visible = v.hidden
+	panel.visible = not v.hidden and not handheld
+	mini.visible = v.hidden and not handheld
 	# polish: the housing hint expands in place with a single tap.
 	if preload("res://scripts/ui/common.gd").is_phone(school.main):
 		var locked: bool = v.get("housing_locked", false)
@@ -218,7 +219,7 @@ func show_view(v: Dictionary) -> void:
 		mini.custom_minimum_size = Vector2(0, 44 * scale_)
 		mini.reset_size()
 		mini.position.y = 64 * scale_ if v.hidden or locked else 10 * scale_
-		mini.show()
+		mini.visible = not handheld
 		if locked:
 			panel.hide()
 			return

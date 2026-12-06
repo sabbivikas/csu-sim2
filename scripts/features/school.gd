@@ -354,6 +354,9 @@ func _unhandled_input(e: InputEvent) -> void:
 
 
 func act(a: String) -> void:
+	if a=="toggle" and ui and ui.handheld:
+		main.features.smartphone.open_app("School")
+		return
 	var n := _now()
 	if a.begins_with("type:"):
 		_pending = a.substr(5)

@@ -204,10 +204,13 @@ function catchUp(world, p, now, data, events) {
     const at = best[0], what = best[1];
     const name = unitLabel(data, p.lease);
     if (what === 0) {
-      const s = shareOf(t, occupants(world, p.lease), p.id);
+      const share = shareOf(t, occupants(world, p.lease), p.id);
+      const s = Math.max(0, share - (h.prepaid ?? 0));
+      const elapsed = ((at - k.epoch) % k.month + k.month) % k.month;
+      h.prepaid = monthCredit(share, elapsed, k);
       if (h.owed === 0) h.owed_since = at;
       h.owed += s;
-      h.next_due += k.month;
+      h.next_due += k.month - elapsed;
       h.status = h.late_fee > 0 ? 'late' : 'due';
       if (Math.trunc(Number(p.money)) >= h.owed) {   // paid automatically when the money is there (review 4 Dec 2026, finding 10)
         const paid = h.owed;
@@ -239,7 +242,7 @@ function catchUp(world, p, now, data, events) {
   const name = unitLabel(data, p.lease);
   if (h.owed === 0 && h.next_due < h.lease_end && now >= h.next_due - rint(data, 'remind_before_s', 86400) && h.reminded !== h.next_due) {
     h.reminded = h.next_due;
-    ev(events, p.id, `Reminder: rent for ${name} (${money(shareOf(t, occupants(world, p.lease), p.id))}) is due in less than a day. It is paid automatically if you have the money then.`);
+    ev(events, p.id, `Reminder: rent for ${name} (${money(Math.max(0,shareOf(t, occupants(world, p.lease), p.id) - (h.prepaid ?? 0)))}) is due in less than a day. It is paid automatically if you have the money then.`);
   }
   if (now >= h.lease_end - rint(data, 'lease_end_remind_s', 172800) && h.end_reminded !== h.lease_end) {
     h.end_reminded = h.lease_end;
@@ -315,7 +318,11 @@ function sign(world, pid, params, now, data, events) {
     charge(q, dep, 'deposit ' + name, now);
     charge(q, s, 'rent ' + name, now);
     const h = H(q);
-    Object.assign(h, { status: 'leased', unit: uid, building: t.building, type: t.id, signed: now, lease_end: end, next_due: now + k.month, owed: 0, owed_since: 0, late_fee: 0, deposit: dep, reminded: 0, end_reminded: 0, group: '' });
+    // The first installment covers a full month. Carry the already paid days
+    // past the next first into that bill. Existing leases keep their saved date.
+    const elapsed = ((now-k.epoch)%k.month+k.month)%k.month;
+    h.prepaid = monthCredit(s, elapsed, k);
+    Object.assign(h, { status: 'leased', unit: uid, building: t.building, type: t.id, signed: now, lease_end: end, next_due: now + k.month - elapsed, owed: 0, owed_since: 0, late_fee: 0, deposit: dep, reminded: 0, end_reminded: 0, group: '' });
     h.invites = [];
     q.lease = uid;
     ev(events, m, `You signed the lease for ${name}: deposit ${money(dep)} and first month ${money(s)} paid. Here are your keys.`);
@@ -355,6 +362,7 @@ function groupInvite(world, pid, params, data, events) {
     if (found.length > 1) return `more than one player is called ${params.name ?? params.who}: share the group code instead`;
     target = found[0];
   }
+  if (target.social?.blocked?.includes(pid) || me.social?.blocked?.includes(target.id)) return 'player unavailable';
   if (target.id === pid || g.members.includes(target.id)) return 'already in the group';
   if (!Array.isArray(g.invites)) g.invites = [];
   if (!g.invites.includes(target.id)) g.invites.push(target.id);
@@ -517,4 +525,9 @@ export function needs(world, pid, action, params, data) {
   }
   if (action === 'housing.sign' && params?.building) out.buildings.push(String(params.building));
   return out;
+}
+
+function monthCredit(share, elapsed, k) {
+  const days = Math.floor(elapsed * 7 / k.week);
+  return Math.floor(share * days / (7 * k.month / k.week));
 }

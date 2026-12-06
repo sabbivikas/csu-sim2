@@ -32,6 +32,7 @@ static func apply(world: Dictionary, pid: String, action: String, params: Dictio
 			error = "No meal to eat."
 		else:
 			player.erase("meal")
+			player.last_meal_at = now
 	else:
 		error = "unknown action"
 	return {"ok":error.is_empty(), "error":error, "world":world, "events":[]}

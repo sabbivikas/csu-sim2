@@ -1,5 +1,7 @@
 # Relay (Phase 1, server side) — overnight build, 4 Dec 2026
 
+The story update replaces public chat frames with friends-only Messages and roommate threads. Current behavior and local verification are in the [story report](../story/README.md). The sections below describe the original relay build.
+
 ## Built
 
 - **Cloudflare Worker `csu-relay`** (plain JS ES modules, no build step besides a tiny data copy) with a

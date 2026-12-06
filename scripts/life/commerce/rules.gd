@@ -16,6 +16,7 @@ static func at_counter(venue: String, ticket: bool, office: String, player: Vect
 	return Shelf.near(venue, ticket, player)
 
 static func channel_allows(venue: String, ticket: bool, channel: String, office: String, event: String, now: int) -> bool:
+	if ticket and venue=="rockhall" and channel=="phone": return office.is_empty()
 	if not ticket or venue == "rockhall":
 		return channel == "counter" and office.is_empty()
 	if channel == "phone":
