@@ -1,0 +1,142 @@
+[
+ {
+  "name": "campus_spawn",
+  "busy": true
+ },
+ {
+  "name": "euclid_seam",
+  "busy": true
+ },
+ {
+  "name": "playhouse_square",
+  "busy": true
+ },
+ {
+  "name": "euclid_e9",
+  "busy": true
+ },
+ {
+  "name": "east_4th",
+  "busy": true
+ },
+ {
+  "name": "public_square",
+  "busy": true
+ },
+ {
+  "name": "public_square_north",
+  "busy": true
+ },
+ {
+  "name": "tower_city",
+  "busy": true
+ },
+ {
+  "name": "gateway",
+  "busy": true
+ },
+ {
+  "name": "mall",
+  "busy": true
+ },
+ {
+  "name": "e9_lakefront",
+  "busy": true
+ },
+ {
+  "name": "rock_hall",
+  "busy": true
+ },
+ {
+  "name": "harbor",
+  "busy": true
+ },
+ {
+  "name": "voinovich",
+  "busy": true
+ },
+ {
+  "name": "stadium",
+  "busy": true
+ },
+ {
+  "name": "warehouse",
+  "busy": true
+ },
+ {
+  "name": "progressive_field",
+  "busy": true
+ },
+ {
+  "name": "science_center",
+  "busy": true
+ },
+ {
+  "name": "superior_library",
+  "busy": true
+ },
+ {
+  "name": "lake_open",
+  "busy": true
+ },
+ {
+  "name": "harbor_mather",
+  "busy": true
+ },
+ {
+  "name": "euclid_shops",
+  "busy": true
+ },
+ {
+  "name": "east_4th_dinner",
+  "busy": true
+ },
+ {
+  "name": "public_square_rush",
+  "busy": true
+ },
+ {
+  "name": "stadium_game_day",
+  "busy": true
+ },
+ {
+  "name": "prospect_shops",
+  "busy": true
+ },
+ {
+  "name": "in_butcher_brewer",
+  "busy": true
+ },
+ {
+  "name": "in_cordelia",
+  "busy": true
+ },
+ {
+  "name": "in_arcade",
+  "busy": true
+ },
+ {
+  "name": "in_tower_city",
+  "busy": true
+ },
+ {
+  "name": "square_holiday_night",
+  "busy": true
+ },
+ {
+  "name": "rink_night",
+  "busy": true
+ },
+ {
+  "name": "harbor_winter_night",
+  "busy": true
+ },
+ {
+  "name": "harbor_summer",
+  "busy": true
+ },
+ {
+  "name": "square_summer",
+  "busy": true
+ }
+]

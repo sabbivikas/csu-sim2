@@ -1,0 +1,37 @@
+| View | fps | worst frame ms | fps at 4x CPU | worst ms at 4x | draw calls | primitives | playable s |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| campus_spawn † | - | - | - | - | - | - | - |
+| euclid_seam † | - | - | - | - | - | - | - |
+| playhouse_square † | - | - | - | - | - | - | - |
+| euclid_e9 † | - | - | - | - | - | - | - |
+| east_4th † | - | - | - | - | - | - | - |
+| public_square † | - | - | - | - | - | - | - |
+| public_square_north † | - | - | - | - | - | - | - |
+| tower_city † | - | - | - | - | - | - | - |
+| gateway † | - | - | - | - | - | - | - |
+| mall † | - | - | - | - | - | - | - |
+| e9_lakefront † | - | - | - | - | - | - | - |
+| rock_hall † | - | - | - | - | - | - | - |
+| harbor † | - | - | - | - | - | - | - |
+| voinovich † | - | - | - | - | - | - | - |
+| stadium † | - | - | - | - | - | - | - |
+| warehouse † | - | - | - | - | - | - | - |
+| progressive_field † | - | - | - | - | - | - | - |
+| science_center † | - | - | - | - | - | - | - |
+| superior_library † | - | - | - | - | - | - | - |
+| lake_open † | - | - | - | - | - | - | - |
+| harbor_mather † | - | - | - | - | - | - | - |
+| euclid_shops † | - | - | - | - | - | - | - |
+| east_4th_dinner † | - | - | - | - | - | - | - |
+| public_square_rush † | - | - | - | - | - | - | - |
+| stadium_game_day † | - | - | - | - | - | - | - |
+| prospect_shops † | - | - | - | - | - | - | - |
+| in_butcher_brewer † | - | - | - | - | - | - | - |
+| in_cordelia † | - | - | - | - | - | - | - |
+| in_arcade † | - | - | - | - | - | - | - |
+| in_tower_city † | - | - | - | - | - | - | - |
+| square_holiday_night † | - | - | - | - | - | - | - |
+| rink_night † | - | - | - | - | - | - | - |
+| harbor_winter_night † | - | - | - | - | - | - | - |
+| harbor_summer † | - | - | - | - | - | - | - |
+| square_summer † | - | - | - | - | - | - | - |
