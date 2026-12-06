@@ -679,6 +679,7 @@ def close_cut(m, id):
         h = top * (1 - 0.5 * smooth(0.5, 1.0, v))
         if id in ("fade", "undercut"):
             h *= 1 - 0.85 * smooth(0.95, 1.30, t) * (abs(cos(p)) + max(0.0, sin(p)))
+            h = max(h, 0.0035)  # a faded shell still clears wider skulls instead of breaking into patches
         return h
 
     def ridge(t, p, v):
@@ -720,7 +721,7 @@ def close_cut(m, id):
     if id in ("short", "pixie", "undercut"):
         # Textured top: short strand cards brushed forward (short, pixie) or back (undercut).
         count = 34 if id != "undercut" else 30
-        for k, (t, p) in enumerate(golden(count, 1.0, 0.05, 0.2, 9)):
+        for k, (t, p) in enumerate(golden(count, 0.72 if id == "undercut" else 1.0, 0.05, 0.2, 9)):
             root = on_head(t, p, 0.0012 + volume(t, p, 0.2) * 0.6)
             out = norm(sub(root, CENTER))
             if id == "undercut":
