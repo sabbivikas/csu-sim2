@@ -157,9 +157,12 @@ for group, items in {**INVENTORY, "kit": adapted}.items():
                 values.extend(v / total for b, v in pairs)
             payload += struct.pack("<II", n, len(indices))
             payload += packed("f", (v for p in m.points for v in p))
-            payload += packed(
-                "f", (v for pt in mesh.vertices for v in (pt.normal.x, pt.normal.z, -pt.normal.y))
-            )
+            if getattr(m, "normals", None):
+                payload += packed("f", (v for nrm in m.normals for v in nrm))
+            else:
+                payload += packed(
+                    "f", (v for pt in mesh.vertices for v in (pt.normal.x, pt.normal.z, -pt.normal.y))
+                )
             payload += bytes(q for c in codes for q in c)
             payload += bytes(joints) + packed("f", values) + packed("i", indices)
             stats[key].append(len(indices) // 3)
@@ -168,7 +171,9 @@ for group, items in {**INVENTORY, "kit": adapted}.items():
             local_materials = {}
             for face in mesh.polygons:
                 slot, _, grain, _ = codes[face.vertices[0]]
-                if slot == 1 and grain >= 16:
+                if slot >= 14:  # hair-to-skin fades and bleached tips edit as hair
+                    slot = 1
+                if slot == 1:  # hair grain carries cards and plait/twist/loc kinds, not a fibre
                     grain = 0
                 if (slot, grain) not in local_materials:
                     local_materials[(slot, grain)] = len(mesh.materials)
