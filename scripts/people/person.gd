@@ -702,11 +702,18 @@ func _locomotion(g: String, dt: float) -> void:
 	var texting := g == "phone" and s < 2.0 and Clips.has("walk_text")
 	var walk := "walk_text" if texting else ("walk" if always_near or not Clips.has(_walk_clip) else _walk_clip)
 	var w_move := smoothstep(0.05, 0.5, s)
-	var w_jog := 0.0 if texting or not Clips.has("jog") else smoothstep(1.7, 2.4, s)
-	var w_run := 0.0 if texting else smoothstep(2.0, 6.0, s)
+	var w_jog := 0.0 if texting or not Clips.has("jog") else smoothstep(2.3, 3.5, s)
+	var w_run := 0.0 if texting else smoothstep(2.3, 6.0, s)
 	var up := smoothstep(0.25, 0.6, _stair) * (1.0 - smoothstep(2.5, 3.5, s)) if Clips.has("stairs_up") else 0.0
 	var on_stairs := smoothstep(0.25, 0.6, absf(_stair))
+	# Ease from deliberate short steps into Standard Walk at ordinary walking speed.
+	# On a flight use the original gait calibrated for the tread spacing.
+	var relaxed := 0.0
+	if walk == "walk" and Clips.has("standard_walk"):
+		relaxed = smoothstep(0.75, 1.25, s) * (1.0 - smoothstep(0.02, 0.25, absf(_stair)))
 	var stride := Clips.cycle_length(walk)
+	if relaxed > 0.0:
+		stride = lerpf(stride, Clips.cycle_length("standard_walk"), relaxed)
 	if w_jog > 0.0:
 		stride = lerpf(stride, Clips.cycle_length("jog"), w_jog)
 	if w_run > 0.0:
@@ -727,7 +734,13 @@ func _locomotion(g: String, dt: float) -> void:
 	if g == "" and global_transform.basis.y.y > 0.8:     # upright (home.gd lays sleepers down whole)
 		_idle_variety(dt)
 	if w_move > 0.0:
-		_sample_cycle(walk, _ta)
+		if relaxed >= 1.0:
+			_sample_cycle("standard_walk", _ta)
+		else:
+			_sample_cycle(walk, _ta)
+			if relaxed > 0.0:
+				_sample_cycle("standard_walk", _tb)
+				Clips.blend(_ta, _tb, relaxed, _ta)
 		if w_jog > 0.0:
 			_sample_cycle("jog", _tb)
 			Clips.blend(_ta, _tb, w_jog, _ta)
@@ -778,8 +791,9 @@ func _transitions(g: String, dt: float) -> void:
 		var at := _dist_at(dist, d.fps, t0) + _start_d
 		var t := _time_at(dist, d.fps, at)
 		# Hand over to the walk: its gait phase follows the clip's (join_cyc at the join, the metres before it back).
-		var wc := Clips.cycle_length("walk")
-		_cyc = fposmod(float(d.join_cyc) * maxf(1.0, Clips.info("walk").cycles) - (dj - at) / maxf(wc, 0.1), 6.0)
+		var walk_clip := "standard_walk" if Clips.has("standard_walk") else "walk"
+		var wc := Clips.cycle_length(walk_clip)
+		_cyc = fposmod(float(d.join_cyc) * maxf(1.0, Clips.info(walk_clip).cycles) - (dj - at) / maxf(wc, 0.1), 6.0)
 		var want := 1.0 - smoothstep(dj - 0.35, dj, at)
 		if s < 0.02 or not plain or at >= dj:
 			want = 0.0
