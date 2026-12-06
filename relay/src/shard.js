@@ -16,6 +16,7 @@ import { zoneOf, layout, shards, shardDist, SPAWN, NEAR, FAR, FAR_OUT } from './
 import { createGuest, resume, recover, saveProfile } from './accounts.js';
 import { runLife } from './life.mjs';
 import LIFE from './gen/life.json' with { type: 'json' };
+import { PhotoBooths } from './photobooths.js';
 import { runFood } from './food.js';
 import { runActions, stateOf, loadState, withSecret } from './econ.js';
 import { domains } from './gen/domains.js';
@@ -44,6 +45,7 @@ export class Shard extends DurableObject {
     this.maxClients = +env.MAX_CLIENTS || 600;
     this.data = withSecret(DATA, env);  // the rules' data plus the server-only exam secret (EXAM_SECRET), if set
     this.conns = new Map();          // ws -> c
+    this.booths = new PhotoBooths((c, msg) => this.out(c.ws, msg), this.conns);
     this.byId = new Map();           // cid -> c (joined or not)
     this.ghosts = new Map();         // id -> {id, name, look, st, lastMove, chg, ts, from, departing}
     this.tickNo = 0; this.loop = null; this.idle = 0; this.q = Promise.resolve();
@@ -139,6 +141,7 @@ export class Shard extends DurableObject {
     const now = Date.now();
     if (m.t === 'acct' || m.t === 'emote' || m.t === 'ping' || m.t === 'recover' || m.t === 'profile' || m.t === 'act') c.godot = true;
     switch (m.t) {
+      case 'booth': return this.booths.handle(c, m);
       case 's': return this.onState(c, m, now);
       case 'cover': // styles: negotiate once per connection before account access or joining
         if (!c.joined && !c.pid && (m.v === 2 || m.v === 1)) {
@@ -166,6 +169,7 @@ export class Shard extends DurableObject {
   drop(ws) {
     const c = this.conns.get(ws);
     if (!c) return;
+    this.booths.leave(c);
     this.conns.delete(ws);
     if (this.byId.get(c.cid) === c) this.byId.delete(c.cid);
     const n = (this.ipConns.get(c.ip) || 1) - 1;
@@ -201,6 +205,7 @@ export class Shard extends DurableObject {
     // authorize checkout. A stationary client can refresh by sending the same valid sample.
     c.foodPosition = c.pid && [m.x, m.y, m.z].every(Number.isFinite)
       ? { x: st[1], y: st[2], z: st[3], at: this.foodClock() } : null;
+    if (c.booth) this.booths.moved(c);
     const o = c.st;
     if (o && o[1] === st[1] && o[2] === st[2] && o[3] === st[3] && o[4] === st[4] && o[5] === st[5] && o[6] === st[6]) return;
     const first = !o;
@@ -323,7 +328,7 @@ export class Shard extends DurableObject {
   }
   async signedIn(c, r, extra) {
     if (!this.conns.has(c.ws)) return;
-    if (c.pid !== r.pid) c.foodPosition = null;
+    if (c.pid !== r.pid) { this.booths.leave(c); c.foodPosition = null; }
     if (covered(J(r.row.look, {})) && c.cover !== 2) { // styles: an old editor cannot safely restore this profile
       return this.kick(c, 1008, 'Update required for this covered profile');
     }

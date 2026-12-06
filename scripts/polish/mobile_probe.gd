@@ -40,12 +40,15 @@ func _process(dt: float) -> void:
 	var touch = main.features.player_extras.touch
 	var vp := get_viewport().get_visible_rect().size
 	var controls := {}
-	for layer in [main._hud_layer, main.features.settings._layer, main.features.ui._layer]:
+	var layers := [main._hud_layer, main.features.settings._layer, main.features.ui._layer]
+	if main.features.has("photobooth"): layers.append(main.features.photobooth.layer)
+	for layer in layers:
 		if not layer.visible: continue
 		for node in layer.find_children("*", "BaseButton", true, false):
-			if not node.is_visible_in_tree() or node.text.is_empty(): continue
+			var label_: String = node.text if not node.text.is_empty() else node.accessibility_name
+			if not node.is_visible_in_tree() or label_.is_empty(): continue
 			var center: Vector2 = node.get_global_rect().get_center() / vp
-			controls[node.text] = [center.x, center.y]
+			controls[label_] = [center.x, center.y]
 	var markers := {}
 	if touch:
 		for key in ["view","run","jump","use"]:
@@ -57,4 +60,7 @@ func _process(dt: float) -> void:
 		"controls":controls,"buttons":markers,"room":main.interiors.zone_label.text,
 		"drawnFrames":Engine.get_frames_drawn(),"engineMs":Time.get_ticks_msec(),
 		"chunks":main.streamer.loaded.keys(),"placing":target_chunk,"scale":get_viewport().scaling_3d_scale,"fps":Engine.get_frames_per_second()}
+	if main.features.has("photobooth"):
+		var booth = main.features.photobooth
+		state.booth = [booth.phase, booth.exposures.size()]
 	JavaScriptBridge.eval("window.csuPolish = %s" % JSON.stringify(state),true)
