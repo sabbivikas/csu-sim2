@@ -354,6 +354,9 @@ func _unhandled_input(e: InputEvent) -> void:
 
 
 func act(a: String) -> void:
+	if a=="summary" and main.features.has("story"):
+		main.features.story.open("graduation")
+		return
 	if a=="toggle" and ui and ui.handheld:
 		main.features.smartphone.open_app("School")
 		return
@@ -719,6 +722,10 @@ func _render() -> void:
 	if not ready_:
 		v.head = "Classes"
 		v.body = "Loading the Fall 2026 timetable…"
+	elif not _lease_ok() and (sch.get("walked",0)>0 or not sch.get("degrees",[]).is_empty()):
+		v.head = "Graduation"
+		v.body = "Degree conferred" if not sch.get("degrees",[]).is_empty() else "You walked the stage!"
+		v.buttons.append(["View summary", "summary"])
 	elif not _lease_ok():
 		v["housing_locked"] = true # polish: compact mobile housing hint
 		v.head = "Classes · find housing first"
@@ -840,4 +847,5 @@ func _render() -> void:
 			t += "\n" + row
 			shown += 1
 		v.room = t
+	if main.features.has("story"): v.mini = "Classes · J"
 	ui.show_view(v)

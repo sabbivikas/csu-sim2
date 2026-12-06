@@ -227,7 +227,8 @@ func _update_prompt() -> void:
 		else:
 			text = "%s: you worked all the hours allowed this week (%d h)" % [_near.place, int(wh.worked)]
 	elif not has_lease():
-		if C.is_phone(main): # polish: the housing prerequisite is already in the touch menu.
+		var school: Dictionary = me().get("school", {})
+		if C.is_phone(main) or school.get("walked",0)>0 or not school.get("degrees",[]).is_empty():
 			_prompt.hide()
 			return
 		text = "%s is hiring · find housing first" % _near.place

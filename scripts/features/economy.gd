@@ -218,6 +218,8 @@ func _event(kind: String, text: String) -> void:
 	if text == "":
 		return
 	event.emit(kind, text)
+	var phone = main.features.get("smartphone")
+	if phone and is_instance_valid(phone.notice) and phone.notice.tooltip_text == text: return
 	var ui = main.features.get("ui")
 	if ui and ui.has_method("show_banner"):
 		ui.show_banner(text, 5.0)

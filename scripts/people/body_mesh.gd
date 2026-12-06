@@ -607,7 +607,13 @@ static func _prop(b: Builder, kind: String, prop_id: int, held := PackedFloat32A
 			b.box(c + Vector3(0.05, 0.04, 0.0), Vector3(0.1, 0.03, 0.08), SLOT_FOOD)
 			b.cyl(c + Vector3(-0.12, 0.06, 0.06), 0.034, 0.09, SLOT_WHITE)
 		"phone":
-			b.box(hand + Vector3(-0.02, 0.06, -0.02), Vector3(0.066, 0.134, 0.013), SLOT_DARK)
+			# Place the lower right edge against the palm in the texting clip.
+			var centre := hand + Vector3(-0.024, 0.079, -0.039)
+			b.xform = inv * Transform3D(Basis(Vector3.RIGHT, -0.12), centre)
+			b.box(Vector3.ZERO, Vector3(0.077, 0.154, 0.010), SLOT_WHITE)
+			b.box(Vector3(0,0,0.005), Vector3(0.069, 0.142, 0.003), SLOT_DARK)
+			b.box(Vector3(0,0,-0.005), Vector3(0.069, 0.142, 0.003), SLOT_TRAY)
+			b.box(Vector3(0.020,0.050,-0.009), Vector3(0.020,0.028,0.004), SLOT_DARK)
 		"book":
 			var c2 := Vector3(0.0, hand.y + 0.02, hand.z - 0.02)
 			b.box(c2, Vector3(0.205, 0.025, 0.144), SLOT_TRAY)

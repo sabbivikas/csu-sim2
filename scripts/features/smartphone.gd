@@ -3,9 +3,23 @@ const C := preload("res://scripts/ui/common.gd")
 const College := preload("res://scripts/world/college.gd")
 const Jobs := preload("res://scripts/econ/jobs_rules.gd")
 const Icon := preload("res://scripts/story/app_icon.gd")
+const Pocket := preload("res://scripts/story/phone_skin.gd")
+const Launcher := preload("res://scripts/story/phone_launcher.gd")
 const APPS := ["Messages","Contacts","Calendar","Map","School","Jobs","Bank","Housing","Tickets","Camera","Photos","Settings"]
 const PAGES := {"Messages":"messages","Contacts":"friends","Bank":"rent","Today":"goal","Rent split":"rent","Roommates":"group"}
 var main: Node
+var dark := false
+var paper := 0
+var themes := {}
+var surface: ShaderMaterial
+var dock: PanelContainer
+var widget_clock: Label
+var wallet: Button
+var widget_date: Label
+var page_layer: MarginContainer
+var signals: Control
+var handle: Control
+var app_animation: Tween
 var panel: PanelContainer
 var home_goal: Button
 var heading: Label
@@ -32,6 +46,9 @@ var selfie := true
 var previous_camera := {}
 var hud_hidden := false
 var animation: Tween
+var typing_hint: Label
+var typing_animation: Tween
+var next_typing := 0
 var detail := ""
 var content: Control
 var source: Node
@@ -42,6 +59,7 @@ func setup(m: Node) -> void:
 	main.features.economy.event.connect(func(kind,text):
 		if kind=="housing" and "rent" in text.to_lower(): notify("Bank",text)
 	)
+	if main.features.has("net"): main.features.net.friend_typing.connect(_typing)
 	get_viewport().size_changed.connect(_fit)
 
 func active() -> bool:
@@ -60,9 +78,18 @@ func _state(st: Dictionary) -> void:
 	if not mail.is_empty():
 		var msg: Dictionary = mail.back()
 		var key := str([msg.peer,msg.at,msg.text])
+		if key!=last_mail and typing_hint: typing_hint.hide()
 		if key!=last_mail and not msg.out:
 			notify("Messages",str(st.social.friends.get(msg.peer,"Roommate"))+" · "+str(msg.text))
-			if active() and app in ["Messages","Chat","Roommates"]: _render()
+			if active() and app in ["Messages","Chat","Roommates"]:
+				var edit := get_viewport().gui_get_focus_owner() as LineEdit
+				var caret := edit.caret_column if edit else -1
+				_render()
+				if caret>=0:
+					var replacement := choices.find_children("*","LineEdit",true,false)
+					if not replacement.is_empty():
+						replacement[0].grab_focus()
+						replacement[0].caret_column = caret
 		last_mail = key
 	if active(): _status()
 	if st.get("housing",{}).get("owed",0)>0:
@@ -75,21 +102,37 @@ func notify(target: String, caption: String) -> void:
 	if main._playable_ms<0: return
 	if C.load_text("csu.phone.quiet")=="yes": return
 	badges[target] = int(badges.get(target,0))+1
-	if notice: notice.queue_free()
+	if notice: notice.hide(); notice.queue_free()
 	var b := Button.new()
 	notice = b
-	b.theme = C.theme(main._hud_scale)
-	b.text = target+"   ·   "+caption
+	main.features.story.sync_web_goal()
+	var night := C.load_text("csu.phone.dark")=="yes"
+	var skin := Pocket.card(night)
+	skin.set_corner_radius_all(19)
+	skin.set_content_margin(SIDE_LEFT,49)
+	b.add_theme_stylebox_override("normal",skin)
+	b.add_theme_color_override("font_color",Pocket.ink(night))
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.text = target + "  ·  " + caption
 	b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	b.tooltip_text = caption
 	main._hud_layer.add_child(b)
 	b.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	b.anchor_left = 0.2
-	b.anchor_right = 0.8
-	b.offset_left = 0
-	b.offset_right = 0
-	b.offset_top = 8
-	b.offset_bottom = 52
+	var width := minf(490,get_viewport().get_visible_rect().size.x-28)
+	b.offset_left = -width/2
+	b.offset_right = width/2
+	b.offset_top = 10
+	b.offset_bottom = 58
+	var mark := Icon.new()
+	mark.app = target
+	mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mark.position = Vector2(8,6)
+	mark.size = Vector2(34,36)
+	b.add_child(mark)
+	var rest := b.position.y
+	b.position.y = rest-65
+	var slide := b.create_tween()
+	slide.tween_property(b,"position:y",rest,0.22).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	b.pressed.connect(func(): open_app(target); _dismiss(b))
 	get_tree().create_timer(6).timeout.connect(_dismiss.bind(b),CONNECT_ONE_SHOT)
 	if active() and app=="Home": _render()
@@ -97,39 +140,82 @@ func notify(target: String, caption: String) -> void:
 func _dismiss(b: Variant) -> void:
 	if is_instance_valid(b) and notice==b:
 		notice = null
+		b.hide()
 		b.queue_free()
+		main.features.story.sync_web_goal()
 
 func _build() -> void:
 	panel = PanelContainer.new()
 	panel.hide()
-	panel.theme = C.theme(1.0)
-	var skin := C.panel_box(1,24)
-	skin.bg_color = Color("#0d3f32")
-	skin.border_color = Color("#74a796")
-	skin.set_border_width_all(3)
-	for side in [SIDE_LEFT,SIDE_RIGHT,SIDE_TOP,SIDE_BOTTOM]: skin.set_content_margin(side,13)
-	panel.add_theme_stylebox_override("panel",skin)
+	dark = C.load_text("csu.phone.dark")=="yes"
+	paper = maxi(0,Pocket.PAPERS.find(C.load_text("csu.phone.paper")))
+	themes = {false:Pocket.theme(false), true:Pocket.theme(true)}
+	panel.theme = themes[dark]
+	var chassis := StyleBoxFlat.new()
+	chassis.bg_color = Color("#101618")
+	chassis.border_color = Color("#8d9a98")
+	chassis.set_corner_radius_all(37)
+	chassis.set_border_width_all(3)
+	chassis.shadow_color = Color(0,0,0,0.48)
+	chassis.shadow_size = 9
+	chassis.shadow_offset = Vector2(-2,4)
+	for side in [SIDE_LEFT,SIDE_RIGHT,SIDE_TOP,SIDE_BOTTOM]: chassis.set_content_margin(side,7)
+	panel.add_theme_stylebox_override("panel",chassis)
 	main._hud_layer.add_child(panel)
+	panel.draw.connect(func():
+		for y in [0.20,0.29,0.48]:
+			var x := panel.size.x-1 if y>0.4 else 1.0
+			panel.draw_line(Vector2(x,panel.size.y*y),Vector2(x,panel.size.y*y+22),Color("#7c8690"),4,true)
+	)
+	var display := Control.new()
+	display.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_child(display)
+	var background := ColorRect.new()
+	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	display.add_child(background)
+	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	surface = ShaderMaterial.new()
+	surface.shader = load("res://scripts/story/pocket_screen.gdshader")
+	background.material = surface
+	background.resized.connect(func(): surface.set_shader_parameter("extent",background.size))
+	page_layer = MarginContainer.new()
+	display.add_child(page_layer)
+	page_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	for side in ["left","right"]: page_layer.add_theme_constant_override("margin_"+side,13)
+	page_layer.add_theme_constant_override("margin_top",7)
+	page_layer.add_theme_constant_override("margin_bottom",5)
 	var box := VBoxContainer.new()
-	panel.add_child(box)
+	page_layer.add_child(box)
 	var status_row := HBoxContainer.new()
 	box.add_child(status_row)
+	status_row.custom_minimum_size.y = 28
 	status = Label.new()
 	status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	status.add_theme_color_override("font_color",Color("#afeacb"))
+	status.add_theme_font_size_override("font_size",13)
 	status_row.add_child(status)
-	var battery := Control.new()
-	battery.custom_minimum_size.x = 32
-	status_row.add_child(battery)
-	battery.draw.connect(func():
-		var y := roundf((battery.size.y-10)/2)
-		var ink := Color("#afeacb")
-		battery.draw_rect(Rect2(0,y,24,10),ink,false,1.5)
-		battery.draw_rect(Rect2(25,y+3,2,4),ink)
-		battery.draw_rect(Rect2(3,y+2,16,6),ink)
+	signals = Control.new()
+	signals.custom_minimum_size.x = 64
+	status_row.add_child(signals)
+	signals.draw.connect(func():
+		var y := signals.size.y/2
+		var ink := Color.WHITE if app=="Home" else Pocket.ink(dark)
+		for i in 4: signals.draw_rect(Rect2(i*4,y+4-i*2,3,2+i*2),ink)
+		for radius in [5,9]: signals.draw_arc(Vector2(29,y+4),radius,PI*1.18,PI*1.82,12,ink,1.7,true)
+		signals.draw_circle(Vector2(29,y+4),1.5,ink)
+		signals.draw_rect(Rect2(44,y-4,16,8),ink,false,1.4)
+		signals.draw_rect(Rect2(46,y-2,10,4),ink)
+		signals.draw_rect(Rect2(61,y-1,2,3),ink)
 	)
-	heading = Label.new()
-	heading.add_theme_font_size_override("font_size",25)
+	var island := Panel.new()
+	island.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	island.add_theme_stylebox_override("panel",Pocket.box(Color("#080a0e"),9))
+	display.add_child(island)
+	island.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	island.offset_left = -32
+	island.offset_right = 32
+	island.offset_top = 10
+	island.offset_bottom = 25
+	heading = Pocket.label("",29,Pocket.ink(dark),true)
 	box.add_child(heading)
 	greeting = Label.new()
 	greeting.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -144,11 +230,17 @@ func _build() -> void:
 	choices = VBoxContainer.new()
 	choices.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(choices)
+	typing_hint = Pocket.label("",13,Color("#7587a1"))
+	typing_hint.hide()
+	box.add_child(typing_hint)
+	dock = PanelContainer.new()
+	box.add_child(dock)
 	var bar := HBoxContainer.new()
 	box.add_child(bar)
 	nav = Button.new()
 	nav.text = "Home"
 	nav.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	nav.flat = true
 	nav.custom_minimum_size.y = 44
 	bar.add_child(nav)
 	nav.pressed.connect(func():
@@ -158,9 +250,18 @@ func _build() -> void:
 		else: open_app("Home"))
 	var back := Button.new()
 	back.text = "Put away"
+	back.flat = true
 	back.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	back.pressed.connect(close)
 	bar.add_child(back)
+	handle = Control.new()
+	handle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	handle.custom_minimum_size.y = 7
+	box.add_child(handle)
+	handle.draw.connect(func():
+		var mid := handle.size / 2
+		handle.draw_line(mid-Vector2(32,0),mid+Vector2(32,0),Color.WHITE if app=="Home" else Pocket.ink(dark),3,true)
+	)
 	_fit()
 
 func _fit() -> void:
@@ -172,9 +273,23 @@ func _fit() -> void:
 		if height is float and height>0: visible_size = vp*(height/vp.y)
 	display_factor = vp.y/maxf(visible_size.y,1)
 	panel.scale = Vector2.ONE*display_factor
-	var bottom := 8.0 if visible_size.aspect()>1 else minf(220,visible_size.y*0.28)
-	panel.size = Vector2(minf(355,visible_size.x-16),minf(560,visible_size.y-bottom-10))
-	panel.position = vp-(panel.size+Vector2(8,bottom))*display_factor
+	var bottom := 15.0 if visible_size.aspect()>1 else minf(220,visible_size.y*0.28)
+	var height := minf(625,visible_size.y-bottom-15)
+	var width := minf(345,maxf(238,height*0.62))
+	panel.size = Vector2(minf(width,visible_size.x-24),height)
+	panel.position = vp-(panel.size+Vector2(14,bottom))*display_factor
+	if app=="Home" and is_instance_valid(widget_clock):
+		widget_clock.add_theme_font_size_override("font_size",31 if height<470 else 48)
+
+func launch(page: String, tile: Control) -> void:
+	var origin := page_layer.get_global_transform().affine_inverse() * tile.get_global_rect().get_center()
+	open_app(page)
+	page_layer.pivot_offset = origin
+	page_layer.scale = Vector2.ONE*0.64
+	page_layer.modulate.a = 0.4
+	app_animation = create_tween().set_parallel()
+	app_animation.tween_property(page_layer,"scale",Vector2.ONE,0.19).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	app_animation.tween_property(page_layer,"modulate:a",1.0,0.14)
 
 func toggle() -> void:
 	if active(): close()
@@ -183,6 +298,10 @@ func toggle() -> void:
 func open_app(page: String) -> void:
 	if not main or main.player.frozen and not active(): return
 	if not panel: _build()
+	if app_animation:
+		app_animation.kill()
+		page_layer.scale = Vector2.ONE
+		page_layer.modulate.a = 1
 	var opening := not active()
 	if opening:
 		main.player.phone_raised = true
@@ -190,9 +309,11 @@ func open_app(page: String) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		panel.show()
 		panel.move_to_front()
+		if is_instance_valid(notice): notice.move_to_front()
 	_restore_content()
 	_end_preview()
 	app = page
+	typing_hint.hide()
 	if app=="Camera": _preview()
 	screen = str(PAGES.get(page,page.to_lower()))
 	badges.erase(page)
@@ -223,11 +344,16 @@ func close() -> void:
 func _status() -> void:
 	var c := College.at(Clock.unix())
 	var minute := int(c.hour*60)
-	status.text = "%s  %02d:%02d      $%.2f" % [c.day,minute/60,minute%60,main.features.economy.money()/100.0]
+	status.text = "%02d:%02d" % [minute/60,minute%60]
+	if app=="Home" and is_instance_valid(widget_clock):
+		widget_clock.text = status.text
+		wallet.text = "$%.2f" % (main.features.economy.money()/100.0)
+		widget_date.text = "%s  ·  Week %d  ·  Semester %d" % [c.day,c.week,c.semester]
 
 func _choice(caption: String, callback: Callable) -> Button:
 	var b := Button.new()
 	b.text = caption
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	b.custom_minimum_size.y = 44
 	b.pressed.connect(callback)
@@ -238,7 +364,53 @@ func _line(caption: String) -> void:
 	var l := Label.new()
 	l.text = caption
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.add_theme_stylebox_override("normal",Pocket.card(dark))
 	choices.add_child(l)
+
+func bubble(sender: String, body: String, when: int, outgoing: bool) -> void:
+	var row := MarginContainer.new()
+	row.add_theme_constant_override("margin_left" if outgoing else "margin_right",28)
+	choices.add_child(row)
+	var stack := VBoxContainer.new()
+	row.add_child(stack)
+	var hint := sender
+	if when>0:
+		var clock := College.at(when)
+		var minutes := int(clock.hour*60)
+		hint += "  ·  %s %02d:%02d" % [clock.day,minutes/60,minutes%60]
+	var byline := Pocket.label(hint,12,Color("#c3ccdf") if dark else Color("#55647b"))
+	if outgoing: byline.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	stack.add_child(byline)
+	var message := Pocket.label(body,15,Color.WHITE if outgoing else Pocket.ink(dark))
+	message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var fill := Color("#305db8") if outgoing else (Color("#2d3442") if dark else Color("#e2e7f0"))
+	var skin := Pocket.box(fill,15,11)
+	if outgoing: skin.corner_radius_bottom_right = 3
+	else: skin.corner_radius_bottom_left = 3
+	message.add_theme_stylebox_override("normal",skin)
+	stack.add_child(message)
+
+func send_typing() -> void:
+	if not main.features.economy.online() or Time.get_ticks_msec()<next_typing: return
+	next_typing = Time.get_ticks_msec()+2200
+	main.features.net.send_text(JSON.stringify({"t":"typing","to":main.features.story.selected,"group":app=="Roommates"}))
+
+func _typing(peer: String, group: String) -> void:
+	if not active() or not app in ["Chat","Roommates"]: return
+	var st: Dictionary = main.features.economy.me()
+	var friends: Dictionary = st.get("social",{}).get("friends",{})
+	if not friends.has(peer): return
+	if app=="Chat" and (group!="" or peer!=main.features.story.selected): return
+	if app=="Roommates" and (group=="" or group!=st.get("lease","")): return
+	typing_hint.text = "%s is typing   • • •" % friends[peer]
+	typing_hint.show()
+	if typing_animation: typing_animation.kill()
+	typing_hint.modulate.a = 1
+	typing_animation = typing_hint.create_tween()
+	for i in 3:
+		typing_animation.tween_property(typing_hint,"modulate:a",0.48,0.55)
+		typing_animation.tween_property(typing_hint,"modulate:a",1.0,0.55)
+	typing_animation.tween_callback(typing_hint.hide)
 
 func _phone_home() -> void:
 	open_app("Tickets")
@@ -252,42 +424,31 @@ func _render() -> void:
 	home_goal = null
 	greeting.hide()
 	balance.hide()
+	var home := app=="Home"
+	panel.theme = themes[dark]
+	surface.set_shader_parameter("launcher",home)
+	surface.set_shader_parameter("night",dark)
+	surface.set_shader_parameter("wallpaper",paper)
+	if home and paper==1: surface.set_shader_parameter("campus",load("res://assets/ui/campus-view.jpg"))
+	heading.visible = not home
+	heading.add_theme_color_override("font_color",Pocket.ink(dark))
+	status.add_theme_color_override("font_color",Color.WHITE if home else Pocket.ink(dark))
+	for btn in nav.get_parent().get_children():
+		for state in ["font_color","font_focus_color","font_hover_color","font_pressed_color"]:
+			btn.add_theme_color_override(state,Color.WHITE if home else Pocket.ink(dark))
+	dock.visible = home
+	for child in dock.get_children():
+		dock.remove_child(child)
+		child.queue_free()
+	signals.queue_redraw()
+	handle.queue_redraw()
 	heading.text = app
 	nav.text = "Campus menu" if app=="Home" and C.is_phone(main) else "Home"
 	_status()
 	var st: Dictionary = main.features.economy.me()
 	var story = main.features.story
 	match app:
-		"Home":
-			heading.text = "Campus pocket"
-			home_goal = _choice(story.hud.text,story.open.bind("goal"))
-			home_goal.autowrap_mode = TextServer.AUTOWRAP_OFF
-			home_goal.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-			var grid := GridContainer.new()
-			grid.columns = 3
-			choices.add_child(grid)
-			for name_ in APPS:
-				var b := Button.new()
-				b.accessibility_name = name_
-				b.tooltip_text = name_
-				b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-				b.custom_minimum_size = Vector2(0,78)
-				b.pressed.connect(open_app.bind(name_))
-				grid.add_child(b)
-				var icon := Icon.new()
-				b.add_child(icon)
-				icon.app = name_
-				icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-				icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-				icon.offset_bottom = -18
-				var title := Label.new()
-				title.text = name_+(" •" if badges.has(name_) else "")
-				title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-				b.add_child(title)
-				title.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-				title.offset_top = -27
-				tiles.append(b)
-			tiles[selected].grab_focus()
+		"Home": Launcher.build(self,story)
 		"Contacts","Messages","Today","Chat","Graduation","Roommates","Rent split":
 			story.render(self)
 			if app=="Contacts":
@@ -315,7 +476,13 @@ func _render() -> void:
 			_choice("Rent split",story.open.bind("rent"))
 			_choice("Roommate chat",story.open.bind("group"))
 		"Bank":
-			_line("Available balance    $%.2f" % (st.get("money",0)/100.0))
+			var card := PanelContainer.new()
+			card.add_theme_stylebox_override("panel",Pocket.box(Color("#274e89"),17,15))
+			choices.add_child(card)
+			var totals := VBoxContainer.new()
+			card.add_child(totals)
+			totals.add_child(Pocket.label("Available balance",14,Color("#d6e9ff")))
+			totals.add_child(Pocket.label("$%.2f" % (st.get("money",0)/100.0),32,Color.WHITE,true))
 			story._rent(self,st)
 			_choice("Budget and ledger",_detail.bind("budget"))
 			for row in st.get("ledger",[]).slice(-4):
@@ -346,7 +513,18 @@ func _render() -> void:
 			_choice("Take photo",capture)
 			_choice("View photos",open_app.bind("Photos"))
 		"Photos": _photos()
+		"Wallpaper":
+			for i in Pocket.PAPERS.size():
+				_choice(str(Pocket.PAPERS[i])+("   ✓" if paper==i else ""),func():
+					paper = i
+					C.save_text("csu.phone.paper",Pocket.PAPERS[i])
+					open_app("Home"))
 		"Settings":
+			_choice("Wallpaper · "+Pocket.PAPERS[paper],open_app.bind("Wallpaper"))
+			_choice("Appearance · "+("Dark" if dark else "Light"),func():
+				dark = not dark
+				C.save_text("csu.phone.dark","yes" if dark else "no")
+				_render())
 			var settings = main.features.settings
 			_choice("Notifications · "+("off" if C.load_text("csu.phone.quiet")=="yes" else "on"),func(): C.save_text("csu.phone.quiet","no" if C.load_text("csu.phone.quiet")=="yes" else "yes"); _render())
 			_choice("Volume · %d%%" % int(settings.value("volume")*100),func(): settings.set_value("volume",fmod(float(settings.value("volume"))+0.25,1.25)); _render())
@@ -485,13 +663,17 @@ func _photos() -> void:
 
 func _input(event: InputEvent) -> void:
 	if not main or main._playable_ms<0: return
-	if event is InputEventScreenTouch and active() and app=="Home":
+	if event is InputEventScreenTouch and active():
 		if event.pressed: touch_start = event.position if panel.get_global_rect().has_point(event.position) else Vector2.INF
 		elif touch_start.is_finite():
 			var diff: Vector2 = event.position-touch_start
 			touch_start = Vector2.INF
-			if diff.length()>40:
-				_select(signi(int(diff.x)) if absf(diff.x)>absf(diff.y) else 3*signi(int(diff.y)))
+			var local_start: Vector2 = panel.get_global_transform().affine_inverse() * (event.position-diff)
+			if app!="Home" and diff.y < -35 and local_start.y > panel.size.y-60:
+				open_app("Home")
+				get_viewport().set_input_as_handled()
+			elif app=="Home" and diff.length()>40:
+				_select(signi(int(diff.x)) if absf(diff.x)>absf(diff.y) else 4*signi(int(diff.y)))
 				get_viewport().set_input_as_handled()
 		return
 	if get_viewport().gui_get_focus_owner() is LineEdit and not event.is_action_pressed("ui_cancel"): return
@@ -503,10 +685,12 @@ func _input(event: InputEvent) -> void:
 	else: return
 	if main.player.frozen and not active(): return
 	if key==KEY_P: toggle()
-	elif active() and key in [KEY_ESCAPE,KEY_BACK]: close()
-	elif active() and app=="Home" and key>=KEY_1 and key<=KEY_9: open_app(APPS[key-KEY_1])
-	elif active() and app=="Home" and key in [KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_DOWN]: _select({KEY_LEFT:-1,KEY_RIGHT:1,KEY_UP:-3,KEY_DOWN:3}[key])
-	elif active() and app=="Home" and key==KEY_ENTER: open_app(APPS[selected])
+	elif active() and key in [KEY_ESCAPE,KEY_BACK]:
+		if app=="Home": close()
+		else: open_app("Home")
+	elif active() and app=="Home" and key>=KEY_1 and key<=KEY_9: launch(APPS[key-KEY_1],tiles[key-KEY_1])
+	elif active() and app=="Home" and key in [KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_DOWN]: _select({KEY_LEFT:-1,KEY_RIGHT:1,KEY_UP:-4,KEY_DOWN:4}[key])
+	elif active() and app=="Home" and key==KEY_ENTER: launch(APPS[selected],tiles[selected])
 	elif key==KEY_ESCAPE and not active() and main.features.ui.mode=="play": open_app("Settings")
 	elif key in [KEY_H,KEY_O,KEY_J] or event.is_action_pressed("csu_budget") or event.is_action_pressed("csu_map"):
 		var target := str({KEY_H:"Housing",KEY_O:"Jobs",KEY_J:"School"}.get(key,"Bank" if event.is_action_pressed("csu_budget") else "Map"))
@@ -552,12 +736,33 @@ func _detail(kind: String, venue := "") -> void:
 		child.queue_free()
 	_choice("Back to "+app,open_app.bind(app))
 	content.reparent(choices,false)
+	_style_detail(content)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	scroll.scroll_vertical = 0
 	if kind=="housing": service.econ.request("housing.listings",{})
 
+# The legacy presenters create new rows when account data changes. Adapt their
+# hard-coded light text while mounted here, then return their original overrides.
+func _style_detail(node: Node) -> void:
+	if not dark and node is Label and node.has_theme_color_override("font_color"):
+		var color: Color = node.get_theme_color("font_color")
+		if color.get_luminance()>0.45:
+			node.set_meta("pocket_original_ink",color)
+			node.add_theme_color_override("font_color",Pocket.ink(false))
+	if not node.child_entered_tree.is_connected(_style_detail):
+		node.child_entered_tree.connect(_style_detail)
+	for child in node.get_children(): _style_detail(child)
+
+func _restore_style(node: Node) -> void:
+	if node.child_entered_tree.is_connected(_style_detail): node.child_entered_tree.disconnect(_style_detail)
+	if node.has_meta("pocket_original_ink"):
+		node.add_theme_color_override("font_color",node.get_meta("pocket_original_ink"))
+		node.remove_meta("pocket_original_ink")
+	for child in node.get_children(): _restore_style(child)
+
 func _restore_content() -> void:
 	if not content: return
+	_restore_style(content)
 	content.reparent(source,false)
 	content = null
 	source = null
