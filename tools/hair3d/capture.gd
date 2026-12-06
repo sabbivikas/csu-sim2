@@ -107,6 +107,41 @@ func capture() -> void:
 				if not await shoot(out.path_join("%s-%s.png" % [id, side]), Rect2i(590, 262, 100, 130)):
 					quit(1)
 					return
+	elif mode == "wear":
+		# wear: group:id pieces, close on three body profiles, standing and mid-run.
+		var views := {"top": [1.15, 2.3, 36.0], "bottom": [.62, 2.3, 38.0], "shoes": [.12, 1.1, 30.0], "hat": [1.68, 1.2, 26.0]}
+		for entry in ids:
+			var group: String = entry.split(":")[0]
+			var id: String = entry.split(":")[1]
+			for body in ["m", "f", "broad"]:
+				var look := Look.defaults()
+				look.top = "tee"; look.topColor = 0x27406b; look.bottom = "trousers"; look.hat = "none"
+				look.glasses = "none"; look.hair = "short"; look.skin = 0xa9764f; look.body = body
+				look.shoes = "sneakers"; look.bag = "none"
+				look[group] = id
+				if group == "hat":
+					look.hair = "long"
+				person.set_look(look)
+				person.speed = 0.0
+				person.play("idle", 0.0)
+				person._apply(0.0)
+				var v: Array = views[group]
+				var h: float = v[0] * person._visual.scale.y
+				for side in ["front", "three-quarter"]:
+					person.rotation.y = PI + ANGLES[side]
+					camera.fov = v[2]
+					camera.look_at_from_position(Vector3(0, h + .05, v[1]), Vector3(0, h, 0))
+					if not await shoot(out.path_join("%s-%s-%s-%s.png" % [group, id, body, side]), Rect2i(280, 0, 720, 720)):
+						quit(1)
+						return
+				person.rotation.y = PI + ANGLES["three-quarter"]
+				person.speed = 4.5
+				person.play("run", 0.0)
+				for k in 7:
+					person._apply(.09)
+				if not await shoot(out.path_join("%s-%s-%s-run.png" % [group, id, body]), Rect2i(280, 0, 720, 720)):
+					quit(1)
+					return
 	elif mode == "beard":
 		var beards := ["stubble", "beard", "fullbeard", "goatee", "moustache", "pencil", "chevron"]
 		var dyes := [0x241c18, 0x0e0d0f, 0x7d5a3a, 0xb58a4e, 0x8e3f26, 0xc8c8c8, 0x2d6cdf]

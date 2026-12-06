@@ -18,7 +18,9 @@ const HEMS := {
 	"coat": .78,
 	"flannel": .85,
 	"shirt": .89,
-	"blazer": .86
+	"blazer": .86,
+	"chorecoat": .82,
+	"denimjacket": .93
 }
 const SCULPTED_FACIAL_HAIR := ["pencil", "moustache", "chevron", "goatee"]
 # wardrobe2: the adapted CC0 cuts use the saved catalogue IDs and the same animation channels.

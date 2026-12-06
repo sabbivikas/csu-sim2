@@ -11,6 +11,7 @@ from styles import INVENTORY
 from blender_material import Materials, frame_library
 from kit_source import levels as kit_levels
 from tailor import Pattern, top, bottom, footwear, hair, headwear, accessory, detail
+import modern
 
 out = root / "assets/wardrobe2"
 src = root / "tools/wardrobe2/library"
@@ -130,6 +131,8 @@ for group, items in {**INVENTORY, "kit": adapted}.items():
             m.family = group
             if source_levels is not None:
                 m = source_levels[lod]
+            elif group in ("top", "bottom", "shoes", "hat") and id in getattr(modern, "NEW_" + group.upper(), ()):
+                getattr(modern, {"top": "top", "bottom": "bottom", "shoes": "footwear", "hat": "headwear"}[group])(m, id)
             elif group in ("top", "bottom", "shoes", "hat", "hair"):
                 {"top": top, "bottom": bottom, "shoes": footwear, "hat": headwear, "hair": hair}[group](m, id)
             elif group in ("bag", "audio", "neckwear", "hatclip") or (group, id) == ("wrist", "rings"):

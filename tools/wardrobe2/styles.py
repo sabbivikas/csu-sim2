@@ -27,6 +27,11 @@ INVENTORY = {
         "gown": "Academic gown",
         "blazer": "Single-button blazer",
         "polo": "Piqué work polo",
+        # wardrobe3d: original geometry, appended without changing saved IDs.
+        "halfzip": "Technical half-zip",
+        "trackjacket": "Retro track jacket",
+        "chorecoat": "Canvas chore coat",
+        "denimjacket": "Boxy denim jacket",
     },
     "bottom": {
         "trousers": "Straight denim",
@@ -41,6 +46,10 @@ INVENTORY = {
         "midi": "Bias midi",
         "salwar": "Pleated salwar",
         "chima": "Chima",
+        "parachute": "Parachute pants",
+        "barrel": "Barrel-leg jeans",
+        "pleated": "Pleated wide trousers",
+        "cargoskirt": "Cargo midi skirt",
     },
     "shoes": {
         "sneakers": "Chunky panel trainers",

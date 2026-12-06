@@ -99,6 +99,22 @@
   2546,
   636
  ],
+ "top-halfzip": [
+  2756,
+  636
+ ],
+ "top-trackjacket": [
+  3050,
+  736
+ ],
+ "top-chorecoat": [
+  2810,
+  740
+ ],
+ "top-denimjacket": [
+  3250,
+  776
+ ],
  "bottom-trousers": [
   2195,
   490
@@ -144,6 +160,22 @@
   418
  ],
  "bottom-chima": [
+  2339,
+  326
+ ],
+ "bottom-parachute": [
+  2367,
+  570
+ ],
+ "bottom-barrel": [
+  2195,
+  490
+ ],
+ "bottom-pleated": [
+  2635,
+  586
+ ],
+ "bottom-cargoskirt": [
   2339,
   326
  ],
