@@ -51,7 +51,7 @@ func _avatar_speed_checks() -> void:
 	var jit := []                    # relay jitter: steps alternate between none and double
 	for i in 11:
 		jit.append([i * 0.1, PlayerS.SPRINT * 0.1 * (i - i % 2), 0.0, 0.0, 0.0, 0.0])
-	check("remote sprint with jittered snapshots reads %.2f (> 6)" % AvatarF.snap_speed(jit), AvatarF.snap_speed(jit) > 6.0)
+	check("remote sprint with jittered snapshots reads %.2f" % AvatarF.snap_speed(jit), absf(AvatarF.snap_speed(jit) - PlayerS.SPRINT) < 0.01)
 	var tele := []                   # standing, then a 60 m teleport, then standing
 	for i in 11:
 		tele.append([i * 0.1, 0.0 if i < 5 else 60.0, 0.0, 0.0, 0.0, 0.0])
@@ -63,7 +63,7 @@ func _avatar_speed_checks() -> void:
 	var dt60 := 1.0 / 60.0
 	var p := Person.new()
 	p.set_speed(AvatarF.move_speed(Vector3(PlayerS.SPRINT * dt60, 0, 0), dt60))
-	check("a sprinting body plays the sprint, not idle (speed %.2f; person.gd blends to the full sprint from 6 m/s)" % p.speed, p.speed >= 6.0)
+	check("a sprinting body plays the sprint, not idle (speed %.2f)" % p.speed, absf(p.speed - PlayerS.SPRINT) < 0.01)
 	p.free()
 
 

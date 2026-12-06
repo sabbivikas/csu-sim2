@@ -60,7 +60,7 @@ static func _set_lib(r: Resource) -> void:
 	_lib = r as AnimationLibrary
 	_state = 2 if _lib else 3
 	if _state == 2:
-		Anim.clip_stride = [TAU / cycle_length("walk"), TAU / cycle_length("run")]
+		Anim.clip_stride = [TAU / cycle_length("standard_walk" if has("standard_walk") else "walk"), TAU / cycle_length("run")]
 		for cb in on_ready:
 			if cb.is_valid():
 				cb.call()
@@ -304,6 +304,8 @@ static func baked_pose(row: int, f: int, frames: int, out: PackedFloat32Array) -
 	match name:
 		"walk", "run", "carry_tray_walk":
 			var c := "run" if name == "run" else "walk"
+			if c == "walk" and has("standard_walk"):
+				c = "standard_walk"
 			var d := _decode(c)
 			sample(c, u * d.length / maxf(1.0, d.cycles), out)
 			if name == "carry_tray_walk":

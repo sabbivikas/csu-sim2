@@ -16,6 +16,7 @@ func film() -> void:
 		for speed in [1.4, 2.3, 3.5, 6.5]:
 			player.drive = Vector3.FORWARD * speed
 			var contacts := [0, 0]
+			var hip_range := Vector2(INF, -INF)
 			for frame in 300:
 				await process_frame
 				if frame < 140:
@@ -25,6 +26,7 @@ func film() -> void:
 				for bone in Rig.N:
 					drawn.append(person.skeleton.get_bone_global_pose(bone))
 				var hips: float = drawn[Rig.HIPS].origin.y
+				hip_range = Vector2(minf(hip_range.x, hips), maxf(hip_range.y, hips))
 				var torso: Vector3 = drawn[Rig.NECK].origin - drawn[Rig.HIPS].origin
 				var authored: Vector3 = source[Rig.NECK].origin - source[Rig.HIPS].origin
 				var ok := absf(person.speed - speed) < 0.02 and hips > 0.80 and torso.angle_to(authored) < deg_to_rad(4)
@@ -47,6 +49,9 @@ func film() -> void:
 						print("posture failure ", profile, " speed ", person.speed, " hips ", hips, " sole ", sole)
 					failures += 1
 				samples += 1
+			if speed == Player.WALK and hip_range.y - hip_range.x > 0.06:
+				print("excessive walking hip travel ", hip_range.y - hip_range.x)
+				failures += 1
 			if contacts.min() == 0:
 				failures += 1
 		driver.queue_free()

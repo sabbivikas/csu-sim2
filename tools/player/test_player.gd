@@ -123,15 +123,15 @@ func _run() -> void:
 	p.frozen = false
 	await _frames(10)
 
-	# --- walk and run (old: 2.3 and 6.5 m/s) ----------------------------------------------------------------
+	# --- walk and run (keyboard) ----------------------------------------------------------------
 	await _reset(Vector3(0, 0.1, 0))
 	p.held["forward"] = true
 	var v := await _speed(1.0, 1.0)
-	_check("walk speed 2.3 m/s", absf(v - 2.3) < 0.05, "%.3f m/s" % v)
+	_check("walk speed 1.4 m/s", absf(v - 1.4) < 0.05, "%.3f m/s" % v)
 	_check("walking forward faces the camera's way (heading ~ yaw)", absf(wrapf(p.heading - p.yaw, -PI, PI)) < 0.05, "heading %.3f" % p.heading)
 	p.held["sprint"] = true
 	v = await _speed(1.0, 1.0)
-	_check("run speed 6.5 m/s", absf(v - 6.5) < 0.1, "%.3f m/s" % v)
+	_check("run speed 4.5 m/s", absf(v - 4.5) < 0.1, "%.3f m/s" % v)
 	p.held.clear()
 	await _frames(30)
 	_check("stops when the keys are let go (grip 9 /s)", p.speed < 0.05, "%.3f m/s" % p.speed)
@@ -153,22 +153,22 @@ func _run() -> void:
 	# --- steps and slopes -----------------------------------------------------------------------------------
 	await _reset(Vector3(6, 0.1, 0), -PI / 2.0)                         # facing +x
 	p.held["forward"] = true
-	await _frames(120)
+	await _frames(ceili(4.6 / Player.WALK * 60))
 	_check("steps up a 0.4 m step", p.global_position.y > 0.35 and p.global_position.x > 9.0, "at x %.2f y %.2f" % [p.global_position.x, p.global_position.y])
 	await _reset(Vector3(6, 0.1, 20), -PI / 2.0)
 	p.held["forward"] = true
-	await _frames(120)
+	await _frames(ceili(4.6 / Player.WALK * 60))
 	_check("does not step up a 0.6 m block", p.global_position.y < 0.1 and p.global_position.x < 9.0, "at x %.2f y %.2f" % [p.global_position.x, p.global_position.y])
 	await _reset(Vector3(0, 0.1, 46), 0.0)                              # facing -z, up the 30° ramp (top 4 m)
 	p.held["forward"] = true
 	var top_y := 0.0
-	for i in 400:
+	for i in ceili(15.0 / Player.WALK * 60):
 		await physics_frame
 		top_y = maxf(top_y, p.global_position.y)
 	_check("walks up a 30° slope", top_y > 3.9, "top %.2f m of 4.0" % top_y)
 	await _reset(Vector3(0, 0.1, 66), 0.0)
 	p.held["forward"] = true
-	await _frames(240)
+	await _frames(ceili(9.2 / Player.WALK * 60))
 	_check("does not walk up a 50° slope", p.global_position.y < 1.0, "y %.2f" % p.global_position.y)
 
 	# --- walls ------------------------------------------------------------------------------------------------
@@ -295,7 +295,8 @@ func _run() -> void:
 	await _reset(Vector3(-25.0, 0.1, 0), PI / 2.0)                    # facing -x towards the 2 m ledge (x -28)
 	p.extras.ledgeGrab = true
 	p.held["forward"] = true
-	await _frames(30)
+	# Take off within reach of the lip at the current walking speed.
+	await _frames(ceili(1.7 / Player.WALK * 60))
 	p.jump()
 	var grabbed := false
 	for i in 90:

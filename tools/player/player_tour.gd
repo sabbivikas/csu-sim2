@@ -62,7 +62,7 @@ func _main() -> void:
 	await _wait(1.6)
 	p.yaw += PI                                        # look back at the character's face as it walks on
 	await _wait(0.4)
-	_note("walking at 2.3 m/s", absf(p.speed - 2.3) < 0.1, "speed %.2f" % p.speed)
+	_note("walking at 1.4 m/s", absf(p.speed - 1.4) < 0.1, "speed %.2f" % p.speed)
 	await _snap("01_character_walking")
 	p.held.clear()
 	await _wait(0.8)
@@ -155,7 +155,7 @@ func _touch() -> void:
 	d.relative = d.position - start
 	get_viewport().push_input(d, true)
 	await _wait(1.5)
-	_note("stick pushed past the rim runs", p.speed > 5.0, "stick %s speed %.2f" % [str(p.stick), p.speed])
+	_note("full stick runs", absf(p.speed - 4.5) < 0.1, "stick %s speed %.2f" % [str(p.stick), p.speed])
 	await _snap("11_touch_stick_%s" % ("portrait" if sz.y > sz.x else "landscape"))
 	var r: Rect2 = touch.button_rect("jump")
 	var j := InputEventScreenTouch.new()

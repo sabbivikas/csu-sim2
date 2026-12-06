@@ -175,7 +175,7 @@ func _input(e: InputEvent) -> void:
 			var d: Vector2 = e.position - _stick_origin
 			d = d.limit_length(_stick_r * 1.5)
 			_stick_at = _stick_origin + d
-			player.stick = d / _stick_r                   # past the rim (> 1.15) runs, as in the old game
+			player.stick = d / _stick_r                   # player maps stick radius to ground speed
 			queue_redraw()
 			get_viewport().set_input_as_handled()
 		elif e.index == _look_id:

@@ -40,6 +40,7 @@ const PATH := "res://assets/anim/clips.res"
 const CLIPS := {
 	# Locomotion (in place): walk, jog and sprint, blended by speed; texting and catwalk walkers; stairs.
 	"walk": ["unarmed-walk-forward", "loco", 30, "Unarmed Walk Forward", {}],
+	"standard_walk": ["standard-walk", "loco", 30, "Standard Walk", {}],
 	"jog": ["jogging", "loco", 30, "Jogging", {}],
 	"run": ["running-2", "loco", 30, "Running", {}],
 	"walk_text": ["walking-while-texting", "loco", 30, "Walking While Texting", {}],

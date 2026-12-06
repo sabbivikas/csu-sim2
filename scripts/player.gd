@@ -2,7 +2,7 @@ extends CharacterBody3D
 ## The player: walks, runs, jumps, rides the bike and (with the Extras setting) the old game's movement toys.
 ## Numbers are the three.js game's (src/main.js updatePlay / jump / toggleBike), checked by
 ## tools/player/test_player.gd (docs/parts/player.md):
-##   walk 2.3 m/s, run 6.5 m/s (Shift, or the touch stick pushed past its rim), bike 7 / 11 m/s,
+##   walk 1.4 m/s, run 4.5 m/s (Shift or the outer touch stick), bike 7 / 11 m/s,
 ##   jump 5.2 m/s up against 14 m/s² gravity (a 0.97 m hop), double jump 4.8 m/s, glider falls at 1.4 m/s,
 ##   charge jump 5.2 + 13 × charge m/s (charge fills in 1.1 s), grip 9 /s on the ground, 1.3 /s in the air,
 ##   2.2 /s on the bike; the bike turns at most 2.6 rad/s.
@@ -20,8 +20,8 @@ const Bike := preload("res://scripts/player/bike.gd")
 
 const TELEPORT_SPEED := 16.0
 const TELEPORT_STEP := 1.5
-const WALK := 2.3
-const SPRINT := 6.5
+const WALK := 1.4
+const SPRINT := 4.5
 const BIKE := 7.0
 const BIKE_SPRINT := 11.0
 const JUMP := 5.2
@@ -59,7 +59,7 @@ var pitch := -0.25
 var _cam_y := 0.0               # the camera's smoothed height (world y of the feet it follows)
 var cam: Camera3D
 var arm: SpringArm3D
-var stick := Vector2.ZERO       # touch stick: x right, y down (back); length past 1.15 runs
+var stick := Vector2.ZERO       # touch stick: x right, y down (back); the outer third blends to a run
 var frozen := true              # until the chunks around the spawn are loaded
 var drive := Vector3.ZERO       # test tours (tools/test/tour.gd): walk this way instead of reading the keys
 
@@ -437,7 +437,8 @@ func _physics_process(dt: float) -> void:
 	var s := _axis("right", KEY_RIGHT) - _axis("left", KEY_LEFT) + stick.x
 	var amount := Vector2(f, s).length()
 	var moving := amount > 0.08
-	var sprint := is_held("sprint") or run_toggle or stick.length() > 1.15
+	var run_pressed := is_held("sprint") or run_toggle
+	var sprint := run_pressed or stick.length() > (1.15 if riding else 0.67)
 	if indoor:                                   # indoors: no bike and no toys (old insidePlay)
 		if riding:
 			riding = false
@@ -458,7 +459,14 @@ func _physics_process(dt: float) -> void:
 	var top := (BIKE_SPRINT if sprint else BIKE) if riding else (SPRINT if sprint else WALK)
 	var want := 0.0
 	if moving:
-		want = top * (minf(1.0, amount) if stick != Vector2.ZERO else 1.0)
+		if stick != Vector2.ZERO and not riding and not run_pressed:
+			# Inner stick gives fine control, mid travel a steady walk,
+			# outer travel a continuous acceleration to the keyboard run.
+			var strength := minf(1.0, amount)
+			want = WALK * minf(strength / 0.45, 1.0)
+			want += (SPRINT - WALK) * smoothstep(0.67, 1.0, strength)
+		else:
+			want = top * (minf(1.0, amount) if stick != Vector2.ZERO else 1.0)
 	match toy:
 		"swing":
 			_swing_step(dt, f, s)
@@ -809,8 +817,7 @@ func _camera(dt: float) -> void:
 
 ## Ground speed of the player's body from one physics step, 0 for a teleport (tours, elevators, respawns): a jump
 ## faster than TELEPORT_SPEED or longer than TELEPORT_STEP in one frame. Above the fastest real move (player.gd
-## BIKE_SPRINT 11 m/s; on foot SPRINT 6.5) with margin, so a sprint plays the sprint (it used to cut off at 6 m/s,
-## below SPRINT, and a sprinting body showed idle).
+## BIKE_SPRINT 11 m/s; on foot SPRINT 4.5) with margin.
 static func move_speed(step: Vector3, dt: float) -> float:
 	var d := Vector2(step.x, step.z).length()
 	var spd := d / maxf(dt, 1e-4)
