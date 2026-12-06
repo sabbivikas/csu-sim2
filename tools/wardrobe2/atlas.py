@@ -83,6 +83,8 @@ for index, (group, id) in enumerate((g, i) for g, items in INVENTORY.items() for
         slot = codes[t[0] * 4]
         norm = struct.unpack_from("<fff", data, 8 + 12 * n + 12 * t[0])
         light = 0.80 + 0.18 * norm[1] - 0.18 * norm[2] - 0.10 * norm[0]
+        if slot >= 39:  # hair fades, bleached tips and stubble draw as hair
+            slot = 1
         h = palette[min(slot, len(palette) - 1)].lstrip("#")
         c = tuple(min(255, int(int(h[k : k + 2], 16) * light)) for k in (0, 2, 4))
         pen.polygon(

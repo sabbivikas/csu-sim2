@@ -43,11 +43,12 @@ const LEGACY := {
 		"thobe": "longcoat",
 		"gown": "longcoat",
 		"blazer": "jacket",
-		"polo": "shirt"
+		"polo": "shirt", "halfzip": "sweater", "trackjacket": "jacket", "chorecoat": "shirt", "denimjacket": "jacket"
 	},
 	"bottom": {
 		"baggy": "trousers", "cargo": "trousers", "jogger": "trousers", "legging": "trousers", "track": "trousers", "midi": "trousers",  # wardrobe2
-		"salwar": "trousers", "chima": "skirt", "wide": "trousers"},
+		"salwar": "trousers", "chima": "skirt", "wide": "trousers", "parachute": "trousers", "barrel": "trousers", "pleated": "trousers",
+		"cargoskirt": "skirt"},
 	"bag": {
 		"sling": "backpack", "crossbody": "backpack",  # wardrobe2
 		"tote": "backpack"},

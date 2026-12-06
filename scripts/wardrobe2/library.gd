@@ -18,11 +18,14 @@ const HEMS := {
 	"coat": .78,
 	"flannel": .85,
 	"shirt": .89,
-	"blazer": .86
+	"blazer": .86,
+	"chorecoat": .82,
+	"denimjacket": .93
 }
 const SCULPTED_FACIAL_HAIR := ["pencil", "moustache", "chevron", "goatee"]
 # wardrobe2: the adapted CC0 cuts use the saved catalogue IDs and the same animation channels.
-const KIT_CUTS := ["long", "bob", "butterfly", "wolf", "flow", "curtain", "space", "buzz", "coily", "curly", "afro", "taper", "tips", "crop"]
+# hair3d: every saved hair ID now streams from its grown card-and-clump cut (tools/hair3d).
+const KIT_CUTS := ["short", "crop", "long", "pony", "buzz", "designbuzz", "wavy", "curly", "coily", "fade", "bob", "bun", "braids", "locs", "afro", "boxbraids", "cornrows", "twists", "taper", "waves", "undercut", "pixie", "topknot", "curtain", "wolf", "mullet", "flow", "space", "butterfly", "knotless", "tips"]
 static var meshes := {}
 static var sections := {}
 static var needed := {}
@@ -121,7 +124,8 @@ static func install(file: String, data: PackedByteArray) -> bool:
 			regions.append(codes[4 * i + 1])
 			var grain := int(codes[4*i+2])
 			# A negative value preserves the close hair card UV until mesh assembly.
-			if codes[4*i] == 1 and grain >= 16:
+			if codes[4*i] in [1, 8] and grain >= 1:
+				# hair3d: 16+ carries a card coordinate, 1..15 a strand texture (plait, twist, loc, row).
 				fabric.append(-grain)
 			else:
 				fabric.append(grain + 1 if codes[4*i] not in [0, 1] else 0)
@@ -257,6 +261,11 @@ static func append(b, look: Dictionary, group: String, override_id := "") -> boo
 	for i in indices.size():
 		indices[i] += base
 	b.idx.append_array(indices)
+	if group == "hair" and b.face_length != 1.0:
+		# hair3d: the crown follows the selected head's length, like the face beneath it.
+		for i in range(base, b.pos.size()):
+			var lift := smoothstep(1.50, 1.62, b.pos[i].y)
+			b.pos[i].y += (b.pos[i].y - 1.54) * (b.face_length - 1.0) * lift
 	if group == "hair" and id == "tips":
 		for i in range(base, b.slot.size()):
 			if b.slot[i] == 8:

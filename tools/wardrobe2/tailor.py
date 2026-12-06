@@ -133,12 +133,12 @@ class Pattern:
 
 
 def top(m, id):
-    short = id in ("tee", "graphic", "polo", "dashiki", "sari", "slip")
-    puff = id in ("puffer", "longpuffer")
-    bomber = id in ("jacket", "varsity")
-    openfront = id in ("blazer", "shirt", "flannel", "jacket", "varsity", "gown")
-    hood = id in ("hoodie", "coat", "longpuffer")
-    long = id in ("kameez", "kurta", "thobe", "aodai", "longcoat", "longpuffer", "gown", "sari", "slip")
+    short = id in ("tee", "graphic", "polo", "dashiki", "sari", "slip", "wraptop")
+    puff = id in ("puffer", "longpuffer", "vestpuffer")
+    bomber = id in ("jacket", "varsity", "trackjacket", "windbreaker", "denimjacket")
+    openfront = id in ("blazer", "shirt", "flannel", "jacket", "varsity", "gown", "trackjacket", "windbreaker", "chorecoat", "denimjacket")
+    hood = id in ("hoodie", "coat", "longpuffer", "croppedhoodie")
+    long = id in ("kameez", "kurta", "thobe", "aodai", "longcoat", "longpuffer", "gown", "sari", "slip", "longtee")
     hem = {
         "sari": 0.149,
         "slip": 0.54,
@@ -155,14 +155,15 @@ def top(m, id):
         "flannel": 0.85,
         "shirt": 0.89,
         "blazer": 0.86,
+        "croppedhoodie": 1.075, "longtee": .75, "chorecoat": .82, "denimjacket": .93,
     }.get(id, 0.94)
-    loose = 0.021 if puff or id in ("fleece", "hoodie", "sweater", "coat", "varsity") else 0.007
+    loose = 0.021 if puff or id in ("fleece", "hoodie", "sweater", "coat", "varsity", "croppedhoodie", "trackjacket", "windbreaker", "chorecoat", "denimjacket", "vestpuffer", "sweatervest") else 0.007
     fabric = (
         3
         if puff or id in ("coat", "jacket", "gown")
         else (
             1
-            if id in ("sweater", "quarterzip", "jeogori")
+            if id in ("sweater", "quarterzip", "jeogori", "mockneck", "sweatervest", "halfzip")
             else 2 if id in ("fleece", "hoodie", "varsity") else 4 if id == "blazer" else 6
         )
     )
@@ -249,7 +250,7 @@ def top(m, id):
                 5,
             )
     m.part(3, 1, 1)
-    collar = 0.054 if id in ("quarterzip", "fleece", "puffer", "thobe", "aodai") else 0.015
+    collar = 0.054 if id in ("quarterzip", "fleece", "puffer", "thobe", "aodai", "halfzip", "vestpuffer") else 0.015
     m.loft(
         [
             (1.477, 0, 0.004, 0.079, 0.075),
@@ -259,7 +260,7 @@ def top(m, id):
         24,
         4,
     )
-    if id in ("hoodie", "sweater", "jacket", "varsity", "jeogori"):
+    if id in ("hoodie", "sweater", "jacket", "varsity", "jeogori", "croppedhoodie", "trackjacket", "windbreaker", "denimjacket", "sweatervest"):
         m.part(3, 1, 1)
 
         def rib_edge(p, a, v):
@@ -304,7 +305,7 @@ def top(m, id):
             )
     details_start = len(m.points)
     depth = 0.124 + loose
-    if openfront or puff or id in ("quarterzip", "fleece", "coat", "longcoat", "longpuffer"):
+    if openfront or puff or id in ("quarterzip", "fleece", "coat", "longcoat", "longpuffer", "halfzip"):
         stop = 1.29 if id == "quarterzip" else hem + 0.015
         m.part(7, 1, 4)
         m.cord(
@@ -326,7 +327,7 @@ def top(m, id):
                         (s * 0.025, 1.426, -depth),
                     ]
                 )
-    if id in ("fleece", "flannel", "shirt", "jacket", "varsity", "blazer", "coat", "puffer"):
+    if id in ("fleece", "flannel", "shirt", "jacket", "varsity", "blazer", "coat", "puffer", "chorecoat", "denimjacket"):
         for s in (-1, 1):
             high = id in ("flannel", "shirt", "fleece")
             y = 1.35 if high else max(hem + 0.13, 1.06)
@@ -409,8 +410,8 @@ def top(m, id):
 
 
 def bottom(m, id):
-    skirt = id in ("skirt", "midi", "chima")
-    cropped = id == "shorts"
+    skirt = id in ("skirt", "midi", "chima", "cargoskirt")
+    cropped = id in ("shorts", "widelegcrop")
     cloth = {
         "legging": 1,
         "jogger": 2,
@@ -419,7 +420,7 @@ def bottom(m, id):
         "salwar": 6,
         "skirt": 6,
         "midi": 6,
-        "chima": 6,
+        "chima": 6, "cargoskirt": 5, "parachute": 3, "pleated": 4,
     }.get(id, 0)
     m.part(4, 0, cloth)
     m.loft(
@@ -436,7 +437,7 @@ def bottom(m, id):
     )
     if skirt:
         m.part(4, 11, cloth, 2)
-        end = {"skirt": 0.652, "midi": 0.37, "chima": 0.148}[id]
+        end = {"skirt": 0.652, "midi": 0.37, "chima": 0.148, "cargoskirt": .43}[id]
 
         def pleat(p, a, v):
             f = (
@@ -462,7 +463,7 @@ def bottom(m, id):
         reg = 7 if s == 1 else 9
         x = 0.094 * s
         a = {
-            "wide": 0.093,
+            "wide": 0.093, "carpenter": .085, "parachute": .102, "barrel": .089, "pleated": .09,
             "baggy": 0.088,
             "cargo": 0.08,
             "track": 0.071,
@@ -470,7 +471,7 @@ def bottom(m, id):
             "legging": 0.042,
             "salwar": 0.051,
         }.get(id, 0.065)
-        end = {"skirt": 0.652, "midi": 0.37, "chima": 0.148}[id] if skirt else 0.64 if cropped else 0.097
+        end = {"skirt": 0.652, "midi": 0.37, "chima": 0.148, "cargoskirt": .43}[id] if skirt else 0.64 if cropped else 0.097
         if skirt:
             m.part(0, reg, 0)
             knee = [
@@ -511,7 +512,7 @@ def bottom(m, id):
             0.003,
             folds,
         )
-        if id in ("trousers", "baggy", "wide", "cargo"):
+        if id in ("trousers", "baggy", "wide", "cargo", "carpenter", "parachute", "barrel", "pleated", "widelegcrop"):
             leg_shell = BVHTree.FromPolygons([Vector(v) for v in m.points], m.faces)
 
             def sewn(px, py, lift=0.003):
@@ -578,8 +579,8 @@ def footwear(m, id):
     for s in (-1, 1):
         x = s * 0.094
         reg = 7 if s == 1 else 9
-        boot = id in ("boots", "platform")
-        h = {"hightops": 0.194, "boots": 0.279, "platform": 0.215, "slides": 0.158, "loafers": 0.129}.get(
+        boot = id in ("boots", "platform", "chelsea")
+        h = {"hightops": 0.194, "boots": 0.279, "platform": 0.215, "slides": 0.158, "loafers": 0.129, "chelsea": .24, "maryjane": .125, "court": .14, "trail": .16}.get(
             id, 0.15
         )
         sole = 0.050 if id == "platform" else 0.034 if id in ("sneakers", "boots") else 0.023
@@ -643,7 +644,7 @@ def footwear(m, id):
             13,
             0.0016,
         )
-        if id in ("runner", "sneakers", "hightops"):
+        if id in ("runner", "sneakers", "hightops", "trail", "court"):
             m.part(3 if id == "runner" else 13, reg, 5)
             for side in [-1, 1]:
                 m.cord(
@@ -875,7 +876,7 @@ def hair(m, id):
 
 def headwear(m, id):
     m.part(6, 2, 1 if id == "beanie" else 5)
-    soft = id in ("hijab", "sporthijab", "hijabwrap", "niqab", "headscarf")
+    soft = id in ("hijab", "sporthijab", "hijabwrap", "niqab", "headscarf", "balaclava")
     if soft:
 
         def shell(u, v):
@@ -931,7 +932,7 @@ def headwear(m, id):
         "gradcap": 0.046,
         "bucket": 0.092,
         "turban": 0.115,
-        "patka": 0.10,
+        "patka": 0.10, "cadet": .075, "earmuffs": .025,
     }.get(id, 0.127)
     low = 1.70 if id != "kippah" else 1.753
     m.loft(
@@ -959,7 +960,7 @@ def headwear(m, id):
                 4,
                 custom=lambda p, a, v: (p[0], p[1] + (0.018 * sin(a + 0.4) if id == "turban" else 0), p[2]),
             )
-    if id == "cap":
+    if id in ("cap", "cadet"):
         m.surface(
             4 if m.far else 9,
             10 if m.far else 28,
