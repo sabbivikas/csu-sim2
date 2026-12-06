@@ -44,12 +44,14 @@ func _process(_dt: float) -> void:
 func _mount() -> void:
 	var bytes := FileAccess.get_file_as_bytes(path)
 	if bytes.is_empty(): return
-	element = JavaScriptBridge.eval("""
+	var id := "csu-photo-%d" % get_instance_id()
+	JavaScriptBridge.eval("""
 	(() => {
 		const data = Uint8Array.from(atob('%s'), c => c.charCodeAt(0));
 		const file = new File([data], %s, {type:'image/png'});
 		const button = document.createElement('button');
 		button.type = 'button';
+		button.id = '%s';
 		button.textContent = 'Download PNG';
 		button.setAttribute('aria-label','Download PNG');
 		button.style.cssText = 'position:fixed;z-index:3;box-sizing:border-box;padding:0 8px;border:1px solid #658274;border-radius:8px;background:#102d26;color:#fff;font:600 14px system-ui;touch-action:manipulation;-webkit-user-select:none;-webkit-touch-callout:none';
@@ -73,9 +75,9 @@ func _mount() -> void:
 			} finally { sharing = false; }
 		};
 		document.body.appendChild(button);
-		return button;
 	})()
-	""" % [Marshalls.raw_to_base64(bytes),JSON.stringify(path.get_file())],true)
+	""" % [Marshalls.raw_to_base64(bytes),JSON.stringify(path.get_file()),id],true)
+	element = JavaScriptBridge.get_interface("document").getElementById(id)
 
 func _exit_tree() -> void:
 	_unmount()
