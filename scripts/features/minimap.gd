@@ -308,6 +308,11 @@ func _draw_overlay() -> void:
 			house.append(center + corner * unit)
 		_overlay.draw_circle(center, 9 * unit, Color("#293632"))
 		_overlay.draw_colored_polygon(house, Color("#ffe69b"))
+	var booths = main.features.get("photobooth")
+	if booths:
+		for world: Vector2 in booths.markers.values():
+			var offset := (world-_pos).rotated(a)*R/VIEW
+			if offset.length()<R-8: _booth_marker(_overlay,ctr+offset)
 	for m in _markers:
 		var dx: float = (m.x - _pos.x) * R / VIEW
 		var dz: float = (m.y - _pos.y) * R / VIEW
@@ -329,22 +334,30 @@ func _draw_overlay() -> void:
 	_overlay.draw_polyline(arrow, Color(0, 0, 0, 0.6), 1.5)
 
 
+func _booth_marker(canvas: Control, center: Vector2) -> void:
+	canvas.draw_rect(Rect2(center-Vector2(6,4),Vector2(12,9)),Color("#ff8dc9"))
+	canvas.draw_circle(center,2.8,Color("#362639"))
+
 func _draw_full() -> void:
 	var sz := _full.size
 	_full.draw_rect(Rect2(Vector2.ZERO, sz), Color(COL.bg))
 	if texture == null:
 		return
-	var span := 620.0
+	var downtown := _downtown_map!=null and _pos.x < -1030.0
+	var center := _pos if downtown else Vector2(30,120)
+	var span := 820.0 if downtown else 620.0
 	var story = main.features.get("story")
 	if story and not story.current.is_empty():
 		var pin: Vector2 = main.features.smartphone.pin.get("pin",story.current.pin) if main.features.has("smartphone") else story.current.pin
-		span = maxf(span, maxf(absf(pin.x-30),absf(pin.y-120))+90)
-	var cx := 30.0
-	var cz := 120.0
-	var k := minf(sz.x, sz.y) / (2.0 * span)          # screen px per metre
-	var to := func(w: Vector2) -> Vector2: return sz * 0.5 + (w - Vector2(cx, cz)) * k
-	var tl: Vector2 = to.call(Vector2(-HALF, -HALF))
-	_full.draw_texture_rect(texture, Rect2(tl, Vector2(2 * HALF, 2 * HALF) * k), false)
+		var delta := (pin-center).abs()
+		span = maxf(span,maxf(delta.x,delta.y)+90)
+	var k := minf(sz.x,sz.y)/(2.0*span)
+	var to := func(w: Vector2) -> Vector2: return sz*.5+(w-center)*k
+	var tl: Vector2 = to.call(Vector2(-HALF,-HALF))
+	_full.draw_texture_rect(texture,Rect2(tl,Vector2.ONE*2*HALF*k),false)
+	if _downtown_map and (downtown or span>1200):
+		var corner: Vector2 = to.call(_downtown_center-Vector2.ONE*_downtown_half)
+		_full.draw_texture_rect(_downtown_map,Rect2(corner,Vector2.ONE*2*_downtown_half*k),false)
 	var font := ThemeDB.fallback_font
 	var fs := int(11.0 * main._hud_scale * maxf(1.0, sz.y / 720.0))
 	for l in _labels:
@@ -361,6 +374,9 @@ func _draw_full() -> void:
 		_full.draw_circle(target,7,Color.CYAN)
 		_full.draw_string_outline(font,target+Vector2(10,-8),"Goal",HORIZONTAL_ALIGNMENT_LEFT,-1,16,4,Color.BLACK)
 		_full.draw_string(font,target+Vector2(10,-8),"Goal",HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color.WHITE)
+	var booths = main.features.get("photobooth")
+	if booths:
+		for world: Vector2 in booths.markers.values(): _booth_marker(_full,to.call(world))
 	var me: Vector2 = to.call(_pos)
 	_full.draw_circle(me, 7.0 * main._hud_scale, Color(0, 0, 0, 0.6))
 	_full.draw_circle(me, 6.0 * main._hud_scale, Color("#ffd24a"))

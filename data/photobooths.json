@@ -1,0 +1,8 @@
+{
+  "student": {"name":"Student Center","at":[-22.5,0.08,55.8],"yaw":0.126},
+  "rec": {"name":"Rec Center","at":[346.0,4.6,-103.61],"yaw":-0.132},
+  "library": {"name":"Michael Schwartz Library","at":[-13.2,0.08,-52.1],"yaw":0.144},
+  "commons": {"name":"Euclid Commons","at":[285.8,0.05,138.2],"yaw":1.73},
+  "square": {"name":"Public Square","at":[-1542.1,0.08,292.0],"yaw":0.578},
+  "rock": {"name":"Rock Hall","at":[-1653,124.8,-658.5],"yaw":-1.57}
+}

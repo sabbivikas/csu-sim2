@@ -2,7 +2,7 @@ extends Node
 ## The minimap downtown. The campus minimap (scripts/features/minimap.gd) draws one 2.4 km image round the origin,
 ## which ends at x = -1200, east of Public Square. This node loads the second image for downtown
 ## (2.4 km round (-1400, -400), painted by tools/downtown/build_map.gd into the streamed chunk dt_minimap) and registers it with the minimap.
-## The full map (M) still shows the campus frame only.
+## The full map uses this image for downtown players and distant destinations.
 
 var main: Node
 

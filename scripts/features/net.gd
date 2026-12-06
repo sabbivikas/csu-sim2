@@ -63,6 +63,7 @@ const ACCT_WAIT := 3.0           # seconds to wait for the account answer before
 const EMOTE_SECS := 6.0          # how long a received emote plays when the person has no emote_length()
 const HOP_KEEP := 4.0            # seconds others stay drawn after a hand-off without being seen again
 
+signal booth_msg(m: Dictionary)
 signal account_msg(m: Dictionary)     # {t:'acct'} / {t:'err'}: for account.gd
 signal econ_msg(m: Dictionary)        # {t:'res'} / {t:'st'} / {t:'ev'}: for economy.gd
 signal session_ready(m: Dictionary)   # the account answer arrived (m is the whole {t:'acct', id, st, ...})
@@ -516,6 +517,7 @@ func _set_weather(reading: Dictionary) -> void:
 
 func _on_message(m: Dictionary) -> void:
 	match String(m.t):
+		"booth": booth_msg.emit(m)
 		"weather":
 			_receive_weather(m)
 		"cover": # styles

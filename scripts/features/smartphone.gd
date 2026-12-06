@@ -2,6 +2,7 @@ extends Node
 const C := preload("res://scripts/ui/common.gd")
 const College := preload("res://scripts/world/college.gd")
 const Jobs := preload("res://scripts/econ/jobs_rules.gd")
+const AppleDownload := preload("res://scripts/photobooth/apple_download.gd")
 const Icon := preload("res://scripts/story/app_icon.gd")
 const APPS := ["Messages","Contacts","Calendar","Map","School","Jobs","Bank","Housing","Tickets","Camera","Photos","Settings"]
 const PAGES := {"Messages":"messages","Contacts":"friends","Bank":"rent","Today":"goal","Rent split":"rent","Roommates":"group"}
@@ -403,6 +404,9 @@ func _map(st: Dictionary) -> void:
 	for id in story.locations:
 		var loc: Dictionary = story.locations[id]
 		marks[st.get("social",{}).get("friends",{}).get(id,"Friend")] = Vector2(loc.x,loc.z)
+	var booths = main.features.get("photobooth")
+	if booths:
+		for place in booths.markers: marks["Photo booth · "+place] = booths.markers[place]
 	if not pin.is_empty(): marks[pin.place] = pin.pin
 	var here: Vector3 = main.player.global_position
 	marks["You"] = Vector2(here.x,here.z)
@@ -472,7 +476,7 @@ func _photos() -> void:
 	if files.is_empty(): _line("Your first photo goes here.")
 	files.reverse()
 	for file in files:
-		if not file.ends_with(".jpg"): continue
+		if not (file.ends_with(".jpg") or file.ends_with(".png")): continue
 		var img := Image.load_from_file(_folder()+"/"+file)
 		if img==null: continue
 		img.resize(320,maxi(1,int(320.0*img.get_height()/img.get_width())),Image.INTERPOLATE_BILINEAR)
@@ -482,6 +486,41 @@ func _photos() -> void:
 		preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		preview.custom_minimum_size.y = 160
 		choices.add_child(preview)
+		if file.ends_with(".png"):
+			var action := _download_print.bind(_folder()+"/"+file)
+			var download := _choice("Download PNG",action)
+			if AppleDownload.supported():
+				var native := AppleDownload.new()
+				native.button = download
+				native.clip = scroll
+				native.path = _folder()+"/"+file
+				download.add_child(native)
+
+func save_booth_print(img: Image) -> bool:
+	if account.is_empty() or img==null: return false
+	var path := _folder()
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(path))
+	var name_ := "%d-photo-booth.png" % int(Time.get_unix_time_from_system()*1000)
+	var saved := img.save_png(path+"/"+name_)==OK
+	if saved and OS.has_feature("web"): JavaScriptBridge.force_fs_sync()
+	if saved and active() and app=="Photos": _render()
+	return saved
+
+func _download_print(path: String) -> void:
+	if path.get_base_dir()!=_folder(): return
+	var bytes := FileAccess.get_file_as_bytes(path)
+	if bytes.is_empty(): return
+	var filename := path.get_file()
+	if OS.has_feature("web"):
+		JavaScriptBridge.download_buffer(bytes,filename,"image/png")
+	else:
+		var target := OS.get_system_dir(OS.SYSTEM_DIR_DOWNLOADS).path_join(filename)
+		var f := FileAccess.open(target,FileAccess.WRITE)
+		if f:
+			f.store_buffer(bytes)
+			f.close()
+			notify("Photos","Saved to Downloads.")
+		else: notify("Photos","Could not save to Downloads.")
 
 func _input(event: InputEvent) -> void:
 	if not main or main._playable_ms<0: return
