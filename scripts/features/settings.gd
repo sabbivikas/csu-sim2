@@ -33,7 +33,7 @@ const ACTIONS := [
 	["bike", "Bike", "Get on / off", "KeyE"], ["callBike", "Bike", "Call bike", "KeyB"],
 	["shoulder", "Camera", "Swap shoulder", "KeyQ"], ["firstPerson", "Camera", "First person", "KeyV"],
 	["map", "World", "Open map", "KeyM"], ["time", "World", "Time of day", "KeyT"],
-	["run", "World", "Viking Run: start / hold to give up", "KeyG"],
+	["run", "World", "Viking Run: start / hold to give up", "KeyG"], ["budget", "World", "Budget", "KeyL"],
 	["chat", "Online", "Campus chat", "Enter"], ["character", "Online", "Edit character", "KeyC"],
 	["swing", "Extras", "Rope swing (hold)", "KeyR"], ["charge", "Extras", "Charge jump (hold)", "KeyZ"],
 ]
@@ -131,6 +131,12 @@ func _load() -> void:
 		for id in sk:
 			if keys.has(id) and typeof(sk[id]) == TYPE_STRING and Keys.to_key(sk[id]) != KEY_NONE:
 				keys[id] = sk[id]
+		# Older saves may already use L. Give Budget a free default from the same map.
+		if not sk.has("budget") and keys.values().count(keys.budget) > 1:
+			for a in ACTIONS:
+				if not a[3] in keys.values():
+					keys.budget = a[3]
+					break
 
 
 func _save() -> void:

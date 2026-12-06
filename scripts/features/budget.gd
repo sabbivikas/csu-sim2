@@ -1,6 +1,6 @@
 extends Node
 ## Budget panel (overnight build, 4 Dec 2026, jobs agent): one readable page of money in and out. Button "Budget",
-## key B. Reads main.features.economy.me() only; changes go through economy.request() (food plan, one meal).
+## default key L. Reads main.features.economy.me() only; changes go through economy.request() (food plan, one meal).
 ## Rent comes from the player's housing state (scripts/econ/housing_rules.gd helpers when that file exists); wages,
 ## food, books, phone and the RA credit from jobs (scripts/econ/jobs_rules.gd, data/jobs.json "costs").
 
@@ -72,10 +72,10 @@ func toggle() -> void:
 
 func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventKey and e.pressed and not e.echo:
-		if e.physical_keycode == KEY_B or (e.physical_keycode == KEY_ESCAPE and _panel.visible):
-			if e.physical_keycode == KEY_B or _panel.visible:
-				toggle()
-				get_viewport().set_input_as_handled()
+		var shortcut: bool = e.is_action_pressed(&"csu_budget") if InputMap.has_action(&"csu_budget") else e.physical_keycode == KEY_L
+		if shortcut or (_panel.visible and e.physical_keycode == KEY_ESCAPE):
+			toggle()
+			get_viewport().set_input_as_handled()
 
 
 func _l(text: String, size := 14.0, col := C.INK) -> Label:

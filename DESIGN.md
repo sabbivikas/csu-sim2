@@ -811,7 +811,7 @@ rows), `scripts/people/person.gd` (controller and foot IK), `scripts/people/rig.
 - **School data is read as written by the school agent's rules.** The GPA is `school.qp10 / (10 × att_cr)` and completed semesters are the distinct `school.hist` semesters with a grade other than W. `school.gpa` and `school.semesters_done` are also accepted.
 - **(Replaced 4 Dec 2026: origin changes nothing; anyone may apply.)** **Origin "" cannot apply** ("choose domestic or international first"). Origin is set by housing onboarding.
 - **Restaurant interiors are generic and labelled no reference.** The room goes behind the storefront wall nearest the place's sign point, at most 9 × 10 m. Pizza Hut and YumVillage are limited to 7.2 m wide because their signs are 8 m apart. The menu boards list generic dishes, not the real menus.
-- **Keys:** F (job prompt), O (jobs panel; J was taken by school), B (budget).
+- **Keys:** F (job prompt), O (jobs panel; J was taken by school), L (budget), B (call bike).
 - **On-campus counters use the existing interiors.** The Student Center hall, the library help desk and the Berkman Hall door are used as they are. Berkman rooms 112, 115 and 233 are not built, so those jobs start at Berkman's street door. The Rec Center desk uses the building's centre with a 22 m radius (approximate).
 - **The tour adds a slot for the demo.** If no Subway slot is open at the real current time, the tour adds one weekly slot starting this college hour to the in-memory data. This is marked in its header and log.
 
