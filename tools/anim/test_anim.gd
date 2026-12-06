@@ -130,7 +130,7 @@ func _clip_checks() -> void:
 	var want := ["idle", "walk", "jog", "run", "walk_text", "catwalk", "stairs_up", "start_walk", "stop_walk", "turn_l",
 		"turn_r", "jump", "fall", "land", "text", "tray", "button", "door_in", "door_out", "sit", "sit_alt", "sit_desk",
 		"typing", "writing", "ask", "stand_to_sit", "sit_to_stand", "wave", "dance1", "dance2", "dance3", "yawn", "sleep",
-		"sad", "warm_up", "sit_talk", "phone_call", "look", "lean", "get_up", "talk"]
+		"sad", "warm_up", "sit_talk", "phone_call", "look", "lean", "get_up", "talk", "skate"]
 	var missing := []
 	for n in want:
 		if not Clips.has(n):
@@ -171,6 +171,12 @@ func _clip_checks() -> void:
 			check("%s: lowest sole %.3f m (on the floor: %.3f +- 0.01)" % [n, lowest[n], SOLE], absf(lowest[n] - SOLE) < 0.01)
 	Clips.sample("sit", 1.0, qp)
 	check("sit: Hips offset %.2f (-0.40)" % Clips.off(qp).y, absf(Clips.off(qp).y + 0.4) < 0.03)
+	Clips.sample("skate", 0.0, qp)
+	var glide := Clips.feet(Clips.globals(qp))
+	Clips.sample("skate", 0.5, qp)
+	var push := Clips.feet(Clips.globals(qp))
+	check("skate: alternating sideways push, not a walking stride", absf((push[0] as Vector3).x - (glide[0] as Vector3).x) + absf((push[1] as Vector3).x - (glide[1] as Vector3).x) > 0.08)
+	check("skate: baked in the near and far animation sets", Anim.BAKED.has("skate") and Anim.ANIMS.has("skate"))
 	var sizes := []
 	var lib: AnimationLibrary = Clips._lib
 	for n in lib.get_animation_list():

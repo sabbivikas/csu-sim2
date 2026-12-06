@@ -35,6 +35,7 @@ var _active := []
 var _close_actors := {} # wardrobe2
 var _snapshot := []
 var _next := []
+var _social: Dictionary = {}       # shared-clock presentation only; never feeds routes or schedules
 var _road := PackedVector2Array()
 var _neighbors := {}
 var _hours: Node
@@ -157,6 +158,7 @@ func tick(dt: float, outside: bool) -> void:
 		_snapshot = _next if bucket == _bucket + 1 and not building else _states(bucket / 5.0)
 		_next = _states((bucket + 1) / 5.0)
 		Space.prepare_motion(_snapshot, _next)
+		_social = BodyLanguage.interactions(_snapshot, day.cast, bucket / 5.0)
 		_bucket = bucket
 		_counts()
 		if OS.has_feature("web") and main._args.has("npc-debug") and day.built == day.cast.size():
@@ -220,7 +222,7 @@ func tick(dt: float, outside: bool) -> void:
 			if not _close_actors.has(i):
 				var actor := DetailPerson.new()
 				actor.always_near = true
-				actor.foot_lock = false
+				actor.foot_lock = true
 				actor.indoor = _snapshot[i].zone != "outside"
 				actor.winter = crowd.winter
 				add_child(actor)
@@ -276,6 +278,13 @@ func tick(dt: float, outside: bool) -> void:
 		else:
 			_drop_neighbor(i)
 		var pitch := BodyLanguage.head_turn(day.cast[i], now) * .12 # wardrobe2
+		var social: Dictionary = _social.get(i, {})
+		if social.has("yaw"):
+			yaw = social.yaw
+		yaw += float(social.get("turn", 0.0))
+		if social.has("anim"):
+			anim = social.anim
+		pitch += float(social.get("pitch", 0.0))
 		var id: String = day.cast[i].id
 		if d2 > 25:
 			_in_reach.erase(id)

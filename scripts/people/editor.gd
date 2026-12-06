@@ -36,7 +36,6 @@ func _ready() -> void:
 	var portrait := get_viewport_rect().size.y > get_viewport_rect().size.x
 	var split := BoxContainer.new() # styles: reflow when a phone rotates
 	split.vertical = portrait
-	resized.connect(func(): split.vertical = size.y > size.x)
 	split.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	split.add_theme_constant_override("separation", 0)
 	add_child(split)
@@ -45,7 +44,7 @@ func _ready() -> void:
 	svc.stretch = true
 	svc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	svc.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	svc.size_flags_stretch_ratio = 0.8 if portrait else 1.0
+	svc.size_flags_stretch_ratio = 1.08 if portrait else 1.0
 	svc.gui_input.connect(_preview_input)
 	split.add_child(svc)
 	_viewport = SubViewport.new()
@@ -82,7 +81,7 @@ func _ready() -> void:
 	var panel := PanelContainer.new()
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	panel.size_flags_stretch_ratio = 1.2 if portrait else 1.1
+	panel.size_flags_stretch_ratio = 0.92 if portrait else 1.1
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(0.13, 0.14, 0.17, 0.98)
 	sb.content_margin_left = 16 * ui_scale
@@ -91,15 +90,30 @@ func _ready() -> void:
 	sb.content_margin_bottom = 12 * ui_scale
 	panel.add_theme_stylebox_override("panel", sb)
 	split.add_child(panel)
+	var apply_layout := func():
+		var narrow := size.y > size.x
+		split.vertical = narrow
+		svc.size_flags_stretch_ratio = 1.08 if narrow else 1.0
+		panel.size_flags_stretch_ratio = 0.92 if narrow else 1.1
+		sb.content_margin_left = (10 if narrow else 18) * ui_scale
+		sb.content_margin_right = (10 if narrow else 18) * ui_scale
+	resized.connect(func(): apply_layout.call())
+	apply_layout.call()
 	var outer := VBoxContainer.new()
 	panel.add_child(outer)
 	var title := Label.new()
 	title.text = "Your character"
 	title.add_theme_font_size_override("font_size", int(22 * ui_scale))
 	outer.add_child(title)
+	var subtitle := Label.new()
+	subtitle.text = "Drag to turn · changes save automatically"
+	subtitle.add_theme_font_size_override("font_size", int(12 * ui_scale))
+	subtitle.modulate = Color(1, 1, 1, 0.62)
+	outer.add_child(subtitle)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
 	outer.add_child(scroll)
 	var rows := VBoxContainer.new()
 	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -215,6 +229,18 @@ func _button(text: String) -> Button:
 	b.focus_mode = Control.FOCUS_NONE
 	b.add_theme_font_size_override("font_size", int(15 * ui_scale))
 	b.custom_minimum_size = Vector2(maxf(44,b.get_combined_minimum_size().x / ui_scale + 10), 50) * ui_scale # styles
+	var normal := StyleBoxFlat.new()
+	normal.bg_color = Color(0.20, 0.22, 0.26)
+	normal.set_corner_radius_all(int(7 * ui_scale))
+	normal.content_margin_left = 8 * ui_scale
+	normal.content_margin_right = 8 * ui_scale
+	var selected := normal.duplicate() as StyleBoxFlat
+	selected.bg_color = Color(0.20, 0.38, 0.32)
+	selected.set_border_width_all(2)
+	selected.border_color = Color(0.65, 0.84, 0.75)
+	b.add_theme_stylebox_override("normal", normal)
+	b.add_theme_stylebox_override("pressed", selected)
+	b.add_theme_stylebox_override("hover_pressed", selected)
 	return b
 
 

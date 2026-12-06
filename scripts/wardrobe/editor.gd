@@ -8,7 +8,9 @@ static func build(editor, rows: VBoxContainer, outer: VBoxContainer, scroll: Scr
 	selector.add_theme_font_size_override("font_size", int(17 * editor.ui_scale))
 	selector.get_popup().add_theme_font_size_override("font_size", int(17 * editor.ui_scale))
 	selector.get_popup().add_theme_constant_override("v_separation", int(32 * editor.ui_scale))
-	selector.custom_minimum_size.y = 44 * editor.ui_scale
+	selector.custom_minimum_size.y = 50 * editor.ui_scale
+	selector.tooltip_text = "Character section"
+	selector.get_popup().max_size.y = 420
 	outer.add_child(selector)
 	outer.move_child(selector, scroll.get_index())
 	var pages: Array[VBoxContainer] = []

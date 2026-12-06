@@ -98,6 +98,8 @@ static func prepare_motion(current: Array, following: Array) -> void:
 		for pair in pairs:
 			var a: Dictionary = current[pair.x]
 			var b: Dictionary = current[pair.y]
+			if b.motion == Vector3.ZERO:
+				continue
 			var dv: Vector3 = a.motion - b.motion
 			if dv.length_squared() < .000001:
 				continue
@@ -108,6 +110,7 @@ static func prepare_motion(current: Array, following: Array) -> void:
 			var speed := Vector2(dv.x, dv.z)
 			var fraction := clampf(-horizontal.dot(speed) / maxf(speed.length_squared(), .000001), 0, 1)
 			if (horizontal + speed * fraction).length_squared() < .73 * .73:
-				a.motion = Vector3.ZERO
+				# Stable right of way: the earlier resident proceeds and the later one waits.
+				# Stopping both could leave a pair permanently nose-to-nose in a doorway.
 				b.motion = Vector3.ZERO
 				changed = true

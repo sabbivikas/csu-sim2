@@ -68,6 +68,7 @@ const ANIMS := {
 	"sit_write": ["sit", "write"], "sit_read": ["sit", "read"], "sit_phone": ["sit", "phone"], "sit_talk": ["sit", "talk"],
 	"sit_raise": ["sit", "raise"],
 	"sit_floor": ["floor", ""], "carry_tray": ["auto", "tray"], "queue_idle": ["auto", "queue"], "wave": ["auto", "wave"],
+	"skate": ["skate", ""],
 	"phone": ["auto", "phone"], "talk": ["auto", "talk"], "laugh": ["auto", "laugh"], "read": ["auto", "read"],
 	"eat": ["auto", "eat"], # codex/food: use the existing bite gesture while standing.
 	"drink": ["auto", "drink"], "point": ["auto", "point"], "raise": ["auto", "raise"], "board": ["auto", "board"],
@@ -82,7 +83,7 @@ const EMOTES := {"wave": [2.6, false], "dance1": [8.0, true], "dance2": [8.0, tr
 ## The crowd's baked animations (crowd_mm.gd): row = index here. Walk and run loop over the stride phase;
 ## the others loop over a 4-second idle cycle.
 const BAKED := ["idle", "walk", "run", "sit", "sit_eat", "carry_tray_walk", "carry_tray", "queue_idle", "wave",
-	"talk", "phone", "sit_phone", "sit_floor", "jump", "sit_read", "sit_type", "sit_write", "sit_raise", "sit_talk", "sleep", "crossed", "pockets", "weight_shift", "laugh", "stretch", "ride"]
+	"talk", "phone", "sit_phone", "sit_floor", "jump", "sit_read", "sit_type", "sit_write", "sit_raise", "sit_talk", "sleep", "crossed", "pockets", "weight_shift", "laugh", "stretch", "ride", "skate", "point"]
 ## Radians of stride phase per metre from the motion-capture clips once loaded ([walk, run]; clips.gd sets them).
 static var clip_stride := [0.0, 0.0]
 
@@ -116,6 +117,9 @@ static func pose(anim: String, phase: float, t: float, speed: float, out: Packed
 	var lean := (0.18 if running else 0.04) * blend
 	var bob := absf(c) * 0.035 * blend + sin(t * W * 2.0) * 0.004
 	var drop := 0.0
+	if legs == "skate":
+		_skate(out, phase, speed)
+		return
 	var arm_out := 0.06
 	if PROP.has(spec[1]) or spec[1] == "queue":     # hands full (or folded in a queue): the arms do not swing
 		sh_l = 0.0; sh_r = 0.0; elbow = 0.0
@@ -181,6 +185,32 @@ static func pose(anim: String, phase: float, t: float, speed: float, out: Packed
 			_put(out, HEAD, .02, -.22 * sway, .04 * sway)
 	out[N * 3] = shift * 0.3
 	out[N * 3 + 1] = bob - drop
+	out[N * 3 + 2] = 0.0
+
+
+## Original in-place skating cycle: one foot glides while the other extends sideways
+## and pushes, then recovers under the hip. The shared route supplies forward travel;
+## this pose deliberately contains no forward root motion. Arms counter the push and
+## the hips stay softly bent instead of replaying a slowed walking stride.
+static func _skate(out: PackedFloat32Array, phase: float, speed: float) -> void:
+	var s := sin(phase)
+	var c := cos(phase)
+	var push_l := maxf(0.0, s)
+	var push_r := maxf(0.0, -s)
+	var amount := clampf(speed / 1.2, 0.35, 1.0)
+	_put(out, LEG_L, (0.16 + 0.12 * c) * amount, -0.05 * push_l, -(0.05 + 0.25 * push_l) * amount)
+	_put(out, LEG_R, (0.16 - 0.12 * c) * amount, 0.05 * push_r, (0.05 + 0.25 * push_r) * amount)
+	_put(out, KNEE_L, -(0.48 + 0.22 * push_r) * amount, 0.0, 0.0)
+	_put(out, KNEE_R, -(0.48 + 0.22 * push_l) * amount, 0.0, 0.0)
+	_put(out, ARM_L, -0.20 * s * amount, 0.0, -0.20 - 0.08 * push_l)
+	_put(out, ARM_R, 0.20 * s * amount, 0.0, 0.20 + 0.08 * push_r)
+	_put(out, ELBOW_L, 0.30 + 0.12 * push_l, 0.0, 0.0)
+	_put(out, ELBOW_R, 0.30 + 0.12 * push_r, 0.0, 0.0)
+	_put(out, TORSO, -0.20, 0.055 * s * amount, -0.045 * s * amount)
+	_put(out, HEAD, 0.09, -0.035 * s * amount, 0.02 * s * amount)
+	_put(out, PELVIS, 0.0, 0.035 * s * amount, 0.04 * s * amount)
+	out[N * 3] = 0.025 * s * amount
+	out[N * 3 + 1] = -0.065 - 0.018 * absf(c) * amount
 	out[N * 3 + 2] = 0.0
 
 
@@ -275,6 +305,8 @@ static func baked_args(row: int, f: int, frames: int) -> Array:
 			return ["walk", a, 0.0, 1.4]
 		"run":
 			return ["run", a, 0.0, 5.0]
+		"skate":
+			return ["skate", a, 0.0, 1.4]
 		"carry_tray_walk":
 			return ["carry_tray", a, 0.0, 1.1]
 	# Idle cycles: t runs once round the LOOP; every idle sine in pose() is a whole multiple of it.

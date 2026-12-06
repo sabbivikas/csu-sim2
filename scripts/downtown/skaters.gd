@@ -7,8 +7,8 @@ extends RefCounted
 ## How a walker is taken (the pool's own mechanism, nothing in outdoor.gd is changed): outdoor.gd's _walk() leaves
 ## every walker whose "rank" is above the share that is out alone (it only parks it once, while "on" is set). A
 ## skater is a walker with rank OUT (above any share) and on = false, so the walking code skips it; its place,
-## heading and animation speed are written to the shared crowd with the same two calls _walk() uses (set_xform,
-## set_speed). Handing back restores the rank: _walk() then puts the walker on a footway out of sight by its own
+## heading, animation and speed are written to the shared crowd (set_xform, set_anim, set_speed).
+## Handing back restores the rank: _walk() then puts the walker on a footway out of sight by its own
 ## _relocate(). Walkers are taken from the end of the pool (the last to be out on the streets), so the streets
 ## lose nobody unless they are nearly full.
 ##
@@ -24,8 +24,8 @@ extends RefCounted
 ##
 ## Labels. Verified: the oval's size and place (se_square_rink.gd), the opening hours (seasons.gd), that up to 150
 ## skaters fit. Approximate: how many skate (no count was published: wanted() is a rule). No reference: the
-## direction (counter-clockwise is the usual rule at public rinks), lanes, speeds. The figures use the walking
-## animation, slowed (a long stride), leaning forward and into the turn: there is no skating animation.
+## direction (counter-clockwise is the usual rule at public rinks), lanes, speeds. The original skating
+## clip alternates a sideways push with a glide; the existing forward lean and roll still follow the turn.
 
 const Seasons := preload("res://scripts/downtown/seasons.gd")
 
@@ -269,6 +269,7 @@ func _release(i: int) -> void:
 	w.placed = true                      # so that _walk() relocates it out of sight, not "anywhere"
 	if crowd != null:
 		crowd.set_xform(w.id, pool._far_xf())
+		crowd.set_anim(w.id, "walk")
 		crowd.set_speed(w.id, 0.0)
 	n -= 1
 	_w[i] = _w[n]
@@ -444,7 +445,8 @@ func _write(i: int, cv: float) -> void:
 		return
 	var b := Basis(Vector3.UP, _hd[i] + PI) * Basis.from_euler(Vector3(-0.035 * cv, 0.0, _roll[i]))
 	crowd.set_xform(_id[i], Transform3D(b, Vector3(_x[i], ICE_Y, _z[i])))
-	var a := 0.0 if cv < 0.25 else snappedf(clampf(cv * 0.3, 0.3, 1.4), 0.1)
+	crowd.set_anim(_id[i], "skate")
+	var a := 0.0 if cv < 0.25 else snappedf(cv, 0.1)
 	if a != _anim[i]:
 		_anim[i] = a
 		crowd.set_speed(_id[i], a)
